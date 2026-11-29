@@ -2981,98 +2981,97 @@ pub struct ToolIcon {
 
 /// Annotations describing tool behavior for trust and safety.
 /// Clients MUST consider these untrusted unless the server is trusted.
-#[derive(Debug, Clone, Serialize, Deserialize)]
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct ToolAnnotations {
     /// Human-readable title for the tool
     #[serde(skip_serializing_if = "Option::is_none")]
     pub title: Option<String>,
-    /// If true, the tool does not modify state. Default: false
-    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
-    pub read_only_hint: bool,
-    /// If true, the tool may have destructive effects. Default: true
-    /// Only meaningful when read_only_hint is false.
-    #[serde(default = "default_true", skip_serializing_if = "is_true")]
-    pub destructive_hint: bool,
-    /// If true, calling repeatedly with same args has same effect. Default: false
-    /// Only meaningful when read_only_hint is false.
-    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
-    pub idempotent_hint: bool,
-    /// If true, tool interacts with external entities. Default: true
-    #[serde(default = "default_true", skip_serializing_if = "is_true")]
-    pub open_world_hint: bool,
-}
-
-impl Default for ToolAnnotations {
-    fn default() -> Self {
-        Self {
-            title: None,
-            read_only_hint: false,
-            destructive_hint: true,
-            idempotent_hint: false,
-            open_world_hint: true,
-        }
-    }
+    /// If true, the tool does not modify state.
+    ///
+    /// `None` means the hint was not declared. [`Self::is_read_only`] defaults to `false`.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub read_only_hint: Option<bool>,
+    /// If true, the tool may have destructive effects. Only meaningful for tools that can modify state.
+    ///
+    /// `None` means the hint was not declared. [`Self::is_destructive`] defaults to `true`.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub destructive_hint: Option<bool>,
+    /// If true, repeated calls with the same arguments have the same effect.
+    /// Only meaningful for tools that can modify state.
+    ///
+    /// `None` means the hint was not declared. [`Self::is_idempotent`] defaults to `false`.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub idempotent_hint: Option<bool>,
+    /// If true, the tool interacts with external entities.
+    ///
+    /// `None` means the hint was not declared. [`Self::is_open_world`] defaults to `true`.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub open_world_hint: Option<bool>,
 }
 
 impl ToolAnnotations {
     /// Returns true if the tool does not modify state.
+    /// Defaults to `false` when the hint is absent.
     pub fn is_read_only(&self) -> bool {
-        self.read_only_hint
+        self.read_only_hint.unwrap_or(false)
     }
 
     /// Returns true if the tool may have destructive effects.
+    /// Defaults to `true` when the hint is absent.
     pub fn is_destructive(&self) -> bool {
-        self.destructive_hint
+        self.destructive_hint.unwrap_or(true)
     }
 
     /// Returns true if calling repeatedly with same args has the same effect.
+    /// Defaults to `false` when the hint is absent.
     pub fn is_idempotent(&self) -> bool {
-        self.idempotent_hint
+        self.idempotent_hint.unwrap_or(false)
     }
 
     /// Returns true if the tool interacts with external entities.
+    /// Defaults to `true` when the hint is absent.
     pub fn is_open_world(&self) -> bool {
-        self.open_world_hint
+        self.open_world_hint.unwrap_or(true)
     }
 }
 
 impl ToolDefinition {
     /// Returns true if the tool does not modify state.
     ///
-    /// Returns `false` (the MCP spec default) when annotations are absent.
+    /// Returns `false` (the MCP spec default) when the hint is absent.
     pub fn is_read_only(&self) -> bool {
-        self.annotations.as_ref().is_some_and(|a| a.read_only_hint)
+        self.annotations
+            .as_ref()
+            .is_some_and(ToolAnnotations::is_read_only)
     }
 
     /// Returns true if the tool may have destructive effects.
     ///
-    /// Returns `true` (the MCP spec default) when annotations are absent.
+    /// Returns `true` (the MCP spec default) when the hint is absent.
     pub fn is_destructive(&self) -> bool {
-        self.annotations.as_ref().is_none_or(|a| a.destructive_hint)
+        self.annotations
+            .as_ref()
+            .is_none_or(ToolAnnotations::is_destructive)
     }
 
     /// Returns true if calling repeatedly with same args has the same effect.
     ///
-    /// Returns `false` (the MCP spec default) when annotations are absent.
+    /// Returns `false` (the MCP spec default) when the hint is absent.
     pub fn is_idempotent(&self) -> bool {
-        self.annotations.as_ref().is_some_and(|a| a.idempotent_hint)
+        self.annotations
+            .as_ref()
+            .is_some_and(ToolAnnotations::is_idempotent)
     }
 
     /// Returns true if the tool interacts with external entities.
     ///
-    /// Returns `true` (the MCP spec default) when annotations are absent.
+    /// Returns `true` (the MCP spec default) when the hint is absent.
     pub fn is_open_world(&self) -> bool {
-        self.annotations.as_ref().is_none_or(|a| a.open_world_hint)
+        self.annotations
+            .as_ref()
+            .is_none_or(ToolAnnotations::is_open_world)
     }
-}
-
-fn default_true() -> bool {
-    true
-}
-
-fn is_true(v: &bool) -> bool {
-    *v
 }
 
 /// Parameters for invoking a tool through `tools/call`.
@@ -8676,10 +8675,10 @@ mod tests {
     #[test]
     fn test_tool_annotations_accessors() {
         let annotations = ToolAnnotations {
-            read_only_hint: true,
-            destructive_hint: false,
-            idempotent_hint: true,
-            open_world_hint: false,
+            read_only_hint: Some(true),
+            destructive_hint: Some(false),
+            idempotent_hint: Some(true),
+            open_world_hint: Some(false),
             ..Default::default()
         };
 
@@ -8691,9 +8690,12 @@ mod tests {
 
     #[test]
     fn test_tool_annotations_defaults() {
-        // Default matches MCP spec defaults: destructive=true, open_world=true
         let annotations = ToolAnnotations::default();
 
+        assert_eq!(
+            serde_json::to_value(&annotations).unwrap(),
+            serde_json::json!({})
+        );
         assert!(!annotations.is_read_only());
         assert!(annotations.is_destructive());
         assert!(!annotations.is_idempotent());
@@ -8702,14 +8704,31 @@ mod tests {
 
     #[test]
     fn test_tool_annotations_serde_defaults() {
-        // When deserialized from an empty object, serde applies
-        // the spec defaults: destructive_hint=true, open_world_hint=true
         let annotations: ToolAnnotations = serde_json::from_str("{}").unwrap();
 
+        assert_eq!(annotations.title, None);
+        assert_eq!(annotations.read_only_hint, None);
+        assert_eq!(annotations.destructive_hint, None);
+        assert_eq!(annotations.idempotent_hint, None);
+        assert_eq!(annotations.open_world_hint, None);
         assert!(!annotations.is_read_only());
         assert!(annotations.is_destructive());
         assert!(!annotations.is_idempotent());
         assert!(annotations.is_open_world());
+    }
+
+    #[test]
+    fn test_tool_annotations_round_trip_preserves_declared_hints() {
+        for json in [
+            serde_json::json!({"readOnlyHint": true, "openWorldHint": true}),
+            serde_json::json!({"readOnlyHint": false}),
+            serde_json::json!({"destructiveHint": true}),
+            serde_json::json!({"idempotentHint": false}),
+            serde_json::json!({}),
+        ] {
+            let annotations: ToolAnnotations = serde_json::from_value(json.clone()).unwrap();
+            assert_eq!(serde_json::to_value(annotations).unwrap(), json);
+        }
     }
 
     #[test]
@@ -8722,10 +8741,10 @@ mod tests {
             output_schema: None,
             icons: None,
             annotations: Some(ToolAnnotations {
-                read_only_hint: true,
-                idempotent_hint: true,
-                destructive_hint: false,
-                open_world_hint: false,
+                read_only_hint: Some(true),
+                idempotent_hint: Some(true),
+                destructive_hint: Some(false),
+                open_world_hint: Some(false),
                 ..Default::default()
             }),
             execution: None,

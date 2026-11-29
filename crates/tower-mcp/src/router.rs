@@ -3630,8 +3630,7 @@ pub use crate::context::Extensions;
 ///
 /// This is automatically inserted into [`RouterRequest::extensions`] for
 /// `tools/call` requests, allowing middleware to inspect tool safety hints
-/// (e.g., `read_only_hint`, `destructive_hint`) without needing direct
-/// access to the router's tool registry.
+/// through methods such as [`Self::is_read_only`] and [`Self::is_destructive`].
 ///
 /// # Example
 ///
@@ -3643,8 +3642,8 @@ pub use crate::context::Extensions;
 /// fn call(&mut self, req: RouterRequest) -> Self::Future {
 ///     if let McpRequest::CallTool(params) = &req.inner {
 ///         if let Some(map) = req.extensions.get::<ToolAnnotationsMap>() {
-///             let annotations = map.get(&params.name);
-///             // Check annotations.read_only_hint, destructive_hint, etc.
+///             let read_only = map.is_read_only(&params.name);
+///             let destructive = map.is_destructive(&params.name);
 ///         }
 ///     }
 ///     self.inner.call(req)
@@ -3665,26 +3664,26 @@ impl ToolAnnotationsMap {
 
     /// Check if a tool is read-only (does not modify state).
     ///
-    /// Returns `false` if the tool has no annotations or doesn't exist
-    /// (the MCP spec default for `readOnlyHint` is `false`).
+    /// Returns the MCP spec default of `false` if the hint is absent or the tool doesn't exist.
     pub fn is_read_only(&self, tool_name: &str) -> bool {
-        self.map.get(tool_name).is_some_and(|a| a.read_only_hint)
+        self.get(tool_name)
+            .is_some_and(ToolAnnotations::is_read_only)
     }
 
     /// Check if a tool may have destructive effects.
     ///
-    /// Returns `true` if the tool has no annotations or doesn't exist
-    /// (the MCP spec default for `destructiveHint` is `true`).
+    /// Returns the MCP spec default of `true` if the hint is absent or the tool doesn't exist.
     pub fn is_destructive(&self, tool_name: &str) -> bool {
-        self.map.get(tool_name).is_none_or(|a| a.destructive_hint)
+        self.get(tool_name)
+            .is_none_or(ToolAnnotations::is_destructive)
     }
 
     /// Check if a tool is idempotent.
     ///
-    /// Returns `false` if the tool has no annotations or doesn't exist
-    /// (the MCP spec default for `idempotentHint` is `false`).
+    /// Returns the MCP spec default of `false` if the hint is absent or the tool doesn't exist.
     pub fn is_idempotent(&self, tool_name: &str) -> bool {
-        self.map.get(tool_name).is_some_and(|a| a.idempotent_hint)
+        self.get(tool_name)
+            .is_some_and(ToolAnnotations::is_idempotent)
     }
 }
 

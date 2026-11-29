@@ -194,9 +194,9 @@ async fn main() -> Result<(), BoxError> {
 
     router = router.tool_filter(CapabilityFilter::new(move |_session, tool: &Tool| {
         // Layer 2: Safety tier
-        // Block write tools in read-only mode (read_only_hint tools always pass)
+        // In read-only mode, require the tool to be marked as read-only.
         if read_only {
-            let is_read_only = tool.annotations.as_ref().is_some_and(|a| a.read_only_hint);
+            let is_read_only = tool.annotations.as_ref().is_some_and(|a| a.is_read_only());
             if !is_read_only {
                 return false;
             }

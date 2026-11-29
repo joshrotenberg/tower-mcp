@@ -45,7 +45,7 @@ impl McpTool for AddTool {
 
     fn annotations(&self) -> Option<ToolAnnotations> {
         Some(ToolAnnotations {
-            read_only_hint: true,
+            read_only_hint: Some(true),
             ..Default::default()
         })
     }
@@ -114,10 +114,7 @@ async fn a_trait_defined_tool_carries_its_metadata_and_runs() {
     assert_eq!(definition.name, "add");
     assert_eq!(definition.description.as_deref(), Some("Add two numbers"));
     assert!(
-        definition
-            .annotations
-            .as_ref()
-            .is_some_and(|annotations| annotations.read_only_hint),
+        definition.is_read_only(),
         "the trait's annotations() override should reach the definition"
     );
 

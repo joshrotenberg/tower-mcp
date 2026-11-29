@@ -7453,8 +7453,8 @@ async fn test_auto_instructions_multiple_annotation_tags() {
     let tool = ToolBuilder::new("update")
         .description("Update a record")
         .annotations(ToolAnnotations {
-            read_only_hint: true,
-            idempotent_hint: true,
+            read_only_hint: Some(true),
+            idempotent_hint: Some(true),
             ..Default::default()
         })
         .handler(|_: AddInput| async move { Ok(CallToolResult::text("ok")) })
