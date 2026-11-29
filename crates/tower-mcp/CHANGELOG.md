@@ -2,6 +2,14 @@
 
 All notable changes to this project will be documented in this file.
 
+## [0.30.0] - 2026-11-29
+
+### Bug Fixes
+
+- [**breaking**] **types:** Preserve declared ToolAnnotations hints ([#1721](https://github.com/joshrotenberg/tower-mcp/pull/1721))
+
+
+
 ## [0.29.2] - 2026-11-28
 
 ### Bug Fixes
