@@ -39,6 +39,7 @@ use std::sync::Arc;
 use crate::context::Extensions;
 use crate::error::{Error, JsonRpcError};
 use crate::prompt::Prompt;
+use crate::protocol::ToolAnnotations;
 use crate::resource::{Resource, ResourceTemplate};
 use crate::session::SessionState;
 use crate::tool::Tool;
@@ -394,7 +395,7 @@ impl<T: Filterable> CapabilityFilter<T> {
 impl CapabilityFilter<Tool> {
     /// Create a filter that blocks non-read-only tools when the predicate returns `false`.
     ///
-    /// Read-only tools (those with `read_only_hint = true`) are always allowed.
+    /// Tools marked as read-only are always allowed.
     /// Non-read-only tools are only allowed when `is_write_allowed` returns `true`
     /// for the current session.
     ///
@@ -419,7 +420,10 @@ impl CapabilityFilter<Tool> {
         F: Fn(&SessionState) -> bool + Send + Sync + 'static,
     {
         Self::new(move |session, tool: &Tool| {
-            let read_only = tool.annotations.as_ref().is_some_and(|a| a.read_only_hint);
+            let read_only = tool
+                .annotations
+                .as_ref()
+                .is_some_and(ToolAnnotations::is_read_only);
             read_only || is_write_allowed(session)
         })
     }

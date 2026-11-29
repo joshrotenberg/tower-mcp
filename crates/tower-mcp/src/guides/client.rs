@@ -351,6 +351,9 @@ and sandboxing is a separate concern. Server tool annotations can inform what
 an application displays, but they confer no authority and provide no guarantee
 that a call is safe to replay.
 
+Use [`ToolDefinition::is_read_only`](crate::ToolDefinition::is_read_only) and
+the other annotation accessors to apply MCP defaults for omitted hints.
+
 ## Response caching
 
 The built-in cache is consulted only after the 2026-07-28 lifecycle is active.

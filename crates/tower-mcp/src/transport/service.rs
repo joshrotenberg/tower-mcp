@@ -66,8 +66,8 @@ pub(crate) fn identity_factory() -> ServiceFactory {
 /// A service wrapper that injects [`ToolAnnotationsMap`] into request
 /// extensions for `tools/call` requests.
 ///
-/// This allows middleware to inspect tool annotations (e.g., `read_only_hint`,
-/// `destructive_hint`) without needing direct access to the router.
+/// Middleware can use [`ToolAnnotationsMap::is_read_only`] and
+/// [`ToolAnnotationsMap::is_destructive`] to apply defaults for absent hints.
 /// Transports apply this wrapper automatically.
 #[derive(Clone)]
 pub struct InjectAnnotations<S> {
@@ -374,8 +374,8 @@ mod tests {
         let tool = ToolBuilder::new("read_data")
             .description("Read some data")
             .annotations(ToolAnnotations {
-                read_only_hint: true,
-                destructive_hint: false,
+                read_only_hint: Some(true),
+                destructive_hint: Some(false),
                 ..Default::default()
             })
             .handler(|_: serde_json::Value| async move { Ok(CallToolResult::text("ok")) })
@@ -427,9 +427,9 @@ mod tests {
         let read_tool = ToolBuilder::new("reader")
             .description("Read-only tool")
             .annotations(ToolAnnotations {
-                read_only_hint: true,
-                destructive_hint: false,
-                idempotent_hint: true,
+                read_only_hint: Some(true),
+                destructive_hint: Some(false),
+                idempotent_hint: Some(true),
                 ..Default::default()
             })
             .handler(|_: serde_json::Value| async move { Ok(CallToolResult::text("ok")) })
@@ -438,9 +438,9 @@ mod tests {
         let write_tool = ToolBuilder::new("writer")
             .description("Destructive tool")
             .annotations(ToolAnnotations {
-                read_only_hint: false,
-                destructive_hint: true,
-                idempotent_hint: false,
+                read_only_hint: Some(false),
+                destructive_hint: Some(true),
+                idempotent_hint: Some(false),
                 ..Default::default()
             })
             .handler(|_: serde_json::Value| async move { Ok(CallToolResult::text("ok")) })
@@ -524,7 +524,7 @@ mod tests {
         let tool = ToolBuilder::new("reader")
             .description("A read-only tool")
             .annotations(ToolAnnotations {
-                read_only_hint: true,
+                read_only_hint: Some(true),
                 ..Default::default()
             })
             .handler(|_: serde_json::Value| async move { Ok(CallToolResult::text("ok")) })

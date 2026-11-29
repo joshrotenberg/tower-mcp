@@ -226,6 +226,27 @@ async fn test_builder_tool() {
     assert!(!result.is_error);
 }
 
+#[test]
+fn test_tool_builder_serializes_declared_annotations() {
+    for (builder, expected) in [
+        (
+            ToolBuilder::new("reader").read_only(),
+            serde_json::json!({"readOnlyHint": true}),
+        ),
+        (
+            ToolBuilder::new("destructive").destructive(),
+            serde_json::json!({"destructiveHint": true}),
+        ),
+    ] {
+        let tool = builder
+            .no_params_handler(|| async { Ok(CallToolResult::text("ok")) })
+            .build();
+        let definition = serde_json::to_value(tool.definition()).unwrap();
+
+        assert_eq!(definition["annotations"], expected);
+    }
+}
+
 #[tokio::test]
 async fn direct_call_to_live_only_tool_returns_an_error_without_running_it() {
     use std::sync::atomic::{AtomicUsize, Ordering};
