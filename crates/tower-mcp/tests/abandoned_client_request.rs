@@ -71,7 +71,9 @@ fn sample_params() -> CreateMessageParams {
 ///   elicitation with a cloned context, and returns once released, leaving
 ///   that task still waiting;
 /// - `flood_client_requests` sends [`FLOOD`] pings from spawned tasks, more
-///   than an HTTP POST's SSE buffer holds, and waits to be released.
+///   than an HTTP POST's SSE buffer holds, and waits to be released;
+/// - `confirm_then_work` awaits an elicitation, then keeps working until
+///   released, with no further traffic to the client (#1724).
 fn router(hooks: Hooks) -> McpRouter {
     let confirm = ToolBuilder::new("confirm")
         .description("Ask the user to confirm")
@@ -137,8 +139,21 @@ fn router(hooks: Hooks) -> McpRouter {
             }
         })
         .build();
+    let work_hooks = hooks_for_flood.clone();
+    let confirm_then_work = ToolBuilder::new("confirm_then_work")
+        .description("Ask the user to confirm, then work until released")
+        .extractor_handler((), move |ctx: Context, RawArgs(_): RawArgs| {
+            let hooks = work_hooks.clone();
+            async move {
+                ctx.elicit_form(elicit_params()).await?;
+                hooks.release.notified().await;
+                Ok(CallToolResult::text("worked"))
+            }
+        })
+        .build();
     McpRouter::new()
         .server_info("abandon-test", "1.0.0")
+        .tool(confirm_then_work)
         .tool(flood)
         .tool(confirm)
         .tool(sample)
@@ -791,6 +806,21 @@ mod http {
             .into_router()
     }
 
+    /// Idle TTL for the expiry test: short, but long enough that the steps
+    /// between two pieces of traffic never come near it on a slow runner.
+    const IDLE_TTL: Duration = Duration::from_millis(300);
+
+    fn app_with_idle_ttl(hooks: Hooks) -> axum::Router {
+        HttpTransport::new(router(hooks))
+            .with_sampling()
+            .disable_origin_validation()
+            .session_config(
+                tower_mcp::transport::http::SessionConfig::with_ttl(IDLE_TTL)
+                    .cleanup_interval(Duration::from_millis(10)),
+            )
+            .into_router()
+    }
+
     async fn send(
         app: &axum::Router,
         method: &str,
@@ -1036,6 +1066,56 @@ mod http {
             error.contains("originating POST completed"),
             "unexpected error: {error}"
         );
+    }
+
+    /// A handler that keeps working long past the idle TTL after the client
+    /// answered its elicitation, with no traffic in between, still delivers
+    /// its final response: an open exchange holds the session against idle
+    /// cleanup. Once the exchange ends and the session sits idle for the
+    /// TTL, it expires as usual (#1724).
+    #[tokio::test]
+    async fn http_idle_cleanup_waits_for_an_open_exchange() {
+        let (hooks, _) = hooks();
+        let app = app_with_idle_ttl(hooks.clone());
+        let session = initialize(&app).await;
+        let mut stream = SseFrames::new(post(&app, call(2, "confirm_then_work"), &session).await);
+        let elicit = stream
+            .expect("elicitation/create", |f| {
+                is_request(f, "elicitation/create")
+            })
+            .await;
+        let accepted = post(
+            &app,
+            json!({
+                "jsonrpc": "2.0", "id": elicit["id"],
+                "result": {"action": "accept", "content": {"confirmed": true}}
+            }),
+            &session,
+        )
+        .await;
+        assert_eq!(accepted.status(), 202);
+
+        // The client's answer was the last traffic. Let cleanup run many
+        // times over a span well past the TTL while the handler works.
+        tokio::time::sleep(IDLE_TTL * 3).await;
+        hooks.release.notify_one();
+
+        let frames = stream.finish().await;
+        let response = frames
+            .iter()
+            .find(|f| is_response_to(f, 2))
+            .unwrap_or_else(|| panic!("the POST was ended before its response: {frames:#?}"));
+        assert_eq!(response["result"]["content"][0]["text"], "worked");
+
+        // Idle from here on: the session expires once the TTL has passed.
+        tokio::time::sleep(IDLE_TTL * 3).await;
+        let expired = post(
+            &app,
+            json!({"jsonrpc": "2.0", "id": 3, "method": "tools/list"}),
+            &session,
+        )
+        .await;
+        assert_eq!(expired.status(), 404);
     }
 
     /// Deleting the session ends a POST that is still waiting on the client,
