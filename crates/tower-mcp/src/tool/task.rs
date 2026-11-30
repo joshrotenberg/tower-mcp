@@ -77,6 +77,72 @@ pub enum TaskOutcome {
     },
 }
 
+/// What a [`resume_handler`](crate::tool::ToolBuilderWithLiveHandler::resume_handler)
+/// receives when a live task is answered and no live execution for it
+/// exists in this process, typically after a restart (#1425).
+///
+/// It carries what the task store recorded about the task and nothing else.
+/// There are no invocation arguments: a live task never persists them, so
+/// prompts and credentials passed to the original call stay out of durable
+/// storage. A resume handler recovers whatever it needs from its own store,
+/// keyed by [`task_id`](Self::task_id).
+#[derive(Debug, Clone)]
+#[non_exhaustive]
+pub struct TaskResume {
+    task_id: String,
+    tool_name: String,
+    input_responses: InputResponses,
+    meta: Option<Value>,
+}
+
+impl TaskResume {
+    pub(crate) fn new(
+        task_id: String,
+        tool_name: String,
+        input_responses: InputResponses,
+        meta: Option<Value>,
+    ) -> Self {
+        Self {
+            task_id,
+            tool_name,
+            input_responses,
+            meta,
+        }
+    }
+
+    /// The server-generated task identifier, stable across restarts.
+    pub fn task_id(&self) -> &str {
+        &self.task_id
+    }
+
+    /// The name of the tool the task was created for, as registered (with
+    /// any nesting prefix).
+    pub fn tool_name(&self) -> &str {
+        &self.tool_name
+    }
+
+    /// Every answer accumulated so far, keyed as the requests were issued,
+    /// including answers to rounds the original execution already consumed.
+    pub fn input_responses(&self) -> &InputResponses {
+        &self.input_responses
+    }
+
+    /// Take the accumulated answers.
+    pub fn into_input_responses(self) -> InputResponses {
+        self.input_responses
+    }
+
+    /// The task's `_meta`, as persisted from
+    /// [`TaskPreparation`] when the task was created.
+    ///
+    /// That metadata is stored and visible to the client through `tasks/get`,
+    /// so it must not carry secrets. Process-local preparation state (request
+    /// extensions, the authenticated principal) does not survive a restart.
+    pub fn meta(&self) -> Option<&Value> {
+        self.meta.as_ref()
+    }
+}
+
 impl TaskContext {
     pub(crate) fn new(task_id: String) -> Self {
         Self {

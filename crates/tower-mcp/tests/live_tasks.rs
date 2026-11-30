@@ -2113,3 +2113,421 @@ async fn cancelling_immediately_after_creation_is_observed_across_many_rounds() 
         );
     }
 }
+
+// ============================================================================
+// Resume handlers (#1425)
+// ============================================================================
+//
+// A live future lives only in its process. These tests stand in for a restart
+// with a second router on the same task store: its live registry is empty, so
+// an answer to a task the first router parked finds nothing to wake, exactly
+// as after a restart. The first router's future stays parked and is never
+// woken, because every later request goes to the second router.
+
+/// What the resume tests count and record.
+#[derive(Clone, Default)]
+struct ResumeProbe {
+    live: Arc<AtomicUsize>,
+    resume: Arc<AtomicUsize>,
+    fallback: Arc<AtomicUsize>,
+    guard: Arc<AtomicUsize>,
+    /// `Debug` of every `TaskResume` the handler received.
+    seen: Arc<std::sync::Mutex<Vec<String>>>,
+}
+
+#[derive(Clone, Copy)]
+enum OnResume {
+    /// Complete with what the handler recovered.
+    Complete,
+    /// Ask again, then complete.
+    AskAgain,
+    /// Panic.
+    Panic,
+}
+
+/// A live tool that parks on `one`, with preparation metadata. `on_resume`
+/// adds a resume handler; `fallback` adds an MRTR fallback.
+fn resumable_tool(probe: &ResumeProbe, on_resume: Option<OnResume>, fallback: bool) -> Tool {
+    let live = probe.live.clone();
+    let builder = ToolBuilder::new("resumable")
+        .description("Parks once; resumable after a restart")
+        .live_task_handler(move |task: TaskContext, _input: serde_json::Value| {
+            let live = live.clone();
+            async move {
+                live.fetch_add(1, Ordering::SeqCst);
+                task.require_input(ask("one")).await?;
+                Ok(TaskOutcome::Completed(CallToolResult::text("live")))
+            }
+        });
+    let resume = probe.resume.clone();
+    let seen = probe.seen.clone();
+    let resume_handler =
+        move |_ctx: RequestContext, task: TaskContext, resume_info: tower_mcp::TaskResume| {
+            let resume = resume.clone();
+            let seen = seen.clone();
+            let on_resume = on_resume.expect("only registered with a behaviour");
+            async move {
+                resume.fetch_add(1, Ordering::SeqCst);
+                seen.lock().unwrap().push(format!("{resume_info:?}"));
+                assert_eq!(resume_info.task_id(), task.task_id());
+                assert!(task.is_live(), "a resumed execution is live");
+                let mut keys: Vec<_> = resume_info.input_responses().keys().cloned().collect();
+                keys.sort();
+                let run = resume_info
+                    .meta()
+                    .and_then(|meta| meta.get("run"))
+                    .and_then(|run| run.as_str())
+                    .unwrap_or("none")
+                    .to_string();
+                match on_resume {
+                    OnResume::Complete => {}
+                    OnResume::AskAgain => {
+                        task.require_input(ask("two")).await?;
+                        keys.push("two".to_string());
+                    }
+                    OnResume::Panic => panic!("resume handler exploded"),
+                }
+                Ok(TaskOutcome::Completed(CallToolResult::text(format!(
+                    "resumed run={run} keys={}",
+                    keys.join(",")
+                ))))
+            }
+        };
+    let tool = match (on_resume.is_some(), fallback) {
+        (true, true) => {
+            let calls = probe.fallback.clone();
+            builder
+                .fallback_mrtr_handler(move |_ctx: RequestContext, _input: serde_json::Value| {
+                    let calls = calls.clone();
+                    async move {
+                        calls.fetch_add(1, Ordering::SeqCst);
+                        Ok(RequestOutcome::Complete(CallToolResult::text("fallback")))
+                    }
+                })
+                .resume_handler(resume_handler)
+                .task_support(tower_mcp::protocol::TaskSupportMode::Required)
+                .build()
+        }
+        (true, false) => builder.resume_handler(resume_handler).build(),
+        (false, true) => {
+            let calls = probe.fallback.clone();
+            builder
+                .fallback_mrtr_handler(move |_ctx: RequestContext, _input: serde_json::Value| {
+                    let calls = calls.clone();
+                    async move {
+                        calls.fetch_add(1, Ordering::SeqCst);
+                        Ok(RequestOutcome::Complete(CallToolResult::text("fallback")))
+                    }
+                })
+                .task_support(tower_mcp::protocol::TaskSupportMode::Required)
+                .build()
+        }
+        (false, false) => builder.build(),
+    };
+    tool.with_task_preparation(|_task: TaskContext, _args: serde_json::Value| async move {
+        Ok(tower_mcp::TaskPreparation::new()
+            .with_meta(json!({"run": "r-1"}).as_object().unwrap().clone()))
+    })
+}
+
+fn resume_router(store: &Arc<MemoryTaskStore>, tool: Tool) -> McpRouter {
+    McpRouter::new()
+        .server_info("resume", "1.0.0")
+        .task_store(store.clone())
+        .tool(tool)
+        .with_tasks()
+}
+
+async fn legacy_client(router: McpRouter) -> McpClient {
+    let client = McpClient::connect(ChannelTransport::new(router))
+        .await
+        .expect("connect");
+    client.initialize("t", "1.0.0").await.expect("init");
+    client
+}
+
+async fn final_client(router: McpRouter) -> McpClient {
+    let client = McpClient::builder()
+        .protocol_support(ProtocolSupport::try_new(["2026-07-28"]).unwrap())
+        .with_tasks()
+        .connect_simple(ChannelTransport::new(router))
+        .await
+        .expect("connect");
+    client.discover("t", "1.0.0").await.expect("discover");
+    client
+}
+
+/// Create a `resumable` task with a secret argument and wait for it to park.
+async fn park_resumable(
+    client: &McpClient,
+    final_protocol: bool,
+    store: &MemoryTaskStore,
+) -> String {
+    let args = json!({"secret": "s3cr3t"});
+    let task_id = if final_protocol {
+        match client
+            .call_tool_once_task_aware("resumable", args, None, None)
+            .await
+            .expect("tools/call")
+        {
+            tower_mcp::client::TaskAwareCallToolOutcome::Task(created) => {
+                created.task.metadata.task_id
+            }
+            _ => panic!("expected a server-created task"),
+        }
+    } else {
+        client
+            .call_tool_as_task("resumable", args, None)
+            .await
+            .expect("task created")
+            .task
+            .task_id
+    };
+    await_status(store, &task_id, TaskStatus::InputRequired).await;
+    task_id
+}
+
+async fn task_text(store: &MemoryTaskStore, task_id: &str) -> String {
+    let (_, result, _) = store.get_task_result(task_id).await.unwrap().unwrap();
+    result.expect("a completed task has a result").all_text()
+}
+
+/// The acceptance case: a live task parked by one process is answered after
+/// a restart, and the resume handler, not the live handler or the fallback,
+/// finishes it, without ever seeing the original arguments. Both protocol
+/// revisions: the 2025-11-25 path used to leave the task working until its
+/// TTL.
+#[tokio::test]
+async fn a_resume_handler_finishes_a_live_task_after_a_restart() {
+    for final_protocol in [false, true] {
+        let probe = ResumeProbe::default();
+        let store = Arc::new(MemoryTaskStore::new());
+        let connect = |router| async move {
+            if final_protocol {
+                final_client(router).await
+            } else {
+                legacy_client(router).await
+            }
+        };
+
+        let first = connect(resume_router(
+            &store,
+            resumable_tool(&probe, Some(OnResume::Complete), true),
+        ))
+        .await;
+        let task_id = park_resumable(&first, final_protocol, &store).await;
+        let stored = store.resume_context(&task_id).await.unwrap().unwrap();
+        assert_eq!(stored.arguments, serde_json::Value::Null);
+        drop(first);
+
+        let second = connect(resume_router(
+            &store,
+            resumable_tool(&probe, Some(OnResume::Complete), true),
+        ))
+        .await;
+        answer(&second, &task_id, "one").await;
+        await_status(&store, &task_id, TaskStatus::Completed).await;
+
+        let text = task_text(&store, &task_id).await;
+        assert_eq!(text, "resumed run=r-1 keys=one", "final={final_protocol}");
+        assert_eq!(
+            probe.live.load(Ordering::SeqCst),
+            1,
+            "live ran once, before"
+        );
+        assert_eq!(probe.resume.load(Ordering::SeqCst), 1);
+        assert_eq!(
+            probe.fallback.load(Ordering::SeqCst),
+            0,
+            "fallback never ran"
+        );
+        let seen = probe.seen.lock().unwrap().join(" ");
+        assert!(seen.contains(&task_id), "{seen}");
+        assert!(!seen.contains("s3cr3t") && !text.contains("s3cr3t"));
+    }
+}
+
+/// A resumed execution is live: it can park again, a same-process answer
+/// wakes it without a second resume, and the execution handle tracks it.
+#[tokio::test]
+async fn a_resumed_execution_parks_again_and_is_woken_in_process() {
+    let probe = ResumeProbe::default();
+    let store = Arc::new(MemoryTaskStore::new());
+    let first = final_client(resume_router(
+        &store,
+        resumable_tool(&probe, Some(OnResume::AskAgain), false),
+    ))
+    .await;
+    let task_id = park_resumable(&first, true, &store).await;
+    drop(first);
+
+    let router = resume_router(
+        &store,
+        resumable_tool(&probe, Some(OnResume::AskAgain), false),
+    );
+    let executions = router.live_task_execution_handle();
+    let second = final_client(router).await;
+    answer(&second, &task_id, "one").await;
+    // Parked again, by the resume handler this time.
+    for _ in 0..100 {
+        if executions.active_task_ids() == vec![task_id.clone()] {
+            break;
+        }
+        tokio::time::sleep(std::time::Duration::from_millis(10)).await;
+    }
+    await_status(&store, &task_id, TaskStatus::InputRequired).await;
+    assert_eq!(executions.active_task_ids(), vec![task_id.clone()]);
+
+    answer(&second, &task_id, "two").await;
+    await_status(&store, &task_id, TaskStatus::Completed).await;
+    assert_eq!(
+        task_text(&store, &task_id).await,
+        "resumed run=r-1 keys=one,two"
+    );
+    assert_eq!(
+        probe.resume.load(Ordering::SeqCst),
+        1,
+        "woken, not resumed twice"
+    );
+    tokio::time::timeout(std::time::Duration::from_secs(5), executions.drained())
+        .await
+        .expect("the resumed execution unregisters once terminal");
+}
+
+/// Cancelling a resumed execution parked for input ends it cancelled.
+#[tokio::test]
+async fn a_resumed_execution_can_be_cancelled() {
+    let probe = ResumeProbe::default();
+    let store = Arc::new(MemoryTaskStore::new());
+    let first = final_client(resume_router(
+        &store,
+        resumable_tool(&probe, Some(OnResume::AskAgain), false),
+    ))
+    .await;
+    let task_id = park_resumable(&first, true, &store).await;
+    drop(first);
+
+    let second = final_client(resume_router(
+        &store,
+        resumable_tool(&probe, Some(OnResume::AskAgain), false),
+    ))
+    .await;
+    answer(&second, &task_id, "one").await;
+    await_status(&store, &task_id, TaskStatus::InputRequired).await;
+    second
+        .task_cancel(&task_id, Some("stop".to_string()))
+        .await
+        .expect("cancel accepted");
+    await_status(&store, &task_id, TaskStatus::Cancelled).await;
+}
+
+/// Without a resume handler, a live-only task answered after a restart fails
+/// with an explicit error. It used to complete with `isError` and a message
+/// about a missing synchronous handler.
+#[tokio::test]
+async fn a_live_only_task_without_a_resume_handler_fails_after_a_restart() {
+    let probe = ResumeProbe::default();
+    let store = Arc::new(MemoryTaskStore::new());
+    let first = final_client(resume_router(&store, resumable_tool(&probe, None, false))).await;
+    let task_id = park_resumable(&first, true, &store).await;
+    drop(first);
+
+    let second = final_client(resume_router(&store, resumable_tool(&probe, None, false))).await;
+    answer(&second, &task_id, "one").await;
+    await_status(&store, &task_id, TaskStatus::Failed).await;
+    let (_, result, error) = store.get_task_result(&task_id).await.unwrap().unwrap();
+    assert!(result.is_none());
+    let error = error.expect("a structured failure");
+    assert!(
+        error.message.contains("no resume_handler"),
+        "{}",
+        error.message
+    );
+}
+
+/// Without a resume handler, a live tool with a fallback keeps the replay it
+/// had before: the fallback runs with null arguments.
+#[tokio::test]
+async fn a_live_tool_with_a_fallback_and_no_resume_handler_still_replays() {
+    let probe = ResumeProbe::default();
+    let store = Arc::new(MemoryTaskStore::new());
+    let first = final_client(resume_router(&store, resumable_tool(&probe, None, true))).await;
+    let task_id = park_resumable(&first, true, &store).await;
+    drop(first);
+
+    let second = final_client(resume_router(&store, resumable_tool(&probe, None, true))).await;
+    answer(&second, &task_id, "one").await;
+    await_status(&store, &task_id, TaskStatus::Completed).await;
+    assert_eq!(task_text(&store, &task_id).await, "fallback");
+    assert_eq!(probe.fallback.load(Ordering::SeqCst), 1);
+}
+
+/// A panicking resume handler fails the task instead of leaving it working.
+#[tokio::test]
+async fn a_panicking_resume_handler_fails_the_task() {
+    let probe = ResumeProbe::default();
+    let store = Arc::new(MemoryTaskStore::new());
+    let first = final_client(resume_router(
+        &store,
+        resumable_tool(&probe, Some(OnResume::Panic), false),
+    ))
+    .await;
+    let task_id = park_resumable(&first, true, &store).await;
+    drop(first);
+
+    let second = final_client(
+        resume_router(&store, resumable_tool(&probe, Some(OnResume::Panic), false)).catch_panics(),
+    )
+    .await;
+    answer(&second, &task_id, "one").await;
+    await_status(&store, &task_id, TaskStatus::Failed).await;
+}
+
+/// Nesting and cloning carry the resume handler, and a guard does not run on
+/// resume: resuming is not a new invocation.
+#[tokio::test]
+async fn nest_and_guard_carry_the_resume_handler_without_guarding_it() {
+    let probe = ResumeProbe::default();
+    let store = Arc::new(MemoryTaskStore::new());
+    let build = |probe: &ResumeProbe| {
+        let guard_calls = probe.guard.clone();
+        let tool = resumable_tool(probe, Some(OnResume::Complete), false)
+            .with_guard(move |_req: &tower_mcp::ToolRequest| {
+                guard_calls.fetch_add(1, Ordering::SeqCst);
+                Ok(())
+            })
+            .clone();
+        McpRouter::new()
+            .server_info("outer", "1.0.0")
+            .task_store(store.clone())
+            .nest(
+                "inner",
+                McpRouter::new().server_info("inner", "1.0.0").tool(tool),
+            )
+            .with_tasks()
+    };
+
+    let first = final_client(build(&probe)).await;
+    let task_id = match first
+        .call_tool_once_task_aware("inner.resumable", json!({}), None, None)
+        .await
+        .expect("tools/call")
+    {
+        tower_mcp::client::TaskAwareCallToolOutcome::Task(created) => created.task.metadata.task_id,
+        _ => panic!("expected a server-created task"),
+    };
+    await_status(&store, &task_id, TaskStatus::InputRequired).await;
+    drop(first);
+    let guarded_before = probe.guard.load(Ordering::SeqCst);
+    assert!(guarded_before >= 1, "the guard ran on the original call");
+
+    let second = final_client(build(&probe)).await;
+    answer(&second, &task_id, "one").await;
+    await_status(&store, &task_id, TaskStatus::Completed).await;
+    assert_eq!(probe.resume.load(Ordering::SeqCst), 1);
+    assert_eq!(
+        probe.guard.load(Ordering::SeqCst),
+        guarded_before,
+        "the guard does not run on resume"
+    );
+}

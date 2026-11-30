@@ -742,7 +742,7 @@ pub use task_execution::LiveTaskExecutionHandle;
 pub use tool::MrtrToolHandler;
 pub use tool::{
     BoxToolService, GuardLayer, McpTool, NoParams, PendingInput, TaskContext, TaskOutcome,
-    TaskPreparation, Tool, ToolBuilder, ToolHandler, ToolRequest,
+    TaskPreparation, TaskResume, Tool, ToolBuilder, ToolHandler, ToolRequest,
 };
 #[cfg(feature = "schema-validation")]
 pub use tool::{SchemaError, check_schema};

@@ -245,6 +245,50 @@ pub(crate) trait LiveToolHandler: Send + Sync {
     ) -> Result<TaskOutcome>;
 }
 
+/// A live tool's handler for a task answered when no live execution for it
+/// exists in this process, typically after a restart (#1425).
+///
+/// Implemented for closures by
+/// [`ToolBuilderWithLiveHandler::resume_handler`]. It never receives the
+/// original arguments, because a live task never persists them.
+#[async_trait::async_trait]
+pub(crate) trait LiveResumeHandler: Send + Sync {
+    async fn call(
+        &self,
+        ctx: RequestContext,
+        task: TaskContext,
+        resume: TaskResume,
+    ) -> Result<TaskOutcome>;
+}
+
+struct FnLiveResumeHandler<F> {
+    handler: F,
+}
+
+#[async_trait::async_trait]
+impl<F, Fut> LiveResumeHandler for FnLiveResumeHandler<F>
+where
+    F: Fn(RequestContext, TaskContext, TaskResume) -> Fut + Send + Sync,
+    Fut: Future<Output = Result<TaskOutcome>> + Send,
+{
+    async fn call(
+        &self,
+        ctx: RequestContext,
+        task: TaskContext,
+        resume: TaskResume,
+    ) -> Result<TaskOutcome> {
+        (self.handler)(ctx, task, resume).await
+    }
+}
+
+fn boxed_resume_handler<F, Fut>(handler: F) -> Arc<dyn LiveResumeHandler>
+where
+    F: Fn(RequestContext, TaskContext, TaskResume) -> Fut + Send + Sync + 'static,
+    Fut: Future<Output = Result<TaskOutcome>> + Send + 'static,
+{
+    Arc::new(FnLiveResumeHandler { handler })
+}
+
 /// The input schema a live registration derives from its input type.
 fn live_input_schema<I: JsonSchema>() -> Value {
     serde_json::to_value(schemars::schema_for!(I))
@@ -560,6 +604,9 @@ pub struct Tool {
     pub(crate) mrtr_handler: Option<Arc<dyn MrtrToolHandler>>,
     /// Live handler, which owns its execution instead of being replayed (#1246).
     pub(crate) live_handler: Option<Arc<dyn LiveToolHandler>>,
+    /// Runs a live task answered when no live execution for it exists in
+    /// this process (#1425).
+    pub(crate) resume_handler: Option<Arc<dyn LiveResumeHandler>>,
     /// JSON Schema for the tool's input
     pub(crate) input_schema: Value,
 }
@@ -592,6 +639,7 @@ impl Clone for Tool {
     fn clone(&self) -> Self {
         Self {
             live_handler: self.live_handler.clone(),
+            resume_handler: self.resume_handler.clone(),
             name: self.name.clone(),
             title: self.title.clone(),
             description: self.description.clone(),
@@ -874,6 +922,7 @@ impl Tool {
     pub fn with_name_prefix(&self, prefix: &str) -> Self {
         Self {
             live_handler: self.live_handler.clone(),
+            resume_handler: self.resume_handler.clone(),
             name: format!("{}.{}", prefix, self.name),
             title: self.title.clone(),
             description: self.description.clone(),
@@ -912,6 +961,7 @@ impl Tool {
 
         Self {
             live_handler: None,
+            resume_handler: None,
             name,
             title,
             description,
@@ -946,6 +996,7 @@ impl Tool {
             ensure_object_schema(input_schema_override.unwrap_or_else(|| handler.input_schema()));
         Self {
             live_handler: None,
+            resume_handler: None,
             name,
             title,
             description,
@@ -1448,9 +1499,11 @@ impl ToolBuilder {
     /// server whose arguments carry prompts or credentials keeps them out of
     /// durable storage by using a live handler.
     ///
-    /// A live future does not survive its process. On restart, live tasks left
-    /// non-terminal have nothing behind them, and the application reconciles
-    /// them rather than the router guessing.
+    /// A live future does not survive its process. To continue a live task
+    /// answered after a restart, register a
+    /// [`resume_handler`](ToolBuilderWithLiveHandler::resume_handler), which
+    /// recovers the application's own state by task id. Without one, such a
+    /// task fails with an explicit error (#1425).
     pub fn live_task_handler<I, F, Fut>(self, handler: F) -> ToolBuilderWithLiveHandler
     where
         I: JsonSchema + DeserializeOwned + Send + Sync + 'static,
@@ -1543,6 +1596,7 @@ impl ToolBuilder {
             icons: self.icons,
             annotations: self.annotations,
             handler,
+            resume_handler: None,
         }
     }
 
@@ -1836,9 +1890,81 @@ pub struct ToolBuilderWithLiveHandler {
     icons: Option<Vec<ToolIcon>>,
     annotations: Option<ToolAnnotations>,
     handler: Arc<dyn LiveToolHandler>,
+    resume_handler: Option<Arc<dyn LiveResumeHandler>>,
 }
 
 impl ToolBuilderWithLiveHandler {
+    /// Run this handler, instead of the live handler or any fallback, when a
+    /// live task is answered and no live execution for it exists in this
+    /// process (#1425).
+    ///
+    /// A live handler's future lives only in its process. When `tasks/update`
+    /// answers a live task after a restart, or on another node sharing the
+    /// task store, there is nothing to wake. This handler is what runs then.
+    /// It receives a live [`TaskContext`], so it can ask again with
+    /// [`TaskContext::require_input`], observe cancellation, and be listed
+    /// and drained like any live execution. Its [`TaskOutcome`] ends the
+    /// task, exactly as the live handler's would.
+    ///
+    /// # No arguments
+    ///
+    /// The original arguments were never persisted, so they are not
+    /// available. [`TaskResume`] carries the task id, the accumulated input
+    /// responses, and the task's persisted `_meta`. Recover anything else
+    /// from your own store, keyed by [`TaskResume::task_id`].
+    ///
+    /// # The context
+    ///
+    /// The [`RequestContext`] is built for the resumed execution, not taken
+    /// from the original `tools/call`, which has long since returned. It has
+    /// no input-responses MRTR extension; the answers are in [`TaskResume`].
+    /// Guards added with [`Tool::with_guard`] do not run here: resuming is
+    /// not a new invocation, and `tasks/update` already authorized the
+    /// caller. Output validation applies to a completed result as usual.
+    ///
+    /// # Without one
+    ///
+    /// A live-only tool fails such a task with an explicit error. A tool with
+    /// a fallback replays the fallback with `null` arguments, for
+    /// compatibility.
+    ///
+    /// # More than one node
+    ///
+    /// With a shared task store, an update routed to another node runs this
+    /// handler while the original future may still be parked on the first.
+    /// Claim the run atomically by task id in your store, or route a task's
+    /// traffic to one node.
+    ///
+    /// ```rust,no_run
+    /// use tower_mcp::{CallToolResult, RequestContext, TaskContext, TaskOutcome, TaskResume, ToolBuilder};
+    /// use serde::Deserialize;
+    /// use tower_mcp::schemars::JsonSchema;
+    ///
+    /// #[derive(Deserialize, JsonSchema)]
+    /// struct Run { prompt: String }
+    ///
+    /// let tool = ToolBuilder::new("run")
+    ///     .description("Resumable live run")
+    ///     .live_task_handler(|task: TaskContext, input: Run| async move {
+    ///         let _ = (task, input);
+    ///         Ok(TaskOutcome::Completed(CallToolResult::text("done")))
+    ///     })
+    ///     .resume_handler(|_ctx: RequestContext, task: TaskContext, resume: TaskResume| async move {
+    ///         // Look up this run in your own store by `resume.task_id()`.
+    ///         let _ = (task, resume.input_responses());
+    ///         Ok(TaskOutcome::Completed(CallToolResult::text("resumed")))
+    ///     })
+    ///     .build();
+    /// ```
+    pub fn resume_handler<F, Fut>(mut self, handler: F) -> Self
+    where
+        F: Fn(RequestContext, TaskContext, TaskResume) -> Fut + Send + Sync + 'static,
+        Fut: Future<Output = Result<TaskOutcome>> + Send + 'static,
+    {
+        self.resume_handler = Some(boxed_resume_handler(handler));
+        self
+    }
+
     /// Finish the tool.
     pub fn build(self) -> Tool {
         Tool {
@@ -1859,6 +1985,7 @@ impl ToolBuilderWithLiveHandler {
             #[cfg(feature = "stateless")]
             mrtr_handler: None,
             live_handler: Some(self.handler),
+            resume_handler: self.resume_handler,
             input_schema: ensure_object_schema(self.input_schema),
         }
         .with_schema_validation(self.validation)
@@ -1927,6 +2054,7 @@ impl ToolBuilderWithLiveHandler {
             annotations: self.annotations,
             task_support: TaskSupportMode::Optional,
             live_handler: self.handler,
+            resume_handler: self.resume_handler,
             fallback: BoxCloneService::new(caught),
         }
     }
@@ -1989,6 +2117,7 @@ impl ToolBuilderWithLiveHandler {
             annotations: self.annotations,
             task_support: TaskSupportMode::Optional,
             live_handler: self.handler,
+            resume_handler: self.resume_handler,
             fallback: Arc::new(LiveFallbackMrtrHandler {
                 handler,
                 _phantom: std::marker::PhantomData::<fn() -> I>,
@@ -2081,10 +2210,24 @@ pub struct ToolBuilderWithLiveAndFallback {
     annotations: Option<ToolAnnotations>,
     task_support: TaskSupportMode,
     live_handler: Arc<dyn LiveToolHandler>,
+    resume_handler: Option<Arc<dyn LiveResumeHandler>>,
     fallback: BoxToolService,
 }
 
 impl ToolBuilderWithLiveAndFallback {
+    /// Run this handler when a live task is answered and no live execution
+    /// for it exists in this process. See
+    /// [`ToolBuilderWithLiveHandler::resume_handler`]. With one, the fallback
+    /// serves only calls that are not task-backed and never runs on resume.
+    pub fn resume_handler<F, Fut>(mut self, handler: F) -> Self
+    where
+        F: Fn(RequestContext, TaskContext, TaskResume) -> Fut + Send + Sync + 'static,
+        Fut: Future<Output = Result<TaskOutcome>> + Send + 'static,
+    {
+        self.resume_handler = Some(boxed_resume_handler(handler));
+        self
+    }
+
     /// Override the default [`TaskSupportMode::Optional`].
     pub fn task_support(mut self, mode: TaskSupportMode) -> Self {
         self.task_support = mode;
@@ -2108,6 +2251,7 @@ impl ToolBuilderWithLiveAndFallback {
             #[cfg(feature = "stateless")]
             mrtr_handler: None,
             live_handler: Some(self.live_handler),
+            resume_handler: self.resume_handler,
             input_schema: ensure_object_schema(self.input_schema),
         }
         .with_schema_validation(self.validation)
@@ -2132,11 +2276,25 @@ pub struct ToolBuilderWithLiveAndMrtrFallback {
     annotations: Option<ToolAnnotations>,
     task_support: TaskSupportMode,
     live_handler: Arc<dyn LiveToolHandler>,
+    resume_handler: Option<Arc<dyn LiveResumeHandler>>,
     fallback: Arc<dyn MrtrToolHandler>,
 }
 
 #[cfg(feature = "stateless")]
 impl ToolBuilderWithLiveAndMrtrFallback {
+    /// Run this handler when a live task is answered and no live execution
+    /// for it exists in this process. See
+    /// [`ToolBuilderWithLiveHandler::resume_handler`]. With one, the fallback
+    /// serves only calls that are not task-backed and never runs on resume.
+    pub fn resume_handler<F, Fut>(mut self, handler: F) -> Self
+    where
+        F: Fn(RequestContext, TaskContext, TaskResume) -> Fut + Send + Sync + 'static,
+        Fut: Future<Output = Result<TaskOutcome>> + Send + 'static,
+    {
+        self.resume_handler = Some(boxed_resume_handler(handler));
+        self
+    }
+
     /// Override the default [`TaskSupportMode::Optional`].
     pub fn task_support(mut self, mode: TaskSupportMode) -> Self {
         self.task_support = mode;
@@ -2159,6 +2317,7 @@ impl ToolBuilderWithLiveAndMrtrFallback {
             service: None,
             mrtr_handler: Some(self.fallback),
             live_handler: Some(self.live_handler),
+            resume_handler: self.resume_handler,
             input_schema: ensure_object_schema(self.input_schema),
         }
         .with_schema_validation(self.validation)
@@ -2295,6 +2454,7 @@ where
 
         Tool {
             live_handler: None,
+            resume_handler: None,
             name: self.name,
             title: self.title,
             description: self.description,
@@ -2529,6 +2689,7 @@ where
 
         Tool {
             live_handler: None,
+            resume_handler: None,
             name: self.name,
             title: self.title,
             description: self.description,
@@ -2634,6 +2795,7 @@ where
 
         Tool {
             live_handler: None,
+            resume_handler: None,
             name: self.name,
             title: self.title,
             description: self.description,
@@ -2899,7 +3061,7 @@ mod validation;
 pub use service::{GuardLayer, GuardService, ToolCatchError};
 use task::TypedTaskPreparer;
 pub(crate) use task::{LiveTask, TaskPreparer};
-pub use task::{PendingInput, TaskContext, TaskOutcome, TaskPreparation};
+pub use task::{PendingInput, TaskContext, TaskOutcome, TaskPreparation, TaskResume};
 pub(crate) use validation::SchemaValidation;
 #[cfg(feature = "schema-validation")]
 pub use validation::{SchemaError, check_schema};

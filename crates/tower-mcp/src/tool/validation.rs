@@ -160,6 +160,13 @@ impl Tool {
                     schemas: schemas.clone(),
                 }) as Arc<dyn LiveToolHandler>
             }),
+            // A resume handler has no arguments to check, only a result.
+            resume_handler: self.resume_handler.map(|inner| {
+                Arc::new(engine::ValidatedLiveResumeHandler {
+                    inner,
+                    schemas: schemas.clone(),
+                }) as Arc<dyn LiveResumeHandler>
+            }),
             ..self
         }
     }
@@ -482,6 +489,29 @@ mod engine {
             }
             let final_protocol = crate::router::is_final_protocol_request(ctx.extensions());
             Ok(match self.inner.call(ctx, task, arguments).await? {
+                TaskOutcome::Completed(result) => {
+                    TaskOutcome::Completed(self.schemas.check_output(result, final_protocol))
+                }
+                other => other,
+            })
+        }
+    }
+
+    pub(super) struct ValidatedLiveResumeHandler {
+        pub(super) inner: Arc<dyn LiveResumeHandler>,
+        pub(super) schemas: Arc<ToolChecks>,
+    }
+
+    #[async_trait::async_trait]
+    impl LiveResumeHandler for ValidatedLiveResumeHandler {
+        async fn call(
+            &self,
+            ctx: RequestContext,
+            task: TaskContext,
+            resume: TaskResume,
+        ) -> Result<TaskOutcome> {
+            let final_protocol = crate::router::is_final_protocol_request(ctx.extensions());
+            Ok(match self.inner.call(ctx, task, resume).await? {
                 TaskOutcome::Completed(result) => {
                     TaskOutcome::Completed(self.schemas.check_output(result, final_protocol))
                 }

@@ -504,21 +504,26 @@ impl McpRouter {
         }
     }
 
-    /// Re-invoke a task's handler after its input requests were answered.
-    ///
-    /// A task's client answers through `tasks/update` rather than by retrying
-    /// `tools/call`, so the server performs the retry. The handler runs from
-    /// the top with the accumulated answers readable through
-    /// `RequestContext::input_responses`, exactly as a non-task MRTR handler
-    /// sees them on the client's retry.
-    pub(super) async fn resume_task(&self, task_id: &str) {
+    /// Read what resuming `task_id` needs: its resume context, its lifecycle
+    /// token, and its tool. An error is the structured failure to record.
+    async fn resume_target(
+        &self,
+        task_id: &str,
+    ) -> std::result::Result<
+        (
+            crate::async_task::TaskResumeContext,
+            crate::async_task::CancellationToken,
+            Arc<crate::tool::Tool>,
+        ),
+        JsonRpcError,
+    > {
         let resume = match self.inner.task_store.resume_context(task_id).await {
             Ok(Some(resume)) => resume,
             Ok(None) => {
                 // Either the task vanished, or the store predates resumption
                 // and cannot supply what a re-invocation needs. Fail loudly
                 // rather than leave the task working forever.
-                let error = self.task_json_rpc_error(
+                return Err(self.task_json_rpc_error(
                     TaskOperation::Resume,
                     Some(task_id),
                     TaskFailure::Internal(
@@ -526,26 +531,20 @@ impl McpRouter {
                      implement TaskStore::resume_context to support handlers that ask \
                      for input",
                     ),
-                );
-                self.record_task_failure(task_id, error).await;
-                self.notify_task_state(task_id).await;
-                return;
+                ));
             }
             Err(error) => {
                 tracing::warn!(task_id = %task_id, "failed to read resume context");
-                let error = self.task_json_rpc_error(
+                return Err(self.task_json_rpc_error(
                     TaskOperation::Resume,
                     Some(task_id),
                     TaskFailure::Store(error),
-                );
-                self.record_task_failure(task_id, error).await;
-                self.notify_task_state(task_id).await;
-                return;
+                ));
             }
         };
 
         let Some(cancellation_token) = resume.cancellation_token.clone() else {
-            let error = self.task_json_rpc_error(
+            return Err(self.task_json_rpc_error(
                 TaskOperation::Resume,
                 Some(task_id),
                 TaskFailure::Internal(
@@ -553,10 +552,7 @@ impl McpRouter {
                      cancellation and expiry token; attach it with \
                      TaskResumeContext::with_cancellation_token",
                 ),
-            );
-            self.record_task_failure(task_id, error).await;
-            self.notify_task_state(task_id).await;
-            return;
+            ));
         };
 
         // Static tools first, then dynamic, matching `tools/call`.
@@ -574,17 +570,44 @@ impl McpRouter {
                 tool = %resume.tool_name,
                 "task cannot resume because its tool is no longer registered"
             );
-            let error = self.task_json_rpc_error(
+            return Err(self.task_json_rpc_error(
                 TaskOperation::Resume,
                 Some(task_id),
                 TaskFailure::Internal(
                     "the task cannot resume because its tool is no longer registered",
                 ),
-            );
-            self.record_task_failure(task_id, error).await;
-            self.notify_task_state(task_id).await;
-            return;
+            ));
         };
+        Ok((resume, cancellation_token, tool))
+    }
+
+    /// Re-invoke a task's handler after its input requests were answered.
+    ///
+    /// A task's client answers through `tasks/update` rather than by retrying
+    /// `tools/call`, so the server performs the retry. The handler runs from
+    /// the top with the accumulated answers readable through
+    /// `RequestContext::input_responses`, exactly as a non-task MRTR handler
+    /// sees them on the client's retry.
+    ///
+    /// A live tool is not replayed when it registers a resume handler, or has
+    /// no fallback to replay; see [`resume_live_task`](Self::resume_live_task).
+    pub(super) async fn resume_task(&self, task_id: &str) {
+        let (resume, cancellation_token, tool) = match self.resume_target(task_id).await {
+            Ok(target) => target,
+            Err(error) => {
+                self.record_task_failure(task_id, error).await;
+                self.notify_task_state(task_id).await;
+                return;
+            }
+        };
+
+        if tool.live_handler.is_some()
+            && self
+                .resume_live_task(task_id, &tool, &resume, cancellation_token.clone(), true)
+                .await
+        {
+            return;
+        }
 
         let mut ctx = RequestContext::new(RequestId::String(task_id.to_string()));
         // #1540: only 2026-07-28 tasks can park for input. A private marker
@@ -647,6 +670,288 @@ impl McpRouter {
             notifier.complete_task_or_fail(&task_id, result).await;
             notifier.notify_task_state(&task_id).await;
         });
+    }
+
+    /// Continue a live task that was answered when no live execution for it
+    /// exists in this process, typically after a restart (#1425).
+    ///
+    /// Returns `false` only when the caller should replay the tool instead:
+    /// a live tool with a fallback and no resume handler keeps the replay it
+    /// had before resume handlers existed. Every other case is handled here,
+    /// including recording a failure.
+    ///
+    /// `final_path` says the update came over 2026-07-28, so the resumed
+    /// execution carries the same replay marker a final-path replay does.
+    pub(super) async fn resume_live_task(
+        &self,
+        task_id: &str,
+        tool: &crate::tool::Tool,
+        resume: &crate::async_task::TaskResumeContext,
+        lifecycle: crate::async_task::CancellationToken,
+        final_path: bool,
+    ) -> bool {
+        let Some(resume_handler) = tool.resume_handler.clone() else {
+            #[cfg(feature = "stateless")]
+            let has_fallback = tool.service.is_some() || tool.mrtr_handler.is_some();
+            #[cfg(not(feature = "stateless"))]
+            let has_fallback = tool.service.is_some();
+            if has_fallback {
+                tracing::warn!(
+                    task_id = %task_id,
+                    tool = %resume.tool_name,
+                    "no live execution for this task exists in this process and the tool \
+                     registers no resume_handler; replaying its fallback with null arguments"
+                );
+                return false;
+            }
+            let error = self.task_json_rpc_error(
+                TaskOperation::Resume,
+                Some(task_id),
+                TaskFailure::Internal(
+                    "live task cannot resume: no live execution exists in this process and \
+                     the tool registers no resume_handler",
+                ),
+            );
+            self.record_task_failure(task_id, error).await;
+            self.notify_task_state(task_id).await;
+            return true;
+        };
+
+        // The handler reads its own state by task id. The arguments a live
+        // task persists are null; anything else (a task created before the
+        // tool became live) is not handed over, and is not logged either.
+        if !resume.arguments.is_null() {
+            tracing::warn!(
+                task_id = %task_id,
+                "stored arguments for a live task are not null; the resume handler does not \
+                 receive them"
+            );
+        }
+        let meta = match self.inner.task_store.get_task(task_id).await {
+            Ok(task) => task.and_then(|task| task.meta),
+            Err(error) => {
+                tracing::warn!(task_id = %task_id, "failed to read task metadata for resume");
+                let error = self.task_json_rpc_error(
+                    TaskOperation::Resume,
+                    Some(task_id),
+                    TaskFailure::Store(error),
+                );
+                self.record_task_failure(task_id, error).await;
+                self.notify_task_state(task_id).await;
+                return true;
+            }
+        };
+
+        let Some(admission) = self.inner.live_task_executions.registry.admit() else {
+            let error = self.task_json_rpc_error(
+                TaskOperation::Resume,
+                Some(task_id),
+                TaskFailure::Internal("Live task execution admission is closed"),
+            );
+            self.record_task_failure(task_id, error).await;
+            self.notify_task_state(task_id).await;
+            return true;
+        };
+        let cancellation = admission.cancellation();
+        // Store expiry and explicit cancellation reach the resumed execution
+        // the same way they reach a fresh one.
+        cancellation.attach_task_lifecycle(lifecycle);
+        let handle = Arc::new(crate::tool::LiveTask {
+            store: self.inner.task_store.clone(),
+            error_policy: self.inner.task_error_policy.clone(),
+            input_ready: tokio::sync::Notify::new(),
+            cancellation: cancellation.clone(),
+        });
+        let Some(registration) = admission.promote_if_absent(task_id.to_string(), handle.clone())
+        else {
+            // Another update registered an execution for this task between
+            // this update's wake attempt and here. Wake that one instead of
+            // starting a second.
+            self.wake_live_task(task_id);
+            return true;
+        };
+
+        let task_context = crate::tool::TaskContext::with_live(task_id.to_string(), handle);
+        let mut ctx = RequestContext::new(RequestId::String(task_id.to_string()));
+        #[cfg(feature = "stateless")]
+        if final_path {
+            ctx.extensions_mut().insert(ReplayedFinalRequest);
+        }
+        #[cfg(not(feature = "stateless"))]
+        let _ = final_path;
+        ctx.extensions_mut().insert(task_context.clone());
+        if let Some(tx) = &self.inner.notification_tx {
+            ctx = ctx.with_notification_sender(tx.clone());
+        }
+        let task_resume = crate::tool::TaskResume::new(
+            task_id.to_string(),
+            resume.tool_name.clone(),
+            resume.input_responses.clone(),
+            meta,
+        );
+
+        let task_id = task_id.to_string();
+        let tool_name = resume.tool_name.clone();
+        let notifier = self.clone();
+        tokio::spawn(async move {
+            notifier
+                .finish_live_execution(
+                    &task_id,
+                    &tool_name,
+                    cancellation,
+                    registration,
+                    resume_handler.call(ctx, task_context, task_resume),
+                    true,
+                )
+                .await;
+        });
+        true
+    }
+
+    /// The 2025-11-25 counterpart of the resume in [`resume_task`]: continue
+    /// a live task answered when no live execution for it exists here.
+    ///
+    /// Only live tools are touched. This path never replayed a task, so a
+    /// non-live task, and a live tool with a fallback and no resume handler,
+    /// are left as they were.
+    pub(super) async fn resume_live_task_on_legacy(&self, task_id: &str) {
+        let (resume, cancellation_token, tool) = match self.resume_target(task_id).await {
+            Ok(target) => target,
+            Err(_) => {
+                tracing::debug!(
+                    task_id = %task_id,
+                    "legacy task update: no resumable live execution"
+                );
+                return;
+            }
+        };
+        if tool.live_handler.is_none() {
+            return;
+        }
+        if !self
+            .resume_live_task(task_id, &tool, &resume, cancellation_token, false)
+            .await
+        {
+            tracing::debug!(
+                task_id = %task_id,
+                "legacy task update: live tool has no resume handler; nothing to replay"
+            );
+        }
+    }
+
+    /// Run a live execution to its end and apply its outcome: the shared
+    /// tail of a fresh live run and a resumed one (#1425).
+    ///
+    /// The terminal write lands before `registration` is dropped (#1294),
+    /// and a panic in `execution` fails the task instead of leaving it
+    /// working (#1305).
+    pub(super) async fn finish_live_execution<Fut>(
+        &self,
+        task_id: &str,
+        tool_name: &str,
+        cancellation: Arc<crate::task_execution::LiveTaskCancellation>,
+        registration: crate::task_execution::LiveTaskRegistration,
+        execution: Fut,
+        resumed: bool,
+    ) where
+        Fut: std::future::Future<Output = Result<crate::tool::TaskOutcome>> + Send,
+    {
+        let start = std::time::Instant::now();
+        // The replay paths get their panic boundary from `invoke_tool`; a
+        // live execution calls its handler directly, so it needs its own, or a
+        // panic unwinds before any terminal state is written and leaves the
+        // task at `working` forever (#1305).
+        let outcome = if let Some(policy) = &self.inner.panic_policy {
+            use futures::FutureExt;
+            match std::panic::AssertUnwindSafe(execution).catch_unwind().await {
+                Ok(outcome) => outcome,
+                Err(payload) => {
+                    let message =
+                        self.handle_caught_panic(policy, tool_name, Some(task_id), &*payload);
+                    // A panic is an execution failure, not a tool reporting a
+                    // domain error, so it fails the task rather than
+                    // completing it with `isError`.
+                    Ok(crate::tool::TaskOutcome::Failed(
+                        JsonRpcError::internal_error(message),
+                    ))
+                }
+            }
+        } else {
+            execution.await
+        };
+        let duration_ms = start.elapsed().as_secs_f64() * 1000.0;
+
+        let applied = match outcome {
+            Ok(crate::tool::TaskOutcome::Completed(result)) => self
+                .complete_task_or_fail(task_id, result)
+                .await
+                .then_some("completed"),
+            Ok(crate::tool::TaskOutcome::Failed(error)) => self
+                .record_task_failure(task_id, error)
+                .await
+                .then_some("failed"),
+            Ok(crate::tool::TaskOutcome::Cancelled { message }) => {
+                let message = message.or_else(|| cancellation.reason());
+                self.record_task_cancellation(task_id, message.as_deref())
+                    .await
+                    .then_some("cancelled")
+            }
+            // Propagating the cancellation error is the ordinary way a live
+            // handler unwinds, so it ends the task cancelled rather than
+            // failed.
+            Err(Error::TaskCancelled) => {
+                let reason = cancellation.reason();
+                self.record_task_cancellation(
+                    task_id,
+                    reason.as_deref().or(Some("handler observed cancellation")),
+                )
+                .await
+                .then_some("cancelled")
+            }
+            // An unclassified error is an execution failure the handler
+            // declined to describe.
+            Err(Error::JsonRpc(error)) => self
+                .record_task_failure(task_id, error)
+                .await
+                .then_some("failed"),
+            Err(_error) => {
+                tracing::warn!(
+                    task_id = %task_id,
+                    "live task handler returned an unclassified error"
+                );
+                let error = self.task_json_rpc_error(
+                    TaskOperation::Execute,
+                    Some(task_id),
+                    TaskFailure::Handler,
+                );
+                self.record_task_failure(task_id, error)
+                    .await
+                    .then_some("failed")
+            }
+        };
+        // The terminal write must win before unregistering (#1294), but the
+        // dead handle must not remain visible through logging or notification
+        // awaits. If the write failed, a later cancellation can now take the
+        // store path instead of signalling a handler that has already
+        // returned (#1305).
+        drop(registration);
+
+        match applied {
+            Some(status) => tracing::info!(
+                target: "mcp::tools",
+                tool = %tool_name,
+                task_id = %task_id,
+                duration_ms,
+                status,
+                resumed,
+                "live task finished"
+            ),
+            None => tracing::warn!(
+                task_id = %task_id,
+                "failed to record live task outcome"
+            ),
+        }
+        self.notify_task_state(task_id).await;
     }
 
     /// Push the current state of a task to subscribed listen streams.
