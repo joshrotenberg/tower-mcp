@@ -1866,7 +1866,7 @@ impl McpClient {
                             .release_generation("resources/read", uri)
                             .await;
                     }
-                    if self.response_cache.serve_stale_on_error()
+                    if self.response_cache.serve_stale_for(&error)
                         && let Some(value) = stale.as_ref()
                         && let Some(result) = decode_cached(value, "resources/read")
                     {
@@ -3053,7 +3053,7 @@ impl McpClient {
                 self.response_cache
                     .release_generation(method, cache_key)
                     .await;
-                if self.response_cache.serve_stale_on_error()
+                if self.response_cache.serve_stale_for(&error)
                     && let Some(value) = stale.as_ref()
                     && let Some(result) = decode_cached(value, method)
                 {

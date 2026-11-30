@@ -8,6 +8,7 @@ use std::time::Duration;
 use tokio::sync::Mutex;
 use tokio::time::Instant;
 
+use crate::error::Error;
 use crate::protocol::CacheScope;
 
 /// Default upper bound for a server-provided cache TTL (24 hours).
@@ -39,7 +40,25 @@ pub struct ClientCacheConfig {
     /// List and discovery entries are exempt because their key space is
     /// bounded. Zero removes the resource-entry bound. Default: 512.
     pub max_resource_entries: usize,
-    /// Return an expired entry when refreshing it fails. Default: `false`.
+    /// Return an expired entry when refreshing it fails because the server
+    /// could not be reached or could not answer. Default: `false`.
+    ///
+    /// A refresh that the server answered definitively returns its error
+    /// unchanged, since serving the stale entry would turn a rejection into
+    /// apparent success. These failures serve the stale entry:
+    ///
+    /// - An error that is not a JSON-RPC error: a transport failure, a closed
+    ///   connection, or an expired session.
+    /// - A JSON-RPC error carrying an HTTP status in `data.httpStatus` (as the
+    ///   HTTP transport reports), when that status is 408, 429, or 5xx.
+    /// - Any other JSON-RPC error with code `-32000` (what the transports
+    ///   report for their own failures, and a generic server error),
+    ///   `-32010` (request timeout), or `-32603` (internal error).
+    ///
+    /// Every other JSON-RPC error is returned as is. That includes an HTTP
+    /// status of 400, 401, 403, or 404, and codes such as `-32602` (invalid
+    /// params, which includes resource not found), `-32601`, and any
+    /// application-defined code.
     pub serve_stale_on_error: bool,
     /// Opaque authorization-context partition for private entries.
     ///
@@ -75,7 +94,10 @@ impl ClientCacheConfig {
         self
     }
 
-    /// Allow an expired entry to be returned when a refresh fails.
+    /// Allow an expired entry to be returned when a refresh fails because
+    /// the server could not be reached or could not answer. See
+    /// [`serve_stale_on_error`](Self::serve_stale_on_error) for which
+    /// failures qualify.
     pub fn with_serve_stale_on_error(mut self, enabled: bool) -> Self {
         self.serve_stale_on_error = enabled;
         self
@@ -285,8 +307,10 @@ impl ClientResponseCache {
         self.config.enabled
     }
 
-    pub(crate) fn serve_stale_on_error(&self) -> bool {
-        self.config.serve_stale_on_error
+    /// Whether a refresh that failed with `error` may be answered with the
+    /// stale entry. See [`ClientCacheConfig::serve_stale_on_error`].
+    pub(crate) fn serve_stale_for(&self, error: &Error) -> bool {
+        self.config.serve_stale_on_error && stale_fallback_eligible(error)
     }
 
     pub(crate) fn aggregate_hints(&self) -> AggregateHints {
@@ -508,9 +532,69 @@ fn enforce_resource_bound(state: &mut CacheState, max_entries: usize) {
     }
 }
 
+/// Whether `error` means the server could not be reached or could not
+/// answer, rather than that it answered the request with a rejection (#1723).
+///
+/// The HTTP transport reports its own failures (a refused connect, a timeout,
+/// a status-only 429 or 5xx) as JSON-RPC errors with code `-32000`, so a
+/// JSON-RPC error alone does not mean the peer answered.
+fn stale_fallback_eligible(error: &Error) -> bool {
+    let Error::JsonRpc(error) = error else {
+        return true;
+    };
+    let http_status = error
+        .data
+        .as_ref()
+        .and_then(|data| data.get("httpStatus"))
+        .and_then(serde_json::Value::as_u64);
+    if let Some(status) = http_status {
+        return matches!(status, 408 | 429 | 500..=599);
+    }
+    matches!(error.code, -32000 | -32010 | -32603)
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::error::JsonRpcError;
+
+    #[test]
+    fn stale_fallback_only_for_failures_to_answer() {
+        let rpc = |code: i32, data: Option<serde_json::Value>| {
+            Error::JsonRpc(JsonRpcError {
+                code,
+                message: "m".to_string(),
+                data,
+            })
+        };
+        let status =
+            |code: i32, status: u16| rpc(code, Some(serde_json::json!({ "httpStatus": status })));
+        let cases = [
+            (Error::Transport("connection closed".to_string()), true),
+            (Error::SessionExpired, true),
+            (rpc(-32000, None), true),
+            (rpc(-32010, None), true),
+            (rpc(-32603, None), true),
+            (status(-32000, 503), true),
+            (status(-32000, 408), true),
+            (status(-32029, 429), true),
+            (rpc(-32602, None), false),
+            (rpc(-32601, None), false),
+            (rpc(-32600, None), false),
+            (rpc(-32700, None), false),
+            (rpc(-32002, None), false),
+            (rpc(-32007, None), false),
+            (rpc(-32022, None), false),
+            (rpc(1, None), false),
+            (status(-32000, 401), false),
+            (status(-32000, 403), false),
+            (status(-32000, 404), false),
+            (status(-32603, 400), false),
+        ];
+        for (error, eligible) in cases {
+            assert_eq!(stale_fallback_eligible(&error), eligible, "{error:?}");
+        }
+    }
 
     fn value(id: u64) -> serde_json::Value {
         serde_json::json!({ "id": id })
