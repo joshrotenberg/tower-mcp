@@ -221,7 +221,9 @@ pub struct HttpClientConfig {
     /// A server that streams an event without ever terminating it would
     /// otherwise grow the parse buffer without bound. When a single
     /// event's buffered size exceeds this cap, the stream is terminated
-    /// with [`Error::SseEventTooLarge`].
+    /// with [`Error::SseEventTooLarge`]. On a POST's response stream only
+    /// that request fails, with the error as its message; the transport
+    /// stays connected.
     /// Default: 16 MiB (matching rmcp).
     pub max_sse_event_size: usize,
     /// Maximum size in bytes buffered for a single non-SSE response body: a
@@ -501,6 +503,10 @@ pub struct HttpClientTransport {
     sse_retry_delay: Arc<RwLock<Option<Duration>>>,
     /// Signal to tell the SSE loop to close its current stream and reconnect.
     sse_reconnect_signal: Arc<Notify>,
+    /// Whether the GET listener task is running, and so whether anything
+    /// will act on `sse_reconnect_signal`. Set when the task starts, cleared
+    /// by a guard when it ends for any reason (#1715).
+    sse_listener_alive: Arc<AtomicBool>,
     /// Whether the transport is still connected.
     connected: Arc<AtomicBool>,
     /// Configuration options.
@@ -565,6 +571,7 @@ impl HttpClientTransport {
             last_event_id: Arc::new(RwLock::new(None)),
             sse_retry_delay: Arc::new(RwLock::new(None)),
             sse_reconnect_signal: Arc::new(Notify::new()),
+            sse_listener_alive: Arc::new(AtomicBool::new(false)),
             connected: Arc::new(AtomicBool::new(true)),
             config,
             #[cfg(feature = "oauth-client")]
@@ -611,6 +618,7 @@ impl HttpClientTransport {
             last_event_id: Arc::new(RwLock::new(None)),
             sse_retry_delay: Arc::new(RwLock::new(None)),
             sse_reconnect_signal: Arc::new(Notify::new()),
+            sse_listener_alive: Arc::new(AtomicBool::new(false)),
             connected: Arc::new(AtomicBool::new(true)),
             config,
             #[cfg(feature = "oauth-client")]
@@ -943,7 +951,9 @@ impl HttpClientTransport {
         let token_provider = self.token_provider.clone();
 
         let replacement = std::mem::take(&mut self.replacing_expired_listener);
+        let alive = ListenerAliveGuard::new(self.sse_listener_alive.clone());
         self.sse_task = Some(tokio::spawn(async move {
+            let _alive = alive;
             sse_stream_loop(SseLoopParams {
                 url,
                 client,
@@ -1588,6 +1598,7 @@ impl ClientTransport for HttpClientTransport {
             let last_event_id = self.last_event_id.clone();
             let sse_retry_delay = self.sse_retry_delay.clone();
             let sse_reconnect_signal = self.sse_reconnect_signal.clone();
+            let sse_listener_alive = self.sse_listener_alive.clone();
             let max_sse_event_size = self.config.max_sse_event_size;
             let max_response_body_size = self.config.max_response_body_size;
             let request_resource = self.url.clone();
@@ -1728,7 +1739,13 @@ impl ClientTransport for HttpClientTransport {
                     // transport. Anything else (a 429 from a rate limiter, a
                     // 502 or 503 from a gateway) failed this request alone
                     // and the next one may well succeed (#1553).
-                    if status_ends_transport(status) {
+                    //
+                    // A body that failed to read cannot say which it was: a
+                    // complete JSON-RPC error on the same 404 (a sessionless
+                    // server's method-not-found) would have left the
+                    // transport open. Keep it open; if the endpoint really
+                    // is gone, the next request's 404 closes it (#1715).
+                    if status_ends_transport(status) && body != ErrorBody::ReadFailed {
                         connected.store(false, Ordering::Release);
                     }
                     return;
@@ -1743,10 +1760,10 @@ impl ClientTransport for HttpClientTransport {
                             reply_id,
                             is_subscription,
                             is_modern_request,
-                            connected,
                             last_event_id,
                             sse_retry_delay,
                             sse_reconnect_signal,
+                            sse_listener_alive,
                             max_sse_event_size,
                         },
                     )
@@ -1960,10 +1977,10 @@ impl ClientTransport for HttpClientTransport {
                     reply_id,
                     is_subscription: false,
                     is_modern_request,
-                    connected: self.connected.clone(),
                     last_event_id: self.last_event_id.clone(),
                     sse_retry_delay: self.sse_retry_delay.clone(),
                     sse_reconnect_signal: self.sse_reconnect_signal.clone(),
+                    sse_listener_alive: self.sse_listener_alive.clone(),
                     max_sse_event_size: self.config.max_sse_event_size,
                 },
             ));
@@ -2231,11 +2248,29 @@ struct PostSseContext {
     reply_id: Option<serde_json::Value>,
     is_subscription: bool,
     is_modern_request: bool,
-    connected: Arc<AtomicBool>,
     last_event_id: Arc<RwLock<Option<String>>>,
     sse_retry_delay: Arc<RwLock<Option<Duration>>>,
     sse_reconnect_signal: Arc<Notify>,
+    sse_listener_alive: Arc<AtomicBool>,
     max_sse_event_size: usize,
+}
+
+/// Marks the GET listener as running for as long as it lives, so a POST
+/// stream that hands resumption to the listener can tell whether anything
+/// will resume it. Dropped when the listener task ends or is aborted.
+struct ListenerAliveGuard(Arc<AtomicBool>);
+
+impl ListenerAliveGuard {
+    fn new(alive: Arc<AtomicBool>) -> Self {
+        alive.store(true, Ordering::Release);
+        Self(alive)
+    }
+}
+
+impl Drop for ListenerAliveGuard {
+    fn drop(&mut self) {
+        self.0.store(false, Ordering::Release);
+    }
 }
 
 /// Forward the events of a POST's SSE response to the message loop as they
@@ -2251,10 +2286,10 @@ async fn pump_post_sse(response: reqwest::Response, ctx: PostSseContext) {
         reply_id,
         is_subscription,
         is_modern_request,
-        connected,
         last_event_id,
         sse_retry_delay,
         sse_reconnect_signal,
+        sse_listener_alive,
         max_sse_event_size,
     } = ctx;
 
@@ -2272,13 +2307,17 @@ async fn pump_post_sse(response: reqwest::Response, ctx: PostSseContext) {
                 let events = match parser.feed(&bytes) {
                     Ok(events) => events,
                     Err(e) => {
-                        // A single event exceeded the cap;
-                        // terminate the stream instead of
-                        // buffering without bound. The
-                        // response for this request is lost,
-                        // so the transport is unusable.
+                        // A single event exceeded the cap: stop reading
+                        // this stream instead of buffering without bound.
+                        // Only this response is lost. The transport and
+                        // every other request are unaffected, so fail
+                        // this request alone and stay connected (#1715).
+                        // A response has no client request to wake; log
+                        // instead.
                         tracing::error!(error = %e, "POST SSE stream terminated");
-                        connected.store(false, Ordering::Release);
+                        if let Some(id) = &reply_id {
+                            let _ = tx.send(transport_error_frame(id, &e.to_string())).await;
+                        }
                         return;
                     }
                 };
@@ -2392,12 +2431,27 @@ async fn pump_post_sse(response: reqwest::Response, ctx: PostSseContext) {
         }
     }
 
-    // If the POST SSE stream closed with a retry hint but no data,
-    // the server expects us to reconnect the GET notification stream.
-    // Signal the SSE loop to close its current stream and reconnect
-    // with the updated last_event_id and sse_retry_delay.
-    if !is_modern_request && had_retry && !had_data {
+    // If the POST SSE stream closed with a retry hint but no data, the
+    // server expects us to resume over the GET stream. Signal the SSE loop
+    // to close its current stream and reconnect with the updated
+    // last_event_id and sse_retry_delay. That only helps while a listener
+    // is running: with `auto_sse: false`, or after the listener has given
+    // up, nothing resumes the stream, so fail the request instead of
+    // leaving its caller waiting (#1715).
+    let hands_off_to_listener = !is_modern_request && had_retry && !had_data;
+    if hands_off_to_listener && sse_listener_alive.load(Ordering::Acquire) {
         sse_reconnect_signal.notify_one();
+    } else if hands_off_to_listener {
+        if let Some(id) = &reply_id {
+            let _ = tx
+                .send(transport_error_frame(id, NO_LISTENER_TO_RESUME))
+                .await;
+        } else {
+            tracing::warn!(
+                reason = NO_LISTENER_TO_RESUME,
+                "reply POST stream closed unexpectedly"
+            );
+        }
     } else {
         // The response stream closed without ever delivering a
         // terminal response. Acknowledgments and ordinary
@@ -2880,6 +2934,12 @@ impl HttpStatusDetails {
             .map(Duration::from_secs)
     }
 }
+
+/// Error for a request whose 2025-11-25 POST stream ended after a `retry:`
+/// event and no data, handing resumption to a GET listener that is not
+/// running (`auto_sse: false`, or a listener that has stopped).
+const NO_LISTENER_TO_RESUME: &str =
+    "server closed the response stream for resumption, but no SSE listener is running to resume it";
 
 /// Error for a request answered with `202 Accepted`, which acknowledges
 /// notifications and replies but carries no response.
@@ -4665,6 +4725,18 @@ mod tests {
             Hold(Duration),
             /// Answer with a `307` to this location.
             Redirect(String),
+            /// Answer with an SSE stream whose first event grows past any
+            /// reasonable `max_sse_event_size` without ending (#1715). The
+            /// cap applies to an unfinished event; one that ends within a
+            /// single read is parsed whole.
+            OversizedSseEvent,
+            /// Answer with an SSE stream holding only an event id and a
+            /// `retry:` hint, then end it: cleanly, or with the body cut
+            /// short so the read fails (#1715).
+            RetryThenEnd { cut: bool },
+            /// Answer 404 with a JSON-RPC error body that is cut short, so
+            /// the body read fails (#1715).
+            NotFoundBodyCut,
         }
 
         /// A running fixture: its URL, every request head it read, and every
@@ -4771,6 +4843,35 @@ mod tests {
                                 Failure::Redirect(location) => {
                                     let response = format!(
                                         "HTTP/1.1 307 Temporary Redirect\r\nLocation: {location}\r\nContent-Length: 0\r\nConnection: close\r\n\r\n"
+                                    );
+                                    write_raw(&mut stream, response.as_bytes()).await
+                                }
+                                Failure::OversizedSseEvent => {
+                                    let body = format!("data: {}\n", "x".repeat(4096));
+                                    let response = format!(
+                                        "HTTP/1.1 200 OK\r\nContent-Type: text/event-stream\r\nContent-Length: {}\r\nConnection: close\r\n\r\n{body}",
+                                        body.len()
+                                    );
+                                    write_raw(&mut stream, response.as_bytes()).await
+                                }
+                                Failure::RetryThenEnd { cut } => {
+                                    let body = "id: e-1\nretry: 10\n\n";
+                                    // A declared length past the bytes sent makes
+                                    // the close a body read error.
+                                    let declared = body.len() + if cut { 100 } else { 0 };
+                                    let response = format!(
+                                        "HTTP/1.1 200 OK\r\nContent-Type: text/event-stream\r\nContent-Length: {declared}\r\nConnection: close\r\n\r\n{body}"
+                                    );
+                                    write_raw(&mut stream, response.as_bytes()).await
+                                }
+                                Failure::NotFoundBodyCut => {
+                                    let body = format!(
+                                        r#"{{"jsonrpc":"2.0","id":{id},"error":{{"code":-32601,"message":"Method not found"}}}}"#
+                                    );
+                                    let response = format!(
+                                        "HTTP/1.1 404 Not Found\r\nContent-Type: application/json\r\nContent-Length: {}\r\nConnection: close\r\n\r\n{}",
+                                        body.len() + 100,
+                                        &body[..body.len() / 2]
                                     );
                                     write_raw(&mut stream, response.as_bytes()).await
                                 }
@@ -4945,6 +5046,87 @@ mod tests {
                 assert_next_ping_succeeds(&mut transport, 2).await;
                 fixture.assert_wrote_everything();
             }
+        }
+
+        /// An event over `max_sse_event_size` in a POST's SSE response fails
+        /// that request with a correlated error and leaves the transport
+        /// connected. It used to close the transport and leave the caller
+        /// waiting (#1715).
+        #[tokio::test]
+        async fn oversized_post_sse_event_fails_only_that_request() {
+            let fixture = serve(1, Failure::OversizedSseEvent).await;
+            let mut transport = HttpClientTransport::with_config(
+                &fixture.url,
+                HttpClientConfig {
+                    max_sse_event_size: 256,
+                    ..config()
+                },
+            );
+
+            let message = failed_request(&mut transport, 1, &fixture.url).await;
+            assert!(message.contains("256"), "names the limit: {message}");
+            assert!(transport.is_connected());
+            assert_next_ping_succeeds(&mut transport, 2).await;
+            fixture.assert_wrote_everything();
+        }
+
+        /// A 2025-11-25 POST stream that ends after a `retry:` hint and no
+        /// data hands resumption to the GET listener. With `auto_sse: false`
+        /// there is none, so the request fails instead of waiting forever,
+        /// whether the stream closed cleanly or broke (#1715).
+        #[tokio::test]
+        async fn retry_hint_without_a_listener_fails_the_request() {
+            for cut in [false, true] {
+                let fixture = serve(2, Failure::RetryThenEnd { cut }).await;
+                let mut transport = transport(&fixture.url);
+                transport
+                    .send(r#"{"jsonrpc":"2.0","id":1,"method":"initialize","params":{}}"#)
+                    .await
+                    .unwrap();
+                assert_eq!(next_frame(&mut transport).await["id"], 1);
+                assert!(!transport.sse_listener_alive.load(Ordering::Acquire));
+
+                transport
+                    .send(r#"{"jsonrpc":"2.0","id":2,"method":"tools/list","params":{}}"#)
+                    .await
+                    .unwrap();
+                let frame = next_frame(&mut transport).await;
+                assert_eq!(frame["id"], 2, "cut={cut}: {frame}");
+                assert_eq!(
+                    frame["error"]["message"], NO_LISTENER_TO_RESUME,
+                    "cut={cut}: {frame}"
+                );
+                settle(&mut transport, 2).await;
+                assert!(transport.is_connected(), "cut={cut}");
+
+                transport
+                    .send(r#"{"jsonrpc":"2.0","id":3,"method":"tools/list","params":{}}"#)
+                    .await
+                    .unwrap();
+                let frame = next_frame(&mut transport).await;
+                assert_eq!(frame["id"], 3);
+                assert!(frame.get("result").is_some(), "cut={cut}: {frame}");
+                fixture.assert_wrote_everything();
+            }
+        }
+
+        /// A sessionless 404 whose body breaks mid-read gets a status-only
+        /// error, but does not close the transport: the complete body might
+        /// have been a JSON-RPC error that leaves it open (#1715).
+        #[tokio::test]
+        async fn unreadable_404_body_keeps_the_transport() {
+            let fixture = serve(1, Failure::NotFoundBodyCut).await;
+            let mut transport = transport(&fixture.url);
+
+            transport.send(&modern_ping(1)).await.unwrap();
+            let frame = next_frame(&mut transport).await;
+            assert_eq!(frame["id"], 1, "{frame}");
+            assert_eq!(frame["error"]["code"], -32000, "{frame}");
+            assert_eq!(frame["error"]["data"]["httpStatus"], 404, "{frame}");
+            settle(&mut transport, 1).await;
+            assert!(transport.is_connected());
+            assert_next_ping_succeeds(&mut transport, 2).await;
+            fixture.assert_wrote_everything();
         }
 
         /// The session-bound (2025-11-25) lifecycle follows the same rule:
