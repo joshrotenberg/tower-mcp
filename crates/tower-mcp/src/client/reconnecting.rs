@@ -11,12 +11,12 @@
 //! # Example
 //!
 //! ```rust,no_run
-//! use tower_mcp::client::{HttpClientTransport, McpClient, ReconnectingClient};
+//! use tower_mcp::client::{McpClient, ReconnectingClient, StdioClientTransport};
 //!
 //! # async fn example() -> Result<(), tower_mcp::BoxError> {
 //! let client = ReconnectingClient::builder(|| async {
-//!     // Every call builds a new transport and runs a new handshake.
-//!     let client = McpClient::connect(HttpClientTransport::new("http://localhost:3000")).await?;
+//!     // Every call starts a new server process and runs a new handshake.
+//!     let client = McpClient::connect(StdioClientTransport::spawn("my-mcp-server", &[]).await?).await?;
 //!     client.initialize("my-client", "1.0.0").await?;
 //!     Ok(client)
 //! })
