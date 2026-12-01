@@ -2,6 +2,24 @@
 
 All notable changes to this project will be documented in this file.
 
+## [0.30.1] - 2026-12-01
+
+### Bug Fixes
+
+- **client:** Remaining HTTP paths that close the transport or strand a request ([#1725](https://github.com/joshrotenberg/tower-mcp/pull/1725))
+- **client:** Do not serve stale cache entries over authoritative JSON-RPC errors ([#1726](https://github.com/joshrotenberg/tower-mcp/pull/1726))
+- **http:** Idle session cleanup can drop an active associated-response stream ([#1727](https://github.com/joshrotenberg/tower-mcp/pull/1727))
+- **client:** Keep typed delivery for initialized and inline send failures ([#1736](https://github.com/joshrotenberg/tower-mcp/pull/1736))
+
+### Features
+
+- **tool:** Restart-resume handler for live task tools ([#1728](https://github.com/joshrotenberg/tower-mcp/pull/1728))
+- **client:** Typed delivery state on request errors ([#1732](https://github.com/joshrotenberg/tower-mcp/pull/1732))
+- **client:** Track and replay resource subscriptions ([#1733](https://github.com/joshrotenberg/tower-mcp/pull/1733))
+- **client:** Opt-in reconnecting client with delivery-aware retry ([#1734](https://github.com/joshrotenberg/tower-mcp/pull/1734))
+
+
+
 ## [0.30.0] - 2026-11-29
 
 ### Bug Fixes

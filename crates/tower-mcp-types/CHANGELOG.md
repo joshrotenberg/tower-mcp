@@ -2,6 +2,18 @@
 
 All notable changes to this project will be documented in this file.
 
+## [0.30.1] - 2026-12-01
+
+### Bug Fixes
+
+- **client:** Keep typed delivery for initialized and inline send failures ([#1736](https://github.com/joshrotenberg/tower-mcp/pull/1736))
+
+### Features
+
+- **client:** Typed delivery state on request errors ([#1732](https://github.com/joshrotenberg/tower-mcp/pull/1732))
+
+
+
 ## [0.30.0] - 2026-11-29
 
 ### Bug Fixes
