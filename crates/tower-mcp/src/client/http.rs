@@ -1961,7 +1961,7 @@ impl ClientTransport for HttpClientTransport {
         }
 
         if !status.is_success() {
-            let status_error = http_status_error(status, response.headers());
+            let mut status_error = http_status_error(status, response.headers());
             let body = read_error_body(response).await;
             if is_modern_request && let Some(mut error) = body.jsonrpc_error() {
                 if let Some(id) = parsed_message.as_ref().and_then(|value| value.get("id"))
@@ -1986,10 +1986,14 @@ impl ClientTransport for HttpClientTransport {
                 return Err(Error::SessionExpired);
             }
             if status == reqwest::StatusCode::NOT_FOUND && self.session_id.is_none() {
-                return Err(Error::Transport(
-                    "HTTP 404: MCP endpoint not found (check the endpoint path; \
+                status_error = "HTTP 404: MCP endpoint not found (check the endpoint path; \
                      some servers serve MCP at the root, others at /mcp)"
-                        .to_string(),
+                    .to_string();
+            }
+            if reply_id.is_some() {
+                return Err(Error::JsonRpc(
+                    JsonRpcError::connection_closed(status_error)
+                        .with_delivery(status_delivery(status), Some(status.as_u16())),
                 ));
             }
             return Err(Error::Transport(status_error));
@@ -2973,9 +2977,8 @@ fn session_expired_frame(id: &serde_json::Value) -> String {
 ///
 /// A `404` or `410` with no JSON-RPC body still closes the transport, since
 /// either means the endpoint is gone; a `404` on a session request instead
-/// recovers the session. Errors from the initial `initialize` request, which
-/// is sent synchronously, are reported as [`Error::Transport`] text and carry
-/// no details.
+/// recovers the session. The status of a failed initial `initialize` request
+/// is available through [`Error::http_status`].
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct HttpStatusDetails {
     /// The HTTP status code of the response.
@@ -5302,6 +5305,46 @@ mod tests {
                 assert_eq!(failure.error.code, -32000);
                 fixture.assert_wrote_everything();
             }
+        }
+
+        #[tokio::test]
+        async fn inline_initialize_reports_the_status_and_delivery() {
+            use crate::ProtocolSupport;
+            use crate::client::McpClient;
+
+            for (status, delivery, session_lost) in [
+                (401, Delivery::Rejected, false),
+                (404, Delivery::Rejected, true),
+                (503, Delivery::Rejected, false),
+                (502, Delivery::Unknown, false),
+            ] {
+                let fixture = serve(1, Failure::Status(status)).await;
+                let client = McpClient::builder()
+                    .protocol_support(ProtocolSupport::stable())
+                    .connect_simple(transport(&fixture.url))
+                    .await
+                    .unwrap();
+
+                let error = client.initialize("test-client", "1.0.0").await.unwrap_err();
+                assert_eq!(error.delivery(), Some(delivery), "HTTP {status}");
+                assert_eq!(error.http_status(), Some(status));
+                assert_eq!(error.is_session_lost(), session_lost, "HTTP {status}");
+                fixture.assert_wrote_everything();
+            }
+        }
+
+        #[tokio::test]
+        async fn inline_initialize_without_an_answer_stays_unknown() {
+            use crate::client::McpClient;
+
+            let fixture = serve(1, Failure::DropWithoutResponse).await;
+            let client = McpClient::connect(transport(&fixture.url)).await.unwrap();
+
+            let error = client.initialize("test-client", "1.0.0").await.unwrap_err();
+            assert_eq!(error.delivery(), Some(Delivery::Unknown));
+            assert_eq!(error.http_status(), None);
+            assert!(error.is_session_lost());
+            fixture.assert_wrote_everything();
         }
 
         /// A 502 or 504 with a JSON-RPC body keeps the server's error, with

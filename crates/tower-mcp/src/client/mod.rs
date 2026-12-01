@@ -1166,10 +1166,12 @@ impl McpClient {
     /// rather than steps.
     ///
     /// A failure to deliver `notifications/initialized` fails the whole call,
-    /// even though the `initialize` request itself succeeded. The server
-    /// rejects every later request until that notification lands, so reporting
-    /// success here would leave a client that looks connected and works for
-    /// nothing.
+    /// even though the `initialize` request itself succeeded. Session
+    /// expiration returns [`Error::SessionExpired`]. Other delivery failures
+    /// name the notification and preserve the cause's delivery state, HTTP
+    /// status, and session-loss classification. The server rejects every
+    /// later request until that notification lands, so reporting success here
+    /// would leave a client that looks connected and works for nothing.
     ///
     /// The name and version are recorded, so a transport that supports session
     /// recovery can re-initialize with the same identity without the caller
@@ -1254,14 +1256,9 @@ impl ClientSession {
         // request until the notification arrives.
         self.send_notification("notifications/initialized", &serde_json::json!({}))
             .await
-            .map_err(|error| {
-                if matches!(error, Error::SessionExpired) {
-                    error
-                } else {
-                    Error::Transport(format!(
-                        "failed to deliver notifications/initialized: {error}"
-                    ))
-                }
+            .map_err(|error| match error {
+                Error::SessionExpired => error,
+                cause => Error::InitializedNotification(Box::new(cause)),
             })?;
         if self.expired.load(Ordering::Acquire) {
             return Err(Error::SessionExpired);
@@ -3902,7 +3899,7 @@ async fn message_loop<T: ClientTransport, H: ClientHandler>(
                         };
 
                         tracing::debug!(method = %method, id = ?id, "Sending request");
-                        pending_requests.insert(id, PendingRequest {
+                        pending_requests.insert(id.clone(), PendingRequest {
                             method,
                             response_tx,
                             acknowledgment_tx: None,
@@ -3910,7 +3907,7 @@ async fn message_loop<T: ClientTransport, H: ClientHandler>(
 
                         if let Err(e) = transport.send(&json).await {
                             tracing::error!(error = %e, "Transport send error");
-                            fail_all_pending(&mut pending_requests, &format!("{}{e}", msg::TRANSPORT_ERROR_PREFIX));
+                            fail_pending_after_send_error(&mut pending_requests, &id, e);
                             break;
                         }
                     }
@@ -3939,14 +3936,11 @@ async fn message_loop<T: ClientTransport, H: ClientHandler>(
                             response_tx,
                             acknowledgment_tx: Some(acknowledgment_tx),
                         });
-                        let _ = id_tx.send(id);
+                        let _ = id_tx.send(id.clone());
 
                         if let Err(error) = transport.send(&json).await {
                             tracing::error!(%error, "Subscription transport send error");
-                            fail_all_pending(
-                                &mut pending_requests,
-                                &format!("{}{error}", msg::TRANSPORT_ERROR_PREFIX),
-                            );
+                            fail_pending_after_send_error(&mut pending_requests, &id, error);
                             break;
                         }
                     }
@@ -4842,6 +4836,31 @@ fn parse_server_notification(
     } else {
         notification
     }
+}
+
+/// An inline HTTP answer belongs to the request being sent. The other
+/// requests were still pending when the write failure ended the loop.
+fn fail_pending_after_send_error(
+    pending: &mut HashMap<RequestId, PendingRequest>,
+    id: &RequestId,
+    error: Error,
+) {
+    let reason = if let Error::JsonRpc(status_error) = &error
+        && error.http_status().is_some()
+    {
+        let reason = format!(
+            "{}{}",
+            msg::TRANSPORT_ERROR_PREFIX,
+            Error::Transport(status_error.message.clone())
+        );
+        if let Some(request) = pending.remove(id) {
+            let _ = request.response_tx.send(Err(error));
+        }
+        reason
+    } else {
+        format!("{}{error}", msg::TRANSPORT_ERROR_PREFIX)
+    };
+    fail_all_pending(pending, &reason);
 }
 
 /// Fail all pending requests with the given error message.

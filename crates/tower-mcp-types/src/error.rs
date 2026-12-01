@@ -519,6 +519,10 @@ pub enum Error {
     #[error("Transport error: {0}")]
     Transport(String),
 
+    /// The handshake's initialized notification could not be delivered.
+    #[error("Transport error: failed to deliver notifications/initialized: {0}")]
+    InitializedNotification(#[source] Box<Error>),
+
     /// A live task was cancelled while its handler was waiting.
     ///
     /// Returned by the awaiting methods on `TaskContext` so a handler that
@@ -903,6 +907,7 @@ impl Error {
                 }
             }
             Error::ToolCallContextChanged => Some(Delivery::NotSent),
+            Error::InitializedNotification(source) => source.delivery(),
             _ => None,
         }
     }
@@ -913,6 +918,9 @@ impl Error {
     /// Read from the client's own record only. A `httpStatus` a server put
     /// in its error `data` is not consulted.
     pub fn http_status(&self) -> Option<u16> {
+        if let Error::InitializedNotification(source) = self {
+            return source.http_status();
+        }
         let Error::JsonRpc(error) = self else {
             return None;
         };
@@ -940,10 +948,12 @@ impl Error {
     /// A transient status (429, 502, 503, 504) is not session loss: the
     /// connection is still usable, and [`Error::delivery`] says whether the
     /// request can be retried on it.
+    /// An initialized notification failure uses the classification of its cause.
     pub fn is_session_lost(&self) -> bool {
         use client_messages as m;
         match self {
             Error::SessionExpired => true,
+            Error::InitializedNotification(source) => source.is_session_lost(),
             Error::Transport(message) => {
                 let message = message.as_str();
                 message == m::CONNECTION_CLOSED
