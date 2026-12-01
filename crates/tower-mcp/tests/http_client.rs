@@ -6236,3 +6236,6 @@ async fn sse_lookalike_media_types_are_read_as_ordinary_bodies() {
 
 #[path = "http_client/listener_expiry.rs"]
 mod listener_expiry;
+
+#[path = "http_client/subscriptions.rs"]
+mod subscriptions;
