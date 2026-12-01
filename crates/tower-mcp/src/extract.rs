@@ -1065,6 +1065,7 @@ where
 
         Tool {
             live_handler: None,
+            resume_handler: None,
             name: self.name,
             title: self.title,
             description: self.description,
@@ -1198,6 +1199,7 @@ where
 
         Tool {
             live_handler: None,
+            resume_handler: None,
             name: self.name,
             title: self.title,
             description: self.description,
@@ -1311,6 +1313,7 @@ where
 
         Tool {
             live_handler: None,
+            resume_handler: None,
             name: self.name,
             title: self.title,
             description: self.description,

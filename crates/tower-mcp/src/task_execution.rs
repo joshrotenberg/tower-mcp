@@ -329,6 +329,42 @@ impl LiveTaskAdmission {
     }
 }
 
+impl LiveTaskAdmission {
+    /// [`promote`](Self::promote), unless an execution is already registered
+    /// under `task_id`, in which case the admission is released and `None`
+    /// returned.
+    ///
+    /// Resuming a live task after a restart races any other `tasks/update`
+    /// for the same task: the check that no execution exists and the
+    /// registration have to be one step, or two resume handlers could run
+    /// for one task (#1425).
+    pub(crate) fn promote_if_absent(
+        mut self,
+        task_id: String,
+        live: Arc<crate::tool::LiveTask>,
+    ) -> Option<LiveTaskRegistration> {
+        let reservation = self
+            .reservation
+            .take()
+            .expect("a live task admission promotes only once");
+        {
+            let mut state = lock_recover(&self.registry.state);
+            state.reservations.remove(&reservation);
+            if state.executions.contains_key(&task_id) {
+                self.registry
+                    .active_count_tx
+                    .send_replace(state.active_count());
+                return None;
+            }
+            state.executions.insert(task_id.clone(), live);
+        }
+        Some(LiveTaskRegistration {
+            registry: self.registry.clone(),
+            task_id,
+        })
+    }
+}
+
 impl Drop for LiveTaskAdmission {
     fn drop(&mut self) {
         if let Some(reservation) = self.reservation.take() {
@@ -353,4 +389,49 @@ fn lock_recover<T>(mutex: &Mutex<T>) -> MutexGuard<'_, T> {
     mutex
         .lock()
         .unwrap_or_else(std::sync::PoisonError::into_inner)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn live_task(cancellation: Arc<LiveTaskCancellation>) -> Arc<crate::tool::LiveTask> {
+        Arc::new(crate::tool::LiveTask {
+            store: Arc::new(crate::async_task::MemoryTaskStore::new()),
+            error_policy: crate::router::TaskErrorPolicy::default(),
+            input_ready: tokio::sync::Notify::new(),
+            cancellation,
+        })
+    }
+
+    /// Two resumes racing for one task: the second admission finds the
+    /// first's registration, registers nothing, and releases its slot
+    /// (#1425).
+    #[test]
+    fn promote_if_absent_refuses_a_second_execution_for_one_task() {
+        let handle = LiveTaskExecutionHandle::new();
+        let first = handle.registry.admit().unwrap();
+        let first_live = live_task(first.cancellation());
+        let registration = first
+            .promote_if_absent("t-1".to_string(), first_live.clone())
+            .expect("the first resume registers");
+
+        let second = handle.registry.admit().unwrap();
+        assert_eq!(handle.registry.active_count(), 2);
+        let second_live = live_task(second.cancellation());
+        assert!(
+            second
+                .promote_if_absent("t-1".to_string(), second_live)
+                .is_none()
+        );
+        assert_eq!(handle.registry.active_count(), 1, "the slot is released");
+        assert!(Arc::ptr_eq(
+            &handle.registry.get("t-1").unwrap(),
+            &first_live
+        ));
+
+        drop(registration);
+        assert_eq!(handle.registry.active_count(), 0);
+        assert!(handle.registry.get("t-1").is_none());
+    }
 }

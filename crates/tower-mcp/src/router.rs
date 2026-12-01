@@ -2401,122 +2401,16 @@ impl McpRouter {
                         {
                             let live_ctx =
                                 crate::tool::TaskContext::with_live(task_id_clone.clone(), handle);
-
-                            let start = std::time::Instant::now();
-                            // The replay paths get their panic boundary from
-                            // `invoke_tool`; the live branch calls the handler
-                            // directly and had none, so a panic unwound before
-                            // any terminal state was written and left the task
-                            // at `working` forever (#1305).
-                            let outcome = if let Some(policy) = &notifier.inner.panic_policy {
-                                use futures::FutureExt;
-                                let called = std::panic::AssertUnwindSafe(async move {
-                                    live_handler.call(ctx, live_ctx, arguments).await
-                                })
-                                .catch_unwind()
+                            notifier
+                                .finish_live_execution(
+                                    &task_id_clone,
+                                    &tool_name,
+                                    cancellation,
+                                    registration,
+                                    live_handler.call(ctx, live_ctx, arguments),
+                                    false,
+                                )
                                 .await;
-                                match called {
-                                    Ok(outcome) => outcome,
-                                    Err(payload) => {
-                                        let message = notifier.handle_caught_panic(
-                                            policy,
-                                            &tool_name,
-                                            Some(&task_id_clone),
-                                            &*payload,
-                                        );
-                                        // A panic is an execution failure, not
-                                        // a tool reporting a domain error, so
-                                        // it fails the task rather than
-                                        // completing it with `isError`.
-                                        Ok(crate::tool::TaskOutcome::Failed(
-                                            JsonRpcError::internal_error(message),
-                                        ))
-                                    }
-                                }
-                            } else {
-                                live_handler.call(ctx, live_ctx, arguments).await
-                            };
-                            let duration_ms = start.elapsed().as_secs_f64() * 1000.0;
-
-                            let applied = match outcome {
-                                Ok(crate::tool::TaskOutcome::Completed(result)) => notifier
-                                    .complete_task_or_fail(&task_id_clone, result)
-                                    .await
-                                    .then_some("completed"),
-                                Ok(crate::tool::TaskOutcome::Failed(error)) => notifier
-                                    .record_task_failure(&task_id_clone, error)
-                                    .await
-                                    .then_some("failed"),
-                                Ok(crate::tool::TaskOutcome::Cancelled { message }) => {
-                                    let message = message.or_else(|| cancellation.reason());
-                                    notifier
-                                        .record_task_cancellation(
-                                            &task_id_clone,
-                                            message.as_deref(),
-                                        )
-                                        .await
-                                        .then_some("cancelled")
-                                }
-                                // Propagating the cancellation error is the
-                                // ordinary way a live handler unwinds, so it
-                                // ends the task cancelled rather than failed.
-                                Err(crate::error::Error::TaskCancelled) => {
-                                    let reason = cancellation.reason();
-                                    notifier
-                                        .record_task_cancellation(
-                                            &task_id_clone,
-                                            reason
-                                                .as_deref()
-                                                .or(Some("handler observed cancellation")),
-                                        )
-                                        .await
-                                        .then_some("cancelled")
-                                }
-                                // An unclassified error is an execution
-                                // failure the handler declined to describe.
-                                Err(Error::JsonRpc(error)) => notifier
-                                    .record_task_failure(&task_id_clone, error)
-                                    .await
-                                    .then_some("failed"),
-                                Err(_error) => {
-                                    tracing::warn!(
-                                        task_id = %task_id_clone,
-                                        "live task handler returned an unclassified error"
-                                    );
-                                    let error = notifier.task_json_rpc_error(
-                                        TaskOperation::Execute,
-                                        Some(&task_id_clone),
-                                        TaskFailure::Handler,
-                                    );
-                                    notifier
-                                        .record_task_failure(&task_id_clone, error)
-                                        .await
-                                        .then_some("failed")
-                                }
-                            };
-                            // The terminal write must win before unregistering
-                            // (#1294), but the dead handle must not remain
-                            // visible through logging or notification awaits.
-                            // If the write failed, a later cancellation can
-                            // now take the store path instead of signalling a
-                            // handler that has already returned (#1305).
-                            drop(registration);
-
-                            match applied {
-                                Some(status) => tracing::info!(
-                                    target: "mcp::tools",
-                                    tool = %tool_name,
-                                    task_id = %task_id_clone,
-                                    duration_ms,
-                                    status,
-                                    "live task finished"
-                                ),
-                                None => tracing::warn!(
-                                    task_id = %task_id_clone,
-                                    "failed to record live task outcome"
-                                ),
-                            }
-                            notifier.notify_task_state(&task_id_clone).await;
                             return;
                         }
 
@@ -3324,8 +3218,13 @@ impl McpRouter {
                 // path does, or it waits forever (#1246). Waking only after
                 // the store has committed is what guarantees the handler
                 // cannot observe an unrecorded answer.
-                if !applied.accepted.is_empty() && applied.is_complete() {
-                    self.wake_live_task(&params.task_id);
+                if !applied.accepted.is_empty()
+                    && applied.is_complete()
+                    && !self.wake_live_task(&params.task_id)
+                {
+                    // No live execution here, typically after a restart: a
+                    // live tool's resume handler continues it (#1425).
+                    self.resume_live_task_on_legacy(&params.task_id).await;
                 }
                 Ok(McpResponse::UpdateTask(EmptyResult {}))
             }
