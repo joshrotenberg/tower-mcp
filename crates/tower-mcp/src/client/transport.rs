@@ -9,8 +9,71 @@
 
 use async_trait::async_trait;
 
-use crate::error::Result;
+use crate::error::{Delivery, JsonRpcError, Result};
 use crate::protocol::RequestId;
+
+/// One item a transport hands the client: a message from the server, or a
+/// request the transport itself failed (#1730).
+///
+/// Returned by [`ClientTransport::recv_event`].
+#[derive(Debug, Clone)]
+#[non_exhaustive]
+pub enum TransportEvent {
+    /// A raw JSON-RPC message from the server.
+    Message(String),
+    /// A request that failed in the transport, with how far it got.
+    RequestFailed(RequestFailure),
+}
+
+/// A request a transport failed itself, rather than one the server answered.
+///
+/// The client delivers [`error`](Self::error) to the waiting caller as
+/// [`Error::JsonRpc`](crate::Error::JsonRpc), with [`delivery`](Self::delivery)
+/// readable through [`Error::delivery`](crate::Error::delivery). Unlike a
+/// field in an error message, a server cannot forge this.
+#[derive(Debug, Clone)]
+#[non_exhaustive]
+pub struct RequestFailure {
+    /// The JSON-RPC id of the failed request, as it was sent.
+    pub id: serde_json::Value,
+    /// The error the caller receives.
+    pub error: JsonRpcError,
+    /// Whether the request reached the server.
+    pub delivery: Delivery,
+    /// The HTTP status of the failure, when there was one.
+    pub http_status: Option<u16>,
+}
+
+impl RequestFailure {
+    /// Describe a request the transport failed.
+    pub fn new(id: serde_json::Value, error: JsonRpcError, delivery: Delivery) -> Self {
+        Self {
+            id,
+            error,
+            delivery,
+            http_status: None,
+        }
+    }
+
+    /// Record the HTTP status of the failure.
+    pub fn with_http_status(mut self, status: u16) -> Self {
+        self.http_status = Some(status);
+        self
+    }
+
+    /// The JSON-RPC error response this failure stands for, as transports
+    /// reported it before [`ClientTransport::recv_event`] existed. Used by
+    /// [`recv`](ClientTransport::recv) on a transport that overrides
+    /// `recv_event`, so a direct `recv` caller sees no change.
+    pub fn to_frame(&self) -> String {
+        serde_json::json!({
+            "jsonrpc": "2.0",
+            "id": self.id,
+            "error": self.error,
+        })
+        .to_string()
+    }
+}
 
 /// Low-level transport for sending and receiving raw JSON-RPC messages.
 ///
@@ -67,6 +130,22 @@ pub trait ClientTransport: Send + 'static {
     /// and return the next one. [`StdioClientTransport`](super::StdioClientTransport)
     /// documents the reasoning in full.
     async fn recv(&mut self) -> Result<Option<String>>;
+
+    /// Receive the next message, or a request this transport failed itself
+    /// (#1730).
+    ///
+    /// The client reads this rather than [`recv`](Self::recv). The default
+    /// wraps `recv`, so a transport that only returns messages needs nothing
+    /// more. A transport that fails requests on its own (HTTP, where each
+    /// request is its own exchange) overrides it to return
+    /// [`TransportEvent::RequestFailed`] instead of a made-up JSON-RPC error
+    /// message, which the client could not tell from a server's.
+    ///
+    /// A transport that wraps another must forward this method, or the inner
+    /// transport's failures reach the client as server errors.
+    async fn recv_event(&mut self) -> Result<Option<TransportEvent>> {
+        Ok(self.recv().await?.map(TransportEvent::Message))
+    }
 
     /// Check if the transport is still connected.
     fn is_connected(&self) -> bool;

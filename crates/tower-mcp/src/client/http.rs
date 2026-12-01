@@ -57,8 +57,8 @@ use base64::Engine;
 use tokio::sync::{Notify, RwLock, mpsc, watch};
 use tokio::task::JoinHandle;
 
-use super::transport::ClientTransport;
-use crate::error::{Error, Result};
+use super::transport::{ClientTransport, RequestFailure, TransportEvent};
+use crate::error::{Delivery, Error, JsonRpcError, Result};
 use crate::header_annotations::{CustomHeaderMapping, custom_header_mappings};
 use crate::protocol::{RequestId, notifications};
 
@@ -477,10 +477,10 @@ pub struct HttpClientTransport {
     /// tells a later page from the first. Bounded by [`MAX_PENDING_TOOLS_LISTS`].
     pending_tools_lists: Vec<(serde_json::Value, bool)>,
     /// Channel receiver for incoming messages (POST responses + SSE events).
-    incoming_rx: mpsc::Receiver<String>,
+    incoming_rx: mpsc::Receiver<TransportEvent>,
     /// Channel sender used by `send()` to queue POST response bodies
     /// and cloned for the SSE background task.
-    incoming_tx: mpsc::Sender<String>,
+    incoming_tx: mpsc::Sender<TransportEvent>,
     /// Handle to the SSE background task, if running.
     sse_task: Option<JoinHandle<Result<()>>>,
     /// The next listener is replacing one that reported an expired session.
@@ -928,7 +928,7 @@ impl HttpClientTransport {
     }
 
     /// Queue a frame for [`recv`](ClientTransport::recv).
-    async fn queue_incoming(&self, frame: String) -> Result<()> {
+    async fn queue_incoming(&self, frame: TransportEvent) -> Result<()> {
         self.incoming_tx
             .send(frame)
             .await
@@ -1031,6 +1031,8 @@ fn is_jsonrpc_error_response(value: &serde_json::Value) -> bool {
 /// `HttpClientTransport::send` explains why.
 struct HttpRequestSendError {
     message: String,
+    /// Whether the request reached the server (#1730).
+    delivery: Delivery,
 }
 
 // Neither Display, Debug, nor a source chain is safe: reqwest carries the URL,
@@ -1061,10 +1063,42 @@ fn request_error_message(error: &reqwest::Error) -> String {
     }
 }
 
+/// Whether a request that failed in `send` reached the server (#1730).
+///
+/// Only a failure before the connection carried the request is provably
+/// unsent: a refused or timed-out connect (including DNS), or a request
+/// that could not be built. hyper's pool already resends a request it never
+/// started on a reused connection, so any other send failure that reaches
+/// here may have been written. A rejected redirect means the server answered
+/// with a 3xx, which does not process the request.
+fn send_error_delivery(error: &reqwest::Error) -> Delivery {
+    if error.is_connect() || error.is_builder() {
+        Delivery::NotSent
+    } else if error.is_redirect() {
+        Delivery::Rejected
+    } else {
+        Delivery::Unknown
+    }
+}
+
+/// How a status-only HTTP error leaves its request (#1730).
+///
+/// A 4xx, 501, or 503 says the request was not processed. A 500 may come
+/// from a handler that ran and then failed, and a 502 or 504 from a gateway
+/// that forwarded the request before the upstream failed, so those, and any
+/// other 5xx, leave the outcome open.
+fn status_delivery(status: reqwest::StatusCode) -> Delivery {
+    match status.as_u16() {
+        400..=499 | 501 | 503 => Delivery::Rejected,
+        _ => Delivery::Unknown,
+    }
+}
+
 impl HttpRequestSendError {
     fn request(error: reqwest::Error) -> Self {
         Self {
             message: request_error_message(&error),
+            delivery: send_error_delivery(&error),
         }
     }
 
@@ -1072,6 +1106,9 @@ impl HttpRequestSendError {
     fn oauth(_error: OAuthClientError) -> Self {
         Self {
             message: "OAuth token acquisition failed".to_string(),
+            // No token, so this attempt was never sent. An earlier attempt
+            // the server answered with 401 was not processed either.
+            delivery: Delivery::NotSent,
         }
     }
 }
@@ -1647,7 +1684,9 @@ impl ClientTransport for HttpClientTransport {
                         // `status_ends_transport`.
                         tracing::error!(error = %e.message, "Background HTTP request failed");
                         if let Some(id) = &reply_id {
-                            let _ = tx.send(transport_error_frame(id, &e.message)).await;
+                            let _ = tx
+                                .send(failed_request_with(id, &e.message, e.delivery))
+                                .await;
                         }
                         return;
                     }
@@ -1659,9 +1698,7 @@ impl ClientTransport for HttpClientTransport {
                 // request, which is owed a JSON-RPC response.
                 if status == reqwest::StatusCode::ACCEPTED {
                     if let Some(id) = &reply_id {
-                        let _ = tx
-                            .send(transport_error_frame(id, ACCEPTED_WITHOUT_RESPONSE))
-                            .await;
+                        let _ = tx.send(failed_request(id, ACCEPTED_WITHOUT_RESPONSE)).await;
                     }
                     return;
                 }
@@ -1683,7 +1720,9 @@ impl ClientTransport for HttpClientTransport {
                         && let Some(id) = &reply_id
                     {
                         tracing::info!("HTTP 404 on a session request, signalling session expiry");
-                        let _ = tx.send(session_expired_frame(id)).await;
+                        let _ = tx
+                            .send(TransportEvent::Message(session_expired_frame(id)))
+                            .await;
                         return;
                     }
 
@@ -1721,17 +1760,33 @@ impl ClientTransport for HttpClientTransport {
                                 status_error_data(status, &retry_after, &www_authenticate),
                             );
                         }
-                        let _ = tx.send(v.to_string()).await;
+                        // A gateway's 502 or 504 can follow a forwarded
+                        // request, so even with a JSON-RPC body the request
+                        // may have run. Keep the error, record the outcome
+                        // as open (#1730).
+                        if !is_session_signal
+                            && matches!(status.as_u16(), 502 | 504)
+                            && let Some(id) = &reply_id
+                            && let Ok(error) =
+                                serde_json::from_value::<JsonRpcError>(v["error"].clone())
+                        {
+                            let failure = RequestFailure::new(id.clone(), error, Delivery::Unknown)
+                                .with_http_status(status.as_u16());
+                            let _ = tx.send(TransportEvent::RequestFailed(failure)).await;
+                            return;
+                        }
+                        let _ = tx.send(TransportEvent::Message(v.to_string())).await;
                         return;
                     }
 
                     tracing::error!(status = %status, "HTTP error from server");
                     if let Some(id) = &reply_id {
                         let _ = tx
-                            .send(transport_error_frame_with_data(
+                            .send(status_failure(
                                 id,
                                 &status_error,
                                 status_error_data(status, &retry_after, &www_authenticate),
+                                status,
                             ))
                             .await;
                     }
@@ -1780,7 +1835,7 @@ impl ClientTransport for HttpClientTransport {
                                 // log instead.
                                 if let Some(id) = &reply_id {
                                     let _ = tx
-                                        .send(transport_error_frame(
+                                        .send(failed_request(
                                             id,
                                             "server returned an unparseable response body",
                                         ))
@@ -1797,12 +1852,10 @@ impl ClientTransport for HttpClientTransport {
                                     .as_ref()
                                     .is_none_or(|id| frames_answer_request(&msgs, id));
                                 for msg in msgs {
-                                    let _ = tx.send(msg).await;
+                                    let _ = tx.send(TransportEvent::Message(msg)).await;
                                 }
                                 if !answered && let Some(id) = &reply_id {
-                                    let _ = tx
-                                        .send(transport_error_frame(id, NO_RESPONSE_IN_BODY))
-                                        .await;
+                                    let _ = tx.send(failed_request(id, NO_RESPONSE_IN_BODY)).await;
                                 }
                             }
                         }
@@ -1813,7 +1866,7 @@ impl ClientTransport for HttpClientTransport {
                             // instead.
                             if let Some(id) = &reply_id {
                                 let _ = tx
-                                    .send(transport_error_frame(
+                                    .send(failed_request(
                                         id,
                                         "server returned an empty response body",
                                     ))
@@ -1832,7 +1885,7 @@ impl ClientTransport for HttpClientTransport {
                                 "Background HTTP response body exceeded the size limit"
                             );
                             if let Some(id) = &reply_id {
-                                let _ = tx.send(transport_error_frame(id, &message)).await;
+                                let _ = tx.send(failed_request(id, &message)).await;
                             }
                         }
                         Err(BoundedBodyError::Io(e)) => {
@@ -1843,7 +1896,7 @@ impl ClientTransport for HttpClientTransport {
                             tracing::error!(error = %message, "Failed to read response body");
                             if let Some(id) = &reply_id {
                                 let _ = tx
-                                    .send(transport_error_frame(
+                                    .send(failed_request(
                                         id,
                                         &format!("failed to read response body: {message}"),
                                     ))
@@ -1901,7 +1954,7 @@ impl ClientTransport for HttpClientTransport {
             }
             // A request is owed a response; a 202 leaves its caller waiting.
             if let Some(id) = &reply_id {
-                self.queue_incoming(transport_error_frame(id, ACCEPTED_WITHOUT_RESPONSE))
+                self.queue_incoming(failed_request(id, ACCEPTED_WITHOUT_RESPONSE))
                     .await?;
             }
             return Ok(());
@@ -1918,7 +1971,8 @@ impl ClientTransport for HttpClientTransport {
                 {
                     error["id"] = id.clone();
                 }
-                self.queue_incoming(error.to_string()).await?;
+                self.queue_incoming(TransportEvent::Message(error.to_string()))
+                    .await?;
                 return Ok(());
             }
             // 404 only signals an expired session once a session exists.
@@ -1999,8 +2053,7 @@ impl ClientTransport for HttpClientTransport {
                 // of failing the transport, so the caller sees a transport
                 // error rather than hanging.
                 if let Some(id) = &reply_id {
-                    self.queue_incoming(transport_error_frame(id, &message))
-                        .await?;
+                    self.queue_incoming(failed_request(id, &message)).await?;
                 }
                 return Ok(());
             }
@@ -2034,19 +2087,25 @@ impl ClientTransport for HttpClientTransport {
             NO_RESPONSE_IN_BODY
         };
         for msg in msgs {
-            self.queue_incoming(msg).await?;
+            self.queue_incoming(TransportEvent::Message(msg)).await?;
         }
         // Wake the caller rather than leave it parked on a reply that is not
         // coming. The transport itself is still healthy.
         if !answered && let Some(id) = &reply_id {
-            self.queue_incoming(transport_error_frame(id, no_reply))
-                .await?;
+            self.queue_incoming(failed_request(id, no_reply)).await?;
         }
 
         Ok(())
     }
 
     async fn recv(&mut self) -> Result<Option<String>> {
+        Ok(self.recv_event().await?.map(|event| match event {
+            TransportEvent::Message(message) => message,
+            TransportEvent::RequestFailed(failure) => failure.to_frame(),
+        }))
+    }
+
+    async fn recv_event(&mut self) -> Result<Option<TransportEvent>> {
         let message = if let Some(listener) = &mut self.sse_task {
             tokio::select! {
                 msg = self.incoming_rx.recv() => msg,
@@ -2065,7 +2124,16 @@ impl ClientTransport for HttpClientTransport {
         match message {
             // Capture streamed initialize replies and normalize tools/list
             // on the transport-owning task before delivering the frame.
-            Some(msg) => Ok(Some(self.normalize_incoming_message(msg))),
+            Some(TransportEvent::Message(msg)) => Ok(Some(TransportEvent::Message(
+                self.normalize_incoming_message(msg),
+            ))),
+            Some(TransportEvent::RequestFailed(failure)) => {
+                // A failed initialize still ends the wait for its reply.
+                if let Ok(frame) = serde_json::from_str(&failure.to_frame()) {
+                    self.capture_initialize_reply(&frame);
+                }
+                Ok(Some(TransportEvent::RequestFailed(failure)))
+            }
             None => {
                 self.connected.store(false, Ordering::Release);
                 Ok(None)
@@ -2242,7 +2310,7 @@ impl Drop for HttpClientTransport {
 
 /// What [`pump_post_sse`] needs from the transport that spawned it.
 struct PostSseContext {
-    tx: mpsc::Sender<String>,
+    tx: mpsc::Sender<TransportEvent>,
     /// The id of the request this stream answers, or `None` for a reply to a
     /// server request, which is owed nothing.
     reply_id: Option<serde_json::Value>,
@@ -2316,7 +2384,7 @@ async fn pump_post_sse(response: reqwest::Response, ctx: PostSseContext) {
                         // instead.
                         tracing::error!(error = %e, "POST SSE stream terminated");
                         if let Some(id) = &reply_id {
-                            let _ = tx.send(transport_error_frame(id, &e.to_string())).await;
+                            let _ = tx.send(failed_request(id, &e.to_string())).await;
                         }
                         return;
                     }
@@ -2337,7 +2405,7 @@ async fn pump_post_sse(response: reqwest::Response, ctx: PostSseContext) {
                             Err(error) if is_subscription => {
                                 if let Some(id) = &reply_id {
                                     let _ = tx
-                                        .send(transport_error_frame(
+                                        .send(failed_request(
                                             id,
                                             &format!(
                                                 "subscription stream returned invalid JSON: {error}"
@@ -2348,7 +2416,7 @@ async fn pump_post_sse(response: reqwest::Response, ctx: PostSseContext) {
                                 return;
                             }
                             Err(_) => {
-                                let _ = tx.send(event.data).await;
+                                let _ = tx.send(TransportEvent::Message(event.data)).await;
                                 continue;
                             }
                         };
@@ -2409,12 +2477,12 @@ async fn pump_post_sse(response: reqwest::Response, ctx: PostSseContext) {
                             };
                             if let Some(message) = violation {
                                 if let Some(id) = &reply_id {
-                                    let _ = tx.send(transport_error_frame(id, message)).await;
+                                    let _ = tx.send(failed_request(id, message)).await;
                                 }
                                 return;
                             }
                         }
-                        let _ = tx.send(event.data).await;
+                        let _ = tx.send(TransportEvent::Message(event.data)).await;
                         if is_terminal {
                             // The request is complete. Close the response
                             // body ourselves even if a non-conforming server
@@ -2443,9 +2511,7 @@ async fn pump_post_sse(response: reqwest::Response, ctx: PostSseContext) {
         sse_reconnect_signal.notify_one();
     } else if hands_off_to_listener {
         if let Some(id) = &reply_id {
-            let _ = tx
-                .send(transport_error_frame(id, NO_LISTENER_TO_RESUME))
-                .await;
+            let _ = tx.send(failed_request(id, NO_LISTENER_TO_RESUME)).await;
         } else {
             tracing::warn!(
                 reason = NO_LISTENER_TO_RESUME,
@@ -2464,7 +2530,7 @@ async fn pump_post_sse(response: reqwest::Response, ctx: PostSseContext) {
             "server closed the response stream without a reply"
         };
         if let Some(id) = &reply_id {
-            let _ = tx.send(transport_error_frame(id, reason)).await;
+            let _ = tx.send(failed_request(id, reason)).await;
         } else {
             tracing::warn!(reason, "reply POST stream closed unexpectedly");
         }
@@ -2538,7 +2604,7 @@ struct SseLoopParams {
     session_id: String,
     replacement: bool,
     protocol_version: watch::Receiver<Option<String>>,
-    tx: mpsc::Sender<String>,
+    tx: mpsc::Sender<TransportEvent>,
     last_event_id: Arc<RwLock<Option<String>>>,
     sse_retry_delay: Arc<RwLock<Option<Duration>>>,
     reconnect_signal: Arc<Notify>,
@@ -2677,7 +2743,7 @@ async fn sse_stream_loop(params: SseLoopParams) -> Result<()> {
                                 if let Some(retry_ms) = event.retry {
                                     *sse_retry_delay.write().await = Some(Duration::from_millis(retry_ms));
                                 }
-                                if !event.data.is_empty() && tx.send(event.data).await.is_err() {
+                                if !event.data.is_empty() && tx.send(TransportEvent::Message(event.data)).await.is_err() {
                                     return Ok(()); // Channel closed, transport dropped
                                 }
                             }
@@ -2730,36 +2796,58 @@ async fn sse_stream_loop(params: SseLoopParams) -> Result<()> {
 ///
 /// If the body is SSE-formatted (`event: message\ndata: ...\n\n`), extracts the
 /// `data:` content from each event. Otherwise returns the body as-is.
-/// Build a JSON-RPC error frame carrying `id`.
+/// A request this transport failed itself, with an open outcome.
 ///
 /// A post-session request POST is spawned in the background (so the message
 /// loop can keep servicing the SSE stream), which means its failures happen
 /// out of band from the caller. The caller is parked on the request id in the
 /// message loop's correlation map; if the background POST fails before a real
-/// response reaches the incoming channel, we must still deliver a frame with
-/// this id or the caller hangs until the process exits. `-32000` is the
-/// generic server-error code; the message names the transport-level cause.
-fn transport_error_frame(id: &serde_json::Value, message: &str) -> String {
-    serde_json::json!({
-        "jsonrpc": "2.0",
-        "id": id,
-        "error": { "code": -32000, "message": message },
-    })
-    .to_string()
+/// response reaches the incoming channel, we must still deliver a failure for
+/// this id or the caller hangs until the process exits. It reaches the caller
+/// as a `-32000` error naming the transport-level cause, with its delivery
+/// state recorded from this typed event rather than a frame a server could
+/// also send (#1730).
+fn failed_request(id: &serde_json::Value, message: &str) -> TransportEvent {
+    failed_request_with(id, message, Delivery::Unknown)
 }
 
-/// [`transport_error_frame`] with structured `data` attached to the error.
-fn transport_error_frame_with_data(
+/// [`failed_request`] with an explicit delivery state.
+fn failed_request_with(
+    id: &serde_json::Value,
+    message: &str,
+    delivery: Delivery,
+) -> TransportEvent {
+    TransportEvent::RequestFailed(RequestFailure::new(
+        id.clone(),
+        JsonRpcError {
+            code: -32000,
+            message: message.to_string(),
+            data: None,
+        },
+        delivery,
+    ))
+}
+
+/// A request that failed with a status-only HTTP error, its status details in
+/// `data`.
+fn status_failure(
     id: &serde_json::Value,
     message: &str,
     data: serde_json::Value,
-) -> String {
-    serde_json::json!({
-        "jsonrpc": "2.0",
-        "id": id,
-        "error": { "code": -32000, "message": message, "data": data },
-    })
-    .to_string()
+    status: reqwest::StatusCode,
+) -> TransportEvent {
+    TransportEvent::RequestFailed(
+        RequestFailure::new(
+            id.clone(),
+            JsonRpcError {
+                code: -32000,
+                message: message.to_string(),
+                data: Some(data),
+            },
+            status_delivery(status),
+        )
+        .with_http_status(status.as_u16()),
+    )
 }
 
 /// Whether a non-success status means the endpoint itself is gone, as opposed
@@ -4725,6 +4813,10 @@ mod tests {
             Hold(Duration),
             /// Answer with a `307` to this location.
             Redirect(String),
+            /// Answer with this status and an empty body (#1730).
+            Status(u16),
+            /// Answer with this status and a JSON-RPC error body (#1730).
+            StatusWithJsonRpc(u16),
             /// Answer with an SSE stream whose first event grows past any
             /// reasonable `max_sse_event_size` without ending (#1715). The
             /// cap applies to an unfinished event; one that ends within a
@@ -4843,6 +4935,22 @@ mod tests {
                                 Failure::Redirect(location) => {
                                     let response = format!(
                                         "HTTP/1.1 307 Temporary Redirect\r\nLocation: {location}\r\nContent-Length: 0\r\nConnection: close\r\n\r\n"
+                                    );
+                                    write_raw(&mut stream, response.as_bytes()).await
+                                }
+                                Failure::Status(code) => {
+                                    let response = format!(
+                                        "HTTP/1.1 {code} Status\r\nContent-Length: 0\r\nConnection: close\r\n\r\n"
+                                    );
+                                    write_raw(&mut stream, response.as_bytes()).await
+                                }
+                                Failure::StatusWithJsonRpc(code) => {
+                                    let body = format!(
+                                        r#"{{"jsonrpc":"2.0","id":{id},"error":{{"code":-32603,"message":"upstream failed"}}}}"#
+                                    );
+                                    let response = format!(
+                                        "HTTP/1.1 {code} Status\r\nContent-Type: application/json\r\nContent-Length: {}\r\nConnection: close\r\n\r\n{body}",
+                                        body.len()
                                     );
                                     write_raw(&mut stream, response.as_bytes()).await
                                 }
@@ -5127,6 +5235,130 @@ mod tests {
             assert!(transport.is_connected());
             assert_next_ping_succeeds(&mut transport, 2).await;
             fixture.assert_wrote_everything();
+        }
+
+        /// Send modern request `id` and return the transport's typed failure
+        /// for it (#1730).
+        async fn failure_of(transport: &mut HttpClientTransport, id: i64) -> RequestFailure {
+            transport.send(&modern_ping(id)).await.unwrap();
+            let event = tokio::time::timeout(WAIT, transport.recv_event())
+                .await
+                .expect("no event arrived")
+                .expect("recv failed")
+                .expect("transport closed");
+            match event {
+                TransportEvent::RequestFailed(failure) => {
+                    assert_eq!(failure.id, serde_json::json!(id));
+                    failure
+                }
+                TransportEvent::Message(message) => panic!("expected a failure, got {message}"),
+            }
+        }
+
+        /// Only a failed connect is provably unsent (#1730).
+        #[tokio::test]
+        async fn a_failed_connect_is_not_sent() {
+            let (_held, address) = unreachable_address();
+            let url = format!("http://{address}");
+            let mut transport = connect_limited_transport(&url);
+            let failure = failure_of(&mut transport, 1).await;
+            assert_eq!(failure.delivery, Delivery::NotSent);
+            assert_eq!(failure.http_status, None);
+        }
+
+        /// A server that reads the request and then drops the connection, or
+        /// cuts its reply short, may have run it. hyper already resends a
+        /// request it never started on a reused connection, so a send failure
+        /// that reaches the transport is not provably unsent (#1730).
+        #[tokio::test]
+        async fn a_connection_lost_after_connecting_is_unknown() {
+            for failure in [Failure::DropWithoutResponse, Failure::BodyCutShort] {
+                let fixture = serve(1, failure.clone()).await;
+                let mut transport = transport(&fixture.url);
+                let result = failure_of(&mut transport, 1).await;
+                assert_eq!(result.delivery, Delivery::Unknown, "{failure:?}");
+                fixture.assert_wrote_everything();
+            }
+        }
+
+        /// A status-only error is rejected when the status says the request
+        /// was not processed, and open otherwise (#1730).
+        #[tokio::test]
+        async fn status_only_errors_classify_by_status() {
+            for (status, delivery) in [
+                (400, Delivery::Rejected),
+                (429, Delivery::Rejected),
+                (501, Delivery::Rejected),
+                (503, Delivery::Rejected),
+                (500, Delivery::Unknown),
+                (502, Delivery::Unknown),
+                (504, Delivery::Unknown),
+            ] {
+                let fixture = serve(1, Failure::Status(status)).await;
+                let mut transport = transport(&fixture.url);
+                let failure = failure_of(&mut transport, 1).await;
+                assert_eq!(failure.delivery, delivery, "HTTP {status}");
+                assert_eq!(failure.http_status, Some(status));
+                assert_eq!(failure.error.code, -32000);
+                fixture.assert_wrote_everything();
+            }
+        }
+
+        /// A 502 or 504 with a JSON-RPC body keeps the server's error, with
+        /// its outcome open; another status's JSON-RPC body is an ordinary
+        /// server answer (#1730).
+        #[tokio::test]
+        async fn a_gateway_jsonrpc_body_keeps_its_error_with_an_open_outcome() {
+            let fixture = serve(1, Failure::StatusWithJsonRpc(502)).await;
+            let mut gateway = transport(&fixture.url);
+            let failure = failure_of(&mut gateway, 1).await;
+            assert_eq!(failure.delivery, Delivery::Unknown);
+            assert_eq!(failure.http_status, Some(502));
+            assert_eq!(failure.error.code, -32603);
+
+            let fixture = serve(1, Failure::StatusWithJsonRpc(500)).await;
+            let mut server = transport(&fixture.url);
+            server.send(&modern_ping(1)).await.unwrap();
+            match server.recv_event().await.unwrap().unwrap() {
+                TransportEvent::Message(message) => assert!(message.contains("-32603")),
+                TransportEvent::RequestFailed(failure) => {
+                    panic!("expected the server's frame: {failure:?}")
+                }
+            }
+        }
+
+        /// `recv` still returns a failure as the frame it always did, so a
+        /// direct caller sees no change (#1730).
+        #[tokio::test]
+        async fn recv_still_returns_a_failure_as_a_frame() {
+            let fixture = serve(1, Failure::Status(503)).await;
+            let mut transport = transport(&fixture.url);
+            transport.send(&modern_ping(1)).await.unwrap();
+            let frame = next_frame(&mut transport).await;
+            assert_eq!(frame["id"], 1);
+            assert_eq!(frame["error"]["code"], -32000);
+            assert_eq!(frame["error"]["data"]["httpStatus"], 503);
+        }
+
+        /// Through the client, the delivery state reaches the caller's error,
+        /// and a transient status is not session loss (#1730).
+        #[tokio::test]
+        async fn the_client_reports_delivery_on_the_callers_error() {
+            for (failure, delivery, status) in [
+                (Failure::Status(503), Delivery::Rejected, Some(503)),
+                (Failure::Status(502), Delivery::Unknown, Some(502)),
+                (Failure::DropWithoutResponse, Delivery::Unknown, None),
+            ] {
+                let fixture = serve(2, failure.clone()).await;
+                let client = crate::client::McpClient::connect(transport(&fixture.url))
+                    .await
+                    .unwrap();
+                client.initialize("t", "1.0.0").await.unwrap();
+                let error = client.ping().await.unwrap_err();
+                assert_eq!(error.delivery(), Some(delivery), "{failure:?}: {error}");
+                assert_eq!(error.http_status(), status, "{failure:?}");
+                assert!(!error.is_session_lost(), "{failure:?}");
+            }
         }
 
         /// The session-bound (2025-11-25) lifecycle follows the same rule:

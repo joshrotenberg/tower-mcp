@@ -4104,7 +4104,7 @@ async fn test_stringified_numeric_response_id_correlates() {
         "id": "42",
         "result": {"ok": true}
     });
-    handle_response(&response, &mut pending);
+    handle_response(&response, &mut pending, None);
 
     assert!(pending.is_empty(), "pending request should be resolved");
     let result = rxs.remove(0).await.unwrap().unwrap();
@@ -4122,7 +4122,7 @@ async fn test_integral_float_response_id_correlates() {
         "id": 42.0,
         "result": {"ok": true}
     });
-    handle_response(&response, &mut pending);
+    handle_response(&response, &mut pending, None);
 
     assert!(pending.is_empty(), "pending request should be resolved");
     let result = rxs.remove(0).await.unwrap().unwrap();
@@ -4141,7 +4141,7 @@ async fn test_exact_string_id_takes_precedence() {
         "id": "42",
         "result": {"which": "string"}
     });
-    handle_response(&response, &mut pending);
+    handle_response(&response, &mut pending, None);
 
     // The string entry resolved; the numeric entry is still pending.
     assert_eq!(pending.len(), 1);
@@ -4161,7 +4161,7 @@ async fn test_non_numeric_string_id_does_not_correlate() {
         "id": "not-a-number",
         "result": {}
     });
-    handle_response(&response, &mut pending);
+    handle_response(&response, &mut pending, None);
 
     assert_eq!(pending.len(), 1, "numeric request should stay pending");
 }
@@ -4179,7 +4179,7 @@ async fn test_response_with_both_result_and_error_fails_as_malformed() {
         "result": {"ok": true},
         "error": {"code": -32603, "message": "x"}
     });
-    handle_response(&response, &mut pending);
+    handle_response(&response, &mut pending, None);
 
     assert!(pending.is_empty(), "pending request should be resolved");
     let result = rxs.remove(0).await.unwrap();
@@ -5558,4 +5558,70 @@ async fn cached_pages_count_against_the_page_budget() {
         );
     })
     .await;
+}
+
+/// A server cannot supply the client's delivery record: a record in a
+/// server's error data is removed, and the error reads as rejected (#1730).
+#[tokio::test]
+async fn a_server_cannot_supply_a_delivery_record() {
+    let spoofed = JsonRpcError {
+        code: -32000,
+        message: "nope".to_string(),
+        data: Some(serde_json::json!({
+            crate::error::DELIVERY_DATA_KEY: {"delivery": "notSent", "httpStatus": 404},
+            "keep": 1,
+        })),
+    };
+    let transport = MockTransport::with_replies(vec![
+        MockReply::Result(mock_initialize_response()),
+        MockReply::Error(spoofed),
+    ]);
+    let client = McpClient::builder()
+        .connect_simple(transport)
+        .await
+        .unwrap();
+    client.initialize("test-client", "1.0.0").await.unwrap();
+
+    let error = client.ping().await.unwrap_err();
+    assert_eq!(error.delivery(), Some(crate::error::Delivery::Rejected));
+    assert_eq!(error.http_status(), None);
+    assert!(!error.is_session_lost());
+    let Error::JsonRpc(error) = error else {
+        panic!("expected the server's JSON-RPC error");
+    };
+    assert_eq!(error.data, Some(serde_json::json!({"keep": 1})));
+}
+
+/// A stdio server that exits leaves the request it was handling with an
+/// open outcome, and every later request unsent (#1730).
+#[cfg(unix)]
+#[tokio::test]
+async fn a_stdio_child_exit_leaves_in_flight_unknown_and_later_requests_unsent() {
+    // Answer initialize (id 1), read the initialized notification and the
+    // next request, then exit without answering it.
+    let script = r#"read l; printf '%s\n' '{"jsonrpc":"2.0","id":1,"result":{"protocolVersion":"2025-11-25","capabilities":{},"serverInfo":{"name":"s","version":"0"}}}'; read l; read l; exit 0"#;
+    let transport = crate::client::StdioClientTransport::spawn("sh", &["-c", script])
+        .await
+        .unwrap();
+    let client = McpClient::connect(transport).await.unwrap();
+    client.initialize("test-client", "1.0.0").await.unwrap();
+
+    let in_flight = tokio::time::timeout(std::time::Duration::from_secs(5), client.ping())
+        .await
+        .expect("the exit wakes the pending request")
+        .unwrap_err();
+    assert_eq!(
+        in_flight.delivery(),
+        Some(crate::error::Delivery::Unknown),
+        "{in_flight}"
+    );
+    assert!(in_flight.is_session_lost());
+
+    let later = client.ping().await.unwrap_err();
+    assert_eq!(
+        later.delivery(),
+        Some(crate::error::Delivery::NotSent),
+        "{later}"
+    );
+    assert!(later.is_session_lost());
 }

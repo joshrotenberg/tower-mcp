@@ -204,6 +204,9 @@ async fn resumed_listener_and_post_404_share_one_recovery_without_replaying_a_to
         .unwrap()
         .unwrap_err();
     assert!(error.to_string().contains("outcome is unknown"), "{error}");
+    // A request pending at the session reset may have run (#1730).
+    assert_eq!(error.delivery(), Some(tower_mcp::Delivery::Unknown));
+    assert!(error.is_session_lost());
     let mut replacement = peer.handshake("second").await;
     replacement.open_sse().await;
 

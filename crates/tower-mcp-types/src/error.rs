@@ -765,6 +765,204 @@ impl From<std::convert::Infallible> for Error {
     }
 }
 
+/// Whether a failed client request reached the server (#1730).
+///
+/// Returned by [`Error::delivery`]. A caller deciding whether to retry reads
+/// this rather than the error message.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+#[non_exhaustive]
+pub enum Delivery {
+    /// The request never left the client: the connection was refused or
+    /// already closed, the session had expired, or the request could not be
+    /// built. Retrying cannot apply it twice.
+    NotSent,
+    /// The server received the request and refused it: a JSON-RPC error, or
+    /// an HTTP status that means the request was not processed (4xx, 501,
+    /// 503). Whether a retry can succeed depends on the error.
+    Rejected,
+    /// The request may have been processed: the connection was lost after
+    /// it was written, the reply was unusable, or the status leaves the
+    /// outcome open (500, 502, 504). Retrying a call that is not idempotent
+    /// can apply it twice.
+    Unknown,
+}
+
+/// The reserved key in [`JsonRpcError::data`] where the client records how a
+/// request failed. The client removes it from every error a server sends, so
+/// only the client's own record is ever read.
+pub const DELIVERY_DATA_KEY: &str = "tower-mcp/delivery";
+
+/// Messages of the client's own [`Error::Transport`] failures.
+///
+/// The client builds these errors from these constants, and
+/// [`Error::delivery`] and [`Error::is_session_lost`] compare against them,
+/// so the wording lives in one place. Not a stable API: read the
+/// classification through the accessors, not by matching these strings.
+#[doc(hidden)]
+pub mod client_messages {
+    /// The connection was closed before the request was sent.
+    pub const CONNECTION_CLOSED_BEFORE_SEND: &str = "Connection closed before the request was sent";
+    /// The connection closed while the request was pending.
+    pub const CONNECTION_CLOSED: &str = "Connection closed";
+    /// The connection closed while the client was resetting its session.
+    pub const CONNECTION_CLOSED_DURING_RESET: &str = "Connection closed during session reset";
+    /// The session had already expired when the request was dequeued.
+    pub const SESSION_EXPIRED_BEFORE_SEND: &str = "Session expired before the request was sent";
+    /// The session expired or was reset while the request was pending.
+    pub const SESSION_EXPIRED_IN_FLIGHT: &str =
+        "Session expired while the request was in flight; its outcome is unknown";
+    /// Prefix of the error given to pending requests when a write failed.
+    pub const TRANSPORT_ERROR_PREFIX: &str = "Transport error: ";
+    /// Prefix of a request whose parameters could not be serialized.
+    pub const PARAMS_SERIALIZATION_PREFIX: &str = "Failed to serialize params: ";
+    /// Prefix of a request that could not be serialized.
+    pub const REQUEST_SERIALIZATION_PREFIX: &str = "Serialization failed: ";
+}
+
+impl JsonRpcError {
+    /// The client's record of how this request failed, if it wrote one.
+    fn delivery_record(&self) -> Option<&serde_json::Map<String, serde_json::Value>> {
+        self.data.as_ref()?.get(DELIVERY_DATA_KEY)?.as_object()
+    }
+
+    /// Attach the client's record of how a request failed (#1730).
+    ///
+    /// Object `data` gains the reserved key. Other `data` moves under
+    /// `serverData` first, so it is kept.
+    #[doc(hidden)]
+    pub fn with_delivery(mut self, delivery: Delivery, http_status: Option<u16>) -> Self {
+        let mut record = serde_json::Map::new();
+        record.insert(
+            "delivery".to_string(),
+            serde_json::to_value(delivery).expect("Delivery serializes"),
+        );
+        if let Some(status) = http_status {
+            record.insert("httpStatus".to_string(), status.into());
+        }
+        let mut data = match self.data.take() {
+            None | Some(serde_json::Value::Null) => serde_json::Map::new(),
+            Some(serde_json::Value::Object(map)) => map,
+            Some(other) => {
+                let mut map = serde_json::Map::new();
+                map.insert("serverData".to_string(), other);
+                map
+            }
+        };
+        data.insert(DELIVERY_DATA_KEY.to_string(), record.into());
+        self.data = Some(data.into());
+        self
+    }
+
+    /// Remove a delivery record a server tried to supply, so only the
+    /// client's own record is ever read.
+    #[doc(hidden)]
+    pub fn strip_delivery(&mut self) {
+        if let Some(serde_json::Value::Object(data)) = self.data.as_mut() {
+            data.remove(DELIVERY_DATA_KEY);
+        }
+    }
+}
+
+impl Error {
+    /// Whether the failed request reached the server, for an error returned
+    /// by a client request (#1730).
+    ///
+    /// - A JSON-RPC error the server sent is [`Delivery::Rejected`].
+    /// - A failure the transport or the client recorded carries its own
+    ///   state.
+    /// - `None` when the error does not say, for example a
+    ///   [`Error::Transport`] from a custom transport, or
+    ///   [`Error::SessionExpired`], which the client retries itself when
+    ///   session recovery is on.
+    pub fn delivery(&self) -> Option<Delivery> {
+        use client_messages as m;
+        match self {
+            Error::JsonRpc(error) => Some(match error.delivery_record() {
+                Some(record) => record
+                    .get("delivery")
+                    .and_then(|value| serde_json::from_value(value.clone()).ok())?,
+                None => Delivery::Rejected,
+            }),
+            Error::Transport(message) => {
+                let message = message.as_str();
+                if message == m::CONNECTION_CLOSED_BEFORE_SEND
+                    || message == m::SESSION_EXPIRED_BEFORE_SEND
+                    || message.starts_with(m::PARAMS_SERIALIZATION_PREFIX)
+                    || message.starts_with(m::REQUEST_SERIALIZATION_PREFIX)
+                {
+                    Some(Delivery::NotSent)
+                } else if message == m::CONNECTION_CLOSED
+                    || message == m::CONNECTION_CLOSED_DURING_RESET
+                    || message == m::SESSION_EXPIRED_IN_FLIGHT
+                    || message.starts_with(m::TRANSPORT_ERROR_PREFIX)
+                {
+                    Some(Delivery::Unknown)
+                } else {
+                    None
+                }
+            }
+            Error::ToolCallContextChanged => Some(Delivery::NotSent),
+            _ => None,
+        }
+    }
+
+    /// The HTTP status of a request the HTTP transport failed, when it had
+    /// one (#1730).
+    ///
+    /// Read from the client's own record only. A `httpStatus` a server put
+    /// in its error `data` is not consulted.
+    pub fn http_status(&self) -> Option<u16> {
+        let Error::JsonRpc(error) = self else {
+            return None;
+        };
+        error
+            .delivery_record()?
+            .get("httpStatus")?
+            .as_u64()
+            .and_then(|status| u16::try_from(status).ok())
+    }
+
+    /// Whether the connection or session this error came from is gone, so a
+    /// new connection, not a retry on this one, is what could succeed
+    /// (#1730).
+    ///
+    /// True for:
+    ///
+    /// - [`Error::SessionExpired`];
+    /// - the client's own connection-closed, write-failure, and
+    ///   session-expired failures;
+    /// - an HTTP request failed with status 404 or 410, after which the HTTP
+    ///   transport closes itself;
+    /// - a JSON-RPC `-32600` naming `notifications/initialized`, which a
+    ///   tower-mcp server returns once it no longer knows the session.
+    ///
+    /// A transient status (429, 502, 503, 504) is not session loss: the
+    /// connection is still usable, and [`Error::delivery`] says whether the
+    /// request can be retried on it.
+    pub fn is_session_lost(&self) -> bool {
+        use client_messages as m;
+        match self {
+            Error::SessionExpired => true,
+            Error::Transport(message) => {
+                let message = message.as_str();
+                message == m::CONNECTION_CLOSED
+                    || message == m::CONNECTION_CLOSED_BEFORE_SEND
+                    || message == m::CONNECTION_CLOSED_DURING_RESET
+                    || message == m::SESSION_EXPIRED_BEFORE_SEND
+                    || message == m::SESSION_EXPIRED_IN_FLIGHT
+                    || message.starts_with(m::TRANSPORT_ERROR_PREFIX)
+            }
+            Error::JsonRpc(error) => {
+                matches!(self.http_status(), Some(404 | 410))
+                    || (error.code == ErrorCode::InvalidRequest as i32
+                        && error.message.contains("notifications/initialized"))
+            }
+            _ => false,
+        }
+    }
+}
+
 /// Result type alias for tower-mcp
 pub type Result<T> = std::result::Result<T, Error>;
 
@@ -1058,5 +1256,178 @@ mod jsonrpc_error_display_tests {
         assert!(debug.contains("JsonRpcError"));
         assert!(debug.contains("code: -32603"));
         assert!(debug.contains("data: None"));
+    }
+}
+
+#[cfg(test)]
+mod delivery_tests {
+    use super::*;
+
+    fn rpc(code: i32, message: &str, data: Option<serde_json::Value>) -> Error {
+        Error::JsonRpc(JsonRpcError {
+            code,
+            message: message.to_string(),
+            data,
+        })
+    }
+
+    #[test]
+    fn delivery_and_session_loss_by_error() {
+        use client_messages as m;
+        let failed = |delivery, status| {
+            Error::JsonRpc(
+                JsonRpcError {
+                    code: -32000,
+                    message: "HTTP request failed".to_string(),
+                    data: None,
+                }
+                .with_delivery(delivery, status),
+            )
+        };
+        let transport = |message: &str| Error::Transport(message.to_string());
+        let cases: Vec<(Error, Option<Delivery>, Option<u16>, bool)> = vec![
+            (
+                rpc(-32602, "bad", None),
+                Some(Delivery::Rejected),
+                None,
+                false,
+            ),
+            (
+                failed(Delivery::NotSent, None),
+                Some(Delivery::NotSent),
+                None,
+                false,
+            ),
+            (
+                failed(Delivery::Rejected, Some(503)),
+                Some(Delivery::Rejected),
+                Some(503),
+                false,
+            ),
+            (
+                failed(Delivery::Unknown, Some(502)),
+                Some(Delivery::Unknown),
+                Some(502),
+                false,
+            ),
+            (
+                failed(Delivery::Rejected, Some(404)),
+                Some(Delivery::Rejected),
+                Some(404),
+                true,
+            ),
+            (
+                failed(Delivery::Rejected, Some(410)),
+                Some(Delivery::Rejected),
+                Some(410),
+                true,
+            ),
+            (
+                rpc(
+                    -32600,
+                    "Client must send notifications/initialized first",
+                    None,
+                ),
+                Some(Delivery::Rejected),
+                None,
+                true,
+            ),
+            (
+                transport(m::CONNECTION_CLOSED_BEFORE_SEND),
+                Some(Delivery::NotSent),
+                None,
+                true,
+            ),
+            (
+                transport(m::SESSION_EXPIRED_BEFORE_SEND),
+                Some(Delivery::NotSent),
+                None,
+                true,
+            ),
+            (
+                transport("Failed to serialize params: x"),
+                Some(Delivery::NotSent),
+                None,
+                false,
+            ),
+            (
+                transport("Serialization failed: x"),
+                Some(Delivery::NotSent),
+                None,
+                false,
+            ),
+            (
+                transport(m::CONNECTION_CLOSED),
+                Some(Delivery::Unknown),
+                None,
+                true,
+            ),
+            (
+                transport(m::CONNECTION_CLOSED_DURING_RESET),
+                Some(Delivery::Unknown),
+                None,
+                true,
+            ),
+            (
+                transport(m::SESSION_EXPIRED_IN_FLIGHT),
+                Some(Delivery::Unknown),
+                None,
+                true,
+            ),
+            (
+                transport("Transport error: broken pipe"),
+                Some(Delivery::Unknown),
+                None,
+                true,
+            ),
+            (transport("a custom transport failed"), None, None, false),
+            (Error::SessionExpired, None, None, true),
+            (
+                Error::ToolCallContextChanged,
+                Some(Delivery::NotSent),
+                None,
+                false,
+            ),
+            (Error::Internal("x".to_string()), None, None, false),
+        ];
+        for (error, delivery, status, lost) in cases {
+            assert_eq!(error.delivery(), delivery, "{error:?}");
+            assert_eq!(error.http_status(), status, "{error:?}");
+            assert_eq!(error.is_session_lost(), lost, "{error:?}");
+        }
+    }
+
+    /// A server-supplied `httpStatus` is not the transport's record.
+    #[test]
+    fn a_server_supplied_status_is_not_read() {
+        let error = rpc(-32000, "x", Some(serde_json::json!({"httpStatus": 404})));
+        assert_eq!(error.http_status(), None);
+        assert!(!error.is_session_lost());
+    }
+
+    #[test]
+    fn strip_delivery_removes_a_supplied_record() {
+        let mut error = JsonRpcError {
+            code: -32000,
+            message: "x".to_string(),
+            data: Some(serde_json::json!({"keep": 1})),
+        }
+        .with_delivery(Delivery::NotSent, None);
+        error.strip_delivery();
+        assert_eq!(error.data, Some(serde_json::json!({"keep": 1})));
+        assert_eq!(Error::JsonRpc(error).delivery(), Some(Delivery::Rejected));
+    }
+
+    #[test]
+    fn with_delivery_keeps_non_object_data() {
+        let error = JsonRpcError {
+            code: -32000,
+            message: "x".to_string(),
+            data: Some(serde_json::json!("detail")),
+        }
+        .with_delivery(Delivery::Unknown, Some(502));
+        let data = error.data.as_ref().unwrap();
+        assert_eq!(data["serverData"], "detail");
+        assert_eq!(data[DELIVERY_DATA_KEY]["delivery"], "unknown");
     }
 }
