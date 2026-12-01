@@ -2321,6 +2321,109 @@ async fn cached_discover_reports_remaining_ttl_and_zero_when_stale() {
     .await;
 }
 
+/// A refresh the server answered with a rejection returns that rejection,
+/// even with stale fallback enabled: serving the expired list would turn a
+/// definitive error into apparent success (#1723).
+#[cfg(any(feature = "protocol-2026-07-28", feature = "stateless"))]
+#[tokio::test(start_paused = true)]
+async fn stale_list_is_not_served_over_an_authoritative_error() {
+    let unauthorized = JsonRpcError::connection_closed("HTTP 401 Unauthorized")
+        .with_data(serde_json::json!({ "httpStatus": 401 }));
+    for rejection in [
+        JsonRpcError::invalid_params("bad cursor"),
+        JsonRpcError::method_not_found("tools/list"),
+        unauthorized,
+    ] {
+        bounded(async {
+            let transport = MockTransport::with_replies(vec![
+                MockReply::Result(final_discover_result()),
+                MockReply::Result(cacheable_tools_result("cached")),
+                MockReply::Error(rejection.clone()),
+            ]);
+            let client = final_cache_client(
+                transport,
+                ClientCacheConfig::default().with_serve_stale_on_error(true),
+            )
+            .await;
+            client.list_tools().await.unwrap();
+
+            tokio::time::advance(Duration::from_secs(61)).await;
+            match client.list_tools().await {
+                Err(Error::JsonRpc(error)) => assert_eq!(error.code, rejection.code),
+                other => panic!("expected {rejection:?}, got {other:?}"),
+            }
+        })
+        .await;
+    }
+}
+
+/// An expired resource read refreshed into "resource not found" returns the
+/// error, not the stale contents (#1723).
+#[cfg(any(feature = "protocol-2026-07-28", feature = "stateless"))]
+#[tokio::test(start_paused = true)]
+async fn stale_read_is_not_served_over_resource_not_found() {
+    bounded(async {
+        let transport = MockTransport::with_replies(vec![
+            MockReply::Result(final_discover_result()),
+            MockReply::Result(serde_json::json!({
+                "resultType": "complete",
+                "contents": [{ "uri": "config://app", "text": "value" }],
+                "ttlMs": 30_000,
+                "cacheScope": "private"
+            })),
+            MockReply::Error(JsonRpcError::resource_not_found("config://app")),
+        ]);
+        let client = final_cache_client(
+            transport,
+            ClientCacheConfig::default().with_serve_stale_on_error(true),
+        )
+        .await;
+        client.read_resource("config://app").await.unwrap();
+
+        tokio::time::advance(Duration::from_secs(31)).await;
+        match client.read_resource("config://app").await {
+            Err(Error::JsonRpc(error)) => assert_eq!(error.code, -32602),
+            other => panic!("expected resource not found, got {other:?}"),
+        }
+    })
+    .await;
+}
+
+/// A transient failure the HTTP transport reports as a JSON-RPC error (a 503
+/// with no JSON-RPC body) still serves the stale entry, reporting a TTL of
+/// zero.
+#[cfg(any(feature = "protocol-2026-07-28", feature = "stateless"))]
+#[tokio::test(start_paused = true)]
+async fn stale_read_is_served_over_a_transient_http_failure() {
+    bounded(async {
+        let transport = MockTransport::with_replies(vec![
+            MockReply::Result(final_discover_result()),
+            MockReply::Result(serde_json::json!({
+                "resultType": "complete",
+                "contents": [{ "uri": "config://app", "text": "value" }],
+                "ttlMs": 30_000,
+                "cacheScope": "private"
+            })),
+            MockReply::Error(
+                JsonRpcError::connection_closed("HTTP 503 Service Unavailable")
+                    .with_data(serde_json::json!({ "httpStatus": 503 })),
+            ),
+        ]);
+        let client = final_cache_client(
+            transport,
+            ClientCacheConfig::default().with_serve_stale_on_error(true),
+        )
+        .await;
+        client.read_resource("config://app").await.unwrap();
+
+        tokio::time::advance(Duration::from_secs(31)).await;
+        let stale = client.read_resource("config://app").await.unwrap();
+        assert_eq!(stale.first_text(), Some("value"));
+        assert_eq!(stale.ttl_ms, Some(0));
+    })
+    .await;
+}
+
 #[cfg(any(feature = "protocol-2026-07-28", feature = "stateless"))]
 #[tokio::test(start_paused = true)]
 async fn cached_ttl_honors_max_ttl_clamp() {
