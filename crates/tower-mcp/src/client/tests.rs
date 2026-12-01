@@ -5625,3 +5625,63 @@ async fn a_stdio_child_exit_leaves_in_flight_unknown_and_later_requests_unsent()
     );
     assert!(later.is_session_lost());
 }
+
+/// Session loss during the subscription replay fails the recovery, as a
+/// failed handshake does, and keeps the tracked set for a later replay
+/// (#1731).
+#[tokio::test]
+async fn session_loss_during_the_subscription_replay_fails_the_recovery() {
+    use serde_json::json;
+
+    let transport = MockTransport::with_replies(vec![
+        MockReply::Result(mock_initialize_response()),
+        MockReply::Result(json!({})),
+        MockReply::Result(json!({})),
+        MockReply::Error(JsonRpcError::session_not_found()),
+        MockReply::Result(mock_initialize_response()),
+        MockReply::Error(JsonRpcError::session_not_found()),
+    ]);
+    let outgoing = transport.outgoing.clone();
+    let mut client = McpClient::builder()
+        .connect_simple(transport)
+        .await
+        .unwrap();
+    client.supports_session_recovery = true;
+    client.initialize("test-client", "1.0.0").await.unwrap();
+    client.subscribe_resource("file:///b").await.unwrap();
+    client.subscribe_resource("file:///a").await.unwrap();
+
+    let result = client.list_resources().await;
+    assert!(result.is_err(), "{result:?}");
+    assert_eq!(
+        client.subscriptions(),
+        ["file:///a", "file:///b"],
+        "a failed replay drops nothing"
+    );
+
+    let sent: Vec<_> = outgoing
+        .lock()
+        .unwrap()
+        .iter()
+        .map(|message| serde_json::from_str::<serde_json::Value>(message).unwrap())
+        .collect();
+    let methods: Vec<_> = sent.iter().map(|m| m["method"].clone()).collect();
+    assert_eq!(
+        methods,
+        [
+            "initialize",
+            "notifications/initialized",
+            "resources/subscribe",
+            "resources/subscribe",
+            "resources/list",
+            "initialize",
+            "notifications/initialized",
+            "resources/subscribe",
+        ],
+        "the replay stops at the first session loss"
+    );
+    assert_eq!(
+        sent[7]["params"]["uri"], "file:///a",
+        "replayed in URI order"
+    );
+}

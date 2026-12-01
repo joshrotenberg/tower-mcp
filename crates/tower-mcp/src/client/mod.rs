@@ -64,6 +64,7 @@ mod oauth_authcode;
 mod oauth_flow;
 mod response_cache;
 mod stdio;
+mod subscriptions;
 mod transport;
 #[cfg(feature = "websocket")]
 mod websocket;
@@ -103,6 +104,7 @@ pub use oauth_flow::{
 };
 pub use response_cache::{AggregateList, ClientCacheConfig, DEFAULT_MAX_CACHE_TTL};
 pub use stdio::StdioClientTransport;
+pub use subscriptions::{RejectedSubscription, RestoreReport};
 pub use transport::{ClientTransport, RequestFailure, TransportEvent};
 #[cfg(feature = "websocket")]
 pub use websocket::{WebSocketClientConfig, WebSocketClientTransport};
@@ -557,6 +559,8 @@ struct ClientSession {
     /// Set as soon as the message loop learns the current session has expired.
     expired: AtomicBool,
     tool_call_policy: Option<Box<dyn ToolCallPolicy>>,
+    /// Legacy resource subscriptions the server acknowledged (#1731).
+    subscriptions: subscriptions::SubscriptionSet,
 }
 
 /// Default page budget for one automatic list walk.
@@ -1043,6 +1047,7 @@ impl McpClient {
             request_log_level: RwLock::new(request_log_level),
             trace_context_provider,
             next_request_id,
+            subscriptions: subscriptions::SubscriptionSet::default(),
         });
         let loop_session = session.clone();
 
@@ -2017,6 +2022,10 @@ impl McpClient {
     /// [`NotificationHandler::on_resource_updated`] will not see them. Servers
     /// that support this advertise `resources.subscribe` in their
     /// capabilities; one that does not will reject the request.
+    ///
+    /// Once the server acknowledges it, the URI is listed by
+    /// [`subscriptions`](Self::subscriptions) and subscribed again when the
+    /// client recovers an expired HTTP session.
     pub async fn subscribe_resource(&self, uri: &str) -> Result<()> {
         self.ensure_initialized()?;
         if self.session.uses_final_protocol().await {
@@ -2028,10 +2037,15 @@ impl McpClient {
         let _: serde_json::Value = self
             .send_request("resources/subscribe", &serde_json::json!({ "uri": uri }))
             .await?;
+        self.session.subscriptions.acknowledge(uri);
         Ok(())
     }
 
     /// Stop receiving updates for a resource (`resources/unsubscribe`).
+    ///
+    /// The URI stops being tracked as soon as this is called, whatever the
+    /// outcome, so a later replay never restores a subscription the caller
+    /// asked to end.
     pub async fn unsubscribe_resource(&self, uri: &str) -> Result<()> {
         self.ensure_initialized()?;
         if self.session.uses_final_protocol().await {
@@ -2040,10 +2054,60 @@ impl McpClient {
                     .to_string(),
             ));
         }
+        self.session.subscriptions.remove(uri);
         let _: serde_json::Value = self
             .send_request("resources/unsubscribe", &serde_json::json!({ "uri": uri }))
             .await?;
         Ok(())
+    }
+
+    /// Resource URIs this connection is subscribed to, sorted (#1731).
+    ///
+    /// Lists every URI the server acknowledged with
+    /// [`subscribe_resource`](Self::subscribe_resource) or
+    /// [`restore_subscriptions`](Self::restore_subscriptions), less those
+    /// passed to [`unsubscribe_resource`](Self::unsubscribe_resource) and
+    /// those a recovered session rejected. The state belongs to this client
+    /// alone.
+    ///
+    /// Pass it to `restore_subscriptions` on a replacement client for the
+    /// same server and identity to carry the subscriptions over.
+    pub fn subscriptions(&self) -> Vec<String> {
+        self.session.subscriptions.uris()
+    }
+
+    /// Subscribe to each URI in `from` on this client, typically a
+    /// replacement for one whose connection was lost (#1731).
+    ///
+    /// Each URI the server acknowledges is tracked, as with
+    /// [`subscribe_resource`](Self::subscribe_resource). A URI the server
+    /// rejects with a JSON-RPC error is listed in
+    /// [`RestoreReport::rejected`] and the replay goes on.
+    ///
+    /// Any other failure ends the replay with that error: session loss, a
+    /// transport failure, an HTTP status failure, or an outcome that is not
+    /// known. The caller can then abort publishing this client. URIs restored
+    /// before the failure stay tracked.
+    ///
+    /// Replay only to the same server and identity the subscriptions were
+    /// made with. On the 2026-07-28 lifecycle this fails, as
+    /// `subscribe_resource` does; reopen
+    /// [`listen_subscriptions`](Self::listen_subscriptions) instead.
+    pub async fn restore_subscriptions(&self, from: &[String]) -> Result<RestoreReport> {
+        let mut report = RestoreReport::default();
+        for uri in from {
+            match self.subscribe_resource(uri).await {
+                Ok(()) => report.restored.push(uri.clone()),
+                Err(error) if subscriptions::is_rejection(&error) => {
+                    report.rejected.push(RejectedSubscription {
+                        uri: uri.clone(),
+                        error,
+                    });
+                }
+                Err(error) => return Err(error),
+            }
+        }
+        Ok(report)
     }
 
     /// List available prompts.
@@ -3337,11 +3401,54 @@ impl ClientSession {
         self.reset_transport(false).await?;
 
         tracing::info!("Re-initializing session after expiry");
-        let result = self.initialize_once(client_info).await;
+        let mut result = self.initialize_once(client_info).await.map(|_| ());
+        if result.is_ok() {
+            result = self.replay_subscriptions().await;
+        }
         if result.is_err() {
             self.end_abandoned_session().await;
         }
-        result.map(|_| ())
+        result
+    }
+
+    /// Subscribe the recovered session to every tracked resource (#1731).
+    ///
+    /// Runs under the recovery lock, on the generation the handshake just
+    /// established, without the per-request recovery a caller's request
+    /// gets. A URI the session rejects is no longer tracked. Any other
+    /// failure fails the recovery, as a failed handshake does.
+    async fn replay_subscriptions(&self) -> Result<()> {
+        let snapshot = self.subscriptions.snapshot();
+        if snapshot.is_empty() {
+            return Ok(());
+        }
+        let generation = self.generation.load(Ordering::Acquire);
+        tracing::info!(
+            count = snapshot.len(),
+            "Restoring resource subscriptions on the recovered session"
+        );
+        for (uri, sequence) in snapshot {
+            let result: Result<serde_json::Value> = self
+                .send_request_once(
+                    generation,
+                    "resources/subscribe",
+                    &serde_json::json!({ "uri": uri }),
+                )
+                .await;
+            match result {
+                Ok(_) => {}
+                Err(error) if subscriptions::is_rejection(&error) => {
+                    tracing::warn!(
+                        %uri,
+                        %error,
+                        "Recovered session rejected a resource subscription; it is no longer tracked"
+                    );
+                    self.subscriptions.remove_if_unchanged(&uri, sequence);
+                }
+                Err(error) => return Err(error),
+            }
+        }
+        Ok(())
     }
 
     /// Release the session a failed `initialize` left on the server.
