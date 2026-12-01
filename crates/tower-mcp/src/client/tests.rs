@@ -27,9 +27,8 @@ struct MockTransport {
     /// Collected outgoing messages from `send()`.
     outgoing: Arc<Mutex<Vec<String>>>,
     connected: Arc<AtomicBool>,
-    /// When set, `send()` fails for notifications (messages without an
-    /// `id`), simulating a transport that could not deliver them.
-    fail_notification_sends: Arc<AtomicBool>,
+    /// Error to return from the next notification send.
+    notification_error: Arc<Mutex<Option<Error>>>,
 }
 
 enum MockReply {
@@ -51,7 +50,7 @@ impl MockTransport {
             incoming_rx: rx,
             outgoing: Arc::new(Mutex::new(Vec::new())),
             connected: Arc::new(AtomicBool::new(true)),
-            fail_notification_sends: Arc::new(AtomicBool::new(false)),
+            notification_error: Arc::new(Mutex::new(None)),
         }
     }
 
@@ -71,7 +70,7 @@ impl MockTransport {
             incoming_rx: rx,
             outgoing: Arc::new(Mutex::new(Vec::new())),
             connected: Arc::new(AtomicBool::new(true)),
-            fail_notification_sends: Arc::new(AtomicBool::new(false)),
+            notification_error: Arc::new(Mutex::new(None)),
         }
     }
 
@@ -84,7 +83,7 @@ impl MockTransport {
             incoming_rx: rx,
             outgoing: Arc::new(Mutex::new(Vec::new())),
             connected: Arc::new(AtomicBool::new(true)),
-            fail_notification_sends: Arc::new(AtomicBool::new(false)),
+            notification_error: Arc::new(Mutex::new(None)),
         }
     }
 }
@@ -96,10 +95,13 @@ impl ClientTransport for MockTransport {
 
         // Parse the outgoing message to extract the request ID
         if let Ok(parsed) = serde_json::from_str::<serde_json::Value>(message) {
-            if parsed.get("id").is_none() && self.fail_notification_sends.load(Ordering::Relaxed) {
-                return Err(Error::Transport(
-                    "mock transport dropped the notification".to_string(),
-                ));
+            if parsed.get("id").is_none()
+                && let Some(error) = self.notification_error.lock().unwrap().take()
+            {
+                if matches!(error, Error::Transport(_)) {
+                    self.connected.store(false, Ordering::Relaxed);
+                }
+                return Err(error);
             }
             // Only respond to requests (messages with an id and method)
             if let Some(id) = parsed.get("id") {
@@ -768,11 +770,11 @@ async fn tool_call_policy_rechecks_mrtr_and_stale_schema_retry() {
 #[tokio::test]
 async fn initialize_fails_when_initialized_notification_is_not_delivered() {
     let transport = MockTransport::with_responses(vec![mock_initialize_response()]);
-    let fail_notifications = transport.fail_notification_sends.clone();
     let outgoing = transport.outgoing.clone();
-    // The initialize request itself succeeds; only the follow-up
-    // notification is dropped.
-    fail_notifications.store(true, Ordering::Relaxed);
+    // The initialize request succeeds before the connection closes during
+    // the follow-up notification.
+    *transport.notification_error.lock().unwrap() =
+        Some(Error::Transport(msg::CONNECTION_CLOSED.into()));
 
     let client = McpClient::connect(transport).await.unwrap();
     let error = client
@@ -780,10 +782,11 @@ async fn initialize_fails_when_initialized_notification_is_not_delivered() {
         .await
         .expect_err("undelivered notifications/initialized must fail initialize");
 
+    assert_eq!(error.delivery(), Some(Delivery::Unknown));
+    assert!(error.is_session_lost());
+    assert_eq!(error.http_status(), None);
     assert!(
-        error
-            .to_string()
-            .contains("failed to deliver notifications/initialized"),
+        error.to_string().contains("notifications/initialized"),
         "error should name the handshake step, got: {error}"
     );
     // The notification was attempted, not skipped.
@@ -800,20 +803,33 @@ async fn initialize_fails_when_initialized_notification_is_not_delivered() {
 }
 
 #[tokio::test]
+async fn initialize_preserves_session_expired_from_initialized_notification() {
+    let transport = MockTransport::with_responses(vec![mock_initialize_response()]);
+    *transport.notification_error.lock().unwrap() = Some(Error::SessionExpired);
+    let client = McpClient::connect(transport).await.unwrap();
+
+    let error = client.initialize("test-client", "1.0.0").await.unwrap_err();
+
+    assert!(matches!(error, Error::SessionExpired), "{error:?}");
+    assert!(!client.is_initialized());
+}
+
+#[tokio::test]
 async fn notification_delivery_errors_reach_the_caller() {
     let transport = MockTransport::with_responses(vec![mock_initialize_response()]);
-    let fail_notifications = transport.fail_notification_sends.clone();
+    let notification_error = transport.notification_error.clone();
 
     let client = McpClient::connect(transport).await.unwrap();
     client.initialize("test-client", "1.0.0").await.unwrap();
 
     // Healthy so far; now the transport starts dropping notifications.
-    fail_notifications.store(true, Ordering::Relaxed);
+    *notification_error.lock().unwrap() = Some(Error::Transport(msg::CONNECTION_CLOSED.into()));
     let error = client
         .notify("notifications/progress", &serde_json::json!({}))
         .await
         .expect_err("a dropped notification must surface as an error");
-    assert!(error.to_string().contains("dropped the notification"));
+    assert_eq!(error.delivery(), Some(Delivery::Unknown));
+    assert!(error.is_session_lost());
 }
 
 #[tokio::test]
@@ -3255,7 +3271,7 @@ async fn test_bidirectional_sampling_round_trip() {
         incoming_rx: rx,
         outgoing: Arc::new(Mutex::new(Vec::new())),
         connected: Arc::new(AtomicBool::new(true)),
-        fail_notification_sends: Arc::new(AtomicBool::new(false)),
+        notification_error: Arc::new(Mutex::new(None)),
     };
 
     let client = McpClient::builder()
@@ -3430,7 +3446,7 @@ async fn cancelled_server_request_gets_no_reply_and_the_handler_observes_it() {
         incoming_rx: rx,
         outgoing: outgoing.clone(),
         connected: Arc::new(AtomicBool::new(true)),
-        fail_notification_sends: Arc::new(AtomicBool::new(false)),
+        notification_error: Arc::new(Mutex::new(None)),
     };
 
     let client = McpClient::builder()
@@ -3544,7 +3560,7 @@ async fn client_handler_can_call_back_into_the_client_without_deadlocking() {
         incoming_rx: rx,
         outgoing: Arc::new(Mutex::new(Vec::new())),
         connected: Arc::new(AtomicBool::new(true)),
-        fail_notification_sends: Arc::new(AtomicBool::new(false)),
+        notification_error: Arc::new(Mutex::new(None)),
     };
 
     let client = McpClient::builder()
@@ -3631,7 +3647,7 @@ async fn cancellation_id_matching_is_exact_not_stringified() {
         incoming_rx: rx,
         outgoing: outgoing.clone(),
         connected: Arc::new(AtomicBool::new(true)),
-        fail_notification_sends: Arc::new(AtomicBool::new(false)),
+        notification_error: Arc::new(Mutex::new(None)),
     };
 
     let client = McpClient::builder()
@@ -3724,7 +3740,7 @@ async fn server_request_with_a_non_integer_non_string_id_gets_an_invalid_request
         incoming_rx: rx,
         outgoing: outgoing.clone(),
         connected: Arc::new(AtomicBool::new(true)),
-        fail_notification_sends: Arc::new(AtomicBool::new(false)),
+        notification_error: Arc::new(Mutex::new(None)),
     };
     let client = McpClient::builder()
         .connect(
@@ -5749,4 +5765,43 @@ async fn a_request_queued_behind_a_failed_write_is_not_sent() {
     assert_eq!(written.delivery(), Some(Delivery::Unknown), "{written:?}");
     let queued = queued.await.unwrap().unwrap_err();
     assert_eq!(queued.delivery(), Some(Delivery::NotSent), "{queued:?}");
+}
+
+#[tokio::test]
+async fn an_inline_http_answer_only_classifies_its_own_waiter() {
+    let mut pending = HashMap::new();
+    let mut add_request = |id| {
+        let (response_tx, response_rx) = oneshot::channel();
+        pending.insert(
+            RequestId::Number(id),
+            PendingRequest {
+                method: "ping".to_string(),
+                response_tx,
+                acknowledgment_tx: None,
+            },
+        );
+        response_rx
+    };
+    let other_waiter = add_request(1);
+    let answered_waiter = add_request(2);
+
+    let message = "server returned HTTP 401 Unauthorized";
+    let error = Error::JsonRpc(
+        JsonRpcError::connection_closed(message).with_delivery(Delivery::Rejected, Some(401)),
+    );
+    fail_pending_after_send_error(&mut pending, &RequestId::Number(2), error);
+
+    let error = answered_waiter.await.unwrap().unwrap_err();
+    assert_eq!(error.delivery(), Some(Delivery::Rejected));
+    assert_eq!(error.http_status(), Some(401));
+    assert!(!error.is_session_lost());
+
+    let error = other_waiter.await.unwrap().unwrap_err();
+    assert_eq!(error.delivery(), Some(Delivery::Unknown));
+    assert_eq!(error.http_status(), None);
+    assert!(error.is_session_lost());
+    assert_eq!(
+        error.to_string(),
+        format!("Transport error: Transport error: Transport error: {message}")
+    );
 }
