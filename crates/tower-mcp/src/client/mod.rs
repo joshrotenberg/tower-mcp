@@ -62,6 +62,7 @@ mod oauth_address;
 mod oauth_authcode;
 #[cfg(feature = "oauth-client")]
 mod oauth_flow;
+mod reconnecting;
 mod response_cache;
 mod stdio;
 mod subscriptions;
@@ -101,6 +102,9 @@ pub use oauth_flow::{
     OAuthHttpMethod, OAuthHttpRequest, OAuthHttpResponse, OAuthPendingAuthorization,
     OAuthPendingAuthorizationState, OAuthRedirectPolicy, OAuthStoredToken, OAuthTokenBinding,
     OAuthTokenStore, ReqwestOAuthHttpClient,
+};
+pub use reconnecting::{
+    DEFAULT_TRANSIENT_RETRY_DELAY, ReconnectingClient, ReconnectingClientBuilder,
 };
 pub use response_cache::{AggregateList, ClientCacheConfig, DEFAULT_MAX_CACHE_TTL};
 pub use stdio::StdioClientTransport;
@@ -4141,8 +4145,22 @@ async fn message_loop<T: ClientTransport, H: ClientHandler>(
     // command after. Dropping the receiver would strand that command, and its
     // reply channel, in the queue for as long as the client holds a sender.
     // Draining waits for outstanding slots, so every reply channel resolves.
+    // Those commands never reached the transport, so their callers learn
+    // the request was not sent rather than that its outcome is unknown.
     command_rx.close();
-    while command_rx.recv().await.is_some() {}
+    while let Some(command) = command_rx.recv().await {
+        let unsent = || Error::Transport(msg::CONNECTION_CLOSED_BEFORE_SEND.into());
+        match command {
+            LoopCommand::Request { response_tx, .. }
+            | LoopCommand::StartSubscription { response_tx, .. } => {
+                let _ = response_tx.send(Err(unsent()));
+            }
+            LoopCommand::Notify { done_tx, .. } => {
+                let _ = done_tx.send(Err(unsent()));
+            }
+            _ => {}
+        }
+    }
 }
 
 const MAX_CONCURRENT_INPUT_KEYS: usize = 16;
