@@ -40,8 +40,14 @@ pub(super) struct Session {
     pub(super) notifications_tx: broadcast::Sender<String>,
     /// When this session was created
     created_at: Instant,
-    /// Last time this session was accessed
-    last_accessed: RwLock<Instant>,
+    /// Last time this session was accessed: a request lookup, or the end of
+    /// its last active exchange. A `std` mutex so an [`ExchangeGuard`] can
+    /// refresh it on drop; it is never held across an await.
+    last_accessed: std::sync::Mutex<Instant>,
+    /// POSTs on this session whose handler may still send the client a
+    /// request (#1724). While any is open, idle cleanup leaves the session
+    /// alone. See [`Session::begin_exchange`].
+    active_exchanges: std::sync::atomic::AtomicUsize,
     /// Pending outgoing requests waiting for responses
     pending_requests: PendingClientRequests,
     /// Cancelled when the session leaves the live map (DELETE, expiry, or
@@ -125,7 +131,8 @@ impl Session {
             },
             notifications_tx,
             created_at: now,
-            last_accessed: RwLock::new(now),
+            last_accessed: std::sync::Mutex::new(now),
+            active_exchanges: std::sync::atomic::AtomicUsize::new(0),
             pending_requests: PendingClientRequests::new(),
             terminated: CancellationToken::new(),
             request_id_allocator,
@@ -156,7 +163,8 @@ impl Session {
             service_source: SessionServiceSource::Boxed(std::sync::Mutex::new(service)),
             notifications_tx,
             created_at: now,
-            last_accessed: RwLock::new(now),
+            last_accessed: std::sync::Mutex::new(now),
+            active_exchanges: std::sync::atomic::AtomicUsize::new(0),
             pending_requests: PendingClientRequests::new(),
             terminated: CancellationToken::new(),
             request_id_allocator: None,
@@ -228,7 +236,8 @@ impl Session {
             },
             notifications_tx,
             created_at: now,
-            last_accessed: RwLock::new(now),
+            last_accessed: std::sync::Mutex::new(now),
+            active_exchanges: std::sync::atomic::AtomicUsize::new(0),
             pending_requests: PendingClientRequests::new(),
             terminated: CancellationToken::new(),
             request_id_allocator,
@@ -260,7 +269,8 @@ impl Session {
             service_source: SessionServiceSource::Boxed(std::sync::Mutex::new(service)),
             notifications_tx,
             created_at: now,
-            last_accessed: RwLock::new(now),
+            last_accessed: std::sync::Mutex::new(now),
+            active_exchanges: std::sync::atomic::AtomicUsize::new(0),
             pending_requests: PendingClientRequests::new(),
             terminated: CancellationToken::new(),
             request_id_allocator: None,
@@ -366,12 +376,43 @@ impl Session {
 
     /// Update the last accessed time
     async fn touch(&self) {
-        *self.last_accessed.write().await = Instant::now();
+        self.mark_accessed();
     }
 
-    /// Check if the session has expired
+    fn mark_accessed(&self) {
+        *self
+            .last_accessed
+            .lock()
+            .unwrap_or_else(std::sync::PoisonError::into_inner) = Instant::now();
+    }
+
+    fn last_accessed(&self) -> Instant {
+        *self
+            .last_accessed
+            .lock()
+            .unwrap_or_else(std::sync::PoisonError::into_inner)
+    }
+
+    /// Check if the session has expired: idle for longer than `ttl`, with
+    /// no exchange still open (#1724).
     async fn is_expired(&self, ttl: Duration) -> bool {
-        self.last_accessed.read().await.elapsed() > ttl
+        self.active_exchanges.load(Ordering::Acquire) == 0 && self.last_accessed().elapsed() > ttl
+    }
+
+    /// Mark a POST whose handler may still send the client a request as
+    /// active, until the returned guard drops.
+    ///
+    /// Such a handler can keep working long after the last inbound request,
+    /// so idle time alone would let cleanup terminate the session and end
+    /// the POST before its final response (#1724). While any guard is held
+    /// the session does not expire. Dropping the last one restarts the idle
+    /// clock, so the TTL counts from the end of the work. Explicit DELETE,
+    /// `terminate_session`, and server shutdown are unaffected.
+    pub(super) fn begin_exchange(self: &Arc<Self>) -> ExchangeGuard {
+        self.active_exchanges.fetch_add(1, Ordering::AcqRel);
+        ExchangeGuard {
+            session: self.clone(),
+        }
     }
 
     /// Store a pending request.
@@ -425,13 +466,49 @@ impl Session {
 /// Default session TTL (30 minutes)
 pub const DEFAULT_SESSION_TTL: Duration = Duration::from_secs(30 * 60);
 
+/// Holds a session open against idle cleanup while a POST's exchange runs.
+/// See [`Session::begin_exchange`].
+pub(super) struct ExchangeGuard {
+    session: Arc<Session>,
+}
+
+impl ExchangeGuard {
+    /// The session this exchange holds open.
+    pub(super) fn session(&self) -> &Arc<Session> {
+        &self.session
+    }
+}
+
+impl Drop for ExchangeGuard {
+    fn drop(&mut self) {
+        // The end of an exchange is activity. Refresh before releasing, so
+        // cleanup never sees the count at zero with the idle clock still
+        // dating from before the exchange.
+        self.session.mark_accessed();
+        self.session.active_exchanges.fetch_sub(1, Ordering::AcqRel);
+    }
+}
+
 /// Default cleanup interval (1 minute)
 const DEFAULT_CLEANUP_INTERVAL: Duration = Duration::from_secs(60);
 
 /// Configuration for session management
 #[derive(Debug, Clone)]
 pub struct SessionConfig {
-    /// Time-to-live for inactive sessions
+    /// Time-to-live for inactive sessions.
+    ///
+    /// A session is inactive once this long has passed since its last
+    /// request and no exchange is open on it. An exchange is a 2025-11-25
+    /// POST whose handler may send the client a request (elicitation,
+    /// sampling, roots). It holds the session open until the handler
+    /// returns or the POST ends, and the idle time counts from then. A
+    /// passive GET notification stream does not hold a session open.
+    ///
+    /// This governs local cleanup only. A record in an external
+    /// [`SessionStore`](crate::session_store::SessionStore) keeps the expiry
+    /// written at the last request, and a store that enforces its own expiry
+    /// may drop it during a long exchange. The next request finds the
+    /// session live in this process and saves the record again.
     pub ttl: Duration,
     /// Maximum number of sessions (None = unlimited)
     pub max_sessions: Option<usize>,
@@ -544,7 +621,7 @@ impl SessionRegistry {
     /// Build a SessionRecord reflecting the given live Session.
     async fn record_for(&self, session: &Session) -> crate::session_store::SessionRecord {
         let protocol_version = session.protocol_version.read().await.clone();
-        let last_accessed = session.last_accessed.read().await;
+        let last_accessed = session.last_accessed();
         let mut record = crate::session_store::SessionRecord::new(
             session.id.clone(),
             protocol_version,
@@ -1136,7 +1213,7 @@ impl SessionHandle {
         let sessions = self.store.sessions.read().await;
         let mut infos = Vec::with_capacity(sessions.len());
         for session in sessions.values() {
-            let last_accessed = session.last_accessed.read().await;
+            let last_accessed = session.last_accessed();
             infos.push(SessionInfo {
                 id: session.id.clone(),
                 created_at: session.created_at.elapsed(),

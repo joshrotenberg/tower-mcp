@@ -1248,6 +1248,11 @@ pub(super) async fn handle_post(
     // client POST that caused them. Give this request its own channel while
     // drawing IDs from the session-wide allocator so concurrent POSTs cannot
     // collide or leak requests onto one another's response streams.
+    //
+    // The channel comes with an exchange guard: the handler may send the
+    // client a request at any point, and idle cleanup must not end the
+    // session under it (#1724). The guard moves into the associated writer
+    // if the POST becomes associated, and drops on return otherwise.
     let mut associated_request_rx = if !is_init {
         session.request_id_allocator.as_ref().map(|next_id| {
             let (request_tx, request_rx) = outgoing_request_channel(32);
@@ -1255,7 +1260,7 @@ pub(super) async fn handle_post(
                 ChannelClientRequester::with_id_allocator(request_tx, next_id.clone()),
             );
             ext.insert(requester);
-            request_rx
+            (request_rx, session.begin_exchange())
         })
     } else {
         None
@@ -1267,7 +1272,7 @@ pub(super) async fn handle_post(
 
     let request_id = request.id.clone();
     let mut call: AssociatedCall = Box::pin(async move { service.call_single(request).await });
-    let mut response = if let Some(mut request_rx) = associated_request_rx.take() {
+    let mut response = if let Some((mut request_rx, exchange)) = associated_request_rx.take() {
         tokio::select! {
             result = &mut call => match result {
                 Ok(response) => response,
@@ -1283,7 +1288,7 @@ pub(super) async fn handle_post(
                     Some(outgoing) => {
                         let negotiated_version = session.protocol_version.read().await.clone();
                         return associated_request_sse_response(
-                            session,
+                            exchange,
                             state.stream_shutdown.clone(),
                             call,
                             request_rx,
@@ -1389,7 +1394,7 @@ pub(super) async fn handle_post(
 /// to the session event store: their response channels only exist on this
 /// process and replaying them on another connection would break association.
 fn associated_request_sse_response(
-    session: Arc<Session>,
+    exchange: ExchangeGuard,
     stream_shutdown: CancellationToken,
     call: AssociatedCall,
     request_rx: OutgoingRequestReceiver,
@@ -1397,6 +1402,7 @@ fn associated_request_sse_response(
     originating: OriginatingRequest,
     negotiated_version: String,
 ) -> Response {
+    let session = exchange.session().clone();
     let (event_tx, event_rx) =
         tokio::sync::mpsc::channel::<std::result::Result<Event, Infallible>>(32);
     let writer = AssociatedWriter {
@@ -1409,6 +1415,9 @@ fn associated_request_sse_response(
     };
 
     tokio::spawn(async move {
+        // Keeps the session open against idle cleanup until this task ends,
+        // however it ends (#1724).
+        let _exchange = exchange;
         // Releases this POST's registered client requests however the task
         // ends, including when the writer is dropped while parked on a full
         // SSE buffer.

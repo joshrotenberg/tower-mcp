@@ -1853,7 +1853,7 @@ use principal::{
     SessionPrincipal, SessionPrincipalResolver, custom_session_principal_resolver,
     default_session_principal_resolver, resolve_request_principal,
 };
-use session::{Session, SessionRegistry};
+use session::{ExchangeGuard, Session, SessionRegistry};
 // Gated in `stateless_dispatch` too, so importing any of these unconditionally
 // breaks the default build that `--all-features` never exercises.
 #[cfg(feature = "stateless")]

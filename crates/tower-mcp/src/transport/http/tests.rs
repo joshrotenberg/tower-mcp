@@ -2390,6 +2390,54 @@ async fn live_session_get_refreshes_persistent_expiry() {
     assert!(refreshed.expires_at > stale_expiry);
 }
 
+/// An open exchange holds a session against idle cleanup however long it
+/// runs, and releasing the last one restarts the idle clock rather than
+/// leaving the session immediately expirable (#1724).
+#[tokio::test]
+async fn open_exchange_holds_session_against_idle_cleanup() {
+    let ttl = Duration::from_millis(100);
+    let registry = SessionRegistry::new(
+        SessionConfig::with_ttl(ttl),
+        true,
+        Arc::new(crate::session_store::MemorySessionStore::new()),
+        Arc::new(crate::event_store::MemoryEventStore::new()),
+        ServiceSource::Router {
+            router: create_test_router(),
+            factory: crate::transport::service::identity_factory(),
+        },
+        false,
+    );
+    let session = registry
+        .create(
+            create_test_router(),
+            crate::transport::service::identity_factory(),
+            None,
+        )
+        .await
+        .expect("session should be created");
+
+    let first = session.begin_exchange();
+    let second = session.begin_exchange();
+    tokio::time::sleep(ttl * 2).await;
+    assert_eq!(registry.cleanup_expired().await, 0, "two exchanges open");
+
+    drop(first);
+    tokio::time::sleep(ttl * 2).await;
+    assert_eq!(registry.cleanup_expired().await, 0, "one exchange open");
+
+    drop(second);
+    assert_eq!(
+        registry.cleanup_expired().await,
+        0,
+        "the idle clock restarts when the last exchange ends"
+    );
+    assert!(!session.terminated.is_cancelled());
+
+    tokio::time::sleep(ttl * 2).await;
+    assert_eq!(registry.cleanup_expired().await, 1, "idle past the TTL");
+    assert!(session.terminated.is_cancelled());
+}
+
 #[derive(Clone, Default)]
 struct SaveFailingSessionStore {
     inner: crate::session_store::MemorySessionStore,
