@@ -5685,3 +5685,68 @@ async fn session_loss_during_the_subscription_replay_fails_the_recovery() {
         "replayed in URI order"
     );
 }
+
+/// A transport whose first write blocks until released and then fails.
+struct StallingTransport {
+    release: Arc<tokio::sync::Notify>,
+}
+
+#[async_trait]
+impl ClientTransport for StallingTransport {
+    async fn send(&mut self, _message: &str) -> Result<()> {
+        self.release.notified().await;
+        Err(Error::Transport("broken pipe".into()))
+    }
+
+    async fn recv(&mut self) -> Result<Option<String>> {
+        std::future::pending().await
+    }
+
+    fn is_connected(&self) -> bool {
+        true
+    }
+
+    async fn close(&mut self) -> Result<()> {
+        Ok(())
+    }
+}
+
+/// A request still queued when the message loop stops was never written, so
+/// it fails as not sent. The request whose write failed may have been
+/// delivered, so its outcome stays unknown (#1730).
+#[tokio::test]
+async fn a_request_queued_behind_a_failed_write_is_not_sent() {
+    let release = Arc::new(tokio::sync::Notify::new());
+    let client = Arc::new(
+        McpClient::connect(StallingTransport {
+            release: release.clone(),
+        })
+        .await
+        .unwrap(),
+    );
+
+    let written = tokio::spawn({
+        let client = client.clone();
+        async move {
+            client
+                .request::<_, serde_json::Value>("first", &serde_json::json!({}))
+                .await
+        }
+    });
+    tokio::task::yield_now().await;
+    let queued = tokio::spawn({
+        let client = client.clone();
+        async move {
+            client
+                .request::<_, serde_json::Value>("second", &serde_json::json!({}))
+                .await
+        }
+    });
+    tokio::task::yield_now().await;
+    release.notify_one();
+
+    let written = written.await.unwrap().unwrap_err();
+    assert_eq!(written.delivery(), Some(Delivery::Unknown), "{written:?}");
+    let queued = queued.await.unwrap().unwrap_err();
+    assert_eq!(queued.delivery(), Some(Delivery::NotSent), "{queued:?}");
+}
