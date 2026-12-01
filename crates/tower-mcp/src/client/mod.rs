@@ -103,7 +103,7 @@ pub use oauth_flow::{
 };
 pub use response_cache::{AggregateList, ClientCacheConfig, DEFAULT_MAX_CACHE_TTL};
 pub use stdio::StdioClientTransport;
-pub use transport::ClientTransport;
+pub use transport::{ClientTransport, RequestFailure, TransportEvent};
 #[cfg(feature = "websocket")]
 pub use websocket::{WebSocketClientConfig, WebSocketClientTransport};
 
@@ -117,7 +117,8 @@ use tokio::task::JoinHandle;
 
 use crate::ProtocolSupport;
 use crate::context::CancellationToken;
-use crate::error::{Error, ErrorCode, McpErrorCode, Result};
+use crate::error::client_messages as msg;
+use crate::error::{Delivery, Error, ErrorCode, McpErrorCode, Result};
 #[cfg(any(feature = "protocol-2026-07-28", feature = "stateless"))]
 use crate::protocol::DiscoverParams;
 use crate::protocol::{
@@ -2451,9 +2452,10 @@ impl McpClient {
                 .is_some_and(|result| supports_directory_read(&result.capabilities))
         };
         if !supported {
-            return Err(Error::JsonRpc(JsonRpcError::method_not_found(
-                METHOD_RESOURCES_DIRECTORY_READ,
-            )));
+            return Err(Error::JsonRpc(
+                JsonRpcError::method_not_found(METHOD_RESOURCES_DIRECTORY_READ)
+                    .with_delivery(Delivery::NotSent, None),
+            ));
         }
         Ok(())
     }
@@ -3163,7 +3165,7 @@ impl ClientSession {
     ) -> Result<R> {
         self.ensure_connected()?;
         let params_value = serde_json::to_value(params)
-            .map_err(|e| Error::Transport(format!("Failed to serialize params: {}", e)))?;
+            .map_err(|e| Error::Transport(format!("{}{e}", msg::PARAMS_SERIALIZATION_PREFIX)))?;
         let params_value = self.with_final_request_meta(params_value).await?;
         let params_value = self.with_request_log_level(params_value).await;
         let params_value = self.with_progress_token(params_value);
@@ -3187,7 +3189,7 @@ impl ClientSession {
                 response_tx,
             })
             .await
-            .map_err(|_| Error::Transport("Connection closed".to_string()))?;
+            .map_err(|_| Error::Transport(msg::CONNECTION_CLOSED_BEFORE_SEND.to_string()))?;
 
         // Dropping the returned future is what a Rust caller does to abandon
         // a call: a `select!` losing a race, a timeout, a Ctrl-C handler. The
@@ -3202,7 +3204,7 @@ impl ClientSession {
 
         let result = response_rx
             .await
-            .map_err(|_| Error::Transport("Connection closed".to_string()));
+            .map_err(|_| Error::Transport(msg::CONNECTION_CLOSED.to_string()));
         guard.armed = false;
         let result = result??;
 
@@ -3303,10 +3305,7 @@ impl ClientSession {
             let error = if request.method == "initialize" {
                 Error::SessionExpired
             } else {
-                Error::Transport(
-                    "Session expired while the request was in flight; its outcome is unknown"
-                        .into(),
-                )
+                Error::Transport(msg::SESSION_EXPIRED_IN_FLIGHT.into())
             };
             let _ = request.response_tx.send(Err(error));
         }
@@ -3362,21 +3361,22 @@ impl ClientSession {
                 done_tx,
             })
             .await
-            .map_err(|_| Error::Transport("Connection closed".into()))?;
+            .map_err(|_| Error::Transport(msg::CONNECTION_CLOSED.into()))?;
         done_rx
             .await
-            .map_err(|_| Error::Transport("Connection closed during session reset".into()))
+            .map_err(|_| Error::Transport(msg::CONNECTION_CLOSED_DURING_RESET.into()))
     }
 
     async fn send_notification<P: serde::Serialize>(&self, method: &str, params: &P) -> Result<()> {
         if method == "tools/call" && self.tool_call_policy.is_some() {
-            return Err(Error::JsonRpc(JsonRpcError::invalid_request(
-                "tools/call must be sent as a request",
-            )));
+            return Err(Error::JsonRpc(
+                JsonRpcError::invalid_request("tools/call must be sent as a request")
+                    .with_delivery(Delivery::NotSent, None),
+            ));
         }
         self.ensure_connected()?;
         let params_value = serde_json::to_value(params)
-            .map_err(|e| Error::Transport(format!("Failed to serialize params: {}", e)))?;
+            .map_err(|e| Error::Transport(format!("{}{e}", msg::PARAMS_SERIALIZATION_PREFIX)))?;
         let params_value = self.with_final_request_meta(params_value).await?;
 
         // Await the transport result rather than returning on enqueue: a
@@ -3613,7 +3613,9 @@ impl ClientSession {
 
     fn ensure_connected(&self) -> Result<()> {
         if !self.connected.load(Ordering::Acquire) {
-            return Err(Error::Transport("Connection closed".to_string()));
+            return Err(Error::Transport(
+                msg::CONNECTION_CLOSED_BEFORE_SEND.to_string(),
+            ));
         }
         Ok(())
     }
@@ -3770,7 +3772,7 @@ async fn message_loop<T: ClientTransport, H: ClientHandler>(
                             let error = match (has_policy, expired, generation_changed) {
                                 (true, true, _) => Error::SessionExpired,
                                 (true, false, true) => Error::ToolCallContextChanged,
-                                _ => Error::Transport("Session expired before the request was sent".into()),
+                                _ => Error::Transport(msg::SESSION_EXPIRED_BEFORE_SEND.into()),
                             };
                             let _ = response_tx.send(Err(error));
                             continue;
@@ -3782,7 +3784,7 @@ async fn message_loop<T: ClientTransport, H: ClientHandler>(
                             Ok(j) => j,
                             Err(e) => {
                                 let _ = response_tx.send(Err(Error::Transport(
-                                    format!("Serialization failed: {}", e)
+                                    format!("{}{e}", msg::REQUEST_SERIALIZATION_PREFIX)
                                 )));
                                 continue;
                             }
@@ -3797,7 +3799,7 @@ async fn message_loop<T: ClientTransport, H: ClientHandler>(
 
                         if let Err(e) = transport.send(&json).await {
                             tracing::error!(error = %e, "Transport send error");
-                            fail_all_pending(&mut pending_requests, &format!("Transport error: {}", e));
+                            fail_all_pending(&mut pending_requests, &format!("{}{e}", msg::TRANSPORT_ERROR_PREFIX));
                             break;
                         }
                     }
@@ -3814,7 +3816,7 @@ async fn message_loop<T: ClientTransport, H: ClientHandler>(
                             Ok(json) => json,
                             Err(error) => {
                                 let _ = response_tx.send(Err(Error::Transport(
-                                    format!("Serialization failed: {error}")
+                                    format!("{}{error}", msg::REQUEST_SERIALIZATION_PREFIX)
                                 )));
                                 continue;
                             }
@@ -3832,7 +3834,7 @@ async fn message_loop<T: ClientTransport, H: ClientHandler>(
                             tracing::error!(%error, "Subscription transport send error");
                             fail_all_pending(
                                 &mut pending_requests,
-                                &format!("Transport error: {error}"),
+                                &format!("{}{error}", msg::TRANSPORT_ERROR_PREFIX),
                             );
                             break;
                         }
@@ -3925,8 +3927,7 @@ async fn message_loop<T: ClientTransport, H: ClientHandler>(
                         session.expired.store(false, Ordering::Release);
                         // These POSTs may already have executed. Only a POST explicitly
                         // rejected by the server is eligible for the caller's retry.
-                        fail_all_pending(&mut pending_requests,
-                            "Session expired while the request was in flight; its outcome is unknown");
+                        fail_all_pending(&mut pending_requests, msg::SESSION_EXPIRED_IN_FLIGHT);
                         for (_, token) in pending_server_requests.drain() {
                             token.cancel();
                         }
@@ -3948,9 +3949,24 @@ async fn message_loop<T: ClientTransport, H: ClientHandler>(
             }
 
             // Incoming messages from the server
-            result = transport.recv() => {
+            result = transport.recv_event() => {
                 match result {
-                    Ok(Some(line)) => {
+                    Ok(Some(TransportEvent::RequestFailed(failure))) => {
+                        // A request the transport failed itself. Its delivery
+                        // state is recorded here, from a typed event a server
+                        // cannot produce (#1730).
+                        let frame = serde_json::json!({
+                            "jsonrpc": "2.0",
+                            "id": failure.id,
+                            "error": failure.error,
+                        });
+                        handle_response(
+                            &frame,
+                            &mut pending_requests,
+                            Some((failure.delivery, failure.http_status)),
+                        );
+                    }
+                    Ok(Some(TransportEvent::Message(line))) => {
                         handle_incoming(
                             &line,
                             PendingState {
@@ -3997,7 +4013,7 @@ async fn message_loop<T: ClientTransport, H: ClientHandler>(
                     && let Err(e) = transport.send(&json).await
                 {
                     tracing::error!(error = %e, "Transport send error");
-                    fail_all_pending(&mut pending_requests, &format!("Transport error: {}", e));
+                    fail_all_pending(&mut pending_requests, &format!("{}{e}", msg::TRANSPORT_ERROR_PREFIX));
                     break;
                 }
             }
@@ -4007,7 +4023,7 @@ async fn message_loop<T: ClientTransport, H: ClientHandler>(
     // Cleanup
     session.connected.store(false, Ordering::Release);
     drop(input_resolution);
-    fail_all_pending(&mut pending_requests, "Connection closed");
+    fail_all_pending(&mut pending_requests, msg::CONNECTION_CLOSED);
     // Stop any server-initiated request tasks still running; their reply
     // would have nowhere to go now that the loop is exiting.
     for (_, token) in pending_server_requests.drain() {
@@ -4163,7 +4179,7 @@ async fn handle_incoming<T: ClientTransport, H: ClientHandler>(
             }
         }
 
-        handle_response(&parsed, pending_requests);
+        handle_response(&parsed, pending_requests, None);
         return;
     }
 
@@ -4404,9 +4420,15 @@ async fn invalidate_response_cache(
 }
 
 /// Handle a JSON-RPC response by routing to the pending request.
+/// Deliver a response to its pending request.
+///
+/// `transport_failure` is set when the transport failed the request itself;
+/// its delivery state is recorded on the error. A server's error never
+/// carries one: any record it supplied is removed (#1730).
 fn handle_response(
     parsed: &serde_json::Value,
     pending_requests: &mut HashMap<RequestId, PendingRequest>,
+    transport_failure: Option<(Delivery, Option<u16>)>,
 ) {
     let id = match parse_request_id(parsed) {
         Some(id) => id,
@@ -4469,10 +4491,17 @@ fn handle_response(
             return;
         }
 
-        let json_rpc_error = JsonRpcError {
+        let mut json_rpc_error = JsonRpcError {
             code,
             message,
             data,
+        };
+        json_rpc_error = match transport_failure {
+            Some((delivery, status)) => json_rpc_error.with_delivery(delivery, status),
+            None => {
+                json_rpc_error.strip_delivery();
+                json_rpc_error
+            }
         };
         let _ = pending
             .response_tx

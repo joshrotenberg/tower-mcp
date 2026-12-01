@@ -665,7 +665,7 @@ pub use skills::{SkillBuilder, SkillError, SkillSet};
 // field. `ErrorCode` and `McpErrorCode` are its constructor arguments and
 // come along for the same reason (#1258, same class as #1240).
 pub use error::{
-    BoxError, Error, ErrorCode, JsonRpcError, McpErrorCode, Result, ResultExt, ToolError,
+    BoxError, Delivery, Error, ErrorCode, JsonRpcError, McpErrorCode, Result, ResultExt, ToolError,
 };
 pub use extension::{ExtensionDeclaration, NegotiatedExtension, NegotiatedExtensions};
 pub use filter::{
