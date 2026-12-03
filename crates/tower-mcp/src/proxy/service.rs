@@ -991,7 +991,7 @@ async fn handle_read_resource(
     extensions: Extensions,
 ) -> Result<McpResponse, JsonRpcError> {
     let inner_request = McpRequest::ReadResource(ReadResourceParams {
-        uri: stripped_uri,
+        uri: stripped_uri.clone(),
         input_responses: params.input_responses,
         request_state: params.request_state,
         meta: params.meta,
@@ -1004,7 +1004,16 @@ async fn handle_read_resource(
     };
 
     let resp = service.oneshot(router_req).await.expect("infallible");
-    resp.inner
+    resp.inner.map_err(|mut error| {
+        // The backend names the resource by its own URI. The client asked for
+        // the namespaced one.
+        if let Some(uri) = error.data.as_mut().and_then(|data| data.get_mut("uri"))
+            && *uri == stripped_uri
+        {
+            *uri = params.uri.into();
+        }
+        error
+    })
 }
 
 async fn handle_list_prompts(infos: Vec<EntryInfo>) -> Result<McpResponse, JsonRpcError> {
