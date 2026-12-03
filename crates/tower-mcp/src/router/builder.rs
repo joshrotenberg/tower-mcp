@@ -241,10 +241,12 @@ impl McpRouter {
     /// Convert a panicking tool handler into an error result instead of
     /// letting it unwind out of the service.
     ///
-    /// Without this, a panic in one handler ends the whole server over stdio
-    /// and kills the connection task over HTTP. A bug in one tool should fail
-    /// that call, not disconnect every client on the process, which is what
-    /// makes this worth having on a long-running shared server.
+    /// Without this, the in-process, async stdio and WebSocket transports
+    /// answer the request with a JSON-RPC internal error, a panic over HTTP
+    /// ends the connection that carried the request, and one over
+    /// [`SyncStdioTransport`](crate::SyncStdioTransport) ends the server. A
+    /// bug in one tool should fail that call, not disconnect a client, which
+    /// is what makes this worth having on a long-running shared server.
     ///
     /// Off by default, deliberately. A panic is an invariant violation, and
     /// converting one into a tidy error result hides a bug that the author

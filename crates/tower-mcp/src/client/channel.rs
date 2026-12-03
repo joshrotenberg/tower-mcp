@@ -72,6 +72,7 @@ use crate::error::Result;
 use crate::jsonrpc::JsonRpcService;
 use crate::protocol::{JsonRpcRequest, JsonRpcResponse, McpNotification, RequestId, notifications};
 use crate::router::{McpRouter, RouterRequest, RouterResponse};
+use crate::transport::dispatch::catch_dispatch_panic;
 use crate::transport::pending::{
     PendingClientRequests, abandon_channel, cancelled_notification_json,
 };
@@ -114,6 +115,13 @@ use super::transport::ClientTransport;
 /// In the other direction, a server-to-client request
 /// (sampling, elicitation) that its handler abandons after it was sent is
 /// cancelled with `notifications/cancelled` on the response stream.
+///
+/// # Panics in handlers
+///
+/// A panic that unwinds out of a request's dispatch is answered with a
+/// JSON-RPC internal error carrying the request's id, and the channel keeps
+/// serving. The response never includes the panic payload; a
+/// [`PanicPolicy`](crate::PanicPolicy) installed on the router selects its text.
 pub struct ChannelTransport {
     /// Send raw JSON messages to the server task.
     request_tx: mpsc::Sender<String>,
@@ -492,34 +500,37 @@ impl ChannelTransport {
                 // not block the transport. The client correlates responses
                 // by request id, so completion order does not matter.
                 let mut service = service.clone();
+                let router = router.clone();
                 let response_out = response_tx.clone();
                 tokio::spawn(async move {
-                    let response = service.call_single_answerable(req).await;
-
-                    let json = match response {
-                        // The client cancelled it; MCP asks us not to answer
-                        // (#1547).
-                        Ok(None) => return,
-                        Ok(Some(resp)) => match serde_json::to_string(&resp) {
-                            Ok(j) => j,
-                            Err(e) => {
-                                tracing::error!(
-                                    "ChannelTransport: failed to serialize response: {}",
-                                    e
-                                );
-                                return;
-                            }
-                        },
+                    let request_id = req.id.clone();
+                    let response = match catch_dispatch_panic(service.call_single_answerable(req))
+                        .await
+                    {
+                        Ok(Ok(Some(response))) => response,
+                        // The client cancelled it; MCP asks us not to
+                        // answer (#1547).
+                        Ok(Ok(None)) => return,
+                        Ok(Err(error)) => {
+                            tracing::error!(%error, "ChannelTransport: request dispatch failed");
+                            JsonRpcResponse::error(
+                                Some(request_id),
+                                router.transport_internal_error(&error),
+                            )
+                        }
+                        Err(panicked) => JsonRpcResponse::error(
+                            Some(request_id),
+                            router.transport_internal_error(&panicked),
+                        ),
+                    };
+                    let json = match serde_json::to_string(&response) {
+                        Ok(json) => json,
                         Err(e) => {
-                            // Convert error to a JSON-RPC error response
-                            let err_resp = JsonRpcResponse::error(
-                                None,
-                                tower_mcp_types::JsonRpcError::internal_error(e.to_string()),
+                            tracing::error!(
+                                "ChannelTransport: failed to serialize response: {}",
+                                e
                             );
-                            match serde_json::to_string(&err_resp) {
-                                Ok(j) => j,
-                                Err(_) => return,
-                            }
+                            return;
                         }
                     };
 

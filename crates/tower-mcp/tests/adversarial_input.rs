@@ -877,11 +877,11 @@ async fn a_caught_panic_answers_and_leaves_the_connection_usable() {
     server.shutdown().await;
 }
 
-/// Without `catch_panics` the panic is deliberately not converted (#1230), so
-/// the caller of the panicking request never hears back. The connection must
-/// still serve every other request, which is the part that matters.
+/// Without `catch_panics` the panic is deliberately not converted into a tool
+/// result (#1230), but the caller of the panicking request still hears back,
+/// and the connection must serve every other request.
 #[tokio::test]
-async fn an_uncaught_panic_strands_its_own_request_but_not_the_transport() {
+async fn an_uncaught_panic_is_an_error_response_and_not_a_tool_result() {
     let mut server = Server::with_router(panicking_router(false));
     server.initialize().await;
 
@@ -896,12 +896,17 @@ async fn an_uncaught_panic_strands_its_own_request_but_not_the_transport() {
         ))
         .await;
 
-    let frame = server.next_frame().await;
+    let mut frames = [server.next_frame().await, server.next_frame().await];
+    frames.sort_by_key(|frame| frame["id"].as_i64());
+    let [panicked, survivor] = frames;
+    assert_eq!(panicked["id"], 1, "{panicked}");
+    assert_eq!(panicked["error"]["code"], -32603, "{panicked}");
     assert_eq!(
-        frame["id"], 2,
-        "the surviving request must be answered: {frame}"
+        panicked["error"]["message"], "Request dispatch task panicked",
+        "the panic payload must not reach the client"
     );
-    server.expect_silence(Duration::from_millis(300)).await;
+    assert_eq!(survivor["id"], 2, "{survivor}");
+    assert!(survivor.get("result").is_some(), "{survivor}");
     server.shutdown().await;
 }
 

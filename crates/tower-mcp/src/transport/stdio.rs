@@ -84,6 +84,7 @@ use crate::protocol::{
     McpNotification, RequestId, notifications,
 };
 use crate::router::{McpRouter, RouterRequest, RouterResponse};
+use crate::transport::dispatch::{DispatchPanicked, catch_dispatch_panic};
 use crate::transport::pending::{
     AbandonSender, PendingClientRequests, abandon_channel, cancelled_notification_json,
 };
@@ -714,18 +715,6 @@ async fn acquire_request_permit(
     }
 }
 
-/// Routes a client-to-server notification to whatever owns request state.
-///
-/// [`GenericStdioTransport`] has no router of its own, so without this it
-/// drops every inbound notification, including `notifications/cancelled` for
-/// an ordinary in-flight request (#1250).
-pub(crate) type IncomingNotificationHandler = Arc<dyn Fn(McpNotification) + Send + Sync + 'static>;
-
-/// Build a handler that routes notifications back into a router.
-pub(crate) fn router_notification_handler(router: McpRouter) -> IncomingNotificationHandler {
-    Arc::new(move |notification| router.handle_notification(notification))
-}
-
 /// Whether a frame expects a response.
 ///
 /// A JSON-RPC notification carries no `id`, and a notification must never
@@ -809,6 +798,22 @@ fn spawn_request<F>(
             let _ = out_tx.send(frame);
         }
     });
+}
+
+/// The frame that answers a request whose dispatch panicked.
+///
+/// `request_id` is `None` for a batch, which has no single id to answer with.
+/// `router` supplies the [`PanicPolicy`](crate::PanicPolicy), if there is one.
+fn panic_response(
+    router: Option<&McpRouter>,
+    request_id: Option<crate::protocol::RequestId>,
+    panicked: DispatchPanicked,
+) -> serde_json::Result<String> {
+    let error = match router {
+        Some(router) => router.transport_internal_error(&panicked),
+        None => crate::error::JsonRpcError::internal_error(panicked.to_string()),
+    };
+    serde_json::to_string(&JsonRpcResponse::error(request_id, error))
 }
 
 /// Build the semaphore backing a `max_concurrent_requests` setting.
@@ -1285,7 +1290,7 @@ impl StdioTransport {
         // Taken before the layer consumes the router. A clone shares the
         // in-flight request registry, so cancellation routed through it
         // reaches requests dispatched by the layered service (#1250).
-        let incoming_notifications = Some(router_notification_handler(self.router.clone()));
+        let router = Some(self.router.clone());
         #[cfg(feature = "stateless")]
         let subscription_observer = self.router.subscription_observer();
         let wrapped = layer.layer(self.router);
@@ -1295,7 +1300,7 @@ impl StdioTransport {
             notification_rx: Some(self.notification_rx),
             control_tx: self.control_tx,
             control_rx: self.control_rx,
-            incoming_notifications,
+            router,
             stopping: self.stopping,
             drain_timeout: self.drain_timeout,
             // Carried across the conversion so `.layer()` does not silently
@@ -1425,7 +1430,21 @@ impl StdioTransport {
                     // revision through an `Arc`, so concurrent requests all
                     // see the same handshake state.
                     let work = async move {
-                        match process_line(&mut service, &router, &owned).await {
+                        let result =
+                            match catch_dispatch_panic(process_line(&mut service, &router, &owned))
+                                .await
+                            {
+                                Ok(result) => result,
+                                // A notification is never answered.
+                                Err(_) if !expects_a_response(&owned) => return None,
+                                Err(panicked) => {
+                                    let id = serde_json::from_str(&owned)
+                                        .ok()
+                                        .and_then(|frame| crate::framing::correlating_id(&frame));
+                                    return panic_response(Some(&router), id, panicked).ok();
+                                }
+                            };
+                        match result {
                             Ok(Some(response)) => match serde_json::to_string(&response) {
                                 Ok(json) => {
                                     trace_stdio_frame(
@@ -1592,10 +1611,11 @@ where
     stopping: tokio::sync::watch::Sender<bool>,
     /// How long the drain waits for in-flight requests once input has ended.
     drain_timeout: Option<std::time::Duration>,
-    /// Where inbound client notifications go. `None` drops them, which is
-    /// what a directly constructed generic transport did unconditionally
-    /// before (#1250).
-    incoming_notifications: Option<IncomingNotificationHandler>,
+    /// Where inbound client notifications go, and whose `PanicPolicy` applies
+    /// to a panicking request. `None` drops the notifications, which is what
+    /// a directly constructed generic transport did unconditionally before
+    /// (#1250).
+    router: Option<McpRouter>,
     /// Bound on requests in flight at once; `None` leaves it unbounded (#1231).
     max_concurrent_requests: Option<usize>,
     /// Bound on the bytes buffered for one input frame (#1470).
@@ -1634,7 +1654,7 @@ where
             control_rx,
             stopping: stopping_signal(),
             drain_timeout: None,
-            incoming_notifications: None,
+            router: None,
             max_concurrent_requests: None,
             max_frame_len: crate::framing::DEFAULT_MAX_FRAME_LEN,
             pipes: StdioPipes::Auto,
@@ -1648,12 +1668,14 @@ where
     /// A generic transport has no router of its own, so by default it drops
     /// every client-to-server notification, including
     /// `notifications/cancelled` for an in-flight request. Pass the router
-    /// backing this service to restore that (#1250).
+    /// backing this service to restore that (#1250). The router's
+    /// [`PanicPolicy`](crate::PanicPolicy) also selects the text of the error
+    /// sent for a request that panics.
     ///
     /// [`StdioTransport::layer`] does this automatically, so this is for
     /// transports built directly from a service.
     pub fn route_notifications_to(mut self, router: McpRouter) -> Self {
-        self.incoming_notifications = Some(router_notification_handler(router));
+        self.router = Some(router);
         self
     }
 
@@ -1708,7 +1730,7 @@ where
             control_rx,
             stopping: stopping_signal(),
             drain_timeout: None,
-            incoming_notifications: None,
+            router: None,
             max_concurrent_requests: None,
             max_frame_len: crate::framing::DEFAULT_MAX_FRAME_LEN,
             pipes: StdioPipes::Auto,
@@ -1802,7 +1824,7 @@ where
                             &mut self.service,
                             &line,
                             &RequestSinks { out_tx: &out_tx, work_tx: &work_tx, scope: &scope },
-                            self.incoming_notifications.as_ref(),
+                            self.router.as_ref(),
                             true,
                             #[cfg(feature = "stateless")]
                             &mut subscriptions,
@@ -1862,7 +1884,7 @@ where
                             &mut self.service,
                             &line,
                             &RequestSinks { out_tx: &out_tx, work_tx: &work_tx, scope: &scope },
-                            self.incoming_notifications.as_ref(),
+                            self.router.as_ref(),
                             false,
                             #[cfg(feature = "stateless")]
                             &mut subscriptions,
@@ -1915,7 +1937,7 @@ where
         service: &mut JsonRpcService<S>,
         line: &str,
         sinks: &RequestSinks<'_>,
-        incoming_notifications: Option<&IncomingNotificationHandler>,
+        router: Option<&McpRouter>,
         subscriptions_enabled: bool,
         #[cfg(feature = "stateless")] subscriptions: &mut StdioSubscriptions,
     ) -> Result<()> {
@@ -1982,12 +2004,12 @@ where
             // which is what keeps `notifications/cancelled` working after a
             // layer is applied (#1250). Without a handler there is still
             // nowhere for it to go.
-            match incoming_notifications {
-                Some(handler) => match serde_json::from_str::<JsonRpcNotification>(trimmed)
+            match router {
+                Some(router) => match serde_json::from_str::<JsonRpcNotification>(trimmed)
                     .ok()
                     .and_then(|n| McpNotification::from_jsonrpc(&n).ok())
                 {
-                    Some(notification) => handler(notification),
+                    Some(notification) => router.handle_notification(notification),
                     None => tracing::debug!("Unrecognized notification"),
                 },
                 None => {
@@ -2009,8 +2031,17 @@ where
         // The service clone shares the negotiated protocol revision through
         // an `Arc`, so concurrent requests all see the same handshake state.
         let mut service = service.clone().with_connection_cancellation(scope.token());
+        let request_id = crate::framing::correlating_id(&parsed);
+        let router = router.cloned();
         let work = async move {
-            match service.call_message_answerable(message).await {
+            let result = match catch_dispatch_panic(service.call_message_answerable(message)).await
+            {
+                Ok(result) => result,
+                Err(panicked) => {
+                    return panic_response(router.as_ref(), request_id, panicked).ok();
+                }
+            };
+            match result {
                 Ok(Some(response)) => match serde_json::to_string(&response) {
                     Ok(json) => {
                         trace_stdio_frame(
@@ -2788,12 +2819,16 @@ where
             .service
             .clone()
             .with_connection_cancellation(cancel.clone());
+        let request_id = crate::framing::correlating_id(&parsed);
+        let router = self.router.clone();
         in_flight.spawn(async move {
-            let response_json = match service.call_message_answerable(message).await {
-                Ok(Some(response)) => serde_json::to_string(&response),
+            let dispatched = catch_dispatch_panic(service.call_message_answerable(message)).await;
+            let response_json = match dispatched {
+                Ok(Ok(Some(response))) => serde_json::to_string(&response),
                 // The peer cancelled it; MCP asks us not to answer (#1547).
-                Ok(None) => return,
-                Err(e) => {
+                Ok(Ok(None)) => return,
+                Err(panicked) => panic_response(Some(&router), request_id, panicked),
+                Ok(Err(e)) => {
                     tracing::error!(error = %e, "Error processing message");
                     serde_json::to_string(&parse_error_response(e.to_string()))
                 }
