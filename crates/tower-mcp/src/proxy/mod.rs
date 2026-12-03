@@ -101,6 +101,14 @@
 //! [`CatchError`](crate::transport::CatchError), preserving the
 //! `Error = Infallible` contract required by transports.
 //!
+//! # Backend errors
+//!
+//! A JSON-RPC error a backend answers with keeps its code, message and data.
+//! For `resources/read`, a `data.uri` naming the requested resource is
+//! rewritten to the namespaced URI the client asked for. Transport failures,
+//! and errors about the proxy's own connection to the backend, reach the
+//! client as `-32603` (internal error).
+//!
 //! # Setup deadlines
 //!
 //! Use [`BackendSetupOptions`] with [`McpProxyBuilder::backend_with_options`]

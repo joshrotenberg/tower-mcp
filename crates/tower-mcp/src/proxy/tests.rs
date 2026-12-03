@@ -2667,4 +2667,163 @@ mod proxy_tests {
         assert_eq!(proxy.health_check().await[0].namespace, "math");
         assert_eq!(call_math_add(&mut proxy).await.unwrap(), "5");
     }
+
+    // ========================================================================
+    // Backend errors
+    // ========================================================================
+
+    async fn proxy_to(transport: impl crate::client::ClientTransport) -> McpProxy {
+        McpProxy::builder("proxy", "1")
+            .backend("math", transport)
+            .await
+            .build_strict()
+            .await
+            .expect("proxy should build")
+    }
+
+    /// Call `math_add`, `math_greet` and `math_notes://9` on the proxy, and
+    /// return the three errors.
+    async fn routed_errors(proxy: &mut McpProxy) -> Vec<tower_mcp_types::JsonRpcError> {
+        let mut errors = Vec::new();
+        for (method, params) in [
+            ("tools/call", json!({"name": "math_add", "arguments": {}})),
+            ("prompts/get", json!({"name": "math_greet"})),
+            ("resources/read", json!({"uri": "math_notes://9"})),
+        ] {
+            let request = match method {
+                "tools/call" => McpRequest::CallTool(serde_json::from_value(params).unwrap()),
+                "prompts/get" => McpRequest::GetPrompt(serde_json::from_value(params).unwrap()),
+                _ => McpRequest::ReadResource(serde_json::from_value(params).unwrap()),
+            };
+            errors.push(call_proxy(proxy, request).await.expect_err(method));
+        }
+        errors
+    }
+
+    #[tokio::test]
+    async fn missing_resource_keeps_its_code_and_names_the_requested_uri() {
+        let mut proxy = build_test_proxy().await;
+        let error = call_proxy(
+            &mut proxy,
+            McpRequest::ReadResource(
+                serde_json::from_value(json!({"uri": "text_notes://9"})).unwrap(),
+            ),
+        )
+        .await
+        .expect_err("the backend has no such resource");
+
+        assert_eq!(error.code, -32602);
+        assert_eq!(error.message, "Resource not found: notes://9");
+        assert_eq!(error.data, Some(json!({"uri": "text_notes://9"})));
+    }
+
+    #[tokio::test]
+    async fn backend_json_rpc_errors_keep_code_message_and_data() {
+        let transport = catalog_transport(json!({}), |request| {
+            Some(json!({"error": {
+                "code": -32050,
+                "message": format!("{} refused", request["method"].as_str().unwrap()),
+                "data": {"uri": "other://1", "reason": "quota"},
+            }}))
+        });
+        let errors = routed_errors(&mut proxy_to(transport).await).await;
+
+        for (error, method) in errors
+            .iter()
+            .zip(["tools/call", "prompts/get", "resources/read"])
+        {
+            assert_eq!(error.code, -32050);
+            assert_eq!(error.message, format!("{method} refused"));
+            // Only the URI the client asked for is translated.
+            assert_eq!(
+                error.data,
+                Some(json!({"uri": "other://1", "reason": "quota"}))
+            );
+        }
+    }
+
+    /// Errors about the proxy's own connection to the backend say nothing
+    /// about the connection of the proxy's client.
+    #[tokio::test]
+    async fn backend_connection_errors_stay_internal_errors() {
+        for (code, message) in [
+            (-32005, "Session not found"),
+            (-32006, "Session required"),
+            (-32020, "Header mismatch"),
+            (-32021, "Missing client capability"),
+            (-32022, "Unsupported protocol version"),
+            (-32600, "Expected notifications/initialized"),
+        ] {
+            let transport = catalog_transport(json!({}), move |_| {
+                Some(json!({"error": {"code": code, "message": message}}))
+            });
+            for error in routed_errors(&mut proxy_to(transport).await).await {
+                assert_eq!(error.code, -32603, "{code}: {error:?}");
+                assert!(error.message.starts_with("Backend error: "), "{error:?}");
+            }
+        }
+    }
+
+    /// Turns each error reply of the inner transport into a transport failure.
+    struct FailingRequests<T> {
+        inner: T,
+        /// Close the connection rather than fail the one request.
+        close: bool,
+    }
+
+    #[async_trait::async_trait]
+    impl<T: crate::client::ClientTransport> crate::client::ClientTransport for FailingRequests<T> {
+        async fn send(&mut self, message: &str) -> crate::error::Result<()> {
+            self.inner.send(message).await
+        }
+
+        async fn recv(&mut self) -> crate::error::Result<Option<String>> {
+            self.inner.recv().await
+        }
+
+        async fn recv_event(
+            &mut self,
+        ) -> crate::error::Result<Option<crate::client::TransportEvent>> {
+            use crate::client::{RequestFailure, TransportEvent};
+
+            let Some(message) = self.inner.recv().await? else {
+                return Ok(None);
+            };
+            let reply: serde_json::Value = serde_json::from_str(&message)?;
+            if reply.get("error").is_none() {
+                return Ok(Some(TransportEvent::Message(message)));
+            }
+            if self.close {
+                return Ok(None);
+            }
+            Ok(Some(TransportEvent::RequestFailed(RequestFailure::new(
+                reply["id"].clone(),
+                serde_json::from_value(reply["error"].clone())?,
+                crate::error::Delivery::Rejected,
+            ))))
+        }
+
+        fn is_connected(&self) -> bool {
+            self.inner.is_connected()
+        }
+
+        async fn close(&mut self) -> crate::error::Result<()> {
+            self.inner.close().await
+        }
+    }
+
+    #[tokio::test]
+    async fn transport_failures_stay_internal_errors() {
+        for close in [false, true] {
+            let inner = catalog_transport(json!({}), |_| {
+                Some(json!({"error": {"code": -32000, "message": "connection refused"}}))
+            });
+            let mut proxy = proxy_to(FailingRequests { inner, close }).await;
+            for error in routed_errors(&mut proxy).await {
+                assert_eq!(error.code, -32603, "{error:?}");
+                assert!(error.message.starts_with("Backend error: "), "{error:?}");
+                assert!(error.data.is_none(), "{error:?}");
+            }
+        }
+    }
 }

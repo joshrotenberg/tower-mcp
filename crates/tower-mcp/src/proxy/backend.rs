@@ -14,7 +14,7 @@ use tokio::sync::{RwLock, mpsc};
 use tower_service::Service;
 
 use crate::client::{ClientTransport, McpClient, NotificationHandler};
-use crate::error::Error;
+use crate::error::{DELIVERY_DATA_KEY, Error, McpErrorCode};
 use crate::protocol::{
     InitializeResult, McpRequest, McpResponse, PromptDefinition, ResourceDefinition,
     ResourceTemplateDefinition, ToolDefinition,
@@ -360,6 +360,44 @@ impl Service<RouterRequest> for BackendService {
     }
 }
 
+/// The error the proxy's client sees for a failed backend request.
+///
+/// A JSON-RPC error the backend answered with keeps its code, message and
+/// data. Anything else is an internal error of the proxy.
+fn backend_error(error: Error) -> JsonRpcError {
+    if answers_request(&error) {
+        error.into_json_rpc_error()
+    } else {
+        JsonRpcError::internal_error(format!("Backend error: {error}"))
+    }
+}
+
+/// Whether `error` is the backend's answer to the request, as opposed to a
+/// failure of the proxy's connection to the backend.
+fn answers_request(error: &Error) -> bool {
+    let Error::JsonRpc(rpc) = error else {
+        return false;
+    };
+    // The client also reports transport failures as JSON-RPC errors, and marks
+    // them with a record that a server cannot supply.
+    let client_failure = rpc
+        .data
+        .as_ref()
+        .is_some_and(|data| data.get(DELIVERY_DATA_KEY).is_some());
+    // These describe the session, protocol version, headers or capabilities
+    // between the proxy and the backend. The proxy's client has its own.
+    let about_connection = error.is_session_lost()
+        || [
+            McpErrorCode::SessionRequired,
+            McpErrorCode::HeaderMismatch,
+            McpErrorCode::MissingRequiredClientCapability,
+            McpErrorCode::UnsupportedProtocolVersion,
+        ]
+        .iter()
+        .any(|code| code.code() == rpc.code);
+    !client_failure && !about_connection
+}
+
 /// Dispatch a single (namespace-stripped) MCP request to the backend client.
 async fn dispatch_to_client(
     client: &McpClient,
@@ -370,14 +408,14 @@ async fn dispatch_to_client(
             let result = client
                 .call_tool(&params.name, params.arguments)
                 .await
-                .map_err(|e| JsonRpcError::internal_error(format!("Backend error: {}", e)))?;
+                .map_err(backend_error)?;
             Ok(McpResponse::CallTool(result))
         }
         McpRequest::ReadResource(params) => {
             let result = client
                 .read_resource(&params.uri)
                 .await
-                .map_err(|e| JsonRpcError::internal_error(format!("Backend error: {}", e)))?;
+                .map_err(backend_error)?;
             Ok(McpResponse::ReadResource(result))
         }
         McpRequest::GetPrompt(params) => {
@@ -389,7 +427,7 @@ async fn dispatch_to_client(
             let result = client
                 .get_prompt(&params.name, args)
                 .await
-                .map_err(|e| JsonRpcError::internal_error(format!("Backend error: {}", e)))?;
+                .map_err(backend_error)?;
             Ok(McpResponse::GetPrompt(result))
         }
         _ => Err(JsonRpcError::method_not_found(
