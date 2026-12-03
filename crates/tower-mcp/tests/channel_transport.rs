@@ -933,10 +933,13 @@ mod cancellation {
 
 mod panics {
     use super::*;
+    use std::collections::HashMap;
     use std::io::Write;
     use std::sync::Mutex;
-    use tower_mcp::PanicPolicy;
     use tower_mcp::extract::Context;
+    use tower_mcp::{
+        Error, GetPromptResult, PanicPolicy, PromptBuilder, ReadResourceResult, ResourceBuilder,
+    };
 
     #[derive(Clone, Default)]
     struct CaptureWriter(Arc<Mutex<Vec<u8>>>);
@@ -1167,31 +1170,112 @@ mod panics {
         );
     }
 
-    /// Off by default: opting in is a statement that availability matters
-    /// more than failing fast, and that is the caller's call to make.
-    #[tokio::test]
-    async fn panics_are_not_caught_by_default() {
-        let client = McpClient::connect(ChannelTransport::new(panicking_router(false)))
+    /// A router whose tool, resource and prompt all panic, next to a working
+    /// tool. `policy` is what `catch_panics_with` installs, if anything.
+    fn all_handlers_panic(policy: Option<PanicPolicy>) -> McpRouter {
+        async fn read() -> tower_mcp::Result<ReadResourceResult> {
+            panic!("private handler panic");
+        }
+        async fn prompt(_: HashMap<String, String>) -> tower_mcp::Result<GetPromptResult> {
+            panic!("private handler panic");
+        }
+
+        let router = panicking_router(false)
+            .resource(
+                ResourceBuilder::new("memory://boom")
+                    .name("boom")
+                    .handler(read)
+                    .build(),
+            )
+            .prompt(
+                PromptBuilder::new("boom")
+                    .description("Panics")
+                    .handler(prompt)
+                    .build(),
+            );
+        match policy {
+            Some(policy) => router.catch_panics_with(policy),
+            None => router,
+        }
+    }
+
+    async fn connect(router: McpRouter) -> McpClient {
+        let client = McpClient::connect(ChannelTransport::new(router))
             .await
             .expect("connect");
         client
             .initialize("test", "1.0.0")
             .await
             .expect("initialize");
+        client
+    }
 
-        // The panic unwinds out of the spawned dispatch task rather than
-        // becoming a tidy error result, so the caller does not receive one.
-        let result = tokio::time::timeout(
-            Duration::from_millis(500),
+    /// Wait for a call that must come back as a JSON-RPC internal error, and
+    /// check that the client can still make calls afterwards.
+    async fn assert_internal_error<T: std::fmt::Debug>(
+        client: &McpClient,
+        call: impl Future<Output = tower_mcp::Result<T>>,
+        message: &str,
+    ) {
+        let error = tokio::time::timeout(Duration::from_secs(5), call)
+            .await
+            .expect("a panicking request must be answered")
+            .expect_err("a panic is an error response");
+        let Error::JsonRpc(error) = error else {
+            panic!("expected a JSON-RPC error: {error:?}");
+        };
+        assert_eq!(error.code, -32603);
+        assert_eq!(error.message, message);
+
+        let after = client
+            .call_tool("fine", serde_json::json!({}))
+            .await
+            .expect("the channel must still be serving");
+        assert_eq!(after.all_text(), "ok");
+    }
+
+    /// Without `catch_panics` a panic does not become a tool result, but the
+    /// caller still gets an answer: an internal error without the payload.
+    #[tokio::test]
+    async fn an_uncaught_tool_panic_is_answered_with_an_internal_error() {
+        let client = connect(all_handlers_panic(None)).await;
+        assert_internal_error(
+            &client,
             client.call_tool("boom", serde_json::json!({})),
+            "Request dispatch task panicked",
         )
         .await;
-        let caught_as_error =
-            matches!(&result, Ok(Ok(r)) if r.is_error && r.all_text().contains("panicked"));
-        assert!(
-            !caught_as_error,
-            "without catch_panics the panic must not be converted: {result:?}"
-        );
+    }
+
+    #[tokio::test]
+    async fn a_panicking_resource_is_answered_with_an_internal_error() {
+        let client = connect(all_handlers_panic(None)).await;
+        assert_internal_error(
+            &client,
+            client.read_resource("memory://boom"),
+            "Request dispatch task panicked",
+        )
+        .await;
+    }
+
+    #[tokio::test]
+    async fn a_panicking_prompt_is_answered_with_an_internal_error() {
+        let client = connect(all_handlers_panic(None)).await;
+        assert_internal_error(
+            &client,
+            client.get_prompt("boom", None),
+            "Request dispatch task panicked",
+        )
+        .await;
+    }
+
+    /// `PanicPolicy` converts only tool panics into results. For the others
+    /// it selects the text of the error response.
+    #[tokio::test]
+    async fn a_redacted_policy_selects_the_internal_error_text() {
+        let client = connect(all_handlers_panic(Some(PanicPolicy::redacted("redacted")))).await;
+        assert_internal_error(&client, client.read_resource("memory://boom"), "redacted").await;
+        assert_internal_error(&client, client.get_prompt("boom", None), "redacted").await;
     }
 
     /// A tool that returns an error normally is unaffected by the wrapper.

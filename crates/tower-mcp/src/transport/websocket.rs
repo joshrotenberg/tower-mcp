@@ -96,6 +96,7 @@ use crate::protocol::{
     McpNotification, RequestId,
 };
 use crate::router::{InFlightGuard, McpRouter, PeerCancelled, RouterRequest, RouterResponse};
+use crate::transport::dispatch::DispatchPanicked;
 use crate::transport::pending::{
     AbandonSender, PendingClientRequests, abandon_channel, cancelled_notification_json,
 };
@@ -1134,7 +1135,7 @@ async fn handle_socket_bidirectional<S, R, E>(
                         if !error.is_panic() {
                             continue;
                         }
-                        Err(router.transport_internal_error(&"Request dispatch task panicked"))
+                        Err(router.transport_internal_error(&DispatchPanicked))
                     }
                 };
                 let response = response.unwrap_or_else(|error| {

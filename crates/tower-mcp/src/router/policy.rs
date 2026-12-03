@@ -190,10 +190,6 @@ impl PanicPolicy {
     ///
     /// The tool-name switches are deliberately not consulted. They select how
     /// to name a tool, and there is no tool here to name.
-    ///
-    /// Gated with its caller. Widen the gate when a second transport adopts
-    /// [`McpRouter::transport_internal_error`].
-    #[cfg(feature = "websocket")]
     pub(super) fn internal_error_message(&self, error: &dyn std::fmt::Display) -> String {
         match &self.client_message {
             ClientPanicMessage::Detailed => error.to_string(),

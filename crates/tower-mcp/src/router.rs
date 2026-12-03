@@ -1791,16 +1791,12 @@ impl McpRouter {
     /// A transport that hand-builds an error response is outside every path
     /// that consults [`PanicPolicy`], so before this existed it sent the
     /// error's `Display` text whatever the operator had configured (#1354).
-    /// WebSocket transport failures use this helper so the disclosure
-    /// policy applies consistently across dispatch paths.
+    /// Every transport that answers a failed dispatch itself uses this helper,
+    /// so the disclosure policy applies consistently across dispatch paths.
     ///
     /// With no policy installed the error's text is returned unchanged.
     /// Callers reporting a dispatch-task panic supply a fixed message to keep
-    /// the panic payload in the server log.
-    ///
-    /// Gated on `websocket`. Widen the gate if another transport adopts
-    /// this error path.
-    #[cfg(feature = "websocket")]
+    /// the panic payload out of the response.
     pub(crate) fn transport_internal_error(&self, error: &dyn std::fmt::Display) -> JsonRpcError {
         match &self.inner.panic_policy {
             Some(policy) => JsonRpcError::internal_error(policy.internal_error_message(error)),

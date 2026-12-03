@@ -8,6 +8,7 @@
 
 pub mod stdio;
 
+pub(crate) mod dispatch;
 pub(crate) mod pending;
 
 #[cfg(feature = "stateless")]
