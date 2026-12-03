@@ -129,12 +129,9 @@ mod proxy_tests {
     // Initialize
     // ========================================================================
 
-    #[tokio::test]
-    async fn test_proxy_initialize() {
-        let mut proxy = build_test_proxy().await;
-
+    async fn initialize_proxy(proxy: &mut McpProxy) -> crate::protocol::InitializeResult {
         let resp = call_proxy(
-            &mut proxy,
+            proxy,
             McpRequest::Initialize(crate::protocol::InitializeParams {
                 protocol_version: "2025-11-25".to_string(),
                 capabilities: Default::default(),
@@ -154,13 +151,49 @@ mod proxy_tests {
         .expect("initialize should succeed");
 
         match resp {
-            McpResponse::Initialize(init) => {
-                assert_eq!(init.server_info.name, "test-proxy");
-                assert_eq!(init.server_info.version, "1.0.0");
-                assert!(init.capabilities.tools.is_some());
-            }
+            McpResponse::Initialize(init) => init,
             other => panic!("expected Initialize response, got: {:?}", other),
         }
+    }
+
+    #[tokio::test]
+    async fn test_proxy_initialize() {
+        let mut proxy = build_test_proxy().await;
+        let init = initialize_proxy(&mut proxy).await;
+
+        assert_eq!(init.server_info.name, "test-proxy");
+        assert_eq!(init.server_info.version, "1.0.0");
+
+        // No notification sender, so no list change can reach the client.
+        let tools = init.capabilities.tools.expect("tools advertised");
+        let resources = init.capabilities.resources.expect("resources advertised");
+        let prompts = init.capabilities.prompts.expect("prompts advertised");
+        assert!(!tools.list_changed);
+        assert!(!resources.list_changed);
+        assert!(!resources.subscribe);
+        assert!(!prompts.list_changed);
+    }
+
+    #[tokio::test]
+    async fn test_proxy_initialize_with_notifications_and_tools_only_backend() {
+        let (tx, _rx) = notification_channel(8);
+        let mut proxy = McpProxy::builder("test-proxy", "1.0.0")
+            .notification_sender(tx)
+            .backend("math", ChannelTransport::new(math_router()))
+            .await
+            .build_strict()
+            .await
+            .expect("proxy should build");
+        let init = initialize_proxy(&mut proxy).await;
+
+        // Resources and prompts are advertised for backends added later.
+        let tools = init.capabilities.tools.expect("tools advertised");
+        let resources = init.capabilities.resources.expect("resources advertised");
+        let prompts = init.capabilities.prompts.expect("prompts advertised");
+        assert!(tools.list_changed);
+        assert!(resources.list_changed);
+        assert!(!resources.subscribe);
+        assert!(prompts.list_changed);
     }
 
     // ========================================================================

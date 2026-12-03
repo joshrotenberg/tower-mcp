@@ -19,8 +19,9 @@ use crate::client::{ClientTransport, McpClient};
 use crate::protocol::{
     CallToolParams, GetPromptParams, Implementation, InitializeResult, ListPromptsResult,
     ListResourceTemplatesResult, ListResourcesResult, ListToolsResult, McpRequest, McpResponse,
-    PromptDefinition, ReadResourceParams, RequestId, ResourceDefinition,
-    ResourceTemplateDefinition, ServerCapabilities, ToolDefinition, ToolsCapability,
+    PromptDefinition, PromptsCapability, ReadResourceParams, RequestId, ResourceDefinition,
+    ResourceTemplateDefinition, ResourcesCapability, ServerCapabilities, ToolDefinition,
+    ToolsCapability,
 };
 use crate::router::{Extensions, RouterRequest, RouterResponse};
 use crate::transport::CatchError;
@@ -855,6 +856,7 @@ async fn handle_initialize(
     name: String,
     version: String,
     instructions: Option<String>,
+    list_changed: bool,
 ) -> Result<McpResponse, JsonRpcError> {
     Ok(McpResponse::Initialize(InitializeResult {
         protocol_version: "2025-11-25".to_string(),
@@ -868,9 +870,14 @@ async fn handle_initialize(
             meta: None,
         },
         capabilities: ServerCapabilities {
-            tools: Some(ToolsCapability { list_changed: true }),
-            resources: None,
-            prompts: None,
+            // Advertised even while no backend has any: a backend added later
+            // can, and clients read capabilities only once.
+            tools: Some(ToolsCapability { list_changed }),
+            resources: Some(ResourcesCapability {
+                subscribe: false,
+                list_changed,
+            }),
+            prompts: Some(PromptsCapability { list_changed }),
             logging: None,
             tasks: None,
             completions: None,
@@ -1088,7 +1095,9 @@ impl Service<RouterRequest> for McpProxy {
                     let name = self.shared.name.clone();
                     let version = self.shared.version.clone();
                     let instructions = self.shared.instructions.clone();
-                    Box::pin(handle_initialize(name, version, instructions))
+                    // List changes reach clients only through this sender.
+                    let list_changed = self.shared.notification_tx.is_some();
+                    Box::pin(handle_initialize(name, version, instructions, list_changed))
                 }
                 McpRequest::Ping => Box::pin(async { Ok(McpResponse::Pong(Default::default())) }),
                 McpRequest::ListTools(_params) => {
