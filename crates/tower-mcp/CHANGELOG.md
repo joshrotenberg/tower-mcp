@@ -2,6 +2,18 @@
 
 All notable changes to this project will be documented in this file.
 
+## [0.30.2] - 2026-12-03
+
+### Bug Fixes
+
+- **proxy:** Keep the backend's JSON-RPC error code and data ([#1738](https://github.com/joshrotenberg/tower-mcp/pull/1738))
+
+### Features
+
+- **context:** Expose the raw request _meta to handlers ([#1741](https://github.com/joshrotenberg/tower-mcp/pull/1741))
+
+
+
 ## [0.30.1] - 2026-12-01
 
 ### Bug Fixes
