@@ -92,6 +92,26 @@
 //! }
 //! ```
 //!
+//! # Request metadata
+//!
+//! Clients can put their own keys in a request's `_meta`.
+//! [`ctx.request_meta()`](RequestContext::request_meta) returns the whole object
+//! as the client sent it, on both protocol revisions. No feature flag is needed.
+//! Middleware reads the same object with
+//! [`RouterRequest::request_meta`](crate::router::RouterRequest::request_meta).
+//!
+//! ```rust,ignore
+//! use tower_mcp::context::RequestContext;
+//!
+//! async fn my_tool(ctx: RequestContext, input: MyInput) -> Result<CallToolResult> {
+//!     let thread = ctx
+//!         .request_meta()
+//!         .and_then(|meta| meta.get("threadId"))
+//!         .and_then(|id| id.as_str());
+//!     Ok(CallToolResult::text(thread.unwrap_or("unknown")))
+//! }
+//! ```
+//!
 //! # Stateless mode: per-request metadata (`stateless` feature)
 //!
 //! With the 2026-07-28 protocol, clients do not run an initialize handshake.
@@ -388,6 +408,10 @@ pub struct RequestContext {
     final_lifecycle: bool,
 }
 
+/// A request's `_meta` object as received, stored in [`Extensions`] by the
+/// JSON-RPC layer.
+pub(crate) struct RawRequestMeta(pub(crate) serde_json::Map<String, serde_json::Value>);
+
 /// Type-erased extensions map for passing data to handlers.
 ///
 /// Extensions allow router-level state and middleware-injected data to flow
@@ -615,6 +639,32 @@ impl RequestContext {
     /// returns `None`.
     pub fn session(&self) -> Option<&SessionState> {
         self.session.as_ref()
+    }
+
+    /// The request's `_meta` object as the client sent it, including keys this
+    /// crate does not recognize.
+    ///
+    /// Available for tools, resources, and prompts on both the 2025-11-25
+    /// lifecycle and 2026-07-28, on any transport that runs
+    /// [`crate::jsonrpc::JsonRpcService`]. Returns `None` when the request
+    /// carried no `_meta` object or did not come through that service.
+    ///
+    /// The client chooses these values and nothing verifies them, so do not
+    /// use them for authorization.
+    ///
+    /// # Example
+    ///
+    /// ```rust,ignore
+    /// async fn my_tool(ctx: RequestContext, input: MyInput) -> Result<CallToolResult> {
+    ///     let thread = ctx
+    ///         .request_meta()
+    ///         .and_then(|meta| meta.get("threadId"))
+    ///         .and_then(|id| id.as_str());
+    ///     Ok(CallToolResult::text(thread.unwrap_or("unknown")))
+    /// }
+    /// ```
+    pub fn request_meta(&self) -> Option<&serde_json::Map<String, serde_json::Value>> {
+        self.extension::<RawRequestMeta>().map(|meta| &meta.0)
     }
 
     /// SEP-2575 per-request `_meta` (protocol version, client info, client
