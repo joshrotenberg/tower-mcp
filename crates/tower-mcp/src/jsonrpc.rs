@@ -716,15 +716,16 @@ where
     #[cfg(not(feature = "stateless"))]
     let protocol_version: Option<String> = None;
 
-    // SEP-414: `traceparent` / `tracestate` ride in `_meta` on both protocol
-    // revisions, so this runs for every request that reaches the service.
-    if let Some(trace_context) = req
-        .params
-        .as_ref()
-        .and_then(|params| params.get("_meta"))
-        .and_then(crate::trace_context::TraceContext::from_meta)
-    {
-        extensions.insert(trace_context);
+    // `_meta` is available on both protocol revisions, so this runs for every
+    // request that reaches the service.
+    if let Some(meta) = req.params.as_ref().and_then(|params| params.get("_meta")) {
+        // SEP-414: `traceparent` / `tracestate`.
+        if let Some(trace_context) = crate::trace_context::TraceContext::from_meta(meta) {
+            extensions.insert(trace_context);
+        }
+        if let Some(meta) = meta.as_object() {
+            extensions.insert(crate::context::RawRequestMeta(meta.clone()));
+        }
     }
 
     // Parse the MCP request from JSON-RPC

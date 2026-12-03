@@ -3627,6 +3627,19 @@ impl RouterRequest {
         }
     }
 
+    /// The request's `_meta` object as the client sent it, including keys this
+    /// crate does not recognize.
+    ///
+    /// Returns `None` when the request carried no `_meta` object or did not
+    /// come through [`JsonRpcService`](crate::jsonrpc::JsonRpcService). Handlers
+    /// read the same object with
+    /// [`RequestContext::request_meta`](crate::context::RequestContext::request_meta).
+    pub fn request_meta(&self) -> Option<&serde_json::Map<String, serde_json::Value>> {
+        self.extensions
+            .get::<crate::context::RawRequestMeta>()
+            .map(|meta| &meta.0)
+    }
+
     /// Replace the inner MCP request, preserving the id and extensions.
     ///
     /// This is the recommended way to rewrite requests in middleware,
