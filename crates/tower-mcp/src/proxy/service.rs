@@ -66,6 +66,15 @@ impl BackendEntry {
         }
     }
 
+    /// Extract the `Send`-safe info that async handlers use.
+    fn info(&self) -> EntryInfo {
+        EntryInfo {
+            namespace: self.namespace.clone(),
+            separator: self.separator.clone(),
+            cache: Arc::clone(&self.cache),
+        }
+    }
+
     /// Strip the namespace prefix from a name, if it matches.
     fn strip_prefix<'a>(&self, name: &'a str) -> Option<&'a str> {
         let prefix = format!("{}{}", self.namespace, self.separator);
@@ -805,14 +814,7 @@ impl McpProxy {
 
     /// Extract Send-safe info from entries (synchronous, no borrow across await).
     fn entry_infos(entries: &[BackendEntry]) -> Vec<EntryInfo> {
-        entries
-            .iter()
-            .map(|e| EntryInfo {
-                namespace: e.namespace.clone(),
-                separator: e.separator.clone(),
-                cache: Arc::clone(&e.cache),
-            })
-            .collect()
+        entries.iter().map(BackendEntry::info).collect()
     }
 
     /// Route a namespaced name to the correct backend index + stripped name.
@@ -985,6 +987,7 @@ async fn handle_list_resource_templates(
 
 async fn handle_read_resource(
     service: BoxCloneService<RouterRequest, RouterResponse, Infallible>,
+    info: EntryInfo,
     stripped_uri: String,
     params: ReadResourceParams,
     id: RequestId,
@@ -1004,16 +1007,25 @@ async fn handle_read_resource(
     };
 
     let resp = service.oneshot(router_req).await.expect("infallible");
-    resp.inner.map_err(|mut error| {
-        // The backend names the resource by its own URI. The client asked for
-        // the namespaced one.
-        if let Some(uri) = error.data.as_mut().and_then(|data| data.get_mut("uri"))
-            && *uri == stripped_uri
-        {
-            *uri = params.uri.into();
+    let mut result = resp.inner;
+    // The backend names resources by its own URIs. The client can only read
+    // the namespaced ones.
+    match &mut result {
+        Ok(McpResponse::ReadResource(read)) => {
+            for content in &mut read.contents {
+                content.uri = info.prefixed_uri(&content.uri);
+            }
         }
-        error
-    })
+        Ok(_) => {}
+        Err(error) => {
+            if let Some(uri) = error.data.as_mut().and_then(|data| data.get_mut("uri"))
+                && *uri == stripped_uri
+            {
+                *uri = params.uri.into();
+            }
+        }
+    }
+    result
 }
 
 async fn handle_list_prompts(infos: Vec<EntryInfo>) -> Result<McpResponse, JsonRpcError> {
@@ -1127,8 +1139,10 @@ impl Service<RouterRequest> for McpProxy {
                     match Self::route_by_uri_prefix(&entries, &params.uri) {
                         Some((idx, stripped)) => {
                             let service = entries[idx].service.clone();
+                            let info = entries[idx].info();
                             Box::pin(handle_read_resource(
                                 service,
+                                info,
                                 stripped,
                                 params,
                                 request_id.clone(),
