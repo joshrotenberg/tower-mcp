@@ -376,6 +376,42 @@ mod proxy_tests {
         }
     }
 
+    /// The URIs in the contents of a successful read through the proxy.
+    async fn read_uris(proxy: &mut McpProxy, uri: &str) -> Vec<String> {
+        let request =
+            McpRequest::ReadResource(serde_json::from_value(json!({ "uri": uri })).unwrap());
+        match call_proxy(proxy, request).await.expect("read succeeds") {
+            McpResponse::ReadResource(result) => {
+                result.contents.into_iter().map(|c| c.uri).collect()
+            }
+            other => panic!("expected ReadResource response, got: {other:?}"),
+        }
+    }
+
+    #[tokio::test]
+    async fn read_resource_returns_the_requested_uri() {
+        let mut proxy = build_test_proxy().await;
+        // A static resource, then one served by a template.
+        for uri in ["text_file:///README.md", "text_file:///notes.txt"] {
+            assert_eq!(read_uris(&mut proxy, uri).await, [uri]);
+        }
+    }
+
+    #[tokio::test]
+    async fn read_resource_namespaces_contents_with_other_uris() {
+        let transport = catalog_transport(json!({}), |_| {
+            Some(json!({"result": {"contents": [
+                {"uri": "notes://1", "text": "one"},
+                {"uri": "notes://2", "text": "two"},
+            ]}}))
+        });
+        let mut proxy = proxy_to(transport).await;
+        assert_eq!(
+            read_uris(&mut proxy, "math_notes://").await,
+            ["math_notes://1", "math_notes://2"]
+        );
+    }
+
     // ========================================================================
     // List resource templates
     // ========================================================================
