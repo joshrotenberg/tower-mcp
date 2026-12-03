@@ -56,7 +56,7 @@ cap-fs-ext = { version = "4.0.3", optional = true }
 cap-std = { version = "4.0.3", optional = true }
 
 [target.'cfg(windows)'.dependencies]
-windows-sys = { version = "0.61", optional = true, features = ["Win32_Storage_FileSystem"] }
+windows-sys = { version = "0.101", optional = true, features = ["Win32_Storage_FileSystem"] }
 
 [dev-dependencies]
 async-trait.workspace = true
