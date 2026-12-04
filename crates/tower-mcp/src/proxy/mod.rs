@@ -170,6 +170,13 @@
 //!     .service(proxy);
 //! ```
 //!
+//! # Advertised capabilities
+//!
+//! The proxy's `initialize` result always advertises tools, resources and
+//! prompts, because a backend added at runtime can bring any of them.
+//! `listChanged` is set only when the proxy forwards notifications (see below).
+//! Resource subscriptions are not supported.
+//!
 //! # Notification Forwarding
 //!
 //! When a backend emits a list-changed notification (e.g., after adding or
