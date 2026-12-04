@@ -2,6 +2,20 @@
 
 All notable changes to this project will be documented in this file.
 
+## [0.30.3] - 2026-12-04
+
+### Bug Fixes
+
+- **proxy:** Return namespaced URIs from resources/read ([#1746](https://github.com/joshrotenberg/tower-mcp/pull/1746))
+- **transport:** Answer requests whose handler panics ([#1748](https://github.com/joshrotenberg/tower-mcp/pull/1748))
+- **proxy:** Advertise resources and prompts in initialize ([#1750](https://github.com/joshrotenberg/tower-mcp/pull/1750))
+
+### Documentation
+
+- **changelog:** Add request_meta to 0.30.2 ([#1742](https://github.com/joshrotenberg/tower-mcp/pull/1742))
+
+
+
 ## [0.30.2] - 2026-12-03
 
 ### Bug Fixes
