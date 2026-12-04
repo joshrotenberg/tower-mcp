@@ -48,8 +48,10 @@
 //! `{namespace}{separator}` to avoid naming collisions. The default separator
 //! is `_`, so a tool named `query` on the `db` backend becomes `db_query`.
 //!
-//! Resource URIs get the same prefix, in listings and in the contents that
-//! `resources/read` returns, so a client can read any of them back.
+//! Resource URIs get the same prefix, in listings and in the results of
+//! `resources/read`, `tools/call`, and `prompts/get`, so a client can read any
+//! of them back. The exception is a resource link to an `http://` or `https://`
+//! URI, which stays as it is so that the client can open it directly.
 //!
 //! Use [`McpProxyBuilder::separator()`] to change the separator:
 //!

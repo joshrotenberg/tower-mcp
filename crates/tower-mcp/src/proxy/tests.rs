@@ -11,7 +11,7 @@ mod proxy_tests {
     use crate::client::{ChannelTransport, McpClient};
     use crate::context::notification_channel;
     use crate::error::Error;
-    use crate::protocol::{McpRequest, McpResponse, RequestId};
+    use crate::protocol::{Content, McpRequest, McpResponse, RequestId};
     use crate::proxy::{
         AddBackendError, BackendSetupFailures, BackendSetupOptions, McpProxy, SkippedPhase,
     };
@@ -443,6 +443,99 @@ mod proxy_tests {
             read_uris(&mut proxy, "math_notes://").await,
             ["math_notes://1", "math_notes://2"]
         );
+    }
+
+    /// The URIs of the resource links and embedded resources in some content.
+    fn content_uris<'a>(content: impl IntoIterator<Item = &'a Content>) -> Vec<String> {
+        content
+            .into_iter()
+            .map(|content| match content {
+                Content::ResourceLink { uri, .. } => uri.clone(),
+                Content::Resource { resource, .. } => resource.uri.clone(),
+                other => panic!("expected a resource, got: {other:?}"),
+            })
+            .collect()
+    }
+
+    /// The URIs in the result of a tool on a proxied `text_router` that returns
+    /// `content`, with the proxy.
+    async fn tool_uris(content: serde_json::Value) -> (McpProxy, Vec<String>) {
+        let result: CallToolResult = serde_json::from_value(json!({ "content": content })).unwrap();
+        let tool = ToolBuilder::new("find")
+            .handler(move |_: EchoInput| {
+                let result = result.clone();
+                async move { Ok(result) }
+            })
+            .build();
+        let mut proxy = proxy_to(ChannelTransport::new(text_router().tool(tool))).await;
+        let request = McpRequest::CallTool(
+            serde_json::from_value(json!({"name": "math_find", "arguments": {"message": ""}}))
+                .unwrap(),
+        );
+        match call_proxy(&mut proxy, request)
+            .await
+            .expect("call succeeds")
+        {
+            McpResponse::CallTool(result) => {
+                let uris = content_uris(&result.content);
+                (proxy, uris)
+            }
+            other => panic!("expected CallTool response, got: {other:?}"),
+        }
+    }
+
+    #[tokio::test]
+    async fn tool_result_uris_can_be_read_through_the_proxy() {
+        let (mut proxy, uris) = tool_uris(json!([
+            {"type": "resource_link", "uri": "file:///README.md", "name": "readme"},
+            {"type": "resource", "resource": {"uri": "file:///notes.txt", "text": "notes"}},
+        ]))
+        .await;
+        assert_eq!(uris, ["math_file:///README.md", "math_file:///notes.txt"]);
+        for uri in uris {
+            assert_eq!(read_uris(&mut proxy, &uri).await, [uri]);
+        }
+    }
+
+    #[tokio::test]
+    async fn web_resource_links_in_tool_results_keep_their_uri() {
+        let links = ["https://example.com/a", "HTTP://example.com/b"];
+        let (_, uris) = tool_uris(json!([
+            {"type": "resource_link", "uri": links[0], "name": "a"},
+            {"type": "resource_link", "uri": links[1], "name": "b"},
+            {"type": "resource", "resource": {"uri": links[0], "text": "a"}},
+        ]))
+        .await;
+        assert_eq!(uris, [links[0], links[1], "math_https://example.com/a"]);
+    }
+
+    #[tokio::test]
+    async fn prompt_result_uris_can_be_read_through_the_proxy() {
+        let result: GetPromptResult = serde_json::from_value(json!({"messages": [{
+            "role": "user",
+            "content": {
+                "type": "resource",
+                "resource": {"uri": "file:///README.md", "text": "# Hello"},
+            },
+        }]}))
+        .unwrap();
+        let prompt = PromptBuilder::new("review")
+            .handler(move |_: HashMap<String, String>| {
+                let result = result.clone();
+                async move { Ok(result) }
+            })
+            .build();
+        let mut proxy = proxy_to(ChannelTransport::new(text_router().prompt(prompt))).await;
+        let request =
+            McpRequest::GetPrompt(serde_json::from_value(json!({"name": "math_review"})).unwrap());
+        let uris = match call_proxy(&mut proxy, request).await.expect("get succeeds") {
+            McpResponse::GetPrompt(result) => {
+                content_uris(result.messages.iter().map(|message| &message.content))
+            }
+            other => panic!("expected GetPrompt response, got: {other:?}"),
+        };
+        assert_eq!(uris, ["math_file:///README.md"]);
+        assert_eq!(read_uris(&mut proxy, &uris[0]).await, uris);
     }
 
     // ========================================================================

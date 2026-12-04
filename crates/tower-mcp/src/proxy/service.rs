@@ -17,7 +17,7 @@ use tower_service::Service;
 
 use crate::client::{ClientTransport, McpClient};
 use crate::protocol::{
-    CallToolParams, GetPromptParams, Implementation, InitializeResult, ListPromptsResult,
+    CallToolParams, Content, GetPromptParams, Implementation, InitializeResult, ListPromptsResult,
     ListResourceTemplatesResult, ListResourcesResult, ListToolsResult, McpRequest, McpResponse,
     PromptDefinition, PromptsCapability, ReadResourceParams, RequestId, ResourceDefinition,
     ResourceTemplateDefinition, ResourcesCapability, ServerCapabilities, ToolDefinition,
@@ -847,6 +847,28 @@ impl EntryInfo {
     fn prefixed_uri(&self, uri: &str) -> String {
         format!("{}{}{}", self.namespace, self.separator, uri)
     }
+
+    /// Namespace the URI of a resource link or embedded resource, so that the
+    /// client can read it through the proxy.
+    fn prefix_content_uri(&self, content: &mut Content) {
+        match content {
+            // The client opens web links itself, so they must stay valid URLs.
+            Content::ResourceLink { uri, .. } if !is_web_uri(uri) => {
+                *uri = self.prefixed_uri(uri);
+            }
+            Content::Resource { resource, .. } => {
+                resource.uri = self.prefixed_uri(&resource.uri);
+            }
+            _ => {}
+        }
+    }
+}
+
+/// Whether a URI has the `http` or `https` scheme.
+fn is_web_uri(uri: &str) -> bool {
+    uri.split_once("://").is_some_and(|(scheme, _)| {
+        scheme.eq_ignore_ascii_case("http") || scheme.eq_ignore_ascii_case("https")
+    })
 }
 
 // =========================================================================
@@ -913,6 +935,7 @@ async fn handle_list_tools(infos: Vec<EntryInfo>) -> Result<McpResponse, JsonRpc
 
 async fn handle_call_tool(
     service: BoxCloneService<RouterRequest, RouterResponse, Infallible>,
+    info: EntryInfo,
     stripped_name: String,
     params: CallToolParams,
     id: RequestId,
@@ -944,6 +967,11 @@ async fn handle_call_tool(
         && matches!(call.structured_content, Some(serde_json::Value::Null))
     {
         call.structured_content = None;
+    }
+    if let Ok(McpResponse::CallTool(call)) = &mut result {
+        for content in &mut call.content {
+            info.prefix_content_uri(content);
+        }
     }
     result
 }
@@ -1056,6 +1084,7 @@ async fn handle_list_prompts(infos: Vec<EntryInfo>) -> Result<McpResponse, JsonR
 
 async fn handle_get_prompt(
     service: BoxCloneService<RouterRequest, RouterResponse, Infallible>,
+    info: EntryInfo,
     stripped_name: String,
     params: GetPromptParams,
     id: RequestId,
@@ -1076,7 +1105,13 @@ async fn handle_get_prompt(
     };
 
     let resp = service.oneshot(router_req).await.expect("infallible");
-    resp.inner
+    let mut result = resp.inner;
+    if let Ok(McpResponse::GetPrompt(prompt)) = &mut result {
+        for message in &mut prompt.messages {
+            info.prefix_content_uri(&mut message.content);
+        }
+    }
+    result
 }
 
 // =========================================================================
@@ -1120,8 +1155,10 @@ impl Service<RouterRequest> for McpProxy {
                     match Self::route_by_prefix(&entries, &params.name) {
                         Some((idx, stripped)) => {
                             let service = entries[idx].service.clone();
+                            let info = entries[idx].info();
                             Box::pin(handle_call_tool(
                                 service,
+                                info,
                                 stripped,
                                 params,
                                 request_id.clone(),
@@ -1174,8 +1211,10 @@ impl Service<RouterRequest> for McpProxy {
                     match Self::route_by_prefix(&entries, &params.name) {
                         Some((idx, stripped)) => {
                             let service = entries[idx].service.clone();
+                            let info = entries[idx].info();
                             Box::pin(handle_get_prompt(
                                 service,
+                                info,
                                 stripped,
                                 params,
                                 request_id.clone(),
