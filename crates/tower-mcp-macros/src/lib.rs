@@ -82,6 +82,13 @@
 //!
 //! // Generates `read_file_resource_template() -> tower_mcp::resource::ResourceTemplate`
 //! ```
+//!
+//! # Raw Identifiers
+//!
+//! A handler may be named with a raw identifier such as `r#type`. The `r#`
+//! prefix is Rust syntax, not part of the name: `#[tool_fn]` on `r#type`
+//! exposes a tool named `type` and generates `type_tool()`. An explicit
+//! `name = "..."` still takes precedence.
 
 // Every public item here is documented, and this is what keeps it that way.
 // CI runs clippy with `-D warnings`, so this is a failure there; `warn`
@@ -90,7 +97,34 @@
 
 use proc_macro::TokenStream;
 use quote::quote;
+use syn::ext::IdentExt;
 use syn::{ItemFn, LitStr, Token, parse_macro_input};
+
+// ---------------------------------------------------------------------------
+// handler naming
+// ---------------------------------------------------------------------------
+
+/// The handler's name without a raw identifier's `r#` prefix.
+///
+/// `r#` is Rust syntax rather than part of the name, so derived MCP names and
+/// generated constructor identifiers start from this spelling. Generated code
+/// that calls the handler keeps the original identifier.
+fn handler_base_name(fn_name: &syn::Ident) -> String {
+    fn_name.unraw().to_string()
+}
+
+/// The default MCP name for a handler: its base name with `_` replaced by `-`.
+fn default_public_name(fn_name: &syn::Ident) -> String {
+    handler_base_name(fn_name).replace('_', "-")
+}
+
+/// The generated constructor identifier, `{base name}_{suffix}`.
+fn constructor_ident(fn_name: &syn::Ident, suffix: &str) -> syn::Ident {
+    syn::Ident::new(
+        &format!("{}_{suffix}", handler_base_name(fn_name)),
+        fn_name.span(),
+    )
+}
 
 // ---------------------------------------------------------------------------
 // tool_fn attrs
@@ -304,9 +338,7 @@ pub fn tool_fn(args: TokenStream, input: TokenStream) -> TokenStream {
     let func = parse_macro_input!(input as ItemFn);
 
     let fn_name = &func.sig.ident;
-    let tool_name_str = attrs
-        .name
-        .unwrap_or_else(|| fn_name.to_string().replace('_', "-"));
+    let tool_name_str = attrs.name.unwrap_or_else(|| default_public_name(fn_name));
 
     let description = match attrs.description {
         Some(d) => quote! { .description(#d) },
@@ -334,8 +366,8 @@ pub fn tool_fn(args: TokenStream, input: TokenStream) -> TokenStream {
         }
     };
 
-    // Generate the constructor function name: {fn_name}_tool
-    let constructor_name = syn::Ident::new(&format!("{fn_name}_tool"), fn_name.span());
+    // Generate the constructor function name: {fn_name}_tool, minus any `r#`
+    let constructor_name = constructor_ident(fn_name, "tool");
 
     let expanded = quote! {
         // Keep the original function
@@ -397,9 +429,7 @@ pub fn prompt_fn(args: TokenStream, input: TokenStream) -> TokenStream {
     let func = parse_macro_input!(input as ItemFn);
 
     let fn_name = &func.sig.ident;
-    let prompt_name_str = attrs
-        .name
-        .unwrap_or_else(|| fn_name.to_string().replace('_', "-"));
+    let prompt_name_str = attrs.name.unwrap_or_else(|| default_public_name(fn_name));
 
     let description = match attrs.description {
         Some(d) => quote! { .description(#d) },
@@ -439,7 +469,7 @@ pub fn prompt_fn(args: TokenStream, input: TokenStream) -> TokenStream {
         })
         .collect();
 
-    let constructor_name = syn::Ident::new(&format!("{fn_name}_prompt"), fn_name.span());
+    let constructor_name = constructor_ident(fn_name, "prompt");
 
     let expanded = quote! {
         #func
@@ -502,9 +532,7 @@ pub fn resource_fn(args: TokenStream, input: TokenStream) -> TokenStream {
     };
 
     let fn_name = &func.sig.ident;
-    let resource_name = attrs
-        .name
-        .unwrap_or_else(|| fn_name.to_string().replace('_', "-"));
+    let resource_name = attrs.name.unwrap_or_else(|| default_public_name(fn_name));
 
     let description = match attrs.description {
         Some(d) => quote! { .description(#d) },
@@ -524,7 +552,7 @@ pub fn resource_fn(args: TokenStream, input: TokenStream) -> TokenStream {
             .into();
     }
 
-    let constructor_name = syn::Ident::new(&format!("{fn_name}_resource"), fn_name.span());
+    let constructor_name = constructor_ident(fn_name, "resource");
 
     let expanded = quote! {
         #func
@@ -636,7 +664,7 @@ pub fn resource_template_fn(args: TokenStream, input: TokenStream) -> TokenStrea
         .into();
     }
 
-    let constructor_name = syn::Ident::new(&format!("{fn_name}_resource_template"), fn_name.span());
+    let constructor_name = constructor_ident(fn_name, "resource_template");
 
     let expanded = quote! {
         #func

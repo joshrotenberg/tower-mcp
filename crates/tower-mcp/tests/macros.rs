@@ -215,3 +215,127 @@ fn test_resource_template_fn_macro_registers_in_router() {
         .resource_template(read_file_resource_template())
         .resource_template(get_user_resource_template());
 }
+
+// ---------------------------------------------------------------------------
+// raw identifier handlers (#1762)
+// ---------------------------------------------------------------------------
+
+#[tool_fn(description = "Tool whose handler is a raw identifier")]
+async fn r#type(input: AddInput) -> Result<CallToolResult, tower_mcp::Error> {
+    Ok(CallToolResult::text(format!("{}", input.a - input.b)))
+}
+
+#[tool_fn(description = "Raw identifier with underscores")]
+async fn r#move_item(input: AddInput) -> Result<CallToolResult, tower_mcp::Error> {
+    Ok(CallToolResult::text(format!("{}", input.a + input.b)))
+}
+
+#[tool_fn(name = "explicit-name", description = "Explicit name on a raw handler")]
+async fn r#struct(input: AddInput) -> Result<CallToolResult, tower_mcp::Error> {
+    Ok(CallToolResult::text(format!("{}", input.a * input.b)))
+}
+
+#[prompt_fn(
+    description = "Prompt whose handler is a raw identifier",
+    args(topic = "Topic")
+)]
+async fn r#match(args: HashMap<String, String>) -> Result<GetPromptResult, tower_mcp::Error> {
+    let topic = args.get("topic").cloned().unwrap_or_default();
+    Ok(GetPromptResult::user_message(format!("match {topic}")))
+}
+
+#[resource_fn(
+    uri = "app://static",
+    description = "Resource whose handler is a raw identifier"
+)]
+async fn r#static() -> Result<ReadResourceResult, tower_mcp::Error> {
+    Ok(ReadResourceResult::text("app://static", "static contents"))
+}
+
+#[resource_template_fn(uri_template = "loop://{id}")]
+async fn r#loop(
+    uri: String,
+    vars: HashMap<String, String>,
+) -> Result<ReadResourceResult, tower_mcp::Error> {
+    let id = vars.get("id").cloned().unwrap_or_default();
+    Ok(ReadResourceResult::text(uri, format!("loop {id}")))
+}
+
+#[tokio::test]
+async fn test_tool_fn_raw_identifier_default_name() {
+    let tool = type_tool();
+    assert_eq!(tool.name, "type");
+
+    let result = tool.call(serde_json::json!({"a": 7, "b": 3})).await;
+    assert!(!result.is_error);
+    assert_eq!(result.first_text().unwrap(), "4");
+}
+
+#[tokio::test]
+async fn test_tool_fn_raw_identifier_converts_underscores_to_hyphens() {
+    let tool = move_item_tool();
+    assert_eq!(tool.name, "move-item");
+
+    let result = tool.call(serde_json::json!({"a": 1, "b": 2})).await;
+    assert!(!result.is_error);
+    assert_eq!(result.first_text().unwrap(), "3");
+}
+
+#[tokio::test]
+async fn test_tool_fn_raw_identifier_explicit_name_wins() {
+    let tool = struct_tool();
+    assert_eq!(tool.name, "explicit-name");
+
+    let result = tool.call(serde_json::json!({"a": 6, "b": 7})).await;
+    assert!(!result.is_error);
+    assert_eq!(result.first_text().unwrap(), "42");
+}
+
+#[tokio::test]
+async fn test_prompt_fn_raw_identifier_default_name() {
+    let prompt = match_prompt();
+    assert_eq!(prompt.name, "match");
+
+    let mut args = HashMap::new();
+    args.insert("topic".to_string(), "rust".to_string());
+    let result = prompt.get(args).await.unwrap();
+    assert_eq!(result.messages.len(), 1);
+    assert_eq!(result.messages[0].content.as_text(), Some("match rust"));
+}
+
+#[tokio::test]
+async fn test_resource_fn_raw_identifier_default_name() {
+    let resource = static_resource();
+    assert_eq!(resource.uri, "app://static");
+    assert_eq!(resource.name, "static");
+
+    let result = resource.read().await;
+    assert_eq!(result.first_text(), Some("static contents"));
+}
+
+#[tokio::test]
+async fn test_resource_template_fn_raw_identifier_constructor() {
+    // resource_template_fn derives no default name; the builder falls back to
+    // the URI template, so only the constructor name depends on the handler.
+    let template = loop_resource_template();
+    assert_eq!(template.uri_template, "loop://{id}");
+    assert_eq!(template.name, "loop://{id}");
+
+    let vars = template.match_uri("loop://42").unwrap();
+    let result = template.read("loop://42", vars).await.unwrap();
+    assert_eq!(result.first_text(), Some("loop 42"));
+}
+
+#[test]
+fn test_raw_identifier_handlers_register_in_router() {
+    use tower_mcp::McpRouter;
+
+    let _router = McpRouter::new()
+        .server_info("test", "1.0.0")
+        .tool(type_tool())
+        .tool(move_item_tool())
+        .tool(struct_tool())
+        .prompt(match_prompt())
+        .resource(static_resource())
+        .resource_template(loop_resource_template());
+}
