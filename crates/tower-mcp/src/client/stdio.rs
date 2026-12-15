@@ -32,8 +32,11 @@
 //! child itself, so a server launched through `npx` or a shell wrapper can
 //! leave descendants running. On Unix, a child spawned as its own process
 //! group leader can be stopped together with its descendants through
-//! [`StdioClientTransport::process_group_shutdown`]. How the child exited is
-//! available from [`StdioClientTransport::exit_status`] after `close`.
+//! [`StdioClientTransport::process_group_shutdown`]. On Windows, a child
+//! spawned with `StdioClientTransport::spawn_command_in_job` is stopped
+//! together with its descendants, on drop as well as on `close`. How the child
+//! exited is available from [`StdioClientTransport::exit_status`] after
+//! `close`.
 //!
 //! # Example
 //!
@@ -58,6 +61,9 @@ use super::transport::ClientTransport;
 use crate::error::{Error, Result};
 use crate::framing::{FrameReader, InputFrame, clean_input_line};
 
+#[cfg(windows)]
+mod job;
+
 /// How long `close` waits at each stage of stopping the child unless
 /// [`StdioClientTransport::close_timeout`] says otherwise.
 const DEFAULT_CLOSE_TIMEOUT: Duration = Duration::from_secs(5);
@@ -66,6 +72,11 @@ const DEFAULT_CLOSE_TIMEOUT: Duration = Duration::from_secs(5);
 /// waits for it to empty.
 #[cfg(unix)]
 const GROUP_POLL_INTERVAL: Duration = Duration::from_millis(20);
+
+/// How often the job is checked for remaining processes while `close` waits
+/// for it to empty.
+#[cfg(windows)]
+const JOB_POLL_INTERVAL: Duration = Duration::from_millis(20);
 
 /// Client transport that communicates with a subprocess via stdio.
 ///
@@ -105,6 +116,11 @@ const GROUP_POLL_INTERVAL: Duration = Duration::from_millis(20);
 /// # Ok(())
 /// # }
 /// ```
+///
+/// On Windows, start the server with
+/// [`spawn_command_in_job`](#method.spawn_command_in_job) instead. The server
+/// and its descendants then run in a Job Object that the transport owns, and
+/// they are stopped when the transport is closed or dropped.
 pub struct StdioClientTransport {
     child: Option<Child>,
     /// The child's pid, kept after `close` so callers can still log it.
@@ -114,6 +130,10 @@ pub struct StdioClientTransport {
     // Only read on Unix; other platforms accept and ignore the setting.
     #[cfg_attr(not(unix), allow(dead_code))]
     process_group_shutdown: bool,
+    /// Owns the child's process tree when it was spawned in a job. Dropping
+    /// it terminates every process still in the tree.
+    #[cfg(windows)]
+    job: Option<job::Job>,
     stdin: Option<tokio::process::ChildStdin>,
     // `FrameReader` retains a partially read frame when its future is
     // cancelled by the client's `select!` loop. A bare `read_until` future can
@@ -196,6 +216,112 @@ impl StdioClientTransport {
         Ok(Self::from_parts(child, stdin, stdout))
     }
 
+    /// Spawn from a pre-configured [`Command`] in a Windows Job Object that
+    /// owns the process and everything it starts.
+    ///
+    /// **Available on Windows only.**
+    ///
+    /// A server is often started through a launcher, such as `npx.cmd` or
+    /// another `.cmd` file. With [`spawn_command`](Self::spawn_command) only
+    /// the launcher is killed, and the server it started can be left running.
+    /// Here the launcher is in a private job before it runs any code, so the
+    /// processes it starts are in that job too, and all of them are stopped
+    /// together:
+    ///
+    /// - [`ClientTransport::close`] closes the launcher's stdin, then waits up
+    ///   to [`close_timeout`](Self::close_timeout) for every process in the
+    ///   job to exit. The launcher and its descendants share that one grace
+    ///   period. Whatever is left is terminated.
+    ///   [`exit_status`](Self::exit_status) reports the launcher's own status.
+    /// - Dropping the transport without `close`, or cancelling `close`,
+    ///   terminates the job at once. The drop does not wait for the processes
+    ///   to be gone.
+    ///
+    /// Stdin and stdout are piped, and the rest of the [`Command`] is used as
+    /// configured, except for its creation flags.
+    ///
+    /// # Creation flags
+    ///
+    /// `creation_flags` is the complete set of [process creation flags] for
+    /// the launcher. Flags set earlier with `Command::creation_flags` are
+    /// **replaced**, because they cannot be read back from the `Command`. Pass
+    /// `0` for none, or for example `CREATE_NO_WINDOW` (`0x0800_0000`) to keep
+    /// a console window from opening.
+    ///
+    /// # What is not covered
+    ///
+    /// Only processes started by the launcher or its descendants are in the
+    /// job. A process that they ask another program to start, such as a
+    /// Windows service or the task scheduler, is not, and keeps running.
+    /// Processes the launcher did not start are never affected.
+    ///
+    /// # Errors
+    ///
+    /// Returns an error if `creation_flags` contains `CREATE_SUSPENDED` or
+    /// `CREATE_BREAKAWAY_FROM_JOB`, if the process fails to spawn, or if it
+    /// cannot be placed in its job, which restrictions on a job that this
+    /// process already runs in can cause. A process that was created is
+    /// terminated before the error is returned.
+    ///
+    /// # Example
+    ///
+    /// ```rust,no_run
+    /// use std::time::Duration;
+    /// use tokio::process::Command;
+    /// use tower_mcp::client::StdioClientTransport;
+    ///
+    /// # #[cfg(windows)]
+    /// # async fn example() -> Result<(), tower_mcp::BoxError> {
+    /// let mut cmd = Command::new("npx.cmd");
+    /// cmd.args(["-y", "@modelcontextprotocol/server-github"])
+    ///    .env("GITHUB_TOKEN", "ghp_...");
+    /// let transport = StdioClientTransport::spawn_command_in_job(cmd, 0)
+    ///     .await?
+    ///     .close_timeout(Duration::from_secs(2));
+    /// # let _ = transport;
+    /// # Ok(())
+    /// # }
+    /// ```
+    ///
+    /// [process creation flags]: https://learn.microsoft.com/windows/win32/procthread/process-creation-flags
+    // `docsrs` is set only by docs.rs, which documents the Linux target. It
+    // makes this method appear there, with a body that is never called.
+    #[cfg(any(windows, docsrs))]
+    pub async fn spawn_command_in_job(cmd: Command, creation_flags: u32) -> Result<Self> {
+        #[cfg(not(windows))]
+        {
+            let _ = (cmd, creation_flags);
+            unreachable!("only documented on this platform")
+        }
+
+        #[cfg(windows)]
+        {
+            let mut cmd = cmd;
+            job::check_creation_flags(creation_flags).map_err(Error::Transport)?;
+
+            cmd.stdin(Stdio::piped()).stdout(Stdio::piped());
+            let (mut child, job) = job::spawn(&mut cmd, creation_flags)
+                .await
+                .map_err(|e| Error::Transport(format!("Failed to spawn process in a job: {e}")))?;
+
+            // From here on, an early return drops `job` and ends the tree.
+            let stdin = child
+                .stdin
+                .take()
+                .ok_or_else(|| Error::Transport("Failed to get child stdin".to_string()))?;
+            let stdout = child
+                .stdout
+                .take()
+                .ok_or_else(|| Error::Transport("Failed to get child stdout".to_string()))?;
+
+            tracing::info!("Spawned MCP server process in a job");
+
+            let mut transport = Self::from_parts(child, stdin, stdout);
+            transport.job = Some(job);
+            Ok(transport)
+        }
+    }
+
     fn from_parts(
         child: Child,
         stdin: tokio::process::ChildStdin,
@@ -207,6 +333,8 @@ impl StdioClientTransport {
             exit_status: None,
             close_timeout: DEFAULT_CLOSE_TIMEOUT,
             process_group_shutdown: false,
+            #[cfg(windows)]
+            job: None,
             stdin: Some(stdin),
             stdout: FrameReader::with_max_len(
                 stdout,
@@ -274,6 +402,8 @@ impl StdioClientTransport {
     /// exit on its own. If it has not, it is killed, or, with
     /// [`process_group_shutdown`](Self::process_group_shutdown), its process
     /// group is sent `SIGTERM` and given this long again before `SIGKILL`.
+    /// A child spawned with [`spawn_command_in_job`](#method.spawn_command_in_job)
+    /// shares this wait with its descendants.
     ///
     /// ```rust,no_run
     /// use std::time::Duration;
@@ -319,6 +449,9 @@ impl StdioClientTransport {
     ///
     /// Off by default. On non-Unix platforms this setting has no effect and
     /// `close` behaves as described on [`close_timeout`](Self::close_timeout).
+    /// On Windows, descendants have to be tracked from the moment the child is
+    /// created, so use [`spawn_command_in_job`](#method.spawn_command_in_job)
+    /// to start it.
     pub fn process_group_shutdown(mut self, enabled: bool) -> Self {
         self.process_group_shutdown = enabled;
         self
@@ -416,6 +549,60 @@ async fn stop_process_group(
     }
 }
 
+/// Stop `child` and everything else in its job: one `grace` period for all of
+/// them to exit on their own, then terminate the rest.
+///
+/// Takes the job by value, so that returning from this future, or dropping it
+/// at any point, closes the job and ends whatever is still in it.
+///
+/// `status` is filled in when the child itself exits.
+#[cfg(windows)]
+async fn stop_job(
+    job: job::Job,
+    child: &mut Child,
+    grace: Duration,
+    status: &mut Option<ExitStatus>,
+) {
+    use tokio::time::timeout;
+
+    /// Wait for the child, then for the rest of the job.
+    async fn exited(job: &job::Job, child: &mut Child, status: &mut Option<ExitStatus>) {
+        if status.is_none() {
+            match child.wait().await {
+                Ok(exit) => {
+                    tracing::info!(status = ?exit, "Child process exited");
+                    *status = Some(exit);
+                }
+                Err(e) => tracing::error!(error = %e, "Error waiting for child"),
+            }
+        }
+        // Waiting for the child has also closed this process's handle to it,
+        // which Windows documents as needed for the count to drop. A failed
+        // query does not show that the job is empty, so it uses up the wait
+        // like a process that does not exit.
+        while !matches!(job.active_processes(), Ok(0)) {
+            tokio::time::sleep(JOB_POLL_INTERVAL).await;
+        }
+    }
+
+    if timeout(grace, exited(&job, child, status)).await.is_ok() {
+        return;
+    }
+
+    tracing::warn!("Timeout waiting for the processes in the job to exit, terminating them");
+    if let Err(e) = job.terminate() {
+        tracing::error!(error = %e, "Error terminating the job");
+    }
+    // Termination is asynchronous. This is not a grace period, so it does not
+    // depend on how short the caller made that.
+    if timeout(DEFAULT_CLOSE_TIMEOUT, exited(&job, child, status))
+        .await
+        .is_err()
+    {
+        tracing::error!("Processes in the job did not exit after being terminated");
+    }
+}
+
 #[async_trait]
 impl ClientTransport for StdioClientTransport {
     async fn send(&mut self, message: &str) -> Result<()> {
@@ -484,8 +671,10 @@ impl ClientTransport for StdioClientTransport {
     ///
     /// See [`close_timeout`](StdioClientTransport::close_timeout) and
     /// [`process_group_shutdown`](StdioClientTransport::process_group_shutdown)
-    /// for the wait and for stopping descendants. The exit status is recorded
-    /// for [`exit_status`](StdioClientTransport::exit_status).
+    /// for the wait and for stopping descendants. A child spawned with
+    /// `spawn_command_in_job` on Windows is stopped together with its
+    /// descendants. The exit status is recorded for
+    /// [`exit_status`](StdioClientTransport::exit_status).
     async fn close(&mut self) -> Result<()> {
         // Resolved before stdin is dropped, while the child is certain to
         // still be in its group.
@@ -508,6 +697,16 @@ impl ClientTransport for StdioClientTransport {
 
         // Drop stdin to signal EOF to the child process
         self.stdin.take();
+
+        // Both are moved out of `self` before the first await, so cancelling
+        // this future ends the job instead of leaving it to the transport.
+        #[cfg(windows)]
+        if let Some(job) = self.job.take() {
+            if let Some(mut child) = self.child.take() {
+                stop_job(job, &mut child, self.close_timeout, &mut self.exit_status).await;
+            }
+            return Ok(());
+        }
 
         if let Some(mut child) = self.child.take() {
             let result = tokio::time::timeout(self.close_timeout, child.wait()).await;
