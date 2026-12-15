@@ -6,7 +6,8 @@ All notable changes to this project will be documented in this file.
 
 ### Miscellaneous Tasks
 
-- Update Cargo.toml dependencies
+- Require `serde_json` 1.0.157 or newer, which fixes RUSTSEC-2026-0649,
+  RUSTSEC-2026-0650 and RUSTSEC-2026-0659 (#1768).
 
 
 
