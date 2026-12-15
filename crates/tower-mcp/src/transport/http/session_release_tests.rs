@@ -19,6 +19,7 @@ use crate::registry::{
 use crate::session_store::{MemorySessionStore, SessionRecord, SessionStore};
 use axum::body::Body;
 use axum::http::Request;
+use futures::FutureExt;
 use tower::ServiceExt;
 
 const RELEASE_TIMEOUT: Duration = Duration::from_secs(10);
@@ -274,6 +275,8 @@ async fn a_rejected_initialize_leaves_no_registry_senders() {
         .await;
 }
 
+/// Guards existing behavior rather than the #1772 fix: the limit is checked
+/// before a session is built, so a refused one never registered a sender.
 #[tokio::test(start_paused = true)]
 async fn sessions_over_the_limit_leave_no_registry_senders() {
     let server = Server::new(SessionConfig::default().max_sessions(1));
@@ -351,26 +354,50 @@ async fn live_sessions_still_receive_list_changes_after_others_end() {
     }
 }
 
-#[tokio::test(start_paused = true)]
-async fn notifications_sent_around_the_end_neither_panic_nor_hang() {
-    let server = Server::new(SessionConfig::default());
+/// End a session without yielding, so that no other task, the forwarder
+/// included, can run between what the test did before and the end.
+fn end_without_yielding(server: &Server, id: &str) {
+    assert_eq!(
+        server.handle.terminate_session(id).now_or_never(),
+        Some(true),
+        "ending the session had to wait, so the forwarder may have run first"
+    );
+}
 
-    // Queued just before the end: still reaches an attached stream.
+#[tokio::test(start_paused = true)]
+async fn notifications_queued_before_the_end_reach_an_attached_stream() {
+    // Until the forwarder sees the end it may still take from the queue, so
+    // one notification could arrive without being drained. Not this many.
+    const QUEUED: usize = 64;
+
+    let server = Server::new(SessionConfig::default());
     let id = server.new_session().await;
     let session = server.live(&id).await;
     let sender = session_sender(&session);
     let mut stream = session.notifications_tx.subscribe();
-    sender
-        .try_send(ServerNotification::ToolsListChanged)
-        .unwrap();
-    assert!(server.handle.terminate_session(&id).await);
-    let frame = tokio::time::timeout(RELEASE_TIMEOUT, stream.recv())
-        .await
-        .expect("a notification queued before the end was lost")
-        .unwrap();
-    assert!(frame.contains("notifications/tools/list_changed"));
+    for _ in 0..QUEUED {
+        sender
+            .try_send(ServerNotification::ToolsListChanged)
+            .unwrap();
+    }
+    end_without_yielding(&server, &id);
 
-    // Sent after the end: refused at once.
+    for n in 0..QUEUED {
+        let frame = tokio::time::timeout(RELEASE_TIMEOUT, stream.recv())
+            .await
+            .unwrap_or_else(|_| panic!("only {n} of {QUEUED} queued notifications arrived"))
+            .unwrap();
+        assert!(frame.contains("notifications/tools/list_changed"));
+    }
+}
+
+#[tokio::test(start_paused = true)]
+async fn a_notification_sent_after_the_end_is_refused() {
+    let server = Server::new(SessionConfig::default());
+    let id = server.new_session().await;
+    let sender = session_sender(&*server.live(&id).await);
+    assert!(server.handle.terminate_session(&id).await);
+
     tokio::time::timeout(RELEASE_TIMEOUT, sender.closed())
         .await
         .expect("the ended session kept its receiver");
@@ -380,22 +407,30 @@ async fn notifications_sent_around_the_end_neither_panic_nor_hang() {
             .await
             .is_err()
     );
+}
 
-    // Waiting for room in a full queue when the session ends: released.
+#[tokio::test(start_paused = true)]
+async fn a_sender_waiting_on_a_full_queue_is_released_by_the_end() {
+    let server = Server::new(SessionConfig::default());
     let id = server.new_session().await;
     let sender = session_sender(&*server.live(&id).await);
     while sender
         .try_send(ServerNotification::ToolsListChanged)
         .is_ok()
     {}
-    let waiting = tokio::spawn(async move {
-        // Accepted or refused depending on which task runs first.
-        let _ = sender.send(ServerNotification::ToolsListChanged).await;
-        sender.closed().await;
-    });
-    assert!(server.handle.terminate_session(&id).await);
-    tokio::time::timeout(RELEASE_TIMEOUT, waiting)
+    let mut waiting = std::pin::pin!(sender.send(ServerNotification::ToolsListChanged));
+    assert!(
+        waiting.as_mut().now_or_never().is_none(),
+        "the queue is full, so the sender has to wait"
+    );
+    end_without_yielding(&server, &id);
+
+    // Accepted if the forwarder made room before it saw the end, refused if
+    // not. Either way the wait is over.
+    let _ = tokio::time::timeout(RELEASE_TIMEOUT, waiting)
         .await
-        .expect("a sender waiting on an ended session hung")
-        .unwrap();
+        .expect("a sender waiting on an ended session hung");
+    tokio::time::timeout(RELEASE_TIMEOUT, sender.closed())
+        .await
+        .expect("the ended session kept its receiver");
 }
