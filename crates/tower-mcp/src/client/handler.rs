@@ -330,8 +330,10 @@ type SimpleCallback = Box<dyn Fn() + Send + Sync>;
 /// Provides typed callback registration for each notification type,
 /// without requiring a full [`ClientHandler`] trait implementation.
 /// Server-initiated requests (sampling, elicitation, roots) are
-/// rejected with `method_not_found` immediately, so there is nothing
-/// in flight for a `notifications/cancelled` to interrupt.
+/// rejected immediately, so there is nothing in flight for a
+/// `notifications/cancelled` to interrupt. The error is
+/// `method_not_found`, or `invalid_params` for an elicitation in a mode the
+/// client did not declare, which is every mode by default.
 ///
 /// # Example
 ///

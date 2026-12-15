@@ -200,9 +200,30 @@ elicitation. Pair the implementation with the matching builder call:
 - `with_roots(...)` declares roots and answers `roots/list` from the configured list.
 - `with_sampling()` must be paired with `handle_create_message`.
 - `with_elicitation()` must be paired with `handle_elicit` and a real consent UI.
-  It declares form mode only. To also accept URL requests, declare
-  `elicitation.url` through `with_capabilities(...)`; a request in a mode the
-  client did not declare is refused before the handler runs.
+  It declares form mode only.
+
+`handle_elicit` only receives the modes the client declared; any other
+elicitation is refused before the handler runs. A client that declares nothing
+receives none, so `McpClient::connect_with_handler` is not enough for a handler
+that answers elicitations. To accept URL requests, declare them through
+`with_capabilities(...)`. It replaces every capability set so far, so call it
+before the other `with_*` methods:
+
+```rust,no_run
+use tower_mcp::client::McpClient;
+use tower_mcp::protocol::{
+    ClientCapabilities, ElicitationCapability, ElicitationFormCapability,
+    ElicitationUrlCapability,
+};
+
+let builder = McpClient::builder().with_capabilities(ClientCapabilities {
+    elicitation: Some(ElicitationCapability {
+        form: Some(ElicitationFormCapability::default()),
+        url: Some(ElicitationUrlCapability::default()),
+    }),
+    ..ClientCapabilities::default()
+});
+```
 
 The [client handler example](https://github.com/joshrotenberg/tower-mcp/blob/main/examples/client_handler.rs) contains a complete
 implementation. On the 2026-07-28 path, the same handler resolves embedded
