@@ -130,12 +130,13 @@ use crate::protocol::DiscoverParams;
 use crate::protocol::{
     CacheScope, CallToolParams, CallToolResult, CancelTaskParams, CancelledParams,
     ClientCapabilities, CompleteParams, CompleteResult, CompletionArgument, CompletionReference,
-    CreateTaskResult, DiscoverResult, ElicitationCapability, GetPromptParams, GetPromptResult,
-    GetTaskInfoParams, Implementation, InitializeParams, InitializeResult, InputRequest,
-    InputRequests, InputResponse, InputResponses, JsonRpcNotification, JsonRpcRequest,
-    ListPromptsParams, ListPromptsResult, ListResourceTemplatesParams, ListResourceTemplatesResult,
-    ListResourcesParams, ListResourcesResult, ListRootsResult, ListToolsParams, ListToolsResult,
-    LogLevel, PromptDefinition, ReadResourceParams, ReadResourceResult, RequestId, RequestMeta,
+    CreateTaskResult, DiscoverResult, ElicitMode, ElicitRequestParams, ElicitationCapability,
+    GetPromptParams, GetPromptResult, GetTaskInfoParams, Implementation, InitializeParams,
+    InitializeResult, InputRequest, InputRequests, InputResponse, InputResponses,
+    JsonRpcNotification, JsonRpcRequest, ListPromptsParams, ListPromptsResult,
+    ListResourceTemplatesParams, ListResourceTemplatesResult, ListResourcesParams,
+    ListResourcesResult, ListRootsResult, ListToolsParams, ListToolsResult, LogLevel,
+    PromptDefinition, ReadResourceParams, ReadResourceResult, RequestId, RequestMeta,
     RequestOutcome, ResourceDefinition, ResourceTemplateDefinition, Root, RootsCapability,
     SamplingCapability, SubscriptionFilter, SubscriptionsAcknowledgedParams,
     SubscriptionsListenParams, SubscriptionsListenResult, TaskObject, TaskRequestParams,
@@ -925,12 +926,39 @@ impl McpClientBuilder {
         self
     }
 
-    /// Declare elicitation support.
+    /// Declare form-mode elicitation support.
     ///
     /// Sets the elicitation capability so the server knows this client can
     /// handle `elicitation/create` requests. The handler passed to
     /// [`connect()`](Self::connect) should override
     /// [`handle_elicit()`](ClientHandler::handle_elicit).
+    ///
+    /// The capability is sent as an empty object, which MCP defines as form
+    /// mode only. The client refuses a request in a mode it did not declare
+    /// before the handler runs, so a handler that also answers URL requests
+    /// has to declare them through
+    /// [`with_capabilities()`](Self::with_capabilities). That method replaces
+    /// every capability set so far, so call it before the other `with_*`
+    /// methods:
+    ///
+    /// ```rust
+    /// use tower_mcp::client::McpClient;
+    /// use tower_mcp::protocol::{
+    ///     ClientCapabilities, ElicitationCapability, ElicitationFormCapability,
+    ///     ElicitationUrlCapability,
+    /// };
+    ///
+    /// let builder = McpClient::builder()
+    ///     .with_capabilities(ClientCapabilities {
+    ///         elicitation: Some(ElicitationCapability {
+    ///             form: Some(ElicitationFormCapability::default()),
+    ///             url: Some(ElicitationUrlCapability::default()),
+    ///         }),
+    ///         ..ClientCapabilities::default()
+    ///     })
+    ///     .with_sampling();
+    /// # let _ = builder;
+    /// ```
     pub fn with_elicitation(mut self) -> Self {
         self.capabilities.elicitation = Some(ElicitationCapability::default());
         self
@@ -969,10 +997,11 @@ impl McpClientBuilder {
 
     /// Connect to a server without a handler.
     ///
-    /// All server-initiated requests will be rejected with `method_not_found`.
-    /// Two are answered by the loop itself and so still work: `ping`, and
-    /// `roots/list` whenever [`with_roots`](Self::with_roots) configured a
-    /// non-empty list.
+    /// All server-initiated requests will be rejected with `method_not_found`,
+    /// except that `elicitation/create` in a mode this client did not declare
+    /// is rejected with `invalid_params`. Two are answered by the loop itself
+    /// and so still work: `ping`, and `roots/list` whenever
+    /// [`with_roots`](Self::with_roots) configured a non-empty list.
     pub async fn connect_simple<T: ClientTransport>(self, transport: T) -> Result<McpClient> {
         self.connect(transport, ()).await
     }
@@ -3520,11 +3549,31 @@ impl McpClient {
                 "input_required results require the 2026-07-28 client lifecycle".to_string(),
             ));
         };
+        // Elicitation modes follow the same rule as on 2025-11-25, but the
+        // error does not. An input request is a value inside a result, not a
+        // JSON-RPC request, so it has no id to answer with -32602, and the
+        // 2026-07-28 elicitation page drops that client error. The revision
+        // only forbids the server from sending such an input (MRTR, "Server
+        // Requirements", item 7) and tells it not to assume a retry (item 8).
+        // So the call that received the result fails locally: no handler
+        // runs for any input of the round, and nothing is sent back.
+        // https://modelcontextprotocol.io/specification/2026-07-28/basic/patterns/mrtr
+        // https://modelcontextprotocol.io/specification/2026-07-28/client/elicitation
+        let capabilities = &self.session.capabilities;
         for request in requests.values() {
             let declared = match request {
-                InputRequest::CreateMessage(_) => self.session.capabilities.sampling.is_some(),
-                InputRequest::ListRoots(_) => self.session.capabilities.roots.is_some(),
-                InputRequest::Elicit(_) => self.session.capabilities.elicitation.is_some(),
+                InputRequest::CreateMessage(_) => capabilities.sampling.is_some(),
+                InputRequest::ListRoots(_) => capabilities.roots.is_some(),
+                InputRequest::Elicit(params) => {
+                    check_elicitation_mode(capabilities.elicitation.as_ref(), params)
+                        .map_err(|undeclared| {
+                            Error::Transport(format!(
+                                "server requested undeclared MRTR input capability: {} ({undeclared})",
+                                request.method_name()
+                            ))
+                        })?;
+                    true
+                }
                 _ => false,
             };
             if !declared {
@@ -4349,6 +4398,7 @@ async fn handle_incoming<T: ClientTransport, H: ClientHandler>(
 
         let task_handler = Arc::clone(handler);
         let task_roots = Arc::clone(roots);
+        let elicitation = session.capabilities.elicitation.clone();
         let reply_tx = server_request_tx.clone();
         let task_id = id.clone();
         let task_token = token.clone();
@@ -4356,7 +4406,13 @@ async fn handle_incoming<T: ClientTransport, H: ClientHandler>(
             let result = handler::scoped_server_request(
                 task_id.clone(),
                 task_token.clone(),
-                dispatch_server_request(&task_handler, &task_roots, &method, params),
+                dispatch_server_request(
+                    &task_handler,
+                    &task_roots,
+                    elicitation.as_ref(),
+                    &method,
+                    params,
+                ),
             )
             .await;
             let response = if task_token.is_cancelled() {
@@ -4662,10 +4718,51 @@ fn server_request_response(
     }
 }
 
+/// Check that the client declared the mode of an elicitation request.
+///
+/// No capability accepts no mode, an empty capability object means form mode
+/// only, and anything else accepts exactly the modes it names. Both protocol
+/// revisions define it this way; they differ in how a violation is reported,
+/// which is left to the caller. The error describes the undeclared mode.
+///
+/// A request without `mode` is a form request, so `mode` is what counts. The
+/// decoded variant is checked as well, because `ElicitRequestParams` is
+/// decoded by shape: a URL-shaped request that omits `mode` or calls itself
+/// `form` still reaches the handler as a URL request, and must not get past a
+/// client that declared form mode only.
+fn check_elicitation_mode(
+    capability: Option<&ElicitationCapability>,
+    params: &ElicitRequestParams,
+) -> std::result::Result<(), String> {
+    let (mode, shape) = match params {
+        ElicitRequestParams::Form(form) => {
+            (form.mode.unwrap_or(ElicitMode::Form), ElicitMode::Form)
+        }
+        ElicitRequestParams::Url(url) => (url.mode.unwrap_or(ElicitMode::Form), ElicitMode::Url),
+        ElicitRequestParams::FinalUrl(_) => (ElicitMode::Url, ElicitMode::Url),
+        _ => return Err("unsupported elicitation mode".to_string()),
+    };
+    for requested in [mode, shape] {
+        let (name, declared) = match requested {
+            ElicitMode::Form => (
+                "form",
+                capability.is_some_and(|modes| modes.form.is_some() || modes.url.is_none()),
+            ),
+            ElicitMode::Url => ("url", capability.is_some_and(|modes| modes.url.is_some())),
+            _ => return Err("unsupported elicitation mode".to_string()),
+        };
+        if !declared {
+            return Err(format!("client did not declare elicitation mode '{name}'"));
+        }
+    }
+    Ok(())
+}
+
 /// Dispatch a server-initiated request to the handler.
 async fn dispatch_server_request<H: ClientHandler>(
     handler: &Arc<H>,
     roots: &Arc<RwLock<Vec<Root>>>,
+    elicitation: Option<&ElicitationCapability>,
     method: &str,
     params: Option<serde_json::Value>,
 ) -> std::result::Result<serde_json::Value, JsonRpcError> {
@@ -4679,6 +4776,9 @@ async fn dispatch_server_request<H: ClientHandler>(
         "elicitation/create" => {
             let p = serde_json::from_value(params.unwrap_or_default())
                 .map_err(|e| JsonRpcError::invalid_params(e.to_string()))?;
+            // -32602 is required for an undeclared mode:
+            // https://modelcontextprotocol.io/specification/2025-11-25/client/elicitation#error-handling
+            check_elicitation_mode(elicitation, &p).map_err(JsonRpcError::invalid_params)?;
             let result = handler.handle_elicit(p).await?;
             serde_json::to_value(result).map_err(|e| JsonRpcError::internal_error(e.to_string()))
         }

@@ -561,10 +561,11 @@ mod bidirectional {
         let router = McpRouter::new()
             .server_info("bidi-channel", "1.0.0")
             .tool(ask);
-        let client =
-            McpClient::connect_with_handler(ChannelTransport::new(router), AnsweringHandler)
-                .await
-                .expect("connect");
+        let client = McpClient::builder()
+            .with_elicitation()
+            .connect(ChannelTransport::new(router), AnsweringHandler)
+            .await
+            .expect("connect");
         client
             .initialize("test", "1.0.0")
             .await

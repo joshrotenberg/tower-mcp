@@ -4243,6 +4243,17 @@ impl ClientHandler for RecordingElicitHandler {
     }
 }
 
+/// Client capabilities that name exactly the given elicitation modes.
+fn elicitation_capabilities(form: bool, url: bool) -> ClientCapabilities {
+    ClientCapabilities {
+        elicitation: Some(ElicitationCapability {
+            form: form.then(Default::default),
+            url: url.then(Default::default),
+        }),
+        ..ClientCapabilities::default()
+    }
+}
+
 #[cfg(any(feature = "protocol-2026-07-28", feature = "stateless"))]
 #[tokio::test]
 async fn final_client_fulfils_an_id_less_url_elicitation_frame() {
@@ -4272,7 +4283,7 @@ async fn final_client_fulfils_an_id_less_url_elicitation_frame() {
     let seen = handler.seen.clone();
     let client = McpClient::builder()
         .protocol_support(ProtocolSupport::try_new(["2026-07-28"]).unwrap())
-        .with_elicitation()
+        .with_capabilities(elicitation_capabilities(false, true))
         .connect(transport, handler)
         .await
         .unwrap();
@@ -4324,7 +4335,7 @@ async fn legacy_elicitation_request_still_requires_the_id() {
     let handler = RecordingElicitHandler::default();
     let seen = handler.seen.clone();
     let client = McpClient::builder()
-        .with_elicitation()
+        .with_capabilities(elicitation_capabilities(false, true))
         .connect(transport, handler)
         .await
         .unwrap();
@@ -4379,6 +4390,209 @@ async fn legacy_elicitation_request_still_requires_the_id() {
             request_id: Some(RequestId::Number(101)),
         }]
     ));
+}
+
+// =========================================================================
+// Elicitation modes the client did not declare (#1753)
+// =========================================================================
+
+/// Every way a client can advertise elicitation, with the modes it accepts as
+/// `(form, url)`.
+fn elicitation_declarations() -> Vec<(&'static str, McpClientBuilder, (bool, bool))> {
+    let with =
+        |form, url| McpClient::builder().with_capabilities(elicitation_capabilities(form, url));
+    vec![
+        ("no capability", McpClient::builder(), (false, false)),
+        (
+            "with_elicitation()",
+            McpClient::builder().with_elicitation(),
+            (true, false),
+        ),
+        ("empty capability", with(false, false), (true, false)),
+        ("form", with(true, false), (true, false)),
+        ("url", with(false, true), (false, true)),
+        ("form and url", with(true, true), (true, true)),
+    ]
+}
+
+#[tokio::test]
+async fn legacy_elicitation_in_an_undeclared_mode_is_refused_before_the_handler() {
+    let schema = serde_json::json!({"type": "object", "properties": {}});
+    let url = "https://example.com/start";
+    // Each request with the modes the client must have declared for it, as
+    // `(form, url)`. The last three disagree with their own shape, and need
+    // both: `mode` defaults to form, but the handler would see the shape.
+    let requests = [
+        (
+            serde_json::json!("explicit-form"),
+            serde_json::json!({"mode": "form", "message": "m", "requestedSchema": schema}),
+            (true, false),
+        ),
+        (
+            serde_json::json!(101),
+            serde_json::json!({"message": "m", "requestedSchema": schema}),
+            (true, false),
+        ),
+        (
+            serde_json::json!(102),
+            serde_json::json!({"mode": "url", "message": "m", "elicitationId": "e", "url": url}),
+            (false, true),
+        ),
+        (
+            serde_json::json!(103),
+            serde_json::json!({"message": "m", "elicitationId": "e", "url": url}),
+            (true, true),
+        ),
+        (
+            serde_json::json!(104),
+            serde_json::json!({"mode": "form", "message": "m", "elicitationId": "e", "url": url}),
+            (true, true),
+        ),
+        (
+            serde_json::json!(105),
+            serde_json::json!({"mode": "url", "message": "m", "requestedSchema": schema}),
+            (true, true),
+        ),
+    ];
+
+    for (declaration, builder, (form, url)) in elicitation_declarations() {
+        let transport = MockTransport::with_responses(vec![mock_initialize_response()]);
+        let inject = transport.incoming_tx.clone();
+        let outgoing = transport.outgoing.clone();
+        let handler = RecordingElicitHandler::default();
+        let seen = handler.seen.clone();
+        let client = builder.connect(transport, handler).await.unwrap();
+        client.initialize("test-client", "1.0.0").await.unwrap();
+
+        // All in flight on one connection, so a reply that carried the wrong
+        // id would be matched to the wrong expectation.
+        for (id, params, _) in &requests {
+            let request = serde_json::json!({
+                "jsonrpc": "2.0",
+                "id": id,
+                "method": "elicitation/create",
+                "params": params
+            });
+            inject.send(request.to_string()).await.unwrap();
+        }
+        let replies = tokio::time::timeout(Duration::from_secs(5), async {
+            loop {
+                let replies: Vec<serde_json::Value> = outgoing
+                    .lock()
+                    .unwrap()
+                    .iter()
+                    .map(|message| serde_json::from_str::<serde_json::Value>(message).unwrap())
+                    .filter(|frame| frame.get("method").is_none())
+                    .collect();
+                if replies.len() >= requests.len() {
+                    return replies;
+                }
+                tokio::task::yield_now().await;
+            }
+        })
+        .await
+        .unwrap_or_else(|_| panic!("{declaration}: missing replies"));
+
+        let mut expected_ids = Vec::new();
+        for (id, params, (needs_form, needs_url)) in &requests {
+            let context = format!("{declaration}: {params}");
+            let matching: Vec<_> = replies.iter().filter(|reply| reply["id"] == *id).collect();
+            let [reply] = matching.as_slice() else {
+                panic!("{context}: expected one reply to {id}, got {replies:?}");
+            };
+            if (!needs_form || form) && (!needs_url || url) {
+                assert_eq!(reply["result"]["action"], "accept", "{context}: {reply}");
+                expected_ids.push(id.to_string());
+            } else {
+                assert_eq!(reply["error"]["code"], -32602, "{context}: {reply}");
+                assert!(reply.get("result").is_none(), "{context}: {reply}");
+            }
+        }
+
+        let mut handled: Vec<String> = seen
+            .lock()
+            .unwrap()
+            .iter()
+            .map(|call| serde_json::to_value(&call.request_id).unwrap().to_string())
+            .collect();
+        handled.sort();
+        expected_ids.sort();
+        assert_eq!(handled, expected_ids, "{declaration}: handler calls");
+        assert!(client.is_connected(), "{declaration}");
+    }
+}
+
+/// The 2026-07-28 revision has no wire error for this: an input request is
+/// not a JSON-RPC request. The call fails locally and is not retried.
+#[cfg(any(feature = "protocol-2026-07-28", feature = "stateless"))]
+#[tokio::test]
+async fn input_required_elicitation_in_an_undeclared_mode_fails_the_call_before_any_handler() {
+    let form_input = serde_json::json!({
+        "method": "elicitation/create",
+        "params": {"message": "m", "requestedSchema": {"type": "object", "properties": {}}}
+    });
+    let url_input = serde_json::json!({
+        "method": "elicitation/create",
+        "params": {"mode": "url", "message": "m", "url": "https://example.com/start"}
+    });
+    let rounds = [
+        (serde_json::json!({"form": form_input}), (true, false)),
+        (serde_json::json!({"url": url_input}), (false, true)),
+        (
+            serde_json::json!({"form": form_input, "url": url_input}),
+            (true, true),
+        ),
+    ];
+
+    for (inputs, (needs_form, needs_url)) in rounds {
+        for (declaration, builder, (form, url)) in elicitation_declarations() {
+            let context = format!("{declaration}: {inputs}");
+            let transport = MockTransport::with_responses(vec![
+                final_discover_result(),
+                serde_json::json!({
+                    "resultType": "input_required",
+                    "inputRequests": inputs,
+                    "requestState": "opaque"
+                }),
+                serde_json::json!({
+                    "resultType": "complete",
+                    "content": [{"type": "text", "text": "done"}]
+                }),
+            ]);
+            let outgoing = transport.outgoing.clone();
+            let handler = RecordingElicitHandler::default();
+            let seen = handler.seen.clone();
+            let client = builder
+                .protocol_support(ProtocolSupport::try_new(["2026-07-28"]).unwrap())
+                .connect(transport, handler)
+                .await
+                .unwrap();
+            client.discover("test-client", "1.0.0").await.unwrap();
+
+            let result = tokio::time::timeout(
+                Duration::from_secs(5),
+                client.call_tool("ask", serde_json::json!({})),
+            )
+            .await
+            .unwrap_or_else(|_| panic!("{context}: call timed out"));
+            let calls = seen.lock().unwrap().len();
+            let attempts = outbound_tool_calls(&outgoing).len();
+            if (!needs_form || form) && (!needs_url || url) {
+                assert_eq!(result.unwrap().all_text(), "done", "{context}");
+                assert_eq!(calls, inputs.as_object().unwrap().len(), "{context}");
+                assert_eq!(attempts, 2, "{context}");
+            } else {
+                let error = result.expect_err(&context);
+                assert!(
+                    matches!(&error, Error::Transport(message)
+                        if message.contains("undeclared MRTR input capability")),
+                    "{context}: {error:?}"
+                );
+                assert_eq!(calls, 0, "{context}: handler must not run");
+                assert_eq!(attempts, 1, "{context}: the call must not be retried");
+            }
+        }
+    }
 }
 
 // =========================================================================
@@ -4695,7 +4909,7 @@ mod input_resolution {
         let client = McpClient::builder()
             .protocol_support(ProtocolSupport::try_new(["2026-07-28"]).unwrap())
             .disable_response_cache()
-            .with_elicitation()
+            .with_capabilities(elicitation_capabilities(false, true))
             .with_tasks()
             .connect(transport, handler)
             .await

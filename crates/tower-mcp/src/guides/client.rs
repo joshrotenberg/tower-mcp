@@ -200,6 +200,9 @@ elicitation. Pair the implementation with the matching builder call:
 - `with_roots(...)` declares roots and answers `roots/list` from the configured list.
 - `with_sampling()` must be paired with `handle_create_message`.
 - `with_elicitation()` must be paired with `handle_elicit` and a real consent UI.
+  It declares form mode only. To also accept URL requests, declare
+  `elicitation.url` through `with_capabilities(...)`; a request in a mode the
+  client did not declare is refused before the handler runs.
 
 The [client handler example](https://github.com/joshrotenberg/tower-mcp/blob/main/examples/client_handler.rs) contains a complete
 implementation. On the 2026-07-28 path, the same handler resolves embedded
