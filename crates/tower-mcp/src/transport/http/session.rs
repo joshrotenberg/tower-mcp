@@ -52,7 +52,8 @@ pub(super) struct Session {
     pending_requests: PendingClientRequests,
     /// Cancelled when the session leaves the live map (DELETE, expiry, or
     /// an aborted initialize), so request-scoped POST streams that are still
-    /// waiting on the client end and release their pending requests.
+    /// waiting on the client end and release their pending requests, and an
+    /// open GET notification stream ends (#1754).
     pub(super) terminated: CancellationToken,
     /// Session-wide allocator for request-scoped server-to-client request IDs.
     ///
@@ -502,7 +503,8 @@ pub struct SessionConfig {
     /// POST whose handler may send the client a request (elicitation,
     /// sampling, roots). It holds the session open until the handler
     /// returns or the POST ends, and the idle time counts from then. A
-    /// passive GET notification stream does not hold a session open.
+    /// passive GET notification stream does not hold a session open, and it
+    /// ends when the session expires.
     ///
     /// This governs local cleanup only. A record in an external
     /// [`SessionStore`](crate::session_store::SessionStore) keeps the expiry
@@ -1224,6 +1226,8 @@ impl SessionHandle {
     }
 
     /// Terminates a session by ID, returning `true` if the session existed.
+    ///
+    /// The session's open GET notification stream ends with it.
     pub async fn terminate_session(&self, id: &str) -> bool {
         self.store.remove(id).await
     }

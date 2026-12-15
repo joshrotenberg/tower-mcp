@@ -1907,16 +1907,25 @@ pub(super) async fn handle_get(
     // Chain replay stream with live stream
     let stream = replay_stream.chain(live_stream);
 
-    Sse::new(futures::StreamExt::take_until(
-        stream,
-        state.stream_shutdown.clone().cancelled_owned(),
-    ))
-    .keep_alive(
-        axum::response::sse::KeepAlive::new()
-            .interval(Duration::from_secs(30))
-            .text("ping"),
-    )
-    .into_response()
+    // Session termination and server shutdown race replay and live delivery
+    // alike. Both tokens stay cancelled once fired, so a session that ended
+    // after the lookup above ends the stream on its first poll.
+    let terminated = session.terminated.clone();
+    let stream_shutdown = state.stream_shutdown.clone();
+    let stopped = async move {
+        tokio::select! {
+            () = terminated.cancelled() => {}
+            () = stream_shutdown.cancelled() => {}
+        }
+    };
+
+    Sse::new(futures::StreamExt::take_until(stream, stopped))
+        .keep_alive(
+            axum::response::sse::KeepAlive::new()
+                .interval(Duration::from_secs(30))
+                .text("ping"),
+        )
+        .into_response()
 }
 
 /// Handle DELETE requests (session termination)

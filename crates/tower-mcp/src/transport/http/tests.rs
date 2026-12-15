@@ -7197,6 +7197,262 @@ async fn legacy_sse_get_parses_accept_media_ranges() {
     .expect("legacy SSE GET matrix timed out");
 }
 
+/// How long a legacy GET stream may take to close once its session ends.
+///
+/// The tests using it pause the tokio clock, so it elapses only when no task
+/// can make progress, never because the machine is slow. It is shorter than
+/// the 30 second keep-alive, so a stream that stays open fails here rather
+/// than producing pings.
+const STREAM_END_BOUND: Duration = Duration::from_secs(10);
+
+fn legacy_get_request(session_id: &str, last_event_id: Option<u64>) -> Request<Body> {
+    let mut builder = Request::builder()
+        .method("GET")
+        .uri("/")
+        .header(header::ACCEPT, "text/event-stream")
+        .header(MCP_SESSION_ID_HEADER, session_id);
+    if let Some(id) = last_event_id {
+        builder = builder.header(LAST_EVENT_ID_HEADER, id.to_string());
+    }
+    builder.body(Body::empty()).unwrap()
+}
+
+/// Open the legacy GET stream of `session_id` and return its body.
+async fn open_legacy_get(
+    app: &Router,
+    session_id: &str,
+    last_event_id: Option<u64>,
+) -> axum::body::BodyDataStream {
+    let response = app
+        .clone()
+        .oneshot(legacy_get_request(session_id, last_event_id))
+        .await
+        .unwrap();
+    assert_eq!(response.status(), StatusCode::OK);
+    response.into_body().into_data_stream()
+}
+
+/// Assert that nothing is ready on an open stream: no event, and no end.
+fn assert_open_and_idle(stream: &mut axum::body::BodyDataStream) {
+    let next = futures::FutureExt::now_or_never(stream.next());
+    assert!(
+        next.is_none(),
+        "the stream should be open and idle: {next:?}"
+    );
+}
+
+async fn next_frame(stream: &mut axum::body::BodyDataStream) -> String {
+    let chunk = tokio::time::timeout(STREAM_END_BOUND, stream.next())
+        .await
+        .expect("an event should arrive")
+        .expect("the stream should still be open")
+        .unwrap();
+    String::from_utf8(chunk.to_vec()).unwrap()
+}
+
+/// Assert that `stream` ends without writing anything more, and that the
+/// session ID is then unknown to every method.
+async fn assert_ended_with_session(
+    app: &Router,
+    mut stream: axum::body::BodyDataStream,
+    session_id: &str,
+) {
+    let end = tokio::time::timeout(STREAM_END_BOUND, stream.next())
+        .await
+        .expect("the GET stream must end with its session");
+    assert!(end.is_none(), "expected the end of the stream: {end:?}");
+
+    for method in ["GET", "POST", "DELETE"] {
+        let answer = tokio::time::timeout(
+            STREAM_END_BOUND,
+            session_error_status(app, method, Some(session_id)),
+        )
+        .await
+        .unwrap_or_else(|_| panic!("{method} on the ended session must be answered"));
+        assert_eq!(answer, (StatusCode::NOT_FOUND, Some(-32005)), "{method}");
+    }
+}
+
+/// DELETE ends the session's open GET stream with no event pending (#1754).
+#[tokio::test(start_paused = true)]
+async fn delete_ends_an_idle_legacy_get_stream() {
+    let app = HttpTransport::new(create_test_router())
+        .disable_origin_validation()
+        .into_router();
+    let session_id = init_session(&app).await;
+    let mut stream = open_legacy_get(&app, &session_id, None).await;
+    assert_open_and_idle(&mut stream);
+
+    let (status, _) = session_error_status(&app, "DELETE", Some(&session_id)).await;
+    assert_eq!(status, StatusCode::OK);
+
+    assert_ended_with_session(&app, stream, &session_id).await;
+}
+
+/// `SessionHandle::terminate_session` removes the session by a different path
+/// than DELETE, and ends its GET stream too (#1754).
+#[tokio::test(start_paused = true)]
+async fn terminate_session_ends_an_idle_legacy_get_stream() {
+    let (app, handle) = HttpTransport::new(create_test_router())
+        .disable_origin_validation()
+        .into_router_with_handle();
+    let session_id = init_session(&app).await;
+    let mut stream = open_legacy_get(&app, &session_id, None).await;
+    assert_open_and_idle(&mut stream);
+
+    assert!(handle.terminate_session(&session_id).await);
+
+    assert_ended_with_session(&app, stream, &session_id).await;
+}
+
+/// Idle expiry ends the session's open GET stream with no event pending. The
+/// stream is open throughout, so this also shows that it does not hold the
+/// session against idle cleanup (#1754).
+#[tokio::test(start_paused = true)]
+async fn idle_expiry_ends_an_idle_legacy_get_stream() {
+    let ttl = Duration::from_millis(1);
+    let app = HttpTransport::new(create_test_router())
+        .disable_origin_validation()
+        .session_config(SessionConfig::with_ttl(ttl).cleanup_interval(Duration::from_secs(1)))
+        .into_router();
+    let session_id = init_session(&app).await;
+    let mut stream = open_legacy_get(&app, &session_id, None).await;
+    assert_open_and_idle(&mut stream);
+
+    // The TTL is measured on the system clock and cleanup runs on the paused
+    // one. Pass the TTL here; cleanup then runs once the test is idle, which
+    // is while it waits for the stream to end.
+    std::thread::sleep(ttl * 2);
+
+    assert_ended_with_session(&app, stream, &session_id).await;
+}
+
+/// Termination ends a stream that is still replaying buffered events (#1754).
+#[tokio::test(start_paused = true)]
+async fn delete_ends_a_legacy_get_stream_during_replay() {
+    use crate::event_store::{EventRecord, EventStore, MemoryEventStore};
+
+    let events = Arc::new(MemoryEventStore::new());
+    let app = HttpTransport::new(create_test_router())
+        .disable_origin_validation()
+        .event_store(events.clone())
+        .into_router();
+    let session_id = init_session(&app).await;
+    for id in 1..=3 {
+        let event = EventRecord::new(id, format!("event{id}"));
+        events.append(&session_id, event).await.unwrap();
+    }
+
+    let mut stream = open_legacy_get(&app, &session_id, Some(0)).await;
+    let first = next_frame(&mut stream).await;
+    assert!(first.contains("data: event1"), "{first}");
+
+    let (status, _) = session_error_status(&app, "DELETE", Some(&session_id)).await;
+    assert_eq!(status, StatusCode::OK);
+
+    assert_ended_with_session(&app, stream, &session_id).await;
+}
+
+/// Holds `replay_after` until the test allows it, which parks a GET between
+/// its session lookup and the start of its stream.
+struct GatedReplayEventStore {
+    inner: crate::event_store::MemoryEventStore,
+    replay_started: tokio::sync::Semaphore,
+    allow_replay: tokio::sync::Semaphore,
+}
+
+#[async_trait::async_trait]
+impl crate::event_store::EventStore for GatedReplayEventStore {
+    async fn append(
+        &self,
+        session_id: &str,
+        event: crate::event_store::EventRecord,
+    ) -> crate::event_store::Result<()> {
+        self.inner.append(session_id, event).await
+    }
+
+    async fn replay_after(
+        &self,
+        session_id: &str,
+        after_id: u64,
+    ) -> crate::event_store::Result<Vec<crate::event_store::EventRecord>> {
+        self.replay_started.add_permits(1);
+        self.allow_replay
+            .acquire()
+            .await
+            .expect("test semaphore should remain open")
+            .forget();
+        self.inner.replay_after(session_id, after_id).await
+    }
+
+    async fn purge_session(&self, session_id: &str) -> crate::event_store::Result<()> {
+        self.inner.purge_session(session_id).await
+    }
+}
+
+/// A session that ends after the GET looked it up, but before the stream
+/// starts, does not leave the stream open (#1754).
+#[tokio::test(start_paused = true)]
+async fn delete_before_a_legacy_get_stream_starts_ends_it() {
+    let events = Arc::new(GatedReplayEventStore {
+        inner: crate::event_store::MemoryEventStore::new(),
+        replay_started: tokio::sync::Semaphore::new(0),
+        allow_replay: tokio::sync::Semaphore::new(0),
+    });
+    let app = HttpTransport::new(create_test_router())
+        .disable_origin_validation()
+        .event_store(events.clone())
+        .into_router();
+    let session_id = init_session(&app).await;
+
+    let get = tokio::spawn({
+        let (app, session_id) = (app.clone(), session_id.clone());
+        async move { open_legacy_get(&app, &session_id, Some(0)).await }
+    });
+    events
+        .replay_started
+        .acquire()
+        .await
+        .expect("the GET should reach the event store")
+        .forget();
+
+    let (status, _) = session_error_status(&app, "DELETE", Some(&session_id)).await;
+    assert_eq!(status, StatusCode::OK);
+    events.allow_replay.add_permits(1);
+
+    let stream = get.await.unwrap();
+    assert_ended_with_session(&app, stream, &session_id).await;
+}
+
+/// Ending one session leaves another session's GET stream open and delivering
+/// live events (#1754).
+#[tokio::test(start_paused = true)]
+async fn ending_a_session_leaves_other_legacy_get_streams_live() {
+    let (notif_tx, notif_rx) = notification_channel(8);
+    let app = HttpTransport::with_notifications(create_test_router(), notif_rx)
+        .disable_origin_validation()
+        .into_router();
+    let ended = init_session(&app).await;
+    let kept = init_session(&app).await;
+    let ended_stream = open_legacy_get(&app, &ended, None).await;
+    let mut kept_stream = open_legacy_get(&app, &kept, None).await;
+
+    let (status, _) = session_error_status(&app, "DELETE", Some(&ended)).await;
+    assert_eq!(status, StatusCode::OK);
+    assert_ended_with_session(&app, ended_stream, &ended).await;
+
+    assert_open_and_idle(&mut kept_stream);
+    notif_tx
+        .send(crate::context::ServerNotification::ToolsListChanged)
+        .await
+        .unwrap();
+    let event = next_frame(&mut kept_stream).await;
+    assert!(
+        event.contains("notifications/tools/list_changed"),
+        "{event}"
+    );
+}
+
 /// Server shutdown ends an associated POST that is still waiting on the
 /// client, so the unbounded drain completes (#1705). The listener is bound
 /// before it is handed to the transport, so no other process can take the
