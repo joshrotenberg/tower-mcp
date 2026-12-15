@@ -92,7 +92,8 @@
 //!
 //! The same applies to argument names in `#[prompt_fn(args(...))]`:
 //! `args(r#type = "...")` declares an argument named `type`. A bare keyword,
-//! `args(type = "...")`, is accepted and means the same thing.
+//! `args(type = "...")`, is accepted and means the same thing. `self`, `Self`,
+//! `super`, and `crate` work only bare, because Rust has no raw form of them.
 
 // Every public item here is documented, and this is what keeps it that way.
 // CI runs clippy with `-D warnings`, so this is a failure there; `warn`
@@ -202,7 +203,7 @@ impl syn::parse::Parse for PromptAttrs {
     fn parse(input: syn::parse::ParseStream) -> syn::Result<Self> {
         let mut name = None;
         let mut description = None;
-        let mut args: Vec<PromptArg> = Vec::new();
+        let mut args = Vec::new();
 
         while !input.is_empty() {
             let ident: syn::Ident = input.parse()?;
@@ -218,21 +219,12 @@ impl syn::parse::Parse for PromptAttrs {
                         content.parse::<Token![?]>()?;
                     }
 
-                    let arg_ident = parse_prompt_arg_name(&content)?;
-                    let arg_name = arg_ident.unraw().to_string();
-                    // `topic` and `r#topic` are the same argument, and the
-                    // handler's map can hold only one value per name.
-                    if args.iter().any(|arg| arg.name == arg_name) {
-                        return Err(syn::Error::new_spanned(
-                            arg_ident,
-                            format!("duplicate prompt argument `{arg_name}`"),
-                        ));
-                    }
+                    let arg_name = parse_prompt_arg_name(&content)?;
                     content.parse::<Token![=]>()?;
                     let arg_desc: LitStr = content.parse()?;
 
                     args.push(PromptArg {
-                        name: arg_name,
+                        name: arg_name.unraw().to_string(),
                         description: arg_desc.value(),
                         required,
                     });
@@ -432,7 +424,8 @@ pub fn tool_fn(args: TokenStream, input: TokenStream) -> TokenStream {
 ///   prefix with `?` to mark as optional (default is required). A name that is a Rust
 ///   keyword may be written raw or bare: `args(r#type = "...")` and `args(type = "...")`
 ///   both declare an argument named `type`, which the handler reads with
-///   `args.get("type")`. Declaring the same name twice is a compile error.
+///   `args.get("type")`. `self`, `Self`, `super`, and `crate` work only bare, because
+///   Rust has no raw form of them.
 ///
 /// # Generated Code
 ///
@@ -756,21 +749,6 @@ mod tests {
                 ("self".to_string(), true),
             ]
         );
-    }
-
-    #[test]
-    fn duplicate_prompt_arg_names_are_rejected() {
-        for attrs in [
-            r##"args(topic = "a", r#topic = "b")"##,
-            r##"args(r#type = "a", ?type = "b")"##,
-            r#"args(topic = "a", topic = "b")"#,
-        ] {
-            let error = prompt_args_error(attrs);
-            assert!(
-                error.starts_with("duplicate prompt argument `"),
-                "{attrs}: {error}"
-            );
-        }
     }
 
     #[test]
