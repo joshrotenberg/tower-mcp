@@ -257,11 +257,15 @@ impl StdioClientTransport {
     ///
     /// # Errors
     ///
-    /// Returns an error if `creation_flags` contains `CREATE_SUSPENDED` or
-    /// `CREATE_BREAKAWAY_FROM_JOB`, if the process fails to spawn, or if it
-    /// cannot be placed in its job, which restrictions on a job that this
-    /// process already runs in can cause. A process that was created is
-    /// terminated before the error is returned.
+    /// Returns an error if `creation_flags` contains a flag that conflicts
+    /// with this method: `CREATE_SUSPENDED`, `CREATE_BREAKAWAY_FROM_JOB`,
+    /// `DEBUG_PROCESS` or `DEBUG_ONLY_THIS_PROCESS`. The debug flags would make
+    /// the server wait for a debugger that does not exist.
+    ///
+    /// Also returns an error if the process fails to spawn, or if it cannot be
+    /// placed in its job, which restrictions on a job that this process
+    /// already runs in can cause. A process that was created is terminated
+    /// before the error is returned.
     ///
     /// # Example
     ///
@@ -284,9 +288,9 @@ impl StdioClientTransport {
     /// ```
     ///
     /// [process creation flags]: https://learn.microsoft.com/windows/win32/procthread/process-creation-flags
-    // `docsrs` is set only by docs.rs, which documents the Linux target. It
-    // makes this method appear there, with a body that is never called.
-    #[cfg(any(windows, docsrs))]
+    // docs.rs documents the Linux target and sets `docsrs`, which makes this
+    // method appear there. `doc` keeps the stub body out of compiled code.
+    #[cfg(any(windows, all(doc, docsrs)))]
     pub async fn spawn_command_in_job(cmd: Command, creation_flags: u32) -> Result<Self> {
         #[cfg(not(windows))]
         {

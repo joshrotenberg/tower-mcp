@@ -8,9 +8,8 @@
 //!     super::StdioClientTransport::spawn_command_in_job
 
 use std::io;
-use std::os::windows::io::{AsRawHandle, FromRawHandle, OwnedHandle};
+use std::os::windows::io::{AsRawHandle, BorrowedHandle, FromRawHandle, OwnedHandle};
 use std::ptr;
-use std::time::Duration;
 
 use tokio::process::{Child, Command};
 use windows_sys::Win32::Foundation::{ERROR_NO_MORE_FILES, HANDLE, INVALID_HANDLE_VALUE};
@@ -24,12 +23,10 @@ use windows_sys::Win32::System::JobObjects::{
     QueryInformationJobObject, SetInformationJobObject, TerminateJobObject,
 };
 use windows_sys::Win32::System::Threading::{
-    CREATE_BREAKAWAY_FROM_JOB, CREATE_SUSPENDED, GetProcessIdOfThread, OpenThread, ResumeThread,
-    THREAD_QUERY_LIMITED_INFORMATION, THREAD_SUSPEND_RESUME,
+    CREATE_BREAKAWAY_FROM_JOB, CREATE_SUSPENDED, DEBUG_ONLY_THIS_PROCESS, DEBUG_PROCESS,
+    GetProcessId, GetProcessIdOfThread, OpenThread, ResumeThread, THREAD_QUERY_LIMITED_INFORMATION,
+    THREAD_SUSPEND_RESUME,
 };
-
-/// How long a failed spawn waits for the process it terminated to be gone.
-const FAILED_SPAWN_TIMEOUT: Duration = Duration::from_secs(5);
 
 /// Exit code of terminated processes, the one `std` uses for `Child::kill`.
 const TERMINATED: u32 = 1;
@@ -73,17 +70,22 @@ impl Job {
         self.0.as_raw_handle()
     }
 
-    /// Put a suspended `child` in this job, then let it run.
-    fn adopt(&self, child: &Child) -> io::Result<()> {
-        let (Some(process), Some(pid)) = (child.raw_handle(), child.id()) else {
+    /// Put a suspended `child` in this job. Returns a handle to the process
+    /// that does not depend on `child`.
+    fn assign(&self, child: &Child) -> io::Result<OwnedHandle> {
+        let Some(process) = child.raw_handle() else {
             return Err(io::Error::other("the process exited before it was started"));
         };
-        // SAFETY: the job handle is open. `process` is the handle `child`
-        // owns, and the borrow of `child` keeps it open for the call.
-        if unsafe { AssignProcessToJobObject(self.handle(), process) } == 0 {
+        // SAFETY: `child` owns this handle, and the borrow of `child` keeps it
+        // open for the rest of this function.
+        let process = unsafe { BorrowedHandle::borrow_raw(process) };
+        // SAFETY: both handles are open.
+        if unsafe { AssignProcessToJobObject(self.handle(), process.as_raw_handle()) } == 0 {
             return Err(last_error("could not assign the process to its job"));
         }
-        resume(pid)
+        process
+            .try_clone_to_owned()
+            .map_err(|e| describe("could not duplicate the process handle", e))
     }
 
     /// How many processes in the job have not exited yet.
@@ -118,7 +120,7 @@ impl Job {
     }
 }
 
-/// Reject creation flags that contradict running inside a job.
+/// Reject creation flags that the process could not be started or owned with.
 pub(super) fn check_creation_flags(flags: u32) -> Result<(), String> {
     for (flag, name, reason) in [
         (
@@ -130,6 +132,16 @@ pub(super) fn check_creation_flags(flags: u32) -> Result<(), String> {
             CREATE_BREAKAWAY_FROM_JOB,
             "CREATE_BREAKAWAY_FROM_JOB",
             "the process must stay in the job that owns it",
+        ),
+        (
+            DEBUG_PROCESS,
+            "DEBUG_PROCESS",
+            "the process would wait for a debugger that does not exist",
+        ),
+        (
+            DEBUG_ONLY_THIS_PROCESS,
+            "DEBUG_ONLY_THIS_PROCESS",
+            "the process would wait for a debugger that does not exist",
         ),
     ] {
         if flags & flag != 0 {
@@ -144,52 +156,81 @@ pub(super) fn check_creation_flags(flags: u32) -> Result<(), String> {
 /// Spawn `cmd` inside a new job, with `flags` as its creation flags.
 ///
 /// The process runs no code before it is in the job. On an error it has been
-/// terminated.
+/// terminated, and dropping the future terminates it too.
 pub(super) async fn spawn(cmd: &mut Command, flags: u32) -> io::Result<(Child, Job)> {
-    // Created first: a failure here leaves no process to clean up.
-    let job = Job::new()?;
-    let child = spawn_suspended(cmd, flags, |child| job.adopt(child)).await?;
-    Ok((child, job))
+    spawn_with(cmd, flags, |_| Ok(())).await
 }
 
-/// Spawn `cmd` suspended and hand it to `start`, which must resume it. If
-/// `start` fails the process is terminated, because nothing else would ever
-/// end a process that is still suspended.
-async fn spawn_suspended(
+/// [`spawn`], with a hook that is given the suspended process before anything
+/// else happens to it. Tests use it to watch the process or to fail the spawn.
+async fn spawn_with(
     cmd: &mut Command,
     flags: u32,
-    start: impl FnOnce(&Child) -> io::Result<()>,
-) -> io::Result<Child> {
-    // `kill_on_drop` covers a panic in `start` and a caller that drops this
-    // future during the wait below.
+    created: impl FnOnce(&Child) -> io::Result<()>,
+) -> io::Result<(Child, Job)> {
+    // Created first: a failure here leaves no process to clean up.
+    let job = Job::new()?;
+    // This future owns the child and the job throughout. Dropping it at an
+    // await below ends the process through `kill_on_drop`, and through the job
+    // once the process is in it.
     let mut child = cmd
         .kill_on_drop(true)
         .creation_flags(flags | CREATE_SUSPENDED)
         .spawn()?;
-    let Err(error) = start(&child) else {
-        return Ok(child);
+
+    let started = match created(&child).and_then(|()| job.assign(&child)) {
+        Ok(process) => resume(process).await,
+        Err(error) => Err(error),
+    };
+    let Err(error) = started else {
+        return Ok((child, job));
     };
 
-    if let Err(e) = child.start_kill() {
+    // Nothing else would end a process that is still suspended. The wait has
+    // no timeout, because the runtime may have no timer to build one with. It
+    // starts only if Windows accepted the termination, and ends when that
+    // completes. The caller can bound it by dropping this future.
+    if let Err(e) = child.kill().await {
         tracing::error!(error = %e, "Could not terminate a process that failed to start");
-    }
-    match tokio::time::timeout(FAILED_SPAWN_TIMEOUT, child.wait()).await {
-        Ok(Ok(_)) => {}
-        Ok(Err(e)) => {
-            tracing::error!(error = %e, "Error waiting for a process that failed to start");
-        }
-        Err(_) => tracing::error!("A process that failed to start did not exit after a kill"),
     }
     Err(error)
 }
 
-/// Resume the main thread of process `pid`, which was created suspended and
-/// whose handle the caller holds, so the id cannot be reused meanwhile.
+/// Resume `process`, which was created suspended.
+async fn resume(process: OwnedHandle) -> io::Result<()> {
+    // The lookup lists every thread on the machine, so it runs off the async
+    // workers. It can outlive this future, which is why it owns a handle to
+    // the process: until it ends, the process id cannot be given to another
+    // process. It only opens the thread. Resuming it is left to this future,
+    // so a spawn that was cancelled resumes nothing.
+    let thread = tokio::task::spawn_blocking(move || open_main_thread(&process))
+        .await
+        .map_err(|e| io::Error::other(format!("the main thread lookup failed: {e}")))??;
+
+    // SAFETY: the thread handle is open and has suspend/resume access.
+    match unsafe { ResumeThread(thread.as_raw_handle()) } {
+        u32::MAX => Err(last_error("could not resume the main thread")),
+        1 => Ok(()),
+        // 0: it was already running, perhaps before it was in the job.
+        // More: something else suspended it too, and it is still suspended.
+        count => Err(io::Error::other(format!(
+            "the main thread had suspend count {count}, expected 1"
+        ))),
+    }
+}
+
+/// Open the main thread of `process`, which has not run yet.
 ///
 /// `std` exposes the main thread handle only from Rust 1.100, so the thread is
 /// looked up. A process that has not run yet has exactly one thread. Finding
 /// any other number means it is not in the expected state, and is an error.
-fn resume(pid: u32) -> io::Result<()> {
+fn open_main_thread(process: &OwnedHandle) -> io::Result<OwnedHandle> {
+    // SAFETY: the process handle is open and has query access. It stays open
+    // until this function returns, so the id cannot be reused meanwhile.
+    let pid = unsafe { GetProcessId(process.as_raw_handle()) };
+    if pid == 0 {
+        return Err(last_error("could not get the process id"));
+    }
     let thread_id = only_thread_of(pid)?;
     // SAFETY: takes plain integers. The handle is checked below.
     let handle = unsafe {
@@ -219,17 +260,7 @@ fn resume(pid: u32) -> io::Result<()> {
             "thread {thread_id} belongs to process {owner}, expected {pid}"
         )));
     }
-
-    // SAFETY: the thread handle is open and has suspend/resume access.
-    match unsafe { ResumeThread(thread.as_raw_handle()) } {
-        u32::MAX => Err(last_error("could not resume the main thread")),
-        1 => Ok(()),
-        // 0: it was already running, perhaps before it was in the job.
-        // More: something else suspended it too, and it is still suspended.
-        count => Err(io::Error::other(format!(
-            "the main thread had suspend count {count}, expected 1"
-        ))),
-    }
+    Ok(thread)
 }
 
 /// The id of the one thread in process `pid`.
@@ -247,6 +278,8 @@ fn only_thread_of(pid: u32) -> io::Result<u32> {
         dwSize: size_of::<THREADENTRY32>() as u32,
         ..Default::default()
     };
+    // A second match ends the walk, but a single one cannot: the order of the
+    // entries is not documented, so only the end shows that there is no other.
     let mut found = None;
     // SAFETY: the snapshot handle is open, and `entry` is writable with
     // `dwSize` set to its size.
@@ -279,41 +312,121 @@ fn describe(what: &str, error: io::Error) -> io::Error {
 
 #[cfg(test)]
 mod tests {
-    use std::os::windows::io::BorrowedHandle;
+    use std::cell::OnceCell;
+    use std::future::poll_fn;
+    use std::pin::pin;
     use std::process::Stdio;
+    use std::task::Poll;
 
-    use windows_sys::Win32::System::Threading::GetExitCodeProcess;
+    use tokio::runtime::Builder;
+    use windows_sys::Win32::Foundation::{WAIT_OBJECT_0, WAIT_TIMEOUT};
+    use windows_sys::Win32::System::Threading::{GetExitCodeProcess, WaitForSingleObject};
 
     use super::*;
 
-    /// A failure between creating the process and resuming it must not leave
-    /// the suspended process behind.
-    #[tokio::test]
-    async fn a_process_that_cannot_be_started_is_terminated() {
-        let mut process = None;
-        // Exits with 7 if it ever runs, so that an exit code of 1 shows it
-        // was terminated instead.
+    /// Exit code of [`command`] if it ever runs, so that any other code shows
+    /// it was terminated while suspended.
+    const RAN: u32 = 7;
+
+    fn command() -> Command {
         let mut cmd = Command::new("cmd");
-        cmd.args(["/C", "exit 7"])
+        cmd.args(["/C", &format!("exit {RAN}")])
             .stdin(Stdio::null())
             .stdout(Stdio::null());
+        cmd
+    }
 
-        let result = spawn_suspended(&mut cmd, 0, |child| {
-            let handle = child.raw_handle().unwrap();
-            // SAFETY: `child` owns the handle and outlives this borrow.
-            let handle = unsafe { BorrowedHandle::borrow_raw(handle) };
-            process = Some(handle.try_clone_to_owned().unwrap());
-            Err(io::Error::other("injected failure"))
-        })
-        .await;
+    /// A handle to `child` that outlives it.
+    fn watch(child: &Child) -> OwnedHandle {
+        // SAFETY: `child` owns the handle and outlives this borrow.
+        let handle = unsafe { BorrowedHandle::borrow_raw(child.raw_handle().unwrap()) };
+        handle.try_clone_to_owned().unwrap()
+    }
 
-        assert_eq!(result.unwrap_err().to_string(), "injected failure");
-        let process = process.expect("the process was created");
+    fn ended(process: &OwnedHandle, millis: u32) -> bool {
+        // SAFETY: the process handle is open and has synchronize access.
+        match unsafe { WaitForSingleObject(process.as_raw_handle(), millis) } {
+            WAIT_OBJECT_0 => true,
+            WAIT_TIMEOUT => false,
+            _ => panic!("{}", io::Error::last_os_error()),
+        }
+    }
+
+    fn exit_code(process: &OwnedHandle) -> u32 {
+        assert!(ended(process, 10_000), "the process was left behind");
         let mut code = 0;
         // SAFETY: the process handle is open, and `code` is writable.
         let ok = unsafe { GetExitCodeProcess(process.as_raw_handle(), &mut code) };
         assert_ne!(ok, 0, "{}", io::Error::last_os_error());
-        assert_eq!(code, TERMINATED, "the process ran or is still suspended");
+        code
+    }
+
+    /// A failure between creating the process and resuming it must not leave
+    /// the suspended process behind.
+    async fn assert_failed_start_is_cleaned_up() {
+        let mut process = None;
+        let result = spawn_with(&mut command(), 0, |child| {
+            process = Some(watch(child));
+            Err(io::Error::other("injected failure"))
+        })
+        .await;
+
+        let error = result.err().expect("the spawn must fail");
+        assert_eq!(error.to_string(), "injected failure");
+        let process = process.expect("the process was created");
+        // The spawn has waited for the process, so this does not have to.
+        assert!(ended(&process, 0), "the process is still there");
+        assert_eq!(exit_code(&process), TERMINATED, "the process ran");
+    }
+
+    #[tokio::test]
+    async fn a_process_that_cannot_be_started_is_terminated() {
+        assert_failed_start_is_cleaned_up().await;
+    }
+
+    /// The cleanup must not need a timer. Building one without the time driver
+    /// panics, which would hide the error.
+    #[test]
+    fn a_failed_start_reports_its_error_without_a_time_driver() {
+        let runtime = Builder::new_current_thread().build().unwrap();
+        runtime.block_on(assert_failed_start_is_cleaned_up());
+    }
+
+    /// Dropping the spawn while the thread lookup is pending ends the process.
+    /// The lookup cannot be cancelled, so it then runs without the spawn.
+    #[test]
+    fn cancelling_during_the_thread_lookup_ends_the_process() {
+        // The only blocking thread is kept busy, so the lookup stays queued.
+        let runtime = Builder::new_current_thread()
+            .max_blocking_threads(1)
+            .build()
+            .unwrap();
+        let (release, busy) = std::sync::mpsc::channel::<()>();
+        let blocker = runtime.spawn_blocking(move || busy.recv());
+
+        let process = OnceCell::new();
+        runtime.block_on(async {
+            let mut cmd = command();
+            let mut spawn = pin!(spawn_with(&mut cmd, 0, |child| {
+                process.set(watch(child)).unwrap();
+                Ok(())
+            }));
+            let pending = poll_fn(|cx| Poll::Ready(spawn.as_mut().poll(cx).is_pending())).await;
+            assert!(pending, "the spawn must be waiting for the lookup");
+            let process = process.get().expect("the process was created");
+            assert!(!ended(process, 0), "the process must still be suspended");
+            // `spawn` is dropped here.
+        });
+
+        let process = process.into_inner().unwrap();
+        assert_ne!(exit_code(&process), RAN, "the process ran");
+
+        // Let the lookup run, and wait for a task queued behind it.
+        drop(release);
+        runtime.block_on(async {
+            let _ = blocker.await.unwrap();
+            tokio::task::spawn_blocking(|| ()).await.unwrap();
+        });
     }
 
     #[test]
@@ -322,6 +435,8 @@ mod tests {
         for (flag, name) in [
             (CREATE_SUSPENDED, "CREATE_SUSPENDED"),
             (CREATE_BREAKAWAY_FROM_JOB, "CREATE_BREAKAWAY_FROM_JOB"),
+            (DEBUG_PROCESS, "DEBUG_PROCESS"),
+            (DEBUG_ONLY_THIS_PROCESS, "DEBUG_ONLY_THIS_PROCESS"),
         ] {
             let error = check_creation_flags(flag | 0x200).unwrap_err();
             assert!(error.contains(name), "{error}");

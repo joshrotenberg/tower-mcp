@@ -46,9 +46,9 @@ mod windows {
     use windows_sys::Win32::Foundation::{WAIT_OBJECT_0, WAIT_TIMEOUT};
     use windows_sys::Win32::System::Threading::{
         BELOW_NORMAL_PRIORITY_CLASS, CREATE_BREAKAWAY_FROM_JOB, CREATE_NO_WINDOW, CREATE_SUSPENDED,
-        GetExitCodeProcess, GetPriorityClass, IDLE_PRIORITY_CLASS, OpenProcess,
-        PROCESS_QUERY_LIMITED_INFORMATION, PROCESS_SYNCHRONIZE, PROCESS_TERMINATE,
-        TerminateProcess, WaitForSingleObject,
+        DEBUG_ONLY_THIS_PROCESS, DEBUG_PROCESS, GetExitCodeProcess, GetPriorityClass,
+        IDLE_PRIORITY_CLASS, OpenProcess, PROCESS_QUERY_LIMITED_INFORMATION, PROCESS_SYNCHRONIZE,
+        PROCESS_TERMINATE, TerminateProcess, WaitForSingleObject,
     };
 
     pub const ROLE: &str = "STDIO_JOB_ROLE";
@@ -438,15 +438,23 @@ mod windows {
             dir,
         } = &mut fixture;
 
-        let close = timeout(PATIENCE, transport.as_mut().unwrap().close());
+        let mut close = transport.as_mut().unwrap().close();
         let finish = async {
             launcher.assert_ends("worker finishes").await;
             assert_progress(dir.path(), "after the launcher exited").await;
             assert!(!worker.ended(0), "the worker ended with its launcher");
             std::fs::write(dir.path().join(RELEASE_FILE), b"").unwrap();
         };
-        let (closed, ()) = tokio::join!(close, finish);
-        closed
+        // `finish` ends by releasing the worker, so `close` must still be
+        // pending at that point. One that waits for the launcher only returns
+        // before it.
+        tokio::select! {
+            biased;
+            result = &mut close => panic!("close did not wait for the worker: {result:?}"),
+            () = finish => {}
+        }
+        timeout(PATIENCE, close)
+            .await
             .expect("close must return once the job is empty")
             .unwrap();
 
@@ -503,6 +511,8 @@ mod windows {
         for (flag, name) in [
             (CREATE_SUSPENDED, "CREATE_SUSPENDED"),
             (CREATE_BREAKAWAY_FROM_JOB, "CREATE_BREAKAWAY_FROM_JOB"),
+            (DEBUG_PROCESS, "DEBUG_PROCESS"),
+            (DEBUG_ONLY_THIS_PROCESS, "DEBUG_ONLY_THIS_PROCESS"),
         ] {
             // The program does not exist, so an error that names the flag also
             // shows that nothing was spawned before the flags were checked.
