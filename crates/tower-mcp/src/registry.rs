@@ -128,8 +128,12 @@ impl DynamicToolsInner {
     }
 
     /// Register a notification sender for a new session.
+    ///
+    /// Also drops closed senders, so those of ended sessions do not collect
+    /// on a registry that never broadcasts.
     pub(crate) fn add_notification_sender(&self, sender: NotificationSender) {
         let mut senders = self.notification_senders.write().unwrap();
+        senders.retain(|tx| !tx.is_closed());
         senders.push(sender);
     }
 
@@ -178,6 +182,13 @@ pub struct DynamicToolRegistry {
 impl DynamicToolRegistry {
     pub(crate) fn new(inner: Arc<DynamicToolsInner>) -> Self {
         Self { inner }
+    }
+
+    /// The senders currently held, so tests can check that ended sessions
+    /// are released.
+    #[cfg(test)]
+    pub(crate) fn notification_senders(&self) -> Vec<NotificationSender> {
+        self.inner.notification_senders.read().unwrap().clone()
     }
 
     /// Register a tool, replacing any existing tool with the same name.
@@ -259,8 +270,12 @@ impl DynamicPromptsInner {
     }
 
     /// Register a notification sender for a new session.
+    ///
+    /// Also drops closed senders, so those of ended sessions do not collect
+    /// on a registry that never broadcasts.
     pub(crate) fn add_notification_sender(&self, sender: NotificationSender) {
         let mut senders = self.notification_senders.write().unwrap();
+        senders.retain(|tx| !tx.is_closed());
         senders.push(sender);
     }
 
@@ -326,6 +341,13 @@ pub struct DynamicPromptRegistry {
 impl DynamicPromptRegistry {
     pub(crate) fn new(inner: Arc<DynamicPromptsInner>) -> Self {
         Self { inner }
+    }
+
+    /// The senders currently held, so tests can check that ended sessions
+    /// are released.
+    #[cfg(test)]
+    pub(crate) fn notification_senders(&self) -> Vec<NotificationSender> {
+        self.inner.notification_senders.read().unwrap().clone()
     }
 
     /// Register a prompt, replacing any existing prompt with the same name.
@@ -408,8 +430,13 @@ impl DynamicResourcesInner {
         }
     }
 
+    /// Register a notification sender for a new session.
+    ///
+    /// Also drops closed senders, so those of ended sessions do not collect
+    /// on a registry that never broadcasts.
     pub(crate) fn add_notification_sender(&self, sender: NotificationSender) {
         let mut senders = self.notification_senders.write().unwrap();
+        senders.retain(|tx| !tx.is_closed());
         senders.push(sender);
     }
 
@@ -466,6 +493,13 @@ pub struct DynamicResourceRegistry {
 impl DynamicResourceRegistry {
     pub(crate) fn new(inner: Arc<DynamicResourcesInner>) -> Self {
         Self { inner }
+    }
+
+    /// The senders currently held, so tests can check that ended sessions
+    /// are released.
+    #[cfg(test)]
+    pub(crate) fn notification_senders(&self) -> Vec<NotificationSender> {
+        self.inner.notification_senders.read().unwrap().clone()
     }
 
     /// Register a resource, replacing any existing resource with the same URI.
@@ -550,8 +584,13 @@ impl DynamicResourceTemplatesInner {
         }
     }
 
+    /// Register a notification sender for a new session.
+    ///
+    /// Also drops closed senders, so those of ended sessions do not collect
+    /// on a registry that never broadcasts.
     pub(crate) fn add_notification_sender(&self, sender: NotificationSender) {
         let mut senders = self.notification_senders.write().unwrap();
+        senders.retain(|tx| !tx.is_closed());
         senders.push(sender);
     }
 
@@ -633,6 +672,13 @@ pub struct DynamicResourceTemplateRegistry {
 impl DynamicResourceTemplateRegistry {
     pub(crate) fn new(inner: Arc<DynamicResourceTemplatesInner>) -> Self {
         Self { inner }
+    }
+
+    /// The senders currently held, so tests can check that ended sessions
+    /// are released.
+    #[cfg(test)]
+    pub(crate) fn notification_senders(&self) -> Vec<NotificationSender> {
+        self.inner.notification_senders.read().unwrap().clone()
     }
 
     /// Register a resource template.
@@ -857,6 +903,58 @@ mod tests {
         registry.register(make_tool("tool_b"));
         let notification = rx2.try_recv().unwrap();
         assert!(matches!(notification, ServerNotification::ToolsListChanged));
+    }
+
+    /// #1772: a registry that never broadcasts must not collect the senders of
+    /// ended sessions.
+    #[test]
+    fn adding_a_sender_drops_closed_ones_in_every_registry() {
+        fn check(
+            registry: &str,
+            add: impl Fn(NotificationSender),
+            held: impl Fn() -> Vec<NotificationSender>,
+        ) {
+            let (live, _live_rx) = mpsc::channel(1);
+            add(live.clone());
+            for _ in 0..3 {
+                let (ended, ended_rx) = mpsc::channel(1);
+                add(ended);
+                drop(ended_rx);
+            }
+            let (latest, _latest_rx) = mpsc::channel(1);
+            add(latest.clone());
+
+            let held = held();
+            assert_eq!(held.len(), 2, "{registry}");
+            assert!(held[0].same_channel(&live), "{registry}");
+            assert!(held[1].same_channel(&latest), "{registry}");
+        }
+
+        let tools = DynamicToolRegistry::new(Arc::new(DynamicToolsInner::new()));
+        check(
+            "tools",
+            |tx| tools.inner.add_notification_sender(tx),
+            || tools.notification_senders(),
+        );
+        let prompts = DynamicPromptRegistry::new(Arc::new(DynamicPromptsInner::new()));
+        check(
+            "prompts",
+            |tx| prompts.inner.add_notification_sender(tx),
+            || prompts.notification_senders(),
+        );
+        let resources = DynamicResourceRegistry::new(Arc::new(DynamicResourcesInner::new()));
+        check(
+            "resources",
+            |tx| resources.inner.add_notification_sender(tx),
+            || resources.notification_senders(),
+        );
+        let templates =
+            DynamicResourceTemplateRegistry::new(Arc::new(DynamicResourceTemplatesInner::new()));
+        check(
+            "templates",
+            |tx| templates.inner.add_notification_sender(tx),
+            || templates.notification_senders(),
+        );
     }
 
     #[tokio::test]

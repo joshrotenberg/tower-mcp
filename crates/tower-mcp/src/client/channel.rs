@@ -349,8 +349,16 @@ impl ChannelTransport {
         let notification_out = response_tx.clone();
         #[cfg(feature = "stateless")]
         let notification_subscriptions = subscriptions.clone();
+        let notifications_closed = closed.clone();
         tokio::spawn(async move {
-            while let Some(notification) = notification_rx.recv().await {
+            // A dynamic registry on the router holds a sender until this
+            // receiver is gone, so waiting for the senders to drop would keep
+            // both alive after the client has left (#1772).
+            while let Some(notification) = tokio::select! {
+                notification = notification_rx.recv() => notification,
+                () = notification_out.closed() => None,
+                () = notifications_closed.cancelled() => None,
+            } {
                 #[cfg(feature = "stateless")]
                 {
                     let frames = notification_subscriptions
@@ -652,6 +660,41 @@ mod tests {
         assert!(crate::transport::stdio::parse_notification_frame(&markerless).is_none());
         forward_notification(&router, &markerless);
         assert_eq!(router.session_phase(), SessionPhase::Initialized);
+    }
+
+    /// #1772: the notification pump owns the receiver whose sender a dynamic
+    /// registry holds, so it has to end with the transport and not wait for a
+    /// broadcast that may never come.
+    #[cfg(feature = "dynamic-tools")]
+    #[tokio::test(start_paused = true)]
+    async fn an_ended_channel_releases_its_registry_sender() {
+        for close in [true, false] {
+            let (router, registry) = McpRouter::new()
+                .server_info("channel-unit", "0.0.0")
+                .with_dynamic_tools();
+            let mut live = ChannelTransport::new(router.clone());
+            let mut ended = ChannelTransport::new(router);
+            let sender = registry.notification_senders().pop().unwrap();
+
+            // `close()` ends the channel while the transport is still held.
+            let _held = if close {
+                ended.close().await.unwrap();
+                Some(ended)
+            } else {
+                drop(ended);
+                None
+            };
+            // The clock is paused, so this only elapses once every task is
+            // idle and the sender can no longer be released.
+            tokio::time::timeout(std::time::Duration::from_secs(10), sender.closed())
+                .await
+                .unwrap_or_else(|_| panic!("the receiver was not released (close: {close})"));
+
+            registry.replace_all([]);
+            assert_eq!(registry.notification_senders().len(), 1);
+            let frame = live.recv().await.unwrap().unwrap();
+            assert!(frame.contains("notifications/tools/list_changed"));
+        }
     }
 
     /// The registry skips a `notifications/cancelled` without the `jsonrpc`

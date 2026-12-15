@@ -1864,5 +1864,7 @@ use stateless_dispatch::{
     stateless_sse_with_notifications,
 };
 
+#[cfg(all(test, feature = "dynamic-tools"))]
+mod session_release_tests;
 #[cfg(test)]
 mod tests;
