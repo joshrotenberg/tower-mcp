@@ -2,6 +2,14 @@
 
 All notable changes to this project will be documented in this file.
 
+## [0.30.4] - 2026-12-15
+
+### Miscellaneous Tasks
+
+- Update Cargo.toml dependencies
+
+
+
 ## [0.30.3] - 2026-12-04
 
 
