@@ -7453,6 +7453,249 @@ async fn ending_a_session_leaves_other_legacy_get_streams_live() {
     );
 }
 
+/// A session store that parks record deletion, and on request one `load`,
+/// until the test allows it.
+struct GatedRemovalStore {
+    inner: crate::session_store::MemorySessionStore,
+    gate_next_load: std::sync::atomic::AtomicBool,
+    load_started: tokio::sync::Semaphore,
+    allow_load: tokio::sync::Semaphore,
+    fail_delete: std::sync::atomic::AtomicBool,
+    delete_started: tokio::sync::Semaphore,
+    allow_delete: tokio::sync::Semaphore,
+}
+
+impl GatedRemovalStore {
+    fn new() -> Arc<Self> {
+        Arc::new(Self {
+            inner: crate::session_store::MemorySessionStore::new(),
+            gate_next_load: false.into(),
+            load_started: tokio::sync::Semaphore::new(0),
+            allow_load: tokio::sync::Semaphore::new(0),
+            fail_delete: false.into(),
+            delete_started: tokio::sync::Semaphore::new(0),
+            allow_delete: tokio::sync::Semaphore::new(0),
+        })
+    }
+
+    async fn pass(gate: &tokio::sync::Semaphore) {
+        gate.acquire()
+            .await
+            .expect("test semaphore should remain open")
+            .forget();
+    }
+}
+
+#[async_trait::async_trait]
+impl crate::session_store::SessionStore for GatedRemovalStore {
+    async fn create(
+        &self,
+        record: &mut crate::session_store::SessionRecord,
+    ) -> crate::session_store::Result<()> {
+        self.inner.create(record).await
+    }
+
+    async fn save(
+        &self,
+        record: &crate::session_store::SessionRecord,
+    ) -> crate::session_store::Result<()> {
+        self.inner.save(record).await
+    }
+
+    async fn load(
+        &self,
+        id: &str,
+    ) -> crate::session_store::Result<Option<crate::session_store::SessionRecord>> {
+        let record = self.inner.load(id).await;
+        if self.gate_next_load.swap(false, Ordering::SeqCst) {
+            self.load_started.add_permits(1);
+            Self::pass(&self.allow_load).await;
+        }
+        record
+    }
+
+    async fn delete(&self, id: &str) -> crate::session_store::Result<()> {
+        self.delete_started.add_permits(1);
+        Self::pass(&self.allow_delete).await;
+        if self.fail_delete.load(Ordering::SeqCst) {
+            return Err(crate::session_store::SessionStoreError::Backend(
+                "intentional delete failure".to_string(),
+            ));
+        }
+        self.inner.delete(id).await
+    }
+}
+
+/// Build a transport on `store`, with a session and its open GET stream.
+async fn open_stream_on_gated_store(
+    store: &Arc<GatedRemovalStore>,
+    config: SessionConfig,
+) -> (Router, SessionHandle, String, axum::body::BodyDataStream) {
+    let (app, handle) = HttpTransport::new(create_test_router())
+        .disable_origin_validation()
+        .session_config(config)
+        .session_store(store.clone())
+        .into_router_with_handle();
+    let session_id = init_session(&app).await;
+    let stream = open_legacy_get(&app, &session_id, None).await;
+    (app, handle, session_id, stream)
+}
+
+fn spawn_delete(app: &Router, session_id: &str) -> tokio::task::JoinHandle<()> {
+    let (app, session_id) = (app.clone(), session_id.to_string());
+    tokio::spawn(async move {
+        let (status, _) = session_error_status(&app, "DELETE", Some(&session_id)).await;
+        assert_eq!(status, StatusCode::OK);
+    })
+}
+
+/// With a removal under way, act as a client that reconnects with the same
+/// session ID the moment its GET stream ends. The stream must outlast the
+/// stored record: otherwise the reconnect restores the session from it, and
+/// the removal leaves that session live.
+async fn assert_stream_outlasts_the_record(
+    app: &Router,
+    handle: &SessionHandle,
+    store: &GatedRemovalStore,
+    session_id: &str,
+    mut stream: axum::body::BodyDataStream,
+) {
+    let client = tokio::spawn({
+        let (app, session_id) = (app.clone(), session_id.to_string());
+        async move {
+            while stream.next().await.is_some() {}
+            let request = legacy_get_request(&session_id, None);
+            app.oneshot(request).await.unwrap().status()
+        }
+    });
+    GatedRemovalStore::pass(&store.delete_started).await;
+    // The paused clock moves only once every task is idle, so the client has
+    // reacted to anything it was going to.
+    tokio::time::sleep(Duration::from_millis(1)).await;
+    let ended_before_delete = client.is_finished();
+    store.allow_delete.add_permits(1);
+
+    let reconnect = tokio::time::timeout(STREAM_END_BOUND, client)
+        .await
+        .expect("the GET stream must end with its session")
+        .unwrap();
+    assert_eq!(
+        (ended_before_delete, reconnect, handle.session_count().await),
+        (false, StatusCode::NOT_FOUND, 0),
+        "(stream ended before the record was deleted, reconnect status, live sessions)"
+    );
+}
+
+/// DELETE ends the GET stream only once the stored record is gone, so a
+/// prompt reconnect cannot restore the session (#1754).
+#[tokio::test(start_paused = true)]
+async fn delete_ends_a_legacy_get_stream_after_the_record_is_gone() {
+    let store = GatedRemovalStore::new();
+    let (app, handle, session_id, stream) =
+        open_stream_on_gated_store(&store, SessionConfig::default()).await;
+
+    let delete = spawn_delete(&app, &session_id);
+
+    assert_stream_outlasts_the_record(&app, &handle, &store, &session_id, stream).await;
+    delete.await.unwrap();
+}
+
+/// As above, for removal through [`SessionHandle`].
+#[tokio::test(start_paused = true)]
+async fn terminate_session_ends_a_legacy_get_stream_after_the_record_is_gone() {
+    let store = GatedRemovalStore::new();
+    let (app, handle, session_id, stream) =
+        open_stream_on_gated_store(&store, SessionConfig::default()).await;
+
+    let terminate = tokio::spawn({
+        let (handle, session_id) = (handle.clone(), session_id.clone());
+        async move { handle.terminate_session(&session_id).await }
+    });
+
+    assert_stream_outlasts_the_record(&app, &handle, &store, &session_id, stream).await;
+    assert!(terminate.await.unwrap());
+}
+
+/// As above, for a DELETE that finds only a stored record, while a GET on the
+/// same instance restores the session from it.
+#[tokio::test(start_paused = true)]
+async fn delete_of_a_stored_session_ends_a_racing_legacy_get_stream_after_the_record_is_gone() {
+    let store = GatedRemovalStore::new();
+    let (_, _, session_id, _) = open_stream_on_gated_store(&store, SessionConfig::default()).await;
+    let (app, handle) = HttpTransport::new(create_test_router())
+        .disable_origin_validation()
+        .session_store(store.clone())
+        .into_router_with_handle();
+
+    store.gate_next_load.store(true, Ordering::SeqCst);
+    let delete = spawn_delete(&app, &session_id);
+    GatedRemovalStore::pass(&store.load_started).await;
+    let stream = open_legacy_get(&app, &session_id, None).await;
+    assert_eq!(handle.session_count().await, 1, "the GET restored it");
+    store.allow_load.add_permits(1);
+
+    assert_stream_outlasts_the_record(&app, &handle, &store, &session_id, stream).await;
+    delete.await.unwrap();
+}
+
+/// As above, for idle expiry. The record has normally expired too by then, but
+/// another instance sharing the store may have refreshed it.
+#[tokio::test(start_paused = true)]
+async fn idle_expiry_ends_a_legacy_get_stream_after_the_record_is_gone() {
+    use crate::session_store::{SessionRecord, SessionStore};
+
+    let ttl = Duration::from_millis(1);
+    let store = GatedRemovalStore::new();
+    let (app, handle, session_id, stream) = open_stream_on_gated_store(
+        &store,
+        SessionConfig::with_ttl(ttl).cleanup_interval(Duration::from_secs(1)),
+    )
+    .await;
+    let refreshed = SessionRecord::new(&session_id, "2025-11-25", Duration::from_secs(600));
+    store.inner.save(&refreshed).await.unwrap();
+    // See `idle_expiry_ends_an_idle_legacy_get_stream`.
+    std::thread::sleep(ttl * 2);
+
+    assert_stream_outlasts_the_record(&app, &handle, &store, &session_id, stream).await;
+}
+
+/// A client that disconnects during its DELETE drops the removal midway. The
+/// session has already left the live map, so its stream still ends (#1754).
+#[tokio::test(start_paused = true)]
+async fn abandoned_delete_still_ends_a_legacy_get_stream() {
+    let store = GatedRemovalStore::new();
+    let (app, _handle, session_id, mut stream) =
+        open_stream_on_gated_store(&store, SessionConfig::default()).await;
+
+    let delete = spawn_delete(&app, &session_id);
+    GatedRemovalStore::pass(&store.delete_started).await;
+    assert_open_and_idle(&mut stream);
+    delete.abort();
+
+    let end = tokio::time::timeout(STREAM_END_BOUND, stream.next())
+        .await
+        .expect("the GET stream must end when the removal is dropped");
+    assert!(end.is_none(), "expected the end of the stream: {end:?}");
+}
+
+/// A store that fails to delete the record does not keep the stream open
+/// (#1754).
+#[tokio::test(start_paused = true)]
+async fn failed_record_delete_still_ends_a_legacy_get_stream() {
+    let store = GatedRemovalStore::new();
+    let (app, _handle, session_id, mut stream) =
+        open_stream_on_gated_store(&store, SessionConfig::default()).await;
+
+    store.fail_delete.store(true, Ordering::SeqCst);
+    store.allow_delete.add_permits(1);
+    spawn_delete(&app, &session_id).await.unwrap();
+
+    let end = tokio::time::timeout(STREAM_END_BOUND, stream.next())
+        .await
+        .expect("the GET stream must end when the store fails");
+    assert!(end.is_none(), "expected the end of the stream: {end:?}");
+}
+
 /// Server shutdown ends an associated POST that is still waiting on the
 /// client, so the unbounded drain completes (#1705). The listener is bound
 /// before it is handed to the transport, so no other process can take the
