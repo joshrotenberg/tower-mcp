@@ -31,7 +31,7 @@ fn router() -> McpRouter {
     McpRouter::new().tool(echo)
 }
 
-async fn post_body(body: &'static str) -> (StatusCode, serde_json::Value) {
+async fn post_body(body: impl Into<Body>) -> (StatusCode, serde_json::Value) {
     let app = HttpTransport::new(router())
         .disable_origin_validation()
         .into_router();
@@ -40,7 +40,7 @@ async fn post_body(body: &'static str) -> (StatusCode, serde_json::Value) {
         .uri("/")
         .header("Content-Type", "application/json")
         .header("Accept", "application/json")
-        .body(Body::from(body))
+        .body(body.into())
         .unwrap();
     let response = app.oneshot(req).await.unwrap();
     let status = response.status();
@@ -80,4 +80,29 @@ async fn empty_body_returns_parse_error() {
     assert_jsonrpc_error_response(&json);
     assert!(json["id"].is_null());
     assert_eq!(json["error"]["code"].as_i64().unwrap(), -32700);
+}
+
+/// A body that nests `serde_json`'s private `RawValue` key (RUSTSEC-2026-0650).
+///
+/// Each layer is a JSON string holding the next one, which restarts the
+/// parser's depth limit. Before `serde_json` 1.0.157 this overflowed the stack
+/// and aborted the process, so a regression kills the test binary rather than
+/// failing an assertion.
+fn nested_raw_value_request() -> String {
+    let mut nested = "1".to_string();
+    for _ in 0..150 {
+        let text = format!("{}{nested}{}", "[".repeat(120), "]".repeat(120))
+            .replace('\\', "\\u005c")
+            .replace('"', "\\u0022");
+        nested = format!(r#"{{"$serde_json::private::RawValue":"{text}"}}"#);
+    }
+    format!(r#"{{"jsonrpc":"2.0","id":1,"method":"ping","params":{nested}}}"#)
+}
+
+#[tokio::test]
+async fn nested_raw_value_body_returns_32700() {
+    let (status, reply) = post_body(nested_raw_value_request()).await;
+
+    assert_eq!(status, StatusCode::BAD_REQUEST, "{reply}");
+    assert_eq!(reply["error"]["code"], -32700, "{reply}");
 }

@@ -35,7 +35,13 @@ serde = { version = "1.0", features = ["derive"] }
 # serialized through `Value` in the JSON-RPC layer, and elicitation form
 # fields render in declaration order, so without this the ordered schema map
 # is re-sorted on the way out (#1199).
-serde_json = { version = "1.0", features = ["preserve_order"] }
+#
+# The minimum is a security floor. Below 1.0.157 a small nested message
+# overflows the stack and aborts the process when `raw_value` is enabled
+# (RUSTSEC-2026-0650), and axum enables it for every HTTP and WebSocket build.
+# Dependents do not use this workspace's lock file, so the floor is what
+# protects them.
+serde_json = { version = "1.0.157", features = ["preserve_order"] }
 
 # Schema generation
 schemars = "1.2"
