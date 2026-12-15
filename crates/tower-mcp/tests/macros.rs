@@ -339,3 +339,115 @@ fn test_raw_identifier_handlers_register_in_router() {
         .resource(static_resource())
         .resource_template(loop_resource_template());
 }
+
+// ---------------------------------------------------------------------------
+// raw identifier prompt arguments (#1765)
+// ---------------------------------------------------------------------------
+
+#[prompt_fn(
+    description = "Prompt whose arguments are raw identifiers",
+    args(r#type = "Kind of thing", ?r#ref = "Where it is defined")
+)]
+async fn describe(args: HashMap<String, String>) -> Result<GetPromptResult, tower_mcp::Error> {
+    Ok(GetPromptResult::user_message(format!(
+        "type={:?} ref={:?}",
+        args.get("type"),
+        args.get("ref")
+    )))
+}
+
+#[prompt_fn(
+    description = "Prompt whose arguments are bare keywords",
+    args(type = "Kind of thing", ?match = "Pattern to match")
+)]
+async fn find(args: HashMap<String, String>) -> Result<GetPromptResult, tower_mcp::Error> {
+    Ok(GetPromptResult::user_message(format!(
+        "type={:?} match={:?}",
+        args.get("type"),
+        args.get("match")
+    )))
+}
+
+#[test]
+fn test_prompt_fn_raw_identifier_arguments_are_listed_without_prefix() {
+    let definition = describe_prompt().definition();
+    assert_eq!(definition.arguments.len(), 2);
+
+    assert_eq!(definition.arguments[0].name, "type");
+    assert_eq!(
+        definition.arguments[0].description.as_deref(),
+        Some("Kind of thing")
+    );
+    assert!(definition.arguments[0].required);
+
+    assert_eq!(definition.arguments[1].name, "ref");
+    assert_eq!(
+        definition.arguments[1].description.as_deref(),
+        Some("Where it is defined")
+    );
+    assert!(!definition.arguments[1].required);
+}
+
+// Goes through the router, which rejects a request that omits a required
+// argument under its declared name.
+#[cfg(feature = "testing")]
+#[tokio::test]
+async fn test_prompt_fn_raw_identifier_arguments_reach_handler() {
+    use tower_mcp::{McpRouter, TestClient};
+
+    let router = McpRouter::new()
+        .server_info("test", "1.0.0")
+        .prompt(describe_prompt());
+    let mut client = TestClient::from_router(router);
+    client.initialize().await;
+
+    let prompts = client.list_prompts().await;
+    assert_eq!(prompts[0]["arguments"][0]["name"], "type");
+    assert_eq!(prompts[0]["arguments"][1]["name"], "ref");
+
+    let mut args = HashMap::new();
+    args.insert("type".to_string(), "struct".to_string());
+    let result = client.get_prompt("describe", args.clone()).await;
+    assert_eq!(
+        result.messages[0].content.as_text(),
+        Some(r#"type=Some("struct") ref=None"#)
+    );
+
+    args.insert("ref".to_string(), "lib.rs".to_string());
+    let result = client.get_prompt("describe", args).await;
+    assert_eq!(
+        result.messages[0].content.as_text(),
+        Some(r#"type=Some("struct") ref=Some("lib.rs")"#)
+    );
+
+    let error = client
+        .send_request_expect_error(
+            "prompts/get",
+            Some(serde_json::json!({"name": "describe", "arguments": {}})),
+        )
+        .await;
+    assert_eq!(error["code"], -32602);
+    assert_eq!(
+        error["data"]["missingArguments"],
+        serde_json::json!(["type"])
+    );
+}
+
+#[tokio::test]
+async fn test_prompt_fn_bare_keyword_arguments() {
+    let prompt = find_prompt();
+    assert_eq!(prompt.arguments.len(), 2);
+    assert_eq!(prompt.arguments[0].name, "type");
+    assert!(prompt.arguments[0].required);
+    assert_eq!(prompt.arguments[1].name, "match");
+    assert!(!prompt.arguments[1].required);
+
+    let mut args = HashMap::new();
+    args.insert("type".to_string(), "struct".to_string());
+    args.insert("match".to_string(), "Foo*".to_string());
+    let result = prompt.get(args).await.unwrap();
+    assert_eq!(
+        result.messages[0].content.as_text(),
+        Some(r#"type=Some("struct") match=Some("Foo*")"#)
+    );
+}
