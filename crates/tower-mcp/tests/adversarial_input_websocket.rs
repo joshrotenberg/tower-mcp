@@ -298,3 +298,42 @@ async fn a_bom_prefixed_frame_is_accepted_simple() {
         "BOM must be stripped: {frame}"
     );
 }
+
+/// A body that nests `serde_json`'s private `RawValue` key (RUSTSEC-2026-0650).
+///
+/// Each layer is a JSON string holding the next one, which restarts the
+/// parser's depth limit. Before `serde_json` 1.0.157 this overflowed the stack
+/// and aborted the process, so a regression kills the test binary rather than
+/// failing an assertion.
+fn nested_raw_value_request() -> String {
+    let mut nested = "1".to_string();
+    for _ in 0..150 {
+        let text = format!("{}{nested}{}", "[".repeat(120), "]".repeat(120))
+            .replace('\\', "\\u005c")
+            .replace('"', "\\u0022");
+        nested = format!(r#"{{"$serde_json::private::RawValue":"{text}"}}"#);
+    }
+    format!(r#"{{"jsonrpc":"2.0","id":1,"method":"ping","params":{nested}}}"#)
+}
+
+/// Both receive loops have to survive the frame. They do not agree on how to
+/// answer malformed JSON, so this checks only that the next request is served.
+#[tokio::test]
+async fn a_nested_raw_value_frame_does_not_end_the_connection() {
+    for mut server in [
+        Server::simple(base_router()).await,
+        Server::bidirectional(base_router()).await,
+    ] {
+        server.initialize().await;
+
+        server.send_raw(&nested_raw_value_request()).await;
+        server.send(ping(2)).await;
+
+        let mut reply = server.next_frame().await;
+        if reply["id"].is_null() {
+            reply = server.next_frame().await;
+        }
+        assert_eq!(reply["id"], 2, "{reply}");
+        assert!(reply["result"].is_object(), "{reply}");
+    }
+}
