@@ -2,6 +2,15 @@
 
 All notable changes to this project will be documented in this file.
 
+## [0.30.4] - 2026-12-15
+
+### Miscellaneous Tasks
+
+- Require `serde_json` 1.0.157 or newer, which fixes RUSTSEC-2026-0649,
+  RUSTSEC-2026-0650 and RUSTSEC-2026-0659 (#1768).
+
+
+
 ## [0.30.3] - 2026-12-04
 
 
