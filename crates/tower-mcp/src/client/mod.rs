@@ -933,34 +933,41 @@ impl McpClientBuilder {
     /// [`connect()`](Self::connect) should override
     /// [`handle_elicit()`](ClientHandler::handle_elicit).
     ///
-    /// The capability is sent as an empty object, which MCP defines as form
-    /// mode only. The client refuses a request in a mode it did not declare
-    /// before the handler runs, so a handler that also answers URL requests
-    /// has to declare them through
-    /// [`with_capabilities()`](Self::with_capabilities). That method replaces
-    /// every capability set so far, so call it before the other `with_*`
-    /// methods:
+    /// With no elicitation declared yet, the capability is sent as an empty
+    /// object, which MCP defines as form mode only. Modes that are already
+    /// declared are kept, and form mode is added if it is missing.
+    ///
+    /// The client refuses a request in a mode it did not declare before the
+    /// handler runs, so a handler that also answers URL requests has to
+    /// declare them through [`with_capabilities()`](Self::with_capabilities).
+    /// That method replaces every capability set so far, so call it before
+    /// the other `with_*` methods:
     ///
     /// ```rust
     /// use tower_mcp::client::McpClient;
     /// use tower_mcp::protocol::{
-    ///     ClientCapabilities, ElicitationCapability, ElicitationFormCapability,
-    ///     ElicitationUrlCapability,
+    ///     ClientCapabilities, ElicitationCapability, ElicitationUrlCapability,
     /// };
     ///
     /// let builder = McpClient::builder()
     ///     .with_capabilities(ClientCapabilities {
     ///         elicitation: Some(ElicitationCapability {
-    ///             form: Some(ElicitationFormCapability::default()),
     ///             url: Some(ElicitationUrlCapability::default()),
+    ///             ..ElicitationCapability::default()
     ///         }),
     ///         ..ClientCapabilities::default()
     ///     })
-    ///     .with_sampling();
+    ///     // Adds form mode. Leave it out to accept URL requests only.
+    ///     .with_elicitation();
     /// # let _ = builder;
     /// ```
     pub fn with_elicitation(mut self) -> Self {
-        self.capabilities.elicitation = Some(ElicitationCapability::default());
+        let elicitation = self.capabilities.elicitation.get_or_insert_default();
+        // An empty object already means form mode. Once `url` is named, form
+        // mode has to be named too.
+        if elicitation.url.is_some() {
+            elicitation.form.get_or_insert_default();
+        }
         self
     }
 
@@ -3879,7 +3886,7 @@ struct ServerRequestOutcome {
 /// `too_many_arguments` limit.
 struct PendingState<'a> {
     session: &'a Arc<ClientSession>,
-    /// The elicitation capability last sent to the server.
+    /// The elicitation capability in the last `initialize` request.
     elicitation: Option<&'a ElicitationCapability>,
     pending_requests: &'a mut HashMap<RequestId, PendingRequest>,
     pending_server_requests: &'a mut HashMap<RequestId, crate::context::CancellationToken>,
@@ -3916,10 +3923,11 @@ async fn message_loop<T: ClientTransport, H: ClientHandler>(
         HashMap::new();
     let (mut server_request_tx, mut server_request_rx) = mpsc::channel::<ServerRequestOutcome>(32);
     let mut input_resolution = InputResolutionScope::default();
-    // The elicitation capability as it went out on the wire. Server requests
-    // are checked against this and not the builder's setting, because nothing
-    // is advertised before the handshake and a raw `initialize` sent through
-    // `McpClient::request` carries its own capabilities.
+    // The elicitation capability as `initialize` sent it. Before 2026-07-28
+    // server requests are checked against this and not the builder's setting,
+    // because nothing is advertised before the handshake and a raw
+    // `initialize` sent through `McpClient::request` carries its own
+    // capabilities.
     let mut elicitation: Option<ElicitationCapability> = None;
 
     loop {
@@ -3947,10 +3955,8 @@ async fn message_loop<T: ClientTransport, H: ClientHandler>(
                             continue;
                         }
 
-                        if let Some(capabilities) = sent_client_capabilities(&method, &params) {
-                            elicitation = capabilities
-                                .get("elicitation")
-                                .and_then(|value| ElicitationCapability::deserialize(value).ok());
+                        if method == "initialize" {
+                            elicitation = initialize_elicitation(&params);
                         }
                         let request = JsonRpcRequest::new(id.clone(), &method)
                             .with_params(params);
@@ -4418,7 +4424,14 @@ async fn handle_incoming<T: ClientTransport, H: ClientHandler>(
 
         let task_handler = Arc::clone(handler);
         let task_roots = Arc::clone(roots);
-        let elicitation = elicitation.cloned();
+        // On 2026-07-28 every request declares the capabilities in `_meta`.
+        // `with_final_request_meta` writes the builder's there, over any the
+        // caller supplied. On other revisions only `initialize` declares them.
+        let elicitation = if session.uses_final_protocol().await {
+            session.capabilities.elicitation.clone()
+        } else {
+            elicitation.cloned()
+        };
         let reply_tx = server_request_tx.clone();
         let task_id = id.clone();
         let task_token = token.clone();
@@ -4738,32 +4751,32 @@ fn server_request_response(
     }
 }
 
-/// The client capabilities an outgoing request advertises, if it carries any.
+/// The elicitation capability declared by outgoing `initialize` params.
 ///
-/// `initialize` states them for the session; on 2026-07-28 every request
-/// repeats them in `_meta`.
-fn sent_client_capabilities<'a>(
-    method: &str,
-    params: &'a serde_json::Value,
-) -> Option<&'a serde_json::Value> {
-    if method == "initialize" {
-        params.get("capabilities")
-    } else {
-        params.pointer("/_meta/io.modelcontextprotocol~1clientCapabilities")
-    }
+/// `ElicitationCapability` drops modes it does not know, so an object that
+/// names only such modes would decode like an empty one, which means form
+/// mode. It declares no mode this client can accept, so it counts as no
+/// capability.
+fn initialize_elicitation(params: &serde_json::Value) -> Option<ElicitationCapability> {
+    let value = params.pointer("/capabilities/elicitation")?;
+    let is_empty = value.as_object()?.is_empty();
+    let modes = ElicitationCapability::deserialize(value).ok()?;
+    (is_empty || modes.form.is_some() || modes.url.is_some()).then_some(modes)
 }
 
 /// Decode 2025-11-25 `elicitation/create` params, letting `mode` decide.
 ///
 /// `ElicitRequestParams` picks its variant by shape and tries the form first,
 /// so a URL request that also carries a `requestedSchema` would become a form.
+/// It also reads `"mode": null` as an omitted mode, but the schema requires a
+/// string when `mode` is present.
 fn decode_elicitation(
     params: serde_json::Value,
 ) -> std::result::Result<ElicitRequestParams, serde_json::Error> {
-    if params.get("mode").and_then(serde_json::Value::as_str) == Some("url") {
-        serde_json::from_value(params).map(ElicitRequestParams::Url)
-    } else {
-        serde_json::from_value(params)
+    match params.get("mode") {
+        Some(serde_json::Value::Null) => Err(serde::de::Error::custom("`mode` must not be null")),
+        Some(mode) if mode == "url" => serde_json::from_value(params).map(ElicitRequestParams::Url),
+        _ => serde_json::from_value(params),
     }
 }
 
@@ -4776,9 +4789,10 @@ fn decode_elicitation(
 ///
 /// A request whose `mode` contradicts its fields is refused whatever the
 /// client declared. A request without `mode` is a form request by definition,
-/// but tower-mcp servers up to 0.30.3 could send a URL request that way, and
-/// it reaches the handler as one. It is accepted only if both modes are
-/// declared, so it cannot get past a client that declared form mode only.
+/// but tower-mcp servers could send a URL request that way, and it reaches the
+/// handler as one: up to 0.30.3 on 2025-11-25, and up to 0.25.1 on 2026-07-28.
+/// It is accepted only if both modes are declared, so it cannot get past a
+/// client that declared form mode only.
 fn check_elicitation_mode(
     capability: Option<&ElicitationCapability>,
     params: &ElicitRequestParams,

@@ -6532,7 +6532,9 @@ pub enum InputRequest {
     /// and never written. An incoming request that still carries the ID is
     /// kept as [`ElicitRequestParams::Url`]; without it,
     /// [`ElicitRequestParams::FinalUrl`]. A complete `mode: "url"` request is
-    /// read as a URL request even if it also has form fields.
+    /// read as a URL request even if it also has form fields. `"mode": null`
+    /// is an error, because the schema requires a string when `mode` is
+    /// present.
     #[serde(
         rename = "elicitation/create",
         serialize_with = "serialize_final_elicit",
@@ -6567,15 +6569,20 @@ fn deserialize_final_elicit<'de, D: serde::Deserializer<'de>>(
     // `mode: "url"` is tried first. `ElicitRequestParams` picks its variant by
     // shape and tries the form first, so a URL request that also carried a
     // `requestedSchema` would become a form and lose its `url`, which no
-    // caller could recover.
+    // caller could recover. `NullMode` matches only a `mode` that is present
+    // and null, which `ByShape` would read as an omitted mode.
     #[derive(Deserialize)]
     #[serde(untagged)]
     enum FinalElicitRequestParams {
+        NullMode { mode: () },
         ExplicitUrl(ExplicitUrl),
         ByShape(ElicitRequestParams),
     }
 
     Ok(match FinalElicitRequestParams::deserialize(deserializer)? {
+        FinalElicitRequestParams::NullMode { mode: () } => {
+            return Err(serde::de::Error::custom("`mode` must not be null"));
+        }
         FinalElicitRequestParams::ExplicitUrl(ExplicitUrl {
             params,
             elicitation_id: Some(Value::String(elicitation_id)),
@@ -10446,6 +10453,31 @@ mod final_url_elicitation_tests {
         });
         assert!(matches!(
             serde_json::from_value::<InputRequest>(form).unwrap(),
+            InputRequest::Elicit(ElicitRequestParams::Form(_))
+        ));
+    }
+
+    #[test]
+    fn a_null_mode_is_not_an_omitted_mode_on_the_final_path() {
+        let schema = json!({"type": "object", "properties": {}});
+        for mut params in [
+            json!({"requestedSchema": schema}),
+            json!({"url": "https://example.com/oauth/start"}),
+            json!({"url": "https://example.com/oauth/start", "elicitationId": "legacy"}),
+        ] {
+            params["message"] = json!("Sign in");
+            params["mode"] = json!(null);
+            let request = json!({"method": "elicitation/create", "params": params});
+            let error = serde_json::from_value::<InputRequest>(request.clone()).unwrap_err();
+            assert!(error.to_string().contains("null"), "{request}: {error}");
+        }
+
+        let omitted = json!({
+            "method": "elicitation/create",
+            "params": {"message": "Sign in", "requestedSchema": schema}
+        });
+        assert!(matches!(
+            serde_json::from_value::<InputRequest>(omitted).unwrap(),
             InputRequest::Elicit(ElicitRequestParams::Form(_))
         ));
     }

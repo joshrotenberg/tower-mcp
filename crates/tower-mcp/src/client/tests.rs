@@ -3190,6 +3190,32 @@ fn test_builder_with_elicitation() {
 }
 
 #[test]
+fn with_elicitation_keeps_declared_modes_and_accepts_forms() {
+    use serde_json::json;
+
+    for (declared, expected) in [
+        (ClientCapabilities::default(), json!({})),
+        (elicitation_capabilities(false, false), json!({})),
+        (elicitation_capabilities(true, false), json!({"form": {}})),
+        (
+            elicitation_capabilities(false, true),
+            json!({"form": {}, "url": {}}),
+        ),
+        (
+            elicitation_capabilities(true, true),
+            json!({"form": {}, "url": {}}),
+        ),
+    ] {
+        let context = format!("{declared:?}");
+        let builder = McpClientBuilder::new()
+            .with_capabilities(declared)
+            .with_elicitation();
+        let sent = serde_json::to_value(&builder.capabilities).unwrap();
+        assert_eq!(sent, json!({"elicitation": expected}), "{context}");
+    }
+}
+
+#[test]
 fn builder_adds_protocol_extension_without_replacing_other_capabilities() {
     let extension = crate::ExtensionDeclaration::new(
         "com.example/rendering",
@@ -4412,6 +4438,11 @@ fn elicitation_declarations() -> Vec<(&'static str, McpClientBuilder, (bool, boo
         ("form", with(true, false), (true, false)),
         ("url", with(false, true), (false, true)),
         ("form and url", with(true, true), (true, true)),
+        (
+            "url, then with_elicitation()",
+            with(false, true).with_elicitation(),
+            (true, true),
+        ),
     ]
 }
 
@@ -4447,13 +4478,14 @@ fn elicitation_cases() -> Vec<(serde_json::Value, Acceptance)> {
     };
     let form = ("mode", serde_json::json!("form"));
     let url = ("mode", serde_json::json!("url"));
+    let null = ("mode", serde_json::json!(null));
     let schema = (
         "requestedSchema",
         serde_json::json!({"type": "object", "properties": {}}),
     );
     let link = ("url", serde_json::json!("https://example.com/start"));
     let id = ("elicitationId", serde_json::json!("e"));
-    let (f, u, s, l, i) = (&form, &url, &schema, &link, &id);
+    let (f, u, n, s, l, i) = (&form, &url, &null, &schema, &link, &id);
     let fields = |fields: &[&(&'static str, serde_json::Value)]| -> Vec<_> {
         fields.iter().map(|field| (*field).clone()).collect()
     };
@@ -4479,6 +4511,10 @@ fn elicitation_cases() -> Vec<(serde_json::Value, Acceptance)> {
             ],
             None,
         ),
+        // `mode` is a string when it is present, so null is not an omission.
+        case(&fields(&[n, s]), None),
+        case(&fields(&[n, l, i]), None),
+        case(&fields(&[n, s, l, i]), None),
     ]
 }
 
@@ -4599,9 +4635,27 @@ async fn elicitation_before_initialize_is_refused() {
 /// was given.
 #[tokio::test]
 async fn a_raw_initialize_decides_which_elicitation_modes_are_accepted() {
-    for (capabilities, accepts_url) in [
-        (serde_json::json!({"elicitation": {"url": {}}}), true),
-        (serde_json::json!({}), false),
+    use serde_json::json;
+
+    for (capabilities, accepts_form, accepts_url) in [
+        (json!({"elicitation": {"url": {}}}), false, true),
+        (json!({}), false, false),
+        (json!({"elicitation": {}}), true, false),
+        // Only an empty object means form mode. A mode this client does not
+        // know adds nothing.
+        (json!({"elicitation": {"voice": {}}}), false, false),
+        (
+            json!({"elicitation": {"voice": {}, "form": {}}}),
+            true,
+            false,
+        ),
+        (
+            json!({"elicitation": {"voice": {}, "url": {}}}),
+            false,
+            true,
+        ),
+        (json!({"elicitation": {"form": null}}), false, false),
+        (json!({"elicitation": []}), false, false),
     ] {
         let transport = MockTransport::with_responses(vec![mock_initialize_response()]);
         let inject = transport.incoming_tx.clone();
@@ -4631,7 +4685,7 @@ async fn a_raw_initialize_decides_which_elicitation_modes_are_accepted() {
                     "message": "m",
                     "requestedSchema": {"type": "object", "properties": {}}
                 }),
-                false,
+                accepts_form,
             ),
             (
                 101,
@@ -4662,6 +4716,113 @@ async fn a_raw_initialize_decides_which_elicitation_modes_are_accepted() {
             }
         }
     }
+}
+
+/// Ask for a form and then a URL, and return which of them were accepted.
+async fn accepted_modes(
+    inject: &mpsc::Sender<String>,
+    outgoing: &Mutex<Vec<String>>,
+    first_id: i64,
+) -> (bool, bool) {
+    let form = serde_json::json!({
+        "mode": "form",
+        "message": "m",
+        "requestedSchema": {"type": "object", "properties": {}}
+    });
+    let url = serde_json::json!({
+        "mode": "url",
+        "message": "m",
+        "elicitationId": "e",
+        "url": "https://example.com/start"
+    });
+    let mut accepted = Vec::new();
+    for (id, params) in (first_id..).zip([form, url]) {
+        let request = serde_json::json!({
+            "jsonrpc": "2.0",
+            "id": id,
+            "method": "elicitation/create",
+            "params": params
+        });
+        inject.send(request.to_string()).await.unwrap();
+        let reply = client_reply(outgoing, &serde_json::json!(id)).await;
+        let accept = reply["result"]["action"] == "accept";
+        assert!(accept || reply["error"]["code"] == -32602, "{reply}");
+        accepted.push(accept);
+    }
+    (accepted[0], accepted[1])
+}
+
+/// Request params whose `_meta` declares the given client capabilities.
+fn params_declaring(capabilities: serde_json::Value) -> serde_json::Value {
+    serde_json::json!({"_meta": {
+        "io.modelcontextprotocol/protocolVersion": "2026-07-28",
+        "io.modelcontextprotocol/clientCapabilities": capabilities
+    }})
+}
+
+/// On 2025-11-25 only `initialize` declares capabilities, so `_meta` on
+/// another request changes nothing, before the handshake or after it.
+#[tokio::test]
+async fn request_meta_does_not_change_the_accepted_modes_on_2025_11_25() {
+    // The mock answers every outgoing frame that has an id, including the
+    // replies to the server's requests.
+    let transport = MockTransport::with_responses(vec![mock_initialize_response(); 16]);
+    let inject = transport.incoming_tx.clone();
+    let outgoing = transport.outgoing.clone();
+    let client = McpClient::builder()
+        .with_elicitation()
+        .connect(transport, RecordingElicitHandler::default())
+        .await
+        .unwrap();
+
+    let url = params_declaring(serde_json::json!({"elicitation": {"url": {}}}));
+    let none = params_declaring(serde_json::json!({}));
+    let _: serde_json::Value = client.request("server/discover", &url).await.unwrap();
+    let modes = accepted_modes(&inject, &outgoing, 100).await;
+    assert_eq!(modes, (false, false), "before initialize");
+
+    client.initialize("test-client", "1.0.0").await.unwrap();
+    for (first_id, params) in [(200, &url), (300, &none)] {
+        let _: serde_json::Value = client.request("ping", params).await.unwrap();
+        let modes = accepted_modes(&inject, &outgoing, first_id).await;
+        assert_eq!(modes, (true, false), "{params}");
+    }
+}
+
+/// On 2026-07-28 every request declares the builder's capabilities, whatever
+/// `_meta` the caller supplied.
+#[cfg(any(feature = "protocol-2026-07-28", feature = "stateless"))]
+#[tokio::test]
+async fn the_builder_decides_the_accepted_modes_on_2026_07_28() {
+    let transport = MockTransport::with_responses(vec![final_discover_result(); 16]);
+    let inject = transport.incoming_tx.clone();
+    let outgoing = transport.outgoing.clone();
+    let client = McpClient::builder()
+        .protocol_support(ProtocolSupport::try_new(["2026-07-28"]).unwrap())
+        .with_capabilities(elicitation_capabilities(false, true))
+        .connect(transport, RecordingElicitHandler::default())
+        .await
+        .unwrap();
+
+    client.discover("test-client", "1.0.0").await.unwrap();
+    let modes = accepted_modes(&inject, &outgoing, 100).await;
+    assert_eq!(modes, (false, true), "after discover");
+
+    let form = params_declaring(serde_json::json!({"elicitation": {"form": {}}}));
+    let _: serde_json::Value = client.request("tools/list", &form).await.unwrap();
+    let sent = outgoing
+        .lock()
+        .unwrap()
+        .iter()
+        .map(|frame| serde_json::from_str::<serde_json::Value>(frame).unwrap())
+        .find(|frame| frame["method"] == "tools/list")
+        .unwrap();
+    assert_eq!(
+        sent["params"]["_meta"]["io.modelcontextprotocol/clientCapabilities"]["elicitation"],
+        serde_json::json!({"url": {}})
+    );
+    let modes = accepted_modes(&inject, &outgoing, 200).await;
+    assert_eq!(modes, (false, true), "after a raw request");
 }
 
 /// The 2026-07-28 revision has no wire error for this: an input request is
