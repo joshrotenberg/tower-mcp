@@ -2,6 +2,22 @@
 
 All notable changes to this project will be documented in this file.
 
+## [0.30.4] - 2026-12-15
+
+### Bug Fixes
+
+- **macros:** Support raw Rust identifiers in handler attributes (closes #1762) ([#1764](https://github.com/joshrotenberg/tower-mcp/pull/1764))
+- **deps:** Require serde_json 1.0.157 ([#1768](https://github.com/joshrotenberg/tower-mcp/pull/1768))
+
+### Security
+
+- With `serde_json` below 1.0.157, one small nested request overflows the stack and
+  aborts an HTTP or WebSocket server (RUSTSEC-2026-0650, #1767). Earlier tower-mcp
+  releases allow the affected versions. Servers that stay on one can run
+  `cargo update -p serde_json`, then rebuild and redeploy.
+
+
+
 ## [0.30.3] - 2026-12-04
 
 ### Bug Fixes
