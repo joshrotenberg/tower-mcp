@@ -951,6 +951,18 @@ pub(super) async fn handle_post(
         return session_required_response();
     };
 
+    // Even without sampling a running call can send notifications on GET.
+    // Hold the session open until the response is ready, or transfer the
+    // guard to the writer if the POST becomes an associated SSE stream.
+    let exchange = match &payload {
+        JsonRpcPayload::Single(JsonRpcEnvelope::Request(_)) | JsonRpcPayload::Batch(_)
+            if !is_init =>
+        {
+            Some(session.begin_exchange())
+        }
+        _ => None,
+    };
+
     // Session lookup establishes the exact legacy revision for MCP validation
     // before notification, response, or request dispatch.
     let session_protocol_version = if uses_transient_session {
@@ -1248,19 +1260,14 @@ pub(super) async fn handle_post(
     // client POST that caused them. Give this request its own channel while
     // drawing IDs from the session-wide allocator so concurrent POSTs cannot
     // collide or leak requests onto one another's response streams.
-    //
-    // The channel comes with an exchange guard: the handler may send the
-    // client a request at any point, and idle cleanup must not end the
-    // session under it (#1724). The guard moves into the associated writer
-    // if the POST becomes associated, and drops on return otherwise.
-    let mut associated_request_rx = if !is_init {
+    let associated_request_rx = if exchange.is_some() {
         session.request_id_allocator.as_ref().map(|next_id| {
             let (request_tx, request_rx) = outgoing_request_channel(32);
             let requester: ClientRequesterHandle = Arc::new(
                 ChannelClientRequester::with_id_allocator(request_tx, next_id.clone()),
             );
             ext.insert(requester);
-            (request_rx, session.begin_exchange())
+            request_rx
         })
     } else {
         None
@@ -1272,56 +1279,39 @@ pub(super) async fn handle_post(
 
     let request_id = request.id.clone();
     let mut call: AssociatedCall = Box::pin(async move { service.call_single(request).await });
-    let mut response = if let Some((mut request_rx, exchange)) = associated_request_rx.take() {
+    let result = if let Some(mut request_rx) = associated_request_rx {
         tokio::select! {
-            result = &mut call => match result {
-                Ok(response) => response,
-                Err(error) => {
-                    return json_rpc_error_response(
-                        Some(request_id),
-                        JsonRpcError::internal_error(error.to_string()),
+            result = &mut call => result,
+            outgoing = request_rx.recv() => {
+                if let Some(outgoing) = outgoing && let Some(exchange) = exchange {
+                    let negotiated_version = session.protocol_version.read().await.clone();
+                    return associated_request_sse_response(
+                        exchange,
+                        state.stream_shutdown.clone(),
+                        call,
+                        request_rx,
+                        outgoing,
+                        OriginatingRequest {
+                            id: request_id,
+                            method: request_method,
+                        },
+                        negotiated_version,
                     );
                 }
-            },
-            outgoing = request_rx.recv() => {
-                match outgoing {
-                    Some(outgoing) => {
-                        let negotiated_version = session.protocol_version.read().await.clone();
-                        return associated_request_sse_response(
-                            exchange,
-                            state.stream_shutdown.clone(),
-                            call,
-                            request_rx,
-                            outgoing,
-                            OriginatingRequest {
-                                id: request_id,
-                                method: request_method,
-                            },
-                            negotiated_version,
-                        );
-                    }
-                    None => match call.await {
-                        Ok(response) => response,
-                        Err(error) => {
-                            return json_rpc_error_response(
-                                Some(request_id),
-                                JsonRpcError::internal_error(error.to_string()),
-                            );
-                        }
-                    },
-                }
+                call.await
             }
         }
     } else {
-        match call.await {
-            Ok(response) => response,
-            Err(error) => {
-                discard_init_session(&state, &session, is_init).await;
-                return json_rpc_error_response(
-                    Some(request_id),
-                    JsonRpcError::internal_error(error.to_string()),
-                );
-            }
+        call.await
+    };
+    let mut response = match result {
+        Ok(response) => response,
+        Err(error) => {
+            discard_init_session(&state, &session, is_init).await;
+            return json_rpc_error_response(
+                Some(request_id),
+                JsonRpcError::internal_error(error.to_string()),
+            );
         }
     };
 

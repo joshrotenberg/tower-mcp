@@ -45,9 +45,8 @@ pub(super) struct Session {
     /// its last active exchange. A `std` mutex so an [`ExchangeGuard`] can
     /// refresh it on drop; it is never held across an await.
     last_accessed: std::sync::Mutex<Instant>,
-    /// POSTs on this session whose handler may still send the client a
-    /// request (#1724). While any is open, idle cleanup leaves the session
-    /// alone. See [`Session::begin_exchange`].
+    /// In-flight request POSTs on this session. While any is open, idle
+    /// cleanup leaves the session alone. See [`Session::begin_exchange`].
     active_exchanges: std::sync::atomic::AtomicUsize,
     /// Pending outgoing requests waiting for responses
     pending_requests: PendingClientRequests,
@@ -402,14 +401,12 @@ impl Session {
         self.active_exchanges.load(Ordering::Acquire) == 0 && self.last_accessed().elapsed() > ttl
     }
 
-    /// Mark a POST whose handler may still send the client a request as
-    /// active, until the returned guard drops.
+    /// Mark a request POST active until the returned guard drops.
     ///
-    /// Such a handler can keep working long after the last inbound request,
-    /// so idle time alone would let cleanup terminate the session and end
-    /// the POST before its final response (#1724). While any guard is held
-    /// the session does not expire. Dropping the last one restarts the idle
-    /// clock, so the TTL counts from the end of the work. Explicit DELETE,
+    /// A long call can still send notifications on GET or client requests
+    /// on its associated POST stream. Neither stream should expire during
+    /// the call. Dropping the last guard restarts the idle clock, so the
+    /// TTL counts from the end of the work. Explicit DELETE,
     /// `terminate_session`, and server shutdown are unaffected.
     pub(super) fn begin_exchange(self: &Arc<Self>) -> ExchangeGuard {
         self.active_exchanges.fetch_add(1, Ordering::AcqRel);
@@ -508,13 +505,12 @@ const DEFAULT_CLEANUP_INTERVAL: Duration = Duration::from_secs(60);
 pub struct SessionConfig {
     /// Time-to-live for inactive sessions.
     ///
-    /// A session is inactive once this long has passed since its last
-    /// request and no exchange is open on it. An exchange is a 2025-11-25
-    /// POST whose handler may send the client a request (elicitation,
-    /// sampling, roots). It holds the session open until the handler
-    /// returns or the POST ends, and the idle time counts from then. A
-    /// passive GET notification stream does not hold a session open, and it
-    /// ends when the session expires.
+    /// Every session request after `initialize` holds the session open
+    /// until the response is ready or its associated POST stream ends,
+    /// even when sampling is disabled. The idle time counts from the last
+    /// access or the end of the last such exchange, whichever is later.
+    /// A passive GET notification stream does not hold a session open,
+    /// and it ends when the session expires.
     ///
     /// This governs local cleanup only. A record in an external
     /// [`SessionStore`](crate::session_store::SessionStore) keeps the expiry
@@ -1168,11 +1164,13 @@ impl SessionRegistry {
         };
 
         // A record has normally expired along with its session, but another
-        // instance sharing the store may have refreshed it.
+        // instance sharing the store may have refreshed it. Finish removals
+        // concurrently so a slow delete or purge cannot delay other streams.
         let count = expired.len();
-        for (id, termination) in expired {
+        futures::future::join_all(expired.into_iter().map(|(id, termination)| async move {
             self.finish_removal(&id, Some(termination)).await;
-        }
+        }))
+        .await;
         count
     }
 }

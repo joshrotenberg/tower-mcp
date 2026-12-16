@@ -7327,6 +7327,78 @@ async fn idle_expiry_ends_an_idle_legacy_get_stream() {
     assert_ended_with_session(&app, stream, &session_id).await;
 }
 
+#[tokio::test(start_paused = true)]
+async fn idle_expiry_waits_for_a_slow_tool_without_sampling() {
+    use crate::extract::{Context, RawArgs};
+
+    let ttl = Duration::from_millis(250);
+    let started = Arc::new(tokio::sync::Notify::new());
+    let signal = started.clone();
+    let slow = crate::ToolBuilder::new("slow")
+        .description("Notify after a delay")
+        .extractor_handler((), move |ctx: Context, RawArgs(_): RawArgs| {
+            let signal = signal.clone();
+            async move {
+                signal.notify_one();
+                tokio::time::sleep(Duration::from_secs(1)).await;
+                ctx.notify_tools_list_changed();
+                Ok(crate::CallToolResult::text("done"))
+            }
+        })
+        .build();
+    let router = McpRouter::new().tool(slow);
+    for (transport, bridges_notifications) in [
+        (HttpTransport::new(router.clone()), true),
+        (HttpTransport::from_service(router), false),
+    ] {
+        let (app, handle) = transport
+            .disable_origin_validation()
+            .session_ttl(ttl)
+            .into_router_with_handle();
+        let id = init_session(&app).await;
+        let mut stream = open_legacy_get(&app, &id, None).await;
+        let request = Request::builder()
+            .method("POST")
+            .uri("/")
+            .header(header::CONTENT_TYPE, "application/json")
+            .header(header::ACCEPT, "application/json, text/event-stream")
+            .header(MCP_SESSION_ID_HEADER, &id)
+            .body(Body::from(
+                r#"{"jsonrpc":"2.0","id":2,"method":"tools/call","params":{"name":"slow","arguments":{}}}"#,
+            ))
+            .unwrap();
+        let call = tokio::spawn(app.clone().oneshot(request));
+        tokio::time::timeout(STREAM_END_BOUND, started.notified())
+            .await
+            .expect("the tool should start");
+
+        // The TTL uses the system clock. The tool sleeps on the paused clock.
+        std::thread::sleep(ttl * 2);
+        assert_eq!(handle.store.cleanup_expired().await, 0);
+        assert_open_and_idle(&mut stream);
+
+        let response = call.await.unwrap().unwrap();
+        assert_eq!(response.status(), StatusCode::OK);
+        let body = axum::body::to_bytes(response.into_body(), usize::MAX)
+            .await
+            .unwrap();
+        let answer: serde_json::Value = serde_json::from_slice(&body).unwrap();
+        assert_eq!(answer["result"]["content"][0]["text"], "done");
+        assert_eq!(handle.store.cleanup_expired().await, 0, "fresh idle TTL");
+        if bridges_notifications {
+            assert!(
+                next_frame(&mut stream)
+                    .await
+                    .contains("notifications/tools/list_changed")
+            );
+        }
+
+        std::thread::sleep(ttl * 2);
+        assert_eq!(handle.store.cleanup_expired().await, 1);
+        assert_ended_with_session(&app, stream, &id).await;
+    }
+}
+
 /// Termination ends a stream that is still replaying buffered events (#1754).
 #[tokio::test(start_paused = true)]
 async fn delete_ends_a_legacy_get_stream_during_replay() {
@@ -7453,7 +7525,7 @@ async fn ending_a_session_leaves_other_legacy_get_streams_live() {
     );
 }
 
-/// A session store that parks record deletion, and on request one `load`,
+/// A session store that parks the first deletion, and on request one `load`,
 /// until the test allows it.
 struct GatedRemovalStore {
     inner: crate::session_store::MemorySessionStore,
@@ -7461,6 +7533,7 @@ struct GatedRemovalStore {
     load_started: tokio::sync::Semaphore,
     allow_load: tokio::sync::Semaphore,
     fail_delete: std::sync::atomic::AtomicBool,
+    first_delete: std::sync::OnceLock<String>,
     delete_started: tokio::sync::Semaphore,
     allow_delete: tokio::sync::Semaphore,
 }
@@ -7473,6 +7546,7 @@ impl GatedRemovalStore {
             load_started: tokio::sync::Semaphore::new(0),
             allow_load: tokio::sync::Semaphore::new(0),
             fail_delete: false.into(),
+            first_delete: std::sync::OnceLock::new(),
             delete_started: tokio::sync::Semaphore::new(0),
             allow_delete: tokio::sync::Semaphore::new(0),
         })
@@ -7515,8 +7589,10 @@ impl crate::session_store::SessionStore for GatedRemovalStore {
     }
 
     async fn delete(&self, id: &str) -> crate::session_store::Result<()> {
-        self.delete_started.add_permits(1);
-        Self::pass(&self.allow_delete).await;
+        if self.first_delete.set(id.to_owned()).is_ok() {
+            self.delete_started.add_permits(1);
+            Self::pass(&self.allow_delete).await;
+        }
         if self.fail_delete.load(Ordering::SeqCst) {
             return Err(crate::session_store::SessionStoreError::Backend(
                 "intentional delete failure".to_string(),
@@ -7657,6 +7733,37 @@ async fn idle_expiry_ends_a_legacy_get_stream_after_the_record_is_gone() {
     std::thread::sleep(ttl * 2);
 
     assert_stream_outlasts_the_record(&app, &handle, &store, &session_id, stream).await;
+}
+
+#[tokio::test(start_paused = true)]
+async fn idle_expiry_ends_other_streams_while_one_delete_is_pending() {
+    let ttl = Duration::from_millis(1);
+    let store = GatedRemovalStore::new();
+    let (app, handle, id_a, stream_a) =
+        open_stream_on_gated_store(&store, SessionConfig::with_ttl(ttl)).await;
+    let id_b = init_session(&app).await;
+    let stream_b = open_legacy_get(&app, &id_b, None).await;
+    std::thread::sleep(ttl * 2);
+
+    let cleanup = tokio::spawn(async move { handle.store.cleanup_expired().await });
+    tokio::time::timeout(
+        STREAM_END_BOUND,
+        GatedRemovalStore::pass(&store.delete_started),
+    )
+    .await
+    .expect("cleanup should start deleting expired records");
+    // The registry can visit the sessions in either order.
+    let ((blocked_id, mut blocked), (other_id, other)) = if store.first_delete.get() == Some(&id_a)
+    {
+        ((id_a, stream_a), (id_b, stream_b))
+    } else {
+        ((id_b, stream_b), (id_a, stream_a))
+    };
+    assert_ended_with_session(&app, other, &other_id).await;
+    assert_open_and_idle(&mut blocked);
+    store.allow_delete.add_permits(1);
+    assert_eq!(cleanup.await.unwrap(), 2);
+    assert_ended_with_session(&app, blocked, &blocked_id).await;
 }
 
 /// A client that disconnects during its DELETE drops the removal midway. The
