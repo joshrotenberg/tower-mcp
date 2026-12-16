@@ -2,6 +2,19 @@
 
 All notable changes to this project will be documented in this file.
 
+## [0.30.5] - 2026-12-16
+
+### Bug Fixes
+
+- **http:** Close the legacy GET event stream when its session ends (closes #1754) ([#1770](https://github.com/joshrotenberg/tower-mcp/pull/1770))
+- **http:** Release a session's notification task when it ends (closes #1772) ([#1777](https://github.com/joshrotenberg/tower-mcp/pull/1777))
+
+### Features
+
+- **stdio:** Add spawn_command_in_job for Windows process trees (closes #1763) ([#1778](https://github.com/joshrotenberg/tower-mcp/pull/1778))
+
+
+
 ## [0.30.4] - 2026-12-15
 
 ### Bug Fixes

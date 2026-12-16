@@ -2,6 +2,10 @@
 
 All notable changes to this project will be documented in this file.
 
+## [0.30.5] - 2026-12-16
+
+
+
 ## [0.30.4] - 2026-12-15
 
 ### Bug Fixes
