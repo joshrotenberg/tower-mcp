@@ -8,7 +8,7 @@
 //!     super::StdioClientTransport::spawn_command_in_job
 
 use std::io;
-use std::os::windows::io::{AsRawHandle, BorrowedHandle, FromRawHandle, OwnedHandle};
+use std::os::windows::io::{AsRawHandle, FromRawHandle, OwnedHandle};
 use std::ptr;
 
 use tokio::process::{Child, Command};
@@ -24,7 +24,7 @@ use windows_sys::Win32::System::JobObjects::{
 };
 use windows_sys::Win32::System::Threading::{
     CREATE_BREAKAWAY_FROM_JOB, CREATE_SUSPENDED, DEBUG_ONLY_THIS_PROCESS, DEBUG_PROCESS,
-    GetProcessId, GetProcessIdOfThread, OpenThread, ResumeThread, THREAD_QUERY_LIMITED_INFORMATION,
+    GetProcessIdOfThread, OpenThread, ResumeThread, THREAD_QUERY_LIMITED_INFORMATION,
     THREAD_SUSPEND_RESUME,
 };
 
@@ -70,22 +70,17 @@ impl Job {
         self.0.as_raw_handle()
     }
 
-    /// Put a suspended `child` in this job. Returns a handle to the process
-    /// that does not depend on `child`.
-    fn assign(&self, child: &Child) -> io::Result<OwnedHandle> {
+    /// Put a suspended `child` in this job.
+    fn assign(&self, child: &Child) -> io::Result<()> {
         let Some(process) = child.raw_handle() else {
             return Err(io::Error::other("the process exited before it was started"));
         };
-        // SAFETY: `child` owns this handle, and the borrow of `child` keeps it
-        // open for the rest of this function.
-        let process = unsafe { BorrowedHandle::borrow_raw(process) };
-        // SAFETY: both handles are open.
-        if unsafe { AssignProcessToJobObject(self.handle(), process.as_raw_handle()) } == 0 {
+        // SAFETY: the job handle is open. `child` owns the process handle, and
+        // the borrow of `child` keeps it open for the call.
+        if unsafe { AssignProcessToJobObject(self.handle(), process) } == 0 {
             return Err(last_error("could not assign the process to its job"));
         }
-        process
-            .try_clone_to_owned()
-            .map_err(|e| describe("could not duplicate the process handle", e))
+        Ok(())
     }
 
     /// How many processes in the job have not exited yet.
@@ -179,7 +174,7 @@ async fn spawn_with(
         .spawn()?;
 
     let started = match created(&child).and_then(|()| job.assign(&child)) {
-        Ok(process) => resume(process).await,
+        Ok(()) => resume(&child).await,
         Err(error) => Err(error),
     };
     let Err(error) = started else {
@@ -196,16 +191,26 @@ async fn spawn_with(
     Err(error)
 }
 
-/// Resume `process`, which was created suspended.
-async fn resume(process: OwnedHandle) -> io::Result<()> {
+/// Resume `child`, which was created suspended.
+async fn resume(child: &Child) -> io::Result<()> {
+    let pid = child
+        .id()
+        .filter(|&pid| pid != 0)
+        .ok_or_else(|| io::Error::other("could not get the process id"))?;
+
     // The lookup lists every thread on the machine, so it runs off the async
-    // workers. It can outlive this future, which is why it owns a handle to
-    // the process: until it ends, the process id cannot be given to another
-    // process. It only opens the thread. Resuming it is left to this future,
-    // so a spawn that was cancelled resumes nothing.
-    let thread = tokio::task::spawn_blocking(move || open_main_thread(&process))
+    // workers. It can outlive this future, and can stay queued for long after
+    // it, so it is given only the process id. A handle would keep the process
+    // object of a cancelled spawn alive until the lookup had run. Once the
+    // spawn is cancelled the id may be reused, but then the result is dropped.
+    let thread_id = tokio::task::spawn_blocking(move || only_thread_of(pid))
         .await
         .map_err(|e| io::Error::other(format!("the main thread lookup failed: {e}")))??;
+
+    // `child` has held its process handle open since the process was created,
+    // so `pid` still names that process. Opening and resuming the thread is
+    // left to this future, so a spawn that was cancelled resumes nothing.
+    let thread = open_thread_of(pid, thread_id)?;
 
     // SAFETY: the thread handle is open and has suspend/resume access.
     match unsafe { ResumeThread(thread.as_raw_handle()) } {
@@ -219,19 +224,11 @@ async fn resume(process: OwnedHandle) -> io::Result<()> {
     }
 }
 
-/// Open the main thread of `process`, which has not run yet.
+/// Open thread `thread_id`, and check that it belongs to process `pid`.
 ///
-/// `std` exposes the main thread handle only from Rust 1.100, so the thread is
-/// looked up. A process that has not run yet has exactly one thread. Finding
-/// any other number means it is not in the expected state, and is an error.
-fn open_main_thread(process: &OwnedHandle) -> io::Result<OwnedHandle> {
-    // SAFETY: the process handle is open and has query access. It stays open
-    // until this function returns, so the id cannot be reused meanwhile.
-    let pid = unsafe { GetProcessId(process.as_raw_handle()) };
-    if pid == 0 {
-        return Err(last_error("could not get the process id"));
-    }
-    let thread_id = only_thread_of(pid)?;
+/// The caller must keep a handle to the process open, so that `pid` is not
+/// reused.
+fn open_thread_of(pid: u32, thread_id: u32) -> io::Result<OwnedHandle> {
     // SAFETY: takes plain integers. The handle is checked below.
     let handle = unsafe {
         OpenThread(
@@ -263,7 +260,11 @@ fn open_main_thread(process: &OwnedHandle) -> io::Result<OwnedHandle> {
     Ok(thread)
 }
 
-/// The id of the one thread in process `pid`.
+/// The id of the main thread of process `pid`, which has not run yet.
+///
+/// `std` exposes the main thread handle only from Rust 1.100, so the thread is
+/// looked up. A process that has not run yet has exactly one thread. Finding
+/// any other number means it is not in the expected state, and is an error.
 fn only_thread_of(pid: u32) -> io::Result<u32> {
     // SAFETY: takes plain integers. A thread snapshot covers the whole system
     // and ignores the process id.
@@ -314,12 +315,13 @@ fn describe(what: &str, error: io::Error) -> io::Error {
 mod tests {
     use std::cell::OnceCell;
     use std::future::poll_fn;
+    use std::os::windows::io::BorrowedHandle;
     use std::pin::pin;
     use std::process::Stdio;
     use std::task::Poll;
 
     use tokio::runtime::Builder;
-    use windows_sys::Win32::Foundation::{WAIT_OBJECT_0, WAIT_TIMEOUT};
+    use windows_sys::Win32::Foundation::{CompareObjectHandles, WAIT_OBJECT_0, WAIT_TIMEOUT};
     use windows_sys::Win32::System::Threading::{GetExitCodeProcess, WaitForSingleObject};
 
     use super::*;
@@ -361,6 +363,23 @@ mod tests {
         code
     }
 
+    /// How many handles this test process has to `process`, including the one
+    /// passed in. Handles to other objects, and handles that other programs
+    /// hold, are not counted, so parallel tests do not change the result.
+    fn handles_to(process: &OwnedHandle) -> usize {
+        // Handle values are small multiples of four. The range has room for
+        // 65,535 of them, far more than the tests have open.
+        (4..1 << 18)
+            .step_by(4)
+            .filter(|&value| {
+                let candidate = ptr::without_provenance_mut(value);
+                // SAFETY: the call only compares. A value that is not an open
+                // handle makes it return false.
+                unsafe { CompareObjectHandles(process.as_raw_handle(), candidate) != 0 }
+            })
+            .count()
+    }
+
     /// A failure between creating the process and resuming it must not leave
     /// the suspended process behind.
     async fn assert_failed_start_is_cleaned_up() {
@@ -393,7 +412,8 @@ mod tests {
     }
 
     /// Dropping the spawn while the thread lookup is pending ends the process.
-    /// The lookup cannot be cancelled, so it then runs without the spawn.
+    /// The lookup cannot be cancelled, so it then runs without the spawn. Until
+    /// it does, it must not keep the process object alive.
     #[test]
     fn cancelling_during_the_thread_lookup_ends_the_process() {
         // The only blocking thread is kept busy, so the lookup stays queued.
@@ -415,11 +435,19 @@ mod tests {
             assert!(pending, "the spawn must be waiting for the lookup");
             let process = process.get().expect("the process was created");
             assert!(!ended(process, 0), "the process must still be suspended");
+            // This also shows that the count below would find a handle.
+            assert_eq!(
+                handles_to(process),
+                2,
+                "expected the child's and the test's"
+            );
             // `spawn` is dropped here.
         });
 
         let process = process.into_inner().unwrap();
         assert_ne!(exit_code(&process), RAN, "the process ran");
+        // The lookup is still queued.
+        assert_eq!(handles_to(&process), 1, "the lookup holds a process handle");
 
         // Let the lookup run, and wait for a task queued behind it.
         drop(release);
