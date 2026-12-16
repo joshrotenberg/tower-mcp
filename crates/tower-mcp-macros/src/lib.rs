@@ -89,6 +89,11 @@
 //! prefix is Rust syntax, not part of the name: `#[tool_fn]` on `r#type`
 //! exposes a tool named `type` and generates `type_tool()`. An explicit
 //! `name = "..."` still takes precedence.
+//!
+//! The same applies to argument names in `#[prompt_fn(args(...))]`:
+//! `args(r#type = "...")` declares an argument named `type`. A bare keyword,
+//! `args(type = "...")`, is accepted and means the same thing. `self`, `Self`,
+//! `super`, and `crate` work only bare, because Rust has no raw form of them.
 
 // Every public item here is documented, and this is what keeps it that way.
 // CI runs clippy with `-D warnings`, so this is a failure there; `warn`
@@ -181,6 +186,19 @@ struct PromptAttrs {
     args: Vec<PromptArg>,
 }
 
+/// Parses an argument name in `args(...)`, accepting Rust keywords.
+///
+/// The name only becomes a string, so a keyword needs no `r#` here. `_` is not
+/// a name; it and anything else that is not an identifier go to `syn::Ident`'s
+/// own parser for the error.
+fn parse_prompt_arg_name(input: syn::parse::ParseStream) -> syn::Result<syn::Ident> {
+    if input.peek(syn::Ident::peek_any) && !input.peek(Token![_]) {
+        input.call(syn::Ident::parse_any)
+    } else {
+        input.parse()
+    }
+}
+
 impl syn::parse::Parse for PromptAttrs {
     fn parse(input: syn::parse::ParseStream) -> syn::Result<Self> {
         let mut name = None;
@@ -201,12 +219,12 @@ impl syn::parse::Parse for PromptAttrs {
                         content.parse::<Token![?]>()?;
                     }
 
-                    let arg_name: syn::Ident = content.parse()?;
+                    let arg_name = parse_prompt_arg_name(&content)?;
                     content.parse::<Token![=]>()?;
                     let arg_desc: LitStr = content.parse()?;
 
                     args.push(PromptArg {
-                        name: arg_name.to_string(),
+                        name: arg_name.unraw().to_string(),
                         description: arg_desc.value(),
                         required,
                     });
@@ -403,7 +421,11 @@ pub fn tool_fn(args: TokenStream, input: TokenStream) -> TokenStream {
 /// - `description = "..."` -- prompt description
 /// - `name = "..."` -- override the prompt name (defaults to function name with `_` -> `-`)
 /// - `args(name = "description", ?optional_name = "description")` -- declare arguments;
-///   prefix with `?` to mark as optional (default is required)
+///   prefix with `?` to mark as optional (default is required). A name that is a Rust
+///   keyword may be written raw or bare: `args(r#type = "...")` and `args(type = "...")`
+///   both declare an argument named `type`, which the handler reads with
+///   `args.get("type")`. `self`, `Self`, `super`, and `crate` work only bare, because
+///   Rust has no raw form of them.
 ///
 /// # Generated Code
 ///
@@ -685,4 +707,55 @@ pub fn resource_template_fn(args: TokenStream, input: TokenStream) -> TokenStrea
     };
 
     expanded.into()
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// The `(name, required)` pairs declared by a `#[prompt_fn(...)]` attribute.
+    fn prompt_args(attrs: &str) -> syn::Result<Vec<(String, bool)>> {
+        let attrs: PromptAttrs = syn::parse_str(attrs)?;
+        Ok(attrs
+            .args
+            .into_iter()
+            .map(|arg| (arg.name, arg.required))
+            .collect())
+    }
+
+    fn prompt_args_error(attrs: &str) -> String {
+        prompt_args(attrs).unwrap_err().to_string()
+    }
+
+    #[test]
+    fn prompt_arg_names_drop_the_raw_prefix() {
+        assert_eq!(
+            prompt_args(r##"args(r#type = "a", ?r#ref = "b", r#topic = "c")"##).unwrap(),
+            [
+                ("type".to_string(), true),
+                ("ref".to_string(), false),
+                ("topic".to_string(), true),
+            ]
+        );
+    }
+
+    #[test]
+    fn prompt_arg_names_may_be_bare_keywords() {
+        assert_eq!(
+            prompt_args(r#"args(type = "a", ?ref = "b", self = "c")"#).unwrap(),
+            [
+                ("type".to_string(), true),
+                ("ref".to_string(), false),
+                ("self".to_string(), true),
+            ]
+        );
+    }
+
+    #[test]
+    fn non_identifier_prompt_arg_names_are_rejected() {
+        for attrs in [r#"args(_ = "a")"#, r#"args("type" = "a")"#] {
+            let error = prompt_args_error(attrs);
+            assert!(error.starts_with("expected identifier"), "{attrs}: {error}");
+        }
+    }
 }
