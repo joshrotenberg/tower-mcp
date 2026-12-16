@@ -3006,7 +3006,7 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "32497e9a4c7b38532efcdebeef879707aa9f794296a4f0244f6f69e9bc8574bd"
 dependencies = [
  "fastrand",
- "getrandom 0.4.3",
+ "getrandom 0.3.4",
  "once_cell",
  "rustix",
  "windows-sys 0.61.2",
@@ -3273,7 +3273,7 @@ checksum = "121c2a6cda46980bb0fcd1647ffaf6cd3fc79a013de288782836f6df9c48780e"
 
 [[package]]
 name = "tower-mcp"
-version = "0.30.3"
+version = "0.30.4"
 dependencies = [
  "async-trait",
  "axum",
@@ -3342,7 +3342,7 @@ dependencies = [
 
 [[package]]
 name = "tower-mcp-macros"
-version = "0.30.3"
+version = "0.30.4"
 dependencies = [
  "proc-macro2",
  "quote",
@@ -3351,7 +3351,7 @@ dependencies = [
 
 [[package]]
 name = "tower-mcp-types"
-version = "0.30.3"
+version = "0.30.4"
 dependencies = [
  "base64 0.23.1",
  "indexmap",
