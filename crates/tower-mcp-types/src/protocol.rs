@@ -5140,8 +5140,13 @@ pub struct ElicitFormParams {
 #[derive(Debug, Clone, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct ElicitUrlParams {
-    /// The elicitation mode (defaults to url if not specified)
-    #[serde(default, skip_serializing_if = "Option::is_none")]
+    /// The elicitation mode.
+    ///
+    /// The schema requires `"url"` here, so that is always written, whatever
+    /// this field holds. A request without a `mode` is a form request, so
+    /// omitting it would make a client read this one as a form. `None` after
+    /// decoding means the sender left it out.
+    #[serde(default, serialize_with = "serialize_url_mode")]
     pub mode: Option<ElicitMode>,
     /// Unique ID for this elicitation (opaque to client).
     ///
@@ -5165,6 +5170,13 @@ pub struct ElicitUrlParams {
         with = "crate::protocol::meta_object_serde"
     )]
     pub meta: Option<RequestMeta>,
+}
+
+fn serialize_url_mode<S: serde::Serializer>(
+    _mode: &Option<ElicitMode>,
+    serializer: S,
+) -> Result<S::Ok, S::Error> {
+    ElicitMode::Url.serialize(serializer)
 }
 
 /// The `mode` of a 2026-07-28 URL elicitation. The field is required on that
@@ -6519,7 +6531,10 @@ pub enum InputRequest {
     /// is read and written in that shape: `elicitationId` is optional on input
     /// and never written. An incoming request that still carries the ID is
     /// kept as [`ElicitRequestParams::Url`]; without it,
-    /// [`ElicitRequestParams::FinalUrl`].
+    /// [`ElicitRequestParams::FinalUrl`]. A complete `mode: "url"` request is
+    /// read as a URL request even if it also has form fields. `"mode": null`
+    /// is an error, because the schema requires a string when `mode` is
+    /// present.
     #[serde(
         rename = "elicitation/create",
         serialize_with = "serialize_final_elicit",
@@ -6544,15 +6559,44 @@ fn deserialize_final_elicit<'de, D: serde::Deserializer<'de>>(
     deserializer: D,
 ) -> Result<ElicitRequestParams, D::Error> {
     #[derive(Deserialize)]
+    struct ExplicitUrl {
+        #[serde(flatten)]
+        params: ElicitFinalUrlParams,
+        #[serde(rename = "elicitationId", default)]
+        elicitation_id: Option<Value>,
+    }
+
+    // `mode: "url"` is tried first. `ElicitRequestParams` picks its variant by
+    // shape and tries the form first, so a URL request that also carried a
+    // `requestedSchema` would become a form and lose its `url`, which no
+    // caller could recover. `NullMode` matches only a `mode` that is present
+    // and null, which `ByShape` would read as an omitted mode.
+    #[derive(Deserialize)]
     #[serde(untagged)]
     enum FinalElicitRequestParams {
-        Known(ElicitRequestParams),
-        FinalUrl(ElicitFinalUrlParams),
+        NullMode { mode: () },
+        ExplicitUrl(ExplicitUrl),
+        ByShape(ElicitRequestParams),
     }
 
     Ok(match FinalElicitRequestParams::deserialize(deserializer)? {
-        FinalElicitRequestParams::Known(params) => params,
-        FinalElicitRequestParams::FinalUrl(params) => ElicitRequestParams::FinalUrl(params),
+        FinalElicitRequestParams::NullMode { mode: () } => {
+            return Err(serde::de::Error::custom("`mode` must not be null"));
+        }
+        FinalElicitRequestParams::ExplicitUrl(ExplicitUrl {
+            params,
+            elicitation_id: Some(Value::String(elicitation_id)),
+        }) => ElicitRequestParams::Url(ElicitUrlParams {
+            mode: Some(ElicitMode::Url),
+            elicitation_id,
+            message: params.message,
+            url: params.url,
+            meta: params.meta,
+        }),
+        FinalElicitRequestParams::ExplicitUrl(ExplicitUrl { params, .. }) => {
+            ElicitRequestParams::FinalUrl(params)
+        }
+        FinalElicitRequestParams::ByShape(params) => params,
     })
 }
 
@@ -10366,6 +10410,100 @@ mod final_url_elicitation_tests {
             panic!("expected the legacy URL variant");
         };
         assert_eq!(params.elicitation_id, "legacy");
+    }
+
+    #[test]
+    fn explicit_url_mode_wins_over_form_fields_on_the_final_path() {
+        let mut request = final_url_request();
+        request["params"]["requestedSchema"] = json!({"type": "object", "properties": {}});
+        request["params"]["_meta"] = json!({"progressToken": "p"});
+        let parsed: InputRequest = serde_json::from_value(request.clone()).unwrap();
+        let InputRequest::Elicit(ElicitRequestParams::FinalUrl(params)) = parsed else {
+            panic!("expected a final URL elicitation, got {parsed:?}");
+        };
+        assert_eq!(params.url, "https://example.com/oauth/start");
+        assert!(params.meta.unwrap().progress_token.is_some());
+
+        request["params"]["elicitationId"] = json!("legacy");
+        let parsed: InputRequest = serde_json::from_value(request.clone()).unwrap();
+        let InputRequest::Elicit(ElicitRequestParams::Url(params)) = parsed else {
+            panic!("expected the legacy URL variant, got {parsed:?}");
+        };
+        assert_eq!(params.mode, Some(ElicitMode::Url));
+        assert_eq!(params.elicitation_id, "legacy");
+        assert_eq!(params.url, "https://example.com/oauth/start");
+        assert!(params.meta.unwrap().progress_token.is_some());
+
+        // The final shape has no `elicitationId`, so one of another type is
+        // an unknown field, as it was before.
+        request["params"]["elicitationId"] = json!(5);
+        assert!(matches!(
+            serde_json::from_value::<InputRequest>(request).unwrap(),
+            InputRequest::Elicit(ElicitRequestParams::FinalUrl(_))
+        ));
+
+        let form = json!({
+            "method": "elicitation/create",
+            "params": {
+                "mode": "form",
+                "message": "Sign in",
+                "requestedSchema": {"type": "object", "properties": {}},
+                "url": "https://example.com/oauth/start"
+            }
+        });
+        assert!(matches!(
+            serde_json::from_value::<InputRequest>(form).unwrap(),
+            InputRequest::Elicit(ElicitRequestParams::Form(_))
+        ));
+    }
+
+    #[test]
+    fn a_null_mode_is_not_an_omitted_mode_on_the_final_path() {
+        let schema = json!({"type": "object", "properties": {}});
+        for mut params in [
+            json!({"requestedSchema": schema}),
+            json!({"url": "https://example.com/oauth/start"}),
+            json!({"url": "https://example.com/oauth/start", "elicitationId": "legacy"}),
+        ] {
+            params["message"] = json!("Sign in");
+            params["mode"] = json!(null);
+            let request = json!({"method": "elicitation/create", "params": params});
+            let error = serde_json::from_value::<InputRequest>(request.clone()).unwrap_err();
+            assert!(error.to_string().contains("null"), "{request}: {error}");
+        }
+
+        let omitted = json!({
+            "method": "elicitation/create",
+            "params": {"message": "Sign in", "requestedSchema": schema}
+        });
+        assert!(matches!(
+            serde_json::from_value::<InputRequest>(omitted).unwrap(),
+            InputRequest::Elicit(ElicitRequestParams::Form(_))
+        ));
+    }
+
+    #[test]
+    fn legacy_url_params_always_write_the_url_mode() {
+        for mode in [None, Some(ElicitMode::Url), Some(ElicitMode::Form)] {
+            let params = ElicitUrlParams {
+                mode,
+                elicitation_id: "legacy".to_string(),
+                message: "Sign in".to_string(),
+                url: "https://example.com/oauth/start".to_string(),
+                meta: None,
+            };
+            let expected = json!({
+                "mode": "url",
+                "elicitationId": "legacy",
+                "message": "Sign in",
+                "url": "https://example.com/oauth/start"
+            });
+            assert_eq!(serde_json::to_value(&params).unwrap(), expected);
+            assert_eq!(
+                serde_json::to_value(ElicitRequestParams::Url(params)).unwrap(),
+                expected
+            );
+        }
     }
 
     #[test]
