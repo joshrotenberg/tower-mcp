@@ -131,6 +131,15 @@
 //!   |<-- result -------------------|
 //! ```
 //!
+//! An open GET notification stream ends when its session is deleted or expires
+//! on this instance. The stream does not count as activity, so a client that
+//! only listens is disconnected once the session has been idle for its
+//! [TTL](SessionConfig::ttl). By default, reconnecting with the old session ID
+//! gets the 404 above. With
+//! [`auto_reinitialize_sessions`](HttpTransport::auto_reinitialize_sessions) the
+//! ID is recreated instead, and a shared session store that still holds an
+//! unexpired record restores the session.
+//!
 //! With a shared [`SessionStore`](crate::session_store::SessionStore), a DELETE
 //! for a session that was created on another instance deletes the stored record
 //! (after the same principal check) rather than answering 404. Other instances
