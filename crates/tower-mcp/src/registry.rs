@@ -113,31 +113,70 @@ impl RegistryChange {
     }
 }
 
+/// The notification senders of one dynamic registry, one per session.
+///
+/// A closed sender belongs to an ended session. Every broadcast drops them.
+/// So does [`add`](Self::add), for a registry that never broadcasts, but only
+/// once the list has doubled since it was last pruned: checking every sender
+/// for each new session would make opening sessions quadratic. That costs at
+/// most two checks per added sender on average, and keeps the list within
+/// twice the senders that were open at the last prune, or [`MIN_PRUNE_LEN`]
+/// if that is more.
+struct NotificationSenders {
+    held: Vec<NotificationSender>,
+    /// The length at which `add` prunes next.
+    prune_at: usize,
+}
+
+/// Shortest [`NotificationSenders`] list that `add` prunes.
+const MIN_PRUNE_LEN: usize = 16;
+
+impl NotificationSenders {
+    fn new() -> Self {
+        Self {
+            held: Vec::new(),
+            prune_at: MIN_PRUNE_LEN,
+        }
+    }
+
+    fn add(&mut self, sender: NotificationSender) {
+        if self.held.len() >= self.prune_at {
+            self.prune();
+        }
+        self.held.push(sender);
+    }
+
+    /// Drop closed senders.
+    fn prune(&mut self) {
+        self.held.retain(|tx| !tx.is_closed());
+        self.prune_at = (self.held.len() * 2).max(MIN_PRUNE_LEN);
+    }
+}
+
 /// Inner state shared between the registry handle and the router.
 pub(crate) struct DynamicToolsInner {
     tools: RwLock<HashMap<String, Arc<Tool>>>,
-    notification_senders: RwLock<Vec<NotificationSender>>,
+    notification_senders: RwLock<NotificationSenders>,
 }
 
 impl DynamicToolsInner {
     pub(crate) fn new() -> Self {
         Self {
             tools: RwLock::new(HashMap::new()),
-            notification_senders: RwLock::new(Vec::new()),
+            notification_senders: RwLock::new(NotificationSenders::new()),
         }
     }
 
     /// Register a notification sender for a new session.
     pub(crate) fn add_notification_sender(&self, sender: NotificationSender) {
-        let mut senders = self.notification_senders.write().unwrap();
-        senders.push(sender);
+        self.notification_senders.write().unwrap().add(sender);
     }
 
     /// Broadcast `ToolsListChanged` to all sessions, lazily cleaning up closed channels.
     fn broadcast_tools_changed(&self) {
         let mut senders = self.notification_senders.write().unwrap();
-        senders.retain(|tx| !tx.is_closed());
-        for tx in senders.iter() {
+        senders.prune();
+        for tx in senders.held.iter() {
             let _ = tx.try_send(ServerNotification::ToolsListChanged);
         }
     }
@@ -178,6 +217,13 @@ pub struct DynamicToolRegistry {
 impl DynamicToolRegistry {
     pub(crate) fn new(inner: Arc<DynamicToolsInner>) -> Self {
         Self { inner }
+    }
+
+    /// The senders currently held, so tests can check that ended sessions
+    /// are released.
+    #[cfg(test)]
+    pub(crate) fn notification_senders(&self) -> Vec<NotificationSender> {
+        self.inner.notification_senders.read().unwrap().held.clone()
     }
 
     /// Register a tool, replacing any existing tool with the same name.
@@ -247,28 +293,27 @@ impl DynamicToolRegistry {
 /// Inner state shared between the prompt registry handle and the router.
 pub(crate) struct DynamicPromptsInner {
     prompts: RwLock<HashMap<String, Arc<crate::prompt::Prompt>>>,
-    notification_senders: RwLock<Vec<NotificationSender>>,
+    notification_senders: RwLock<NotificationSenders>,
 }
 
 impl DynamicPromptsInner {
     pub(crate) fn new() -> Self {
         Self {
             prompts: RwLock::new(HashMap::new()),
-            notification_senders: RwLock::new(Vec::new()),
+            notification_senders: RwLock::new(NotificationSenders::new()),
         }
     }
 
     /// Register a notification sender for a new session.
     pub(crate) fn add_notification_sender(&self, sender: NotificationSender) {
-        let mut senders = self.notification_senders.write().unwrap();
-        senders.push(sender);
+        self.notification_senders.write().unwrap().add(sender);
     }
 
     /// Broadcast `PromptsListChanged` to all sessions, lazily cleaning up closed channels.
     fn broadcast_prompts_changed(&self) {
         let mut senders = self.notification_senders.write().unwrap();
-        senders.retain(|tx| !tx.is_closed());
-        for tx in senders.iter() {
+        senders.prune();
+        for tx in senders.held.iter() {
             let _ = tx.try_send(ServerNotification::PromptsListChanged);
         }
     }
@@ -326,6 +371,13 @@ pub struct DynamicPromptRegistry {
 impl DynamicPromptRegistry {
     pub(crate) fn new(inner: Arc<DynamicPromptsInner>) -> Self {
         Self { inner }
+    }
+
+    /// The senders currently held, so tests can check that ended sessions
+    /// are released.
+    #[cfg(test)]
+    pub(crate) fn notification_senders(&self) -> Vec<NotificationSender> {
+        self.inner.notification_senders.read().unwrap().held.clone()
     }
 
     /// Register a prompt, replacing any existing prompt with the same name.
@@ -397,26 +449,26 @@ impl DynamicPromptRegistry {
 /// Inner state shared between the resource registry handle and the router.
 pub(crate) struct DynamicResourcesInner {
     resources: RwLock<HashMap<String, Arc<crate::resource::Resource>>>,
-    notification_senders: RwLock<Vec<NotificationSender>>,
+    notification_senders: RwLock<NotificationSenders>,
 }
 
 impl DynamicResourcesInner {
     pub(crate) fn new() -> Self {
         Self {
             resources: RwLock::new(HashMap::new()),
-            notification_senders: RwLock::new(Vec::new()),
+            notification_senders: RwLock::new(NotificationSenders::new()),
         }
     }
 
+    /// Register a notification sender for a new session.
     pub(crate) fn add_notification_sender(&self, sender: NotificationSender) {
-        let mut senders = self.notification_senders.write().unwrap();
-        senders.push(sender);
+        self.notification_senders.write().unwrap().add(sender);
     }
 
     fn broadcast_resources_changed(&self) {
         let mut senders = self.notification_senders.write().unwrap();
-        senders.retain(|tx| !tx.is_closed());
-        for tx in senders.iter() {
+        senders.prune();
+        for tx in senders.held.iter() {
             let _ = tx.try_send(ServerNotification::ResourcesListChanged);
         }
     }
@@ -466,6 +518,13 @@ pub struct DynamicResourceRegistry {
 impl DynamicResourceRegistry {
     pub(crate) fn new(inner: Arc<DynamicResourcesInner>) -> Self {
         Self { inner }
+    }
+
+    /// The senders currently held, so tests can check that ended sessions
+    /// are released.
+    #[cfg(test)]
+    pub(crate) fn notification_senders(&self) -> Vec<NotificationSender> {
+        self.inner.notification_senders.read().unwrap().held.clone()
     }
 
     /// Register a resource, replacing any existing resource with the same URI.
@@ -539,26 +598,26 @@ impl DynamicResourceRegistry {
 /// Inner state shared between the resource template registry handle and the router.
 pub(crate) struct DynamicResourceTemplatesInner {
     templates: RwLock<Vec<Arc<crate::resource::ResourceTemplate>>>,
-    notification_senders: RwLock<Vec<NotificationSender>>,
+    notification_senders: RwLock<NotificationSenders>,
 }
 
 impl DynamicResourceTemplatesInner {
     pub(crate) fn new() -> Self {
         Self {
             templates: RwLock::new(Vec::new()),
-            notification_senders: RwLock::new(Vec::new()),
+            notification_senders: RwLock::new(NotificationSenders::new()),
         }
     }
 
+    /// Register a notification sender for a new session.
     pub(crate) fn add_notification_sender(&self, sender: NotificationSender) {
-        let mut senders = self.notification_senders.write().unwrap();
-        senders.push(sender);
+        self.notification_senders.write().unwrap().add(sender);
     }
 
     fn broadcast_resources_changed(&self) {
         let mut senders = self.notification_senders.write().unwrap();
-        senders.retain(|tx| !tx.is_closed());
-        for tx in senders.iter() {
+        senders.prune();
+        for tx in senders.held.iter() {
             let _ = tx.try_send(ServerNotification::ResourcesListChanged);
         }
     }
@@ -633,6 +692,13 @@ pub struct DynamicResourceTemplateRegistry {
 impl DynamicResourceTemplateRegistry {
     pub(crate) fn new(inner: Arc<DynamicResourceTemplatesInner>) -> Self {
         Self { inner }
+    }
+
+    /// The senders currently held, so tests can check that ended sessions
+    /// are released.
+    #[cfg(test)]
+    pub(crate) fn notification_senders(&self) -> Vec<NotificationSender> {
+        self.inner.notification_senders.read().unwrap().held.clone()
     }
 
     /// Register a resource template.
@@ -857,6 +923,112 @@ mod tests {
         registry.register(make_tool("tool_b"));
         let notification = rx2.try_recv().unwrap();
         assert!(matches!(notification, ServerNotification::ToolsListChanged));
+    }
+
+    /// #1772: a registry that never broadcasts must not collect the senders of
+    /// ended sessions.
+    #[test]
+    fn adding_senders_bounds_and_drops_closed_ones_in_every_registry() {
+        const LIVE: usize = 2 * MIN_PRUNE_LEN;
+
+        fn check(
+            registry: &str,
+            add: impl Fn(NotificationSender),
+            held: impl Fn() -> Vec<NotificationSender>,
+        ) {
+            let add_ended = || {
+                let (ended, ended_rx) = mpsc::channel(1);
+                let watch = ended.downgrade();
+                add(ended);
+                drop(ended_rx);
+                watch
+            };
+            let live: Vec<_> = (0..LIVE).map(|_| mpsc::channel(1)).collect();
+            for (tx, _rx) in &live {
+                add(tx.clone());
+            }
+
+            // Sessions come and go next to the live ones.
+            let mut ended = Vec::new();
+            for _ in 0..10 * LIVE {
+                ended.push(add_ended());
+                assert!(held().len() <= 2 * LIVE, "{registry}: {}", held().len());
+            }
+            // Only those added since the last prune can still be held.
+            let (older, _recent) = ended.split_at(ended.len() - LIVE);
+            assert!(older.iter().all(|tx| tx.upgrade().is_none()), "{registry}");
+            for ((tx, _rx), kept) in live.iter().zip(held()) {
+                assert!(kept.same_channel(tx), "{registry}: a live sender was lost");
+            }
+
+            // Once the live sessions end too, the bound falls with them.
+            let live: Vec<_> = live.into_iter().map(|(tx, _rx)| tx.downgrade()).collect();
+            for _ in 0..2 * LIVE {
+                add_ended();
+            }
+            assert!(live.iter().all(|tx| tx.upgrade().is_none()), "{registry}");
+            assert!(held().len() <= MIN_PRUNE_LEN, "{registry}");
+        }
+
+        let tools = DynamicToolRegistry::new(Arc::new(DynamicToolsInner::new()));
+        check(
+            "tools",
+            |tx| tools.inner.add_notification_sender(tx),
+            || tools.notification_senders(),
+        );
+        let prompts = DynamicPromptRegistry::new(Arc::new(DynamicPromptsInner::new()));
+        check(
+            "prompts",
+            |tx| prompts.inner.add_notification_sender(tx),
+            || prompts.notification_senders(),
+        );
+        let resources = DynamicResourceRegistry::new(Arc::new(DynamicResourcesInner::new()));
+        check(
+            "resources",
+            |tx| resources.inner.add_notification_sender(tx),
+            || resources.notification_senders(),
+        );
+        let templates =
+            DynamicResourceTemplateRegistry::new(Arc::new(DynamicResourceTemplatesInner::new()));
+        check(
+            "templates",
+            |tx| templates.inner.add_notification_sender(tx),
+            || templates.notification_senders(),
+        );
+    }
+
+    /// The cost of a new session must not grow with the live ones.
+    #[test]
+    fn adding_a_sender_checks_a_constant_number_on_average() {
+        const SESSIONS: usize = 1000;
+
+        let mut senders = NotificationSenders::new();
+        let mut checks = 0;
+        let mut add = |sender| {
+            let (len, prune_at) = (senders.held.len(), senders.prune_at);
+            senders.add(sender);
+            // A prune shows as a moved threshold or as dropped senders, and
+            // checks everything held before it.
+            if senders.prune_at != prune_at || senders.held.len() != len + 1 {
+                checks += len;
+            }
+        };
+
+        let mut live = Vec::new();
+        for _ in 0..SESSIONS {
+            let (tx, rx) = mpsc::channel(1);
+            add(tx);
+            live.push(rx);
+        }
+        // One session ends for each that opens, so the list never has much to
+        // drop however often it is pruned.
+        for open in &mut live {
+            let (tx, rx) = mpsc::channel(1);
+            *open = rx;
+            add(tx);
+        }
+
+        assert!(checks <= 2 * 2 * SESSIONS, "{checks} checks");
     }
 
     #[tokio::test]

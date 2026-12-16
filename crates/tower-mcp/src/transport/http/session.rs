@@ -54,7 +54,9 @@ pub(super) struct Session {
     /// an aborted initialize) and its stored record is deleted, so
     /// request-scoped POST streams that are still waiting on the client end
     /// and release their pending requests, and an open GET notification
-    /// stream ends (#1754). See [`Session::terminate_on_drop`].
+    /// stream ends (#1754). See [`Session::terminate_on_drop`]. Also
+    /// cancelled when the session is dropped, so the notification forwarder
+    /// always ends with it (#1772).
     pub(super) terminated: CancellationToken,
     /// Session-wide allocator for request-scoped server-to-client request IDs.
     ///
@@ -104,18 +106,10 @@ impl Session {
         // The router sends notifications (progress, log, resource updates) to
         // an mpsc channel. We bridge these to the session's broadcast channel
         // so they reach connected SSE clients.
-        let (notif_sender, mut notif_receiver) = notification_channel(256);
+        let (notif_sender, notif_receiver) = notification_channel(256);
         let router = router.with_notification_sender(notif_sender);
-
-        let broadcast_tx = notifications_tx.clone();
-        tokio::spawn(async move {
-            while let Some(notification) = notif_receiver.recv().await {
-                if let Some(json) = crate::transport::stdio::serialize_notification(&notification) {
-                    // Best effort: if no subscribers, the message is dropped
-                    let _ = broadcast_tx.send(json);
-                }
-            }
-        });
+        let terminated = CancellationToken::new();
+        spawn_notification_forwarder(notif_receiver, notifications_tx.clone(), terminated.clone());
 
         let request_id_allocator = if sampling_enabled {
             Some(Arc::new(AtomicI64::new(1)))
@@ -136,7 +130,7 @@ impl Session {
             last_accessed: std::sync::Mutex::new(now),
             active_exchanges: std::sync::atomic::AtomicUsize::new(0),
             pending_requests: PendingClientRequests::new(),
-            terminated: CancellationToken::new(),
+            terminated,
             request_id_allocator,
             protocol_version: RwLock::new(LATEST_PROTOCOL_VERSION.to_string()),
             client_info: RwLock::new(None),
@@ -210,17 +204,10 @@ impl Session {
         );
 
         let (notifications_tx, _) = broadcast::channel(100);
-        let (notif_sender, mut notif_receiver) = notification_channel(256);
+        let (notif_sender, notif_receiver) = notification_channel(256);
         let router = router.with_notification_sender(notif_sender);
-
-        let broadcast_tx = notifications_tx.clone();
-        tokio::spawn(async move {
-            while let Some(notification) = notif_receiver.recv().await {
-                if let Some(json) = crate::transport::stdio::serialize_notification(&notification) {
-                    let _ = broadcast_tx.send(json);
-                }
-            }
-        });
+        let terminated = CancellationToken::new();
+        spawn_notification_forwarder(notif_receiver, notifications_tx.clone(), terminated.clone());
 
         let request_id_allocator = if sampling_enabled {
             Some(Arc::new(AtomicI64::new(1)))
@@ -241,7 +228,7 @@ impl Session {
             last_accessed: std::sync::Mutex::new(now),
             active_exchanges: std::sync::atomic::AtomicUsize::new(0),
             pending_requests: PendingClientRequests::new(),
-            terminated: CancellationToken::new(),
+            terminated,
             request_id_allocator,
             protocol_version: RwLock::new(record.protocol_version.clone()),
             client_info: RwLock::new(record.client_info.clone()),
@@ -469,6 +456,45 @@ impl Session {
     fn terminate_on_drop(&self) -> DropGuard {
         self.terminated.clone().drop_guard()
     }
+}
+
+impl Drop for Session {
+    /// A session can go away without leaving the live map through
+    /// [`Session::terminate_on_drop`], for example when it was never stored
+    /// there.
+    ///
+    /// This cannot end a stream before the stored record is deleted. An open
+    /// GET stream, and the task that writes an associated POST stream, each
+    /// hold an `Arc` of the session, so it is not dropped while one is open.
+    fn drop(&mut self) {
+        self.terminated.cancel();
+    }
+}
+
+/// Forward a session's router notifications to its SSE broadcast channel
+/// until `terminated` fires. The GET stream ends on the same token with events
+/// still pending (#1754), so what is queued by then is dropped.
+///
+/// Waiting for the senders to drop is not enough: every dynamic registry on
+/// the router holds one until the receiver owned by this task is gone, so each
+/// side would keep the other alive after the session ended (#1772).
+fn spawn_notification_forwarder(
+    mut receiver: NotificationReceiver,
+    broadcast_tx: broadcast::Sender<String>,
+    terminated: CancellationToken,
+) {
+    tokio::spawn(async move {
+        while let Some(notification) = tokio::select! {
+            biased;
+            () = terminated.cancelled() => None,
+            notification = receiver.recv() => notification,
+        } {
+            if let Some(json) = crate::transport::stdio::serialize_notification(&notification) {
+                // Best effort: if no subscribers, the message is dropped
+                let _ = broadcast_tx.send(json);
+            }
+        }
+    });
 }
 
 /// Default session TTL (30 minutes)
