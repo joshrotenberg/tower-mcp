@@ -350,14 +350,21 @@ impl ChannelTransport {
         #[cfg(feature = "stateless")]
         let notification_subscriptions = subscriptions.clone();
         let notifications_closed = closed.clone();
-        tokio::spawn(async move {
+        let notification_pump = tokio::spawn(async move {
             // A dynamic registry on the router holds a sender until this
             // receiver is gone, so waiting for the senders to drop would keep
             // both alive after the client has left (#1772).
             while let Some(notification) = tokio::select! {
-                notification = notification_rx.recv() => notification,
+                biased;
                 () = notification_out.closed() => None,
-                () = notifications_closed.cancelled() => None,
+                // After `close()`, accept nothing more and forward what was
+                // already accepted. `queue_frame` no longer waits, so this
+                // ends at the first frame that does not fit.
+                () = notifications_closed.cancelled() => {
+                    notification_rx.close();
+                    notification_rx.try_recv().ok()
+                }
+                notification = notification_rx.recv() => notification,
             } {
                 #[cfg(feature = "stateless")]
                 {
@@ -377,14 +384,17 @@ impl ChannelTransport {
                 if let Some(json) = crate::transport::stdio::serialize_notification(&notification)
                     && !queue_frame(&notification_out, &notifications_closed, json).await
                 {
-                    break; // Client dropped
+                    break; // Client dropped, or closed with a full queue
                 }
             }
         });
 
         let reader_closed = closed.clone();
         tokio::spawn(async move {
-            loop {
+            // Leave this loop with `break 'reader`, not `return`, so the
+            // cleanup below it always runs.
+            #[cfg_attr(not(feature = "stateless"), allow(unused_labels))]
+            'reader: loop {
                 let raw_request = tokio::select! {
                     raw_request = request_rx.recv() => raw_request,
                     () = reader_closed.cancelled() => None,
@@ -425,7 +435,7 @@ impl ChannelTransport {
                         Some(Ok(StdioSubscriptionInput::Handled(frames))) => {
                             for frame in frames {
                                 if !queue_frame(&response_tx, &reader_closed, frame).await {
-                                    return;
+                                    break 'reader;
                                 }
                             }
                             // A handled notification is a
@@ -452,7 +462,7 @@ impl ChannelTransport {
                             if let Some(Ok(frames)) = frames {
                                 for frame in frames {
                                     if !queue_frame(&response_tx, &reader_closed, frame).await {
-                                        return;
+                                        break 'reader;
                                     }
                                 }
                             }
@@ -553,8 +563,13 @@ impl ChannelTransport {
             // reply can arrive: release every handler still waiting on one.
             pending.clear();
 
-            // The client dropped its sender: any registered streams die with
-            // the transport and cannot receive a terminal frame.
+            // The notification pump ends for the same reasons. It routes by
+            // the open streams, so they stay registered until it has
+            // forwarded its last frame.
+            let _ = notification_pump.await;
+
+            // Any registered streams die with the transport and cannot
+            // receive a terminal frame.
             #[cfg(feature = "stateless")]
             if let Ok(mut subscriptions) = subscriptions.lock() {
                 subscriptions.drain_disconnected();
@@ -759,6 +774,167 @@ mod tests {
         registry.replace_all([]);
         assert!(registry.notification_senders().is_empty());
         drop(transport);
+    }
+
+    /// Read a closed transport to its end.
+    async fn remaining_frames(transport: &mut ChannelTransport) -> Vec<String> {
+        let mut frames = Vec::new();
+        while let Some(frame) = tokio::time::timeout(IDLE, transport.recv())
+            .await
+            .expect("a writer outlived close()")
+            .unwrap()
+        {
+            frames.push(frame);
+        }
+        frames
+    }
+
+    /// Notifications accepted before `close()` are still forwarded, as far as
+    /// the response queue has room.
+    #[tokio::test(start_paused = true)]
+    async fn close_forwards_the_accepted_notifications_that_fit() {
+        use crate::context::ServerNotification::ToolsListChanged;
+
+        // The response queue holds 64 frames.
+        for (accepted, forwarded) in [(40, 40), (100, 64)] {
+            let (sender, receiver) = notification_channel(128);
+            let router = McpRouter::new().with_notification_sender(sender.clone());
+            let mut transport = ChannelTransport::with_notifications(router, receiver);
+            // Nothing here yields, so the pump first runs after `close()`.
+            for _ in 0..accepted {
+                sender.try_send(ToolsListChanged).unwrap();
+            }
+            transport.close().await.unwrap();
+
+            tokio::time::timeout(IDLE, sender.closed())
+                .await
+                .expect("the pump waits for room in the response queue");
+            let frames = remaining_frames(&mut transport).await;
+            assert_eq!(frames.len(), forwarded, "{accepted} accepted");
+        }
+    }
+
+    #[cfg(feature = "stateless")]
+    mod listen_streams {
+        use super::*;
+        use crate::context::ServerNotification::ToolsListChanged;
+        use crate::{SubscriptionClose, SubscriptionCloseReason, SubscriptionObserver};
+
+        #[derive(Default)]
+        struct Closes {
+            seen: StdMutex<Vec<(RequestId, SubscriptionCloseReason)>>,
+        }
+
+        impl SubscriptionObserver for Closes {
+            fn on_close(&self, close: SubscriptionClose) {
+                let close = (close.subscription_id, close.reason);
+                self.seen.lock().unwrap().push(close);
+            }
+        }
+
+        impl Closes {
+            /// The ids reported so far, all of them as disconnected.
+            fn disconnected(&self) -> Vec<i64> {
+                let closes = self.seen.lock().unwrap();
+                let mut ids: Vec<i64> = closes
+                    .iter()
+                    .map(|(id, reason)| match (id, reason) {
+                        (RequestId::Number(id), SubscriptionCloseReason::Disconnected) => *id,
+                        other => panic!("unexpected close: {other:?}"),
+                    })
+                    .collect();
+                ids.sort_unstable();
+                ids
+            }
+        }
+
+        fn observed_router(
+            sender: &crate::context::NotificationSender,
+        ) -> (McpRouter, Arc<Closes>) {
+            let closes = Arc::new(Closes::default());
+            let router = McpRouter::new()
+                .with_notification_sender(sender.clone())
+                .with_subscription_observer(closes.clone());
+            (router, closes)
+        }
+
+        async fn send_listen(transport: &mut ChannelTransport, id: i64) {
+            let frame = serde_json::json!({
+                "jsonrpc": "2.0", "id": id, "method": "subscriptions/listen",
+                "params": {
+                    "notifications": {"toolsListChanged": true},
+                    "_meta": {
+                        "io.modelcontextprotocol/protocolVersion": "2026-07-28",
+                        "io.modelcontextprotocol/clientInfo": {"name": "t", "version": "0"},
+                        "io.modelcontextprotocol/clientCapabilities": {}
+                    }
+                }
+            });
+            transport.send(&frame.to_string()).await.unwrap();
+            // Paused clock: returns once every task is idle.
+            tokio::time::sleep(IDLE).await;
+        }
+
+        async fn open(transport: &mut ChannelTransport, id: i64) {
+            send_listen(transport, id).await;
+            let ack = transport.recv().await.unwrap().unwrap();
+            assert!(ack.contains("subscriptions/acknowledged"), "{ack}");
+        }
+
+        /// The reader ends while it waits for room for its own frame: the
+        /// acknowledgment of a new stream (id 2), or the error for an id that
+        /// is already active (id 1). Every open stream is still reported.
+        #[tokio::test(start_paused = true)]
+        async fn are_reported_closed_when_the_reader_ends_behind_a_full_queue() {
+            for (blocked_on, reported) in [(2, vec![1, 2]), (1, vec![1])] {
+                for close in [true, false] {
+                    let (sender, receiver) = notification_channel(64);
+                    let (router, closes) = observed_router(&sender);
+                    let mut transport = ChannelTransport::with_notifications(router, receiver);
+                    open(&mut transport, 1).await;
+                    fill_response_queue(&sender).await;
+                    send_listen(&mut transport, blocked_on).await;
+                    assert!(closes.disconnected().is_empty());
+
+                    let _held = if close {
+                        transport.close().await.unwrap();
+                        Some(transport)
+                    } else {
+                        drop(transport);
+                        None
+                    };
+                    tokio::time::sleep(IDLE).await;
+
+                    assert_eq!(
+                        closes.disconnected(),
+                        reported,
+                        "blocked on {blocked_on}, close: {close}"
+                    );
+                }
+            }
+        }
+
+        /// `close()` ends the reader as well, and the streams stay registered
+        /// until the pump has routed what was accepted for them.
+        #[tokio::test(start_paused = true)]
+        async fn receive_the_notifications_accepted_before_close() {
+            let (sender, receiver) = notification_channel(64);
+            let (router, closes) = observed_router(&sender);
+            let mut transport = ChannelTransport::with_notifications(router, receiver);
+            open(&mut transport, 1).await;
+            // Wakes the reader ahead of the pump, so it sees the close first.
+            let initialized = r#"{"jsonrpc":"2.0","method":"notifications/initialized"}"#;
+            transport.send(initialized).await.unwrap();
+            for _ in 0..5 {
+                sender.try_send(ToolsListChanged).unwrap();
+            }
+            transport.close().await.unwrap();
+
+            let frames = remaining_frames(&mut transport).await;
+            assert_eq!(frames.len(), 5);
+            tokio::time::sleep(IDLE).await;
+            assert_eq!(closes.disconnected(), [1]);
+        }
     }
 
     /// Every task that writes to the response queue ends on `close()`, also

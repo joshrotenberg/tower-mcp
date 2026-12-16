@@ -365,33 +365,6 @@ fn end_without_yielding(server: &Server, id: &str) {
 }
 
 #[tokio::test(start_paused = true)]
-async fn notifications_queued_before_the_end_reach_an_attached_stream() {
-    // Until the forwarder sees the end it may still take from the queue, so
-    // one notification could arrive without being drained. Not this many.
-    const QUEUED: usize = 64;
-
-    let server = Server::new(SessionConfig::default());
-    let id = server.new_session().await;
-    let session = server.live(&id).await;
-    let sender = session_sender(&session);
-    let mut stream = session.notifications_tx.subscribe();
-    for _ in 0..QUEUED {
-        sender
-            .try_send(ServerNotification::ToolsListChanged)
-            .unwrap();
-    }
-    end_without_yielding(&server, &id);
-
-    for n in 0..QUEUED {
-        let frame = tokio::time::timeout(RELEASE_TIMEOUT, stream.recv())
-            .await
-            .unwrap_or_else(|_| panic!("only {n} of {QUEUED} queued notifications arrived"))
-            .unwrap();
-        assert!(frame.contains("notifications/tools/list_changed"));
-    }
-}
-
-#[tokio::test(start_paused = true)]
 async fn a_notification_sent_after_the_end_is_refused() {
     let server = Server::new(SessionConfig::default());
     let id = server.new_session().await;
@@ -425,12 +398,50 @@ async fn a_sender_waiting_on_a_full_queue_is_released_by_the_end() {
     );
     end_without_yielding(&server, &id);
 
-    // Accepted if the forwarder made room before it saw the end, refused if
-    // not. Either way the wait is over.
-    let _ = tokio::time::timeout(RELEASE_TIMEOUT, waiting)
+    let sent = tokio::time::timeout(RELEASE_TIMEOUT, waiting)
         .await
         .expect("a sender waiting on an ended session hung");
+    assert!(sent.is_err());
     tokio::time::timeout(RELEASE_TIMEOUT, sender.closed())
         .await
         .expect("the ended session kept its receiver");
+}
+
+/// The GET stream ends on the same token as the forwarder, so nothing could
+/// deliver what is still queued by then. The stream is not polled until the
+/// forwarder is done, so anything it forwarded would still be pending.
+#[tokio::test(start_paused = true)]
+async fn notifications_queued_at_the_end_are_discarded() {
+    let server = Server::new(SessionConfig::default());
+    let id = server.new_session().await;
+    let session = server.live(&id).await;
+    let sender = session_sender(&session);
+    let request = Request::builder()
+        .uri("/")
+        .header("Accept", "text/event-stream")
+        .header(MCP_SESSION_ID_HEADER, &id)
+        .body(Body::empty())
+        .unwrap();
+    let stream = server.app.clone().oneshot(request).await.unwrap();
+    assert_eq!(stream.status(), StatusCode::OK);
+    for _ in 0..5 {
+        sender
+            .try_send(ServerNotification::ToolsListChanged)
+            .unwrap();
+    }
+    end_without_yielding(&server, &id);
+
+    tokio::time::timeout(RELEASE_TIMEOUT, sender.closed())
+        .await
+        .expect("the ended session kept its receiver");
+    // Paused clock: returns once the forwarder has nothing left to do.
+    tokio::time::sleep(RELEASE_TIMEOUT).await;
+    assert_eq!(session.notifications_tx.receiver_count(), 1);
+    assert_eq!(session.notifications_tx.len(), 0);
+    let body = axum::body::to_bytes(stream.into_body(), usize::MAX);
+    let body = tokio::time::timeout(RELEASE_TIMEOUT, body)
+        .await
+        .expect("the GET stream outlived its session")
+        .unwrap();
+    assert!(body.is_empty(), "{body:?}");
 }

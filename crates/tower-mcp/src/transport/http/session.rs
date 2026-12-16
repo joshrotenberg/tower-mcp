@@ -462,13 +462,18 @@ impl Drop for Session {
     /// A session can go away without leaving the live map through
     /// [`Session::terminate_on_drop`], for example when it was never stored
     /// there.
+    ///
+    /// This cannot end a stream before the stored record is deleted. An open
+    /// GET stream, and the task that writes an associated POST stream, each
+    /// hold an `Arc` of the session, so it is not dropped while one is open.
     fn drop(&mut self) {
         self.terminated.cancel();
     }
 }
 
 /// Forward a session's router notifications to its SSE broadcast channel
-/// until `terminated` fires.
+/// until `terminated` fires. The GET stream ends on the same token with events
+/// still pending (#1754), so what is queued by then is dropped.
 ///
 /// Waiting for the senders to drop is not enough: every dynamic registry on
 /// the router holds one until the receiver owned by this task is gone, so each
@@ -478,27 +483,16 @@ fn spawn_notification_forwarder(
     broadcast_tx: broadcast::Sender<String>,
     terminated: CancellationToken,
 ) {
-    let forward = move |notification: ServerNotification| {
-        if let Some(json) = crate::transport::stdio::serialize_notification(&notification) {
-            // Best effort: if no subscribers, the message is dropped
-            let _ = broadcast_tx.send(json);
-        }
-    };
     tokio::spawn(async move {
-        loop {
-            tokio::select! {
-                () = terminated.cancelled() => break,
-                notification = receiver.recv() => match notification {
-                    Some(notification) => forward(notification),
-                    None => return,
-                },
+        while let Some(notification) = tokio::select! {
+            biased;
+            () = terminated.cancelled() => None,
+            notification = receiver.recv() => notification,
+        } {
+            if let Some(json) = crate::transport::stdio::serialize_notification(&notification) {
+                // Best effort: if no subscribers, the message is dropped
+                let _ = broadcast_tx.send(json);
             }
-        }
-        // An attached stream can outlive the session, so pass on what was
-        // queued before the end. Closing first bounds that to the queue.
-        receiver.close();
-        while let Ok(notification) = receiver.try_recv() {
-            forward(notification);
         }
     });
 }
