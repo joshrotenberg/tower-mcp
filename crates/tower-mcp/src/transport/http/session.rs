@@ -10,6 +10,7 @@
 //! `DEFAULT_SESSION_TTL`) at their existing locations.
 
 use super::*;
+use tokio_util::sync::DropGuard;
 
 /// Session state for HTTP transport
 /// How a session produces its MCP service for request processing.
@@ -44,15 +45,16 @@ pub(super) struct Session {
     /// its last active exchange. A `std` mutex so an [`ExchangeGuard`] can
     /// refresh it on drop; it is never held across an await.
     last_accessed: std::sync::Mutex<Instant>,
-    /// POSTs on this session whose handler may still send the client a
-    /// request (#1724). While any is open, idle cleanup leaves the session
-    /// alone. See [`Session::begin_exchange`].
+    /// In-flight request POSTs on this session. While any is open, idle
+    /// cleanup leaves the session alone. See [`Session::begin_exchange`].
     active_exchanges: std::sync::atomic::AtomicUsize,
     /// Pending outgoing requests waiting for responses
     pending_requests: PendingClientRequests,
-    /// Cancelled when the session leaves the live map (DELETE, expiry, or
-    /// an aborted initialize), so request-scoped POST streams that are still
-    /// waiting on the client end and release their pending requests. Also
+    /// Cancelled once the session has left the live map (DELETE, expiry, or
+    /// an aborted initialize) and its stored record is deleted, so
+    /// request-scoped POST streams that are still waiting on the client end
+    /// and release their pending requests, and an open GET notification
+    /// stream ends (#1754). See [`Session::terminate_on_drop`]. Also
     /// cancelled when the session is dropped, so the notification forwarder
     /// always ends with it (#1772).
     pub(super) terminated: CancellationToken,
@@ -386,14 +388,12 @@ impl Session {
         self.active_exchanges.load(Ordering::Acquire) == 0 && self.last_accessed().elapsed() > ttl
     }
 
-    /// Mark a POST whose handler may still send the client a request as
-    /// active, until the returned guard drops.
+    /// Mark a request POST active until the returned guard drops.
     ///
-    /// Such a handler can keep working long after the last inbound request,
-    /// so idle time alone would let cleanup terminate the session and end
-    /// the POST before its final response (#1724). While any guard is held
-    /// the session does not expire. Dropping the last one restarts the idle
-    /// clock, so the TTL counts from the end of the work. Explicit DELETE,
+    /// A long call can still send notifications on GET or client requests
+    /// on its associated POST stream. Neither stream should expire during
+    /// the call. Dropping the last guard restarts the idle clock, so the
+    /// TTL counts from the end of the work. Explicit DELETE,
     /// `terminate_session`, and server shutdown are unaffected.
     pub(super) fn begin_exchange(self: &Arc<Self>) -> ExchangeGuard {
         self.active_exchanges.fetch_add(1, Ordering::AcqRel);
@@ -444,17 +444,26 @@ impl Session {
         self.pending_requests.settle(ids, message)
     }
 
-    /// Mark the session terminated. Called whenever it leaves the live map.
-    fn terminate(&self) {
-        self.terminated.cancel();
+    /// Mark the session terminated when the returned guard drops. Taken
+    /// whenever the session leaves the live map.
+    ///
+    /// Ending a stream prompts the client to reconnect, and a stored record
+    /// that is still there would restore the session being removed. The guard
+    /// is therefore held until the record is deleted. Because it is a guard,
+    /// the signal also fires if the store fails or the removal is dropped
+    /// midway, as when a client disconnects during its DELETE.
+    #[must_use = "dropping the guard terminates the session immediately"]
+    fn terminate_on_drop(&self) -> DropGuard {
+        self.terminated.clone().drop_guard()
     }
 }
 
 impl Drop for Session {
     /// A session can go away without leaving the live map through
-    /// [`Session::terminate`], for example when it was never stored there.
+    /// [`Session::terminate_on_drop`], for example when it was never stored
+    /// there.
     fn drop(&mut self) {
-        self.terminate();
+        self.terminated.cancel();
     }
 }
 
@@ -528,12 +537,12 @@ const DEFAULT_CLEANUP_INTERVAL: Duration = Duration::from_secs(60);
 pub struct SessionConfig {
     /// Time-to-live for inactive sessions.
     ///
-    /// A session is inactive once this long has passed since its last
-    /// request and no exchange is open on it. An exchange is a 2025-11-25
-    /// POST whose handler may send the client a request (elicitation,
-    /// sampling, roots). It holds the session open until the handler
-    /// returns or the POST ends, and the idle time counts from then. A
-    /// passive GET notification stream does not hold a session open.
+    /// Every session request after `initialize` holds the session open
+    /// until the response is ready or its associated POST stream ends,
+    /// even when sampling is disabled. The idle time counts from the last
+    /// access or the end of the last such exchange, whichever is later.
+    /// A passive GET notification stream does not hold a session open,
+    /// and it ends when the session expires.
     ///
     /// This governs local cleanup only. A record in an external
     /// [`SessionStore`](crate::session_store::SessionStore) keeps the expiry
@@ -1030,12 +1039,12 @@ impl SessionRegistry {
             let mut sessions = self.sessions.write().await;
             sessions.remove(id)
         };
-        if let Some(session) = &removed {
-            session.terminate();
-        }
-        let removed = removed.is_some();
-        self.finish_removal(id, removed).await;
-        removed
+        let Some(session) = removed else {
+            return false;
+        };
+        self.finish_removal(id, Some(session.terminate_on_drop()))
+            .await;
+        true
     }
 
     /// Remove the session `id` on behalf of a request from `principal`.
@@ -1051,16 +1060,17 @@ impl SessionRegistry {
     /// Other instances that hold the session in memory are not told; see
     /// [`remove_stored`](Self::remove_stored).
     pub(super) async fn remove_for(&self, id: &str, principal: &SessionPrincipal) -> bool {
-        let removed = {
+        let termination = {
             let mut sessions = self.sessions.write().await;
             match sessions.get(id) {
                 Some(session) if principal.matches(&session.principal) => {
-                    session.terminate();
-                    sessions.remove(id).is_some()
+                    let termination = session.terminate_on_drop();
+                    sessions.remove(id);
+                    termination
                 }
                 Some(_) => {
                     tracing::debug!(session_id = %id, "Session principal mismatch; treating session as unknown");
-                    false
+                    return false;
                 }
                 None => {
                     drop(sessions);
@@ -1068,8 +1078,8 @@ impl SessionRegistry {
                 }
             }
         };
-        self.finish_removal(id, removed).await;
-        removed
+        self.finish_removal(id, Some(termination)).await;
+        true
     }
 
     /// Delete the stored record of a session that is not live in this
@@ -1098,31 +1108,38 @@ impl SessionRegistry {
         }
         // A restore on this instance may have raced the load above. Drop the
         // live copy too so the DELETE does not leave a session with no record.
-        {
+        let termination = {
             let mut sessions = self.sessions.write().await;
             if sessions
                 .get(id)
                 .is_some_and(|s| principal.matches(&s.principal))
-                && let Some(session) = sessions.remove(id)
             {
-                session.terminate();
+                sessions
+                    .remove(id)
+                    .map(|session| session.terminate_on_drop())
+            } else {
+                None
             }
-        }
-        self.finish_removal(id, true).await;
+        };
+        self.finish_removal(id, termination).await;
         true
     }
 
     /// Drop the persistent record and buffered events of a session that was
-    /// just removed from the live map.
-    async fn finish_removal(&self, id: &str, removed: bool) {
-        if removed {
-            tracing::debug!(session_id = %id, "Removed session");
-            if let Err(e) = self.persistent.delete(id).await {
-                tracing::warn!(session_id = %id, error = %e, "Failed to delete session record");
-            }
-            if let Err(e) = self.events.purge_session(id).await {
-                tracing::warn!(session_id = %id, error = %e, "Failed to purge session events");
-            }
+    /// just removed from the live map, if it was in it.
+    ///
+    /// `termination` ends the session's streams. It drops between the two:
+    /// after the record is gone, so that a client reconnecting in response
+    /// cannot restore the session, and before the purge, so that the streams
+    /// stop buffering events first.
+    async fn finish_removal(&self, id: &str, termination: Option<DropGuard>) {
+        tracing::debug!(session_id = %id, "Removed session");
+        if let Err(e) = self.persistent.delete(id).await {
+            tracing::warn!(session_id = %id, error = %e, "Failed to delete session record");
+        }
+        drop(termination);
+        if let Err(e) = self.events.purge_session(id).await {
+            tracing::warn!(session_id = %id, error = %e, "Failed to purge session events");
         }
     }
 
@@ -1159,12 +1176,14 @@ impl SessionRegistry {
                 }
             }
 
-            for id in &expired {
-                if let Some(session) = sessions.remove(id) {
-                    session.terminate();
-                }
-                tracing::debug!(session_id = %id, "Expired session removed");
-            }
+            let expired: Vec<_> = expired
+                .into_iter()
+                .filter_map(|id| {
+                    let termination = sessions.remove(&id)?.terminate_on_drop();
+                    tracing::debug!(session_id = %id, "Expired session removed");
+                    Some((id, termination))
+                })
+                .collect();
 
             if !expired.is_empty() {
                 tracing::info!(
@@ -1176,16 +1195,15 @@ impl SessionRegistry {
             expired
         };
 
-        for id in &expired {
-            if let Err(e) = self.persistent.delete(id).await {
-                tracing::warn!(session_id = %id, error = %e, "Failed to delete expired session record");
-            }
-            if let Err(e) = self.events.purge_session(id).await {
-                tracing::warn!(session_id = %id, error = %e, "Failed to purge expired session events");
-            }
-        }
-
-        expired.len()
+        // A record has normally expired along with its session, but another
+        // instance sharing the store may have refreshed it. Finish removals
+        // concurrently so a slow delete or purge cannot delay other streams.
+        let count = expired.len();
+        futures::future::join_all(expired.into_iter().map(|(id, termination)| async move {
+            self.finish_removal(&id, Some(termination)).await;
+        }))
+        .await;
+        count
     }
 }
 
@@ -1255,6 +1273,8 @@ impl SessionHandle {
     }
 
     /// Terminates a session by ID, returning `true` if the session existed.
+    ///
+    /// The session's open GET notification stream ends with it.
     pub async fn terminate_session(&self, id: &str) -> bool {
         self.store.remove(id).await
     }
