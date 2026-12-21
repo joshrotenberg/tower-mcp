@@ -11,6 +11,7 @@
 //! ```bash
 //! cargo run -p interop-probe                 # human-readable
 //! cargo run -p interop-probe -- --snapshot   # diffable outcome record
+//! cargo run -p interop-probe -- --snapshot-file interop-current.json  # both from one probe
 //! ```
 //!
 //! # Read-only
@@ -19,7 +20,7 @@
 //! the list operations a server declares, and nothing else: no tool calls, no
 //! resource reads, no prompt renders, no subscriptions. One pass per run.
 
-use std::time::Duration;
+use std::{path::PathBuf, time::Duration};
 
 use serde::Serialize;
 use tower_mcp::client::{HttpClientTransport, McpClient};
@@ -213,9 +214,23 @@ fn describe(outcome: &Outcome) -> String {
     }
 }
 
+enum Output {
+    Report,
+    Snapshot,
+    ReportWithSnapshot(PathBuf),
+}
+
 #[tokio::main]
-async fn main() {
-    let snapshot_mode = std::env::args().any(|a| a == "--snapshot");
+async fn main() -> Result<(), Box<dyn std::error::Error>> {
+    let mut args = std::env::args_os().skip(1);
+    let output = match (args.next(), args.next(), args.next()) {
+        (None, None, None) => Output::Report,
+        (Some(flag), None, None) if flag == "--snapshot" => Output::Snapshot,
+        (Some(flag), Some(path), None) if flag == "--snapshot-file" => {
+            Output::ReportWithSnapshot(path.into())
+        }
+        _ => return Err("usage: interop-probe [--snapshot | --snapshot-file PATH]".into()),
+    };
     let mut reports = Vec::new();
 
     for target in TARGETS {
@@ -243,7 +258,7 @@ async fn main() {
             ),
         };
 
-        if !snapshot_mode {
+        if !matches!(&output, Output::Snapshot) {
             println!("## {} -- {}", target.name, target.note);
             println!("   url:      {}", target.url);
             if let Some(name) = &detail.server_name {
@@ -275,12 +290,7 @@ async fn main() {
         reports.push(report);
     }
 
-    if snapshot_mode {
-        println!(
-            "{}",
-            serde_json::to_string_pretty(&reports).expect("reports serialize")
-        );
-    } else {
+    if !matches!(&output, Output::Snapshot) {
         let failures = reports
             .iter()
             .filter(|r| {
@@ -301,4 +311,13 @@ async fn main() {
             reports.len()
         );
     }
+    match output {
+        Output::Report => {}
+        Output::Snapshot => println!("{}", serde_json::to_string_pretty(&reports)?),
+        Output::ReportWithSnapshot(path) => {
+            let snapshot = serde_json::to_string_pretty(&reports)?;
+            std::fs::write(path, format!("{snapshot}\n"))?;
+        }
+    }
+    Ok(())
 }

@@ -39,8 +39,7 @@ jobs:
         id: probe
         run: |
           set +e
-          cargo run -q -p interop-probe > interop-report.txt 2>&1
-          cargo run -q -p interop-probe -- --snapshot > interop-current.json 2>/dev/null
+          cargo run -q -p interop-probe -- --snapshot-file interop-current.json > interop-report.txt 2>&1 || : > interop-current.json
           set -e
           echo "--- report ---"
           cat interop-report.txt
