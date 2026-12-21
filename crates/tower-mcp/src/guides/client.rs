@@ -233,6 +233,10 @@ let builder = McpClient::builder()
     .with_elicitation();
 ```
 
+An omitted `mode` selects form elicitation. For URL elicitation, the server
+must send `"mode": "url"`. Upgrade older server implementations that omit it
+before using URL elicitation with this client.
+
 The [client handler example](https://github.com/joshrotenberg/tower-mcp/blob/main/examples/client_handler.rs) contains a complete
 implementation. On the 2026-07-28 path, the same handler resolves embedded
 Multi Round-Trip Request inputs; `max_mrtr_rounds` bounds the automatic loop

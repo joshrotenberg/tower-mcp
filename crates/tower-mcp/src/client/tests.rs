@@ -4146,7 +4146,12 @@ async fn test_stringified_numeric_response_id_correlates() {
         "id": "42",
         "result": {"ok": true}
     });
-    handle_response(&response, &mut pending, None);
+    handle_response(
+        &response,
+        &mut pending,
+        &mut LegacyElicitation::default(),
+        None,
+    );
 
     assert!(pending.is_empty(), "pending request should be resolved");
     let result = rxs.remove(0).await.unwrap().unwrap();
@@ -4164,7 +4169,12 @@ async fn test_integral_float_response_id_correlates() {
         "id": 42.0,
         "result": {"ok": true}
     });
-    handle_response(&response, &mut pending, None);
+    handle_response(
+        &response,
+        &mut pending,
+        &mut LegacyElicitation::default(),
+        None,
+    );
 
     assert!(pending.is_empty(), "pending request should be resolved");
     let result = rxs.remove(0).await.unwrap().unwrap();
@@ -4183,7 +4193,12 @@ async fn test_exact_string_id_takes_precedence() {
         "id": "42",
         "result": {"which": "string"}
     });
-    handle_response(&response, &mut pending, None);
+    handle_response(
+        &response,
+        &mut pending,
+        &mut LegacyElicitation::default(),
+        None,
+    );
 
     // The string entry resolved; the numeric entry is still pending.
     assert_eq!(pending.len(), 1);
@@ -4203,7 +4218,12 @@ async fn test_non_numeric_string_id_does_not_correlate() {
         "id": "not-a-number",
         "result": {}
     });
-    handle_response(&response, &mut pending, None);
+    handle_response(
+        &response,
+        &mut pending,
+        &mut LegacyElicitation::default(),
+        None,
+    );
 
     assert_eq!(pending.len(), 1, "numeric request should stay pending");
 }
@@ -4221,7 +4241,12 @@ async fn test_response_with_both_result_and_error_fails_as_malformed() {
         "result": {"ok": true},
         "error": {"code": -32603, "message": "x"}
     });
-    handle_response(&response, &mut pending, None);
+    handle_response(
+        &response,
+        &mut pending,
+        &mut LegacyElicitation::default(),
+        None,
+    );
 
     assert!(pending.is_empty(), "pending request should be resolved");
     let result = rxs.remove(0).await.unwrap();
@@ -4496,9 +4521,9 @@ fn elicitation_cases() -> Vec<(serde_json::Value, Acceptance)> {
         // `mode` decides when the fields fit both.
         case(&fields(&[f, s, l, i]), Some(((true, false), "form"))),
         case(&fields(&[u, s, l, i]), Some(((false, true), "url"))),
-        // Released tower-mcp servers could send this: a form request by
-        // definition, but the handler sees a URL request.
-        case(&fields(&[l, i]), Some(((true, true), "url"))),
+        case(&fields(&[s, l, i]), Some(((true, false), "form"))),
+        // An omitted mode requires form fields.
+        case(&fields(&[l, i]), None),
         // `mode` contradicts the fields.
         case(&fields(&[f, l, i]), None),
         case(&fields(&[u, s]), None),
@@ -4515,6 +4540,10 @@ fn elicitation_cases() -> Vec<(serde_json::Value, Acceptance)> {
         case(&fields(&[n, s]), None),
         case(&fields(&[n, l, i]), None),
         case(&fields(&[n, s, l, i]), None),
+        (
+            serde_json::json!(["form", "m", {"type": "object", "properties": {}}, null]),
+            None,
+        ),
     ]
 }
 
@@ -4655,6 +4684,8 @@ async fn a_raw_initialize_decides_which_elicitation_modes_are_accepted() {
             true,
         ),
         (json!({"elicitation": {"form": null}}), false, false),
+        (json!({"elicitation": {"form": []}}), false, false),
+        (json!({"elicitation": {"url": []}}), false, false),
         (json!({"elicitation": []}), false, false),
     ] {
         let transport = MockTransport::with_responses(vec![mock_initialize_response()]);
@@ -4675,6 +4706,14 @@ async fn a_raw_initialize_decides_which_elicitation_modes_are_accepted() {
                     "clientInfo": {"name": "raw", "version": "1.0.0"}
                 }),
             )
+            .await
+            .unwrap();
+        assert_eq!(
+            accepted_modes(&inject, &outgoing, 200).await,
+            (false, false)
+        );
+        client
+            .notify("notifications/initialized", &serde_json::json!({}))
             .await
             .unwrap();
 
@@ -4752,6 +4791,78 @@ async fn accepted_modes(
     (accepted[0], accepted[1])
 }
 
+#[tokio::test]
+async fn an_incomplete_raw_initialize_cannot_be_replaced_by_another_handshake() {
+    let transport =
+        MockTransport::with_responses(vec![mock_initialize_response(), mock_initialize_response()]);
+    let inject = transport.incoming_tx.clone();
+    let outgoing = transport.outgoing.clone();
+    let client = McpClient::builder()
+        .with_elicitation()
+        .connect(transport, RecordingElicitHandler::default())
+        .await
+        .unwrap();
+    let raw = serde_json::json!({
+        "protocolVersion": "2025-11-25",
+        "capabilities": {"elicitation": {"url": {}}},
+        "clientInfo": {"name": "raw", "version": "1.0.0"}
+    });
+    let _: serde_json::Value = client.request("initialize", &raw).await.unwrap();
+    let error = client
+        .request::<_, serde_json::Value>("initialize", &raw)
+        .await
+        .unwrap_err();
+    assert!(matches!(error, Error::JsonRpc(error) if error.code == -32600));
+
+    let error = client.initialize("test-client", "1.0.0").await.unwrap_err();
+    assert_eq!(error.delivery(), Some(Delivery::NotSent));
+    assert_eq!(
+        accepted_modes(&inject, &outgoing, 100).await,
+        (false, false)
+    );
+    client
+        .notify("notifications/initialized", &serde_json::json!({}))
+        .await
+        .unwrap();
+    assert_eq!(accepted_modes(&inject, &outgoing, 200).await, (false, true));
+}
+
+#[tokio::test]
+async fn rejected_initialize_keeps_active_elicitation_until_session_reset() {
+    let transport = MockTransport::with_replies(vec![
+        MockReply::Result(mock_initialize_response()),
+        MockReply::Error(JsonRpcError::invalid_request("already initialized")),
+    ]);
+    let inject = transport.incoming_tx.clone();
+    let outgoing = transport.outgoing.clone();
+    let client = McpClient::builder()
+        .with_elicitation()
+        .connect(transport, RecordingElicitHandler::default())
+        .await
+        .unwrap();
+    client.initialize("test-client", "1.0.0").await.unwrap();
+
+    let error = client
+        .request::<_, serde_json::Value>(
+            "initialize",
+            &serde_json::json!({
+                "protocolVersion": "2025-11-25",
+                "capabilities": {"elicitation": {"url": {}}},
+                "clientInfo": {"name": "test-client", "version": "1.0.0"}
+            }),
+        )
+        .await
+        .unwrap_err();
+    assert!(matches!(error, Error::JsonRpc(error) if error.code == -32600));
+    assert_eq!(accepted_modes(&inject, &outgoing, 100).await, (true, false));
+
+    client.session.reset_transport(false).await.unwrap();
+    assert_eq!(
+        accepted_modes(&inject, &outgoing, 200).await,
+        (false, false)
+    );
+}
+
 /// Request params whose `_meta` declares the given client capabilities.
 fn params_declaring(capabilities: serde_json::Value) -> serde_json::Value {
     serde_json::json!({"_meta": {
@@ -4797,17 +4908,16 @@ async fn the_builder_decides_the_accepted_modes_on_2026_07_28() {
     let transport = MockTransport::with_responses(vec![final_discover_result(); 16]);
     let inject = transport.incoming_tx.clone();
     let outgoing = transport.outgoing.clone();
+    let handler = RecordingElicitHandler::default();
+    let seen = handler.seen.clone();
     let client = McpClient::builder()
         .protocol_support(ProtocolSupport::try_new(["2026-07-28"]).unwrap())
         .with_capabilities(elicitation_capabilities(false, true))
-        .connect(transport, RecordingElicitHandler::default())
+        .connect(transport, handler)
         .await
         .unwrap();
 
     client.discover("test-client", "1.0.0").await.unwrap();
-    let modes = accepted_modes(&inject, &outgoing, 100).await;
-    assert_eq!(modes, (false, true), "after discover");
-
     let form = params_declaring(serde_json::json!({"elicitation": {"form": {}}}));
     let _: serde_json::Value = client.request("tools/list", &form).await.unwrap();
     let sent = outgoing
@@ -4821,8 +4931,21 @@ async fn the_builder_decides_the_accepted_modes_on_2026_07_28() {
         sent["params"]["_meta"]["io.modelcontextprotocol/clientCapabilities"]["elicitation"],
         serde_json::json!({"url": {}})
     );
-    let modes = accepted_modes(&inject, &outgoing, 200).await;
-    assert_eq!(modes, (false, true), "after a raw request");
+    let request = serde_json::json!({
+        "jsonrpc": "2.0",
+        "id": 200,
+        "method": "elicitation/create",
+        "params": {
+            "mode": "url",
+            "message": "Sign in",
+            "url": "https://example.com/start",
+            "elicitationId": "example"
+        }
+    });
+    inject.send(request.to_string()).await.unwrap();
+    let reply = client_reply(&outgoing, &serde_json::json!(200)).await;
+    assert_eq!(reply["error"]["code"], -32601, "{reply}");
+    assert!(seen.lock().unwrap().is_empty());
 }
 
 /// The 2026-07-28 revision has no wire error for this: an input request is

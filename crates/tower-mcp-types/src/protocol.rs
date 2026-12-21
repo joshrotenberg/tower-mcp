@@ -6558,46 +6558,35 @@ fn serialize_final_elicit<S: serde::Serializer>(
 fn deserialize_final_elicit<'de, D: serde::Deserializer<'de>>(
     deserializer: D,
 ) -> Result<ElicitRequestParams, D::Error> {
-    #[derive(Deserialize)]
-    struct ExplicitUrl {
-        #[serde(flatten)]
-        params: ElicitFinalUrlParams,
-        #[serde(rename = "elicitationId", default)]
-        elicitation_id: Option<Value>,
-    }
-
-    // `mode: "url"` is tried first. `ElicitRequestParams` picks its variant by
-    // shape and tries the form first, so a URL request that also carried a
-    // `requestedSchema` would become a form and lose its `url`, which no
-    // caller could recover. `NullMode` matches only a `mode` that is present
-    // and null, which `ByShape` would read as an omitted mode.
-    #[derive(Deserialize)]
-    #[serde(untagged)]
-    enum FinalElicitRequestParams {
-        NullMode { mode: () },
-        ExplicitUrl(ExplicitUrl),
-        ByShape(ElicitRequestParams),
-    }
-
-    Ok(match FinalElicitRequestParams::deserialize(deserializer)? {
-        FinalElicitRequestParams::NullMode { mode: () } => {
-            return Err(serde::de::Error::custom("`mode` must not be null"));
+    let params = Value::deserialize(deserializer)?;
+    let fields = params
+        .as_object()
+        .ok_or_else(|| serde::de::Error::custom("elicitation params must be an object"))?;
+    match fields.get("mode") {
+        Some(mode) if mode == "url" => {
+            let elicitation_id = params
+                .get("elicitationId")
+                .and_then(Value::as_str)
+                .map(str::to_owned);
+            let params: ElicitFinalUrlParams =
+                serde_json::from_value(params).map_err(serde::de::Error::custom)?;
+            Ok(match elicitation_id {
+                Some(elicitation_id) => ElicitRequestParams::Url(ElicitUrlParams {
+                    mode: Some(ElicitMode::Url),
+                    elicitation_id,
+                    message: params.message,
+                    url: params.url,
+                    meta: params.meta,
+                }),
+                None => ElicitRequestParams::FinalUrl(params),
+            })
         }
-        FinalElicitRequestParams::ExplicitUrl(ExplicitUrl {
-            params,
-            elicitation_id: Some(Value::String(elicitation_id)),
-        }) => ElicitRequestParams::Url(ElicitUrlParams {
-            mode: Some(ElicitMode::Url),
-            elicitation_id,
-            message: params.message,
-            url: params.url,
-            meta: params.meta,
-        }),
-        FinalElicitRequestParams::ExplicitUrl(ExplicitUrl { params, .. }) => {
-            ElicitRequestParams::FinalUrl(params)
-        }
-        FinalElicitRequestParams::ByShape(params) => params,
-    })
+        Some(Value::Null) => Err(serde::de::Error::custom("`mode` must not be null")),
+        Some(mode) if mode != "form" => Err(serde::de::Error::custom("invalid elicitation mode")),
+        _ => serde_json::from_value(params)
+            .map(ElicitRequestParams::Form)
+            .map_err(serde::de::Error::custom),
+    }
 }
 
 impl InputRequest {
@@ -10385,7 +10374,7 @@ mod final_url_elicitation_tests {
                 request["params"]["mode"] = mode;
             }
             let error = serde_json::from_value::<InputRequest>(request).unwrap_err();
-            assert!(error.to_string().contains("did not match"), "{error}");
+            assert!(error.to_string().contains("requestedSchema"), "{error}");
         }
     }
 

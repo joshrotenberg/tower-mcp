@@ -130,17 +130,17 @@ use crate::protocol::DiscoverParams;
 use crate::protocol::{
     CacheScope, CallToolParams, CallToolResult, CancelTaskParams, CancelledParams,
     ClientCapabilities, CompleteParams, CompleteResult, CompletionArgument, CompletionReference,
-    CreateTaskResult, DiscoverResult, ElicitMode, ElicitRequestParams, ElicitationCapability,
-    GetPromptParams, GetPromptResult, GetTaskInfoParams, Implementation, InitializeParams,
-    InitializeResult, InputRequest, InputRequests, InputResponse, InputResponses,
-    JsonRpcNotification, JsonRpcRequest, ListPromptsParams, ListPromptsResult,
-    ListResourceTemplatesParams, ListResourceTemplatesResult, ListResourcesParams,
-    ListResourcesResult, ListRootsResult, ListToolsParams, ListToolsResult, LogLevel,
-    PromptDefinition, ReadResourceParams, ReadResourceResult, RequestId, RequestMeta,
-    RequestOutcome, ResourceDefinition, ResourceTemplateDefinition, Root, RootsCapability,
-    SamplingCapability, SubscriptionFilter, SubscriptionsAcknowledgedParams,
-    SubscriptionsListenParams, SubscriptionsListenResult, TaskObject, TaskRequestParams,
-    TaskStatusParams, ToolDefinition, UpdateTaskParams, notifications,
+    CreateTaskResult, DiscoverResult, ElicitRequestParams, ElicitationCapability, GetPromptParams,
+    GetPromptResult, GetTaskInfoParams, Implementation, InitializeParams, InitializeResult,
+    InputRequest, InputRequests, InputResponse, InputResponses, JsonRpcNotification,
+    JsonRpcRequest, ListPromptsParams, ListPromptsResult, ListResourceTemplatesParams,
+    ListResourceTemplatesResult, ListResourcesParams, ListResourcesResult, ListRootsResult,
+    ListToolsParams, ListToolsResult, LogLevel, PromptDefinition, ReadResourceParams,
+    ReadResourceResult, RequestId, RequestMeta, RequestOutcome, ResourceDefinition,
+    ResourceTemplateDefinition, Root, RootsCapability, SamplingCapability, SubscriptionFilter,
+    SubscriptionsAcknowledgedParams, SubscriptionsListenParams, SubscriptionsListenResult,
+    TaskObject, TaskRequestParams, TaskStatusParams, ToolDefinition, UpdateTaskParams,
+    notifications,
 };
 use response_cache::{CacheLookup, ClientResponseCache};
 use serde::Deserialize;
@@ -305,6 +305,7 @@ enum LoopCommand {
         method: String,
         params: serde_json::Value,
         response_tx: oneshot::Sender<Result<serde_json::Value>>,
+        typed_initialize: bool,
     },
     /// Open a long-lived `subscriptions/listen` request and return its ID.
     StartSubscription {
@@ -325,6 +326,7 @@ enum LoopCommand {
         method: String,
         params: serde_json::Value,
         done_tx: oneshot::Sender<Result<()>>,
+        initialize_id: Option<RequestId>,
     },
     /// Reset the transport's session state for re-initialization.
     ResetSession {
@@ -1252,7 +1254,11 @@ impl McpClient {
             self.session.await_recovery(generation).await?;
             return self.server_info().await.ok_or(Error::SessionExpired);
         }
-        if result.is_err() && !was_initialized {
+        if !was_initialized
+            && result
+                .as_ref()
+                .is_err_and(|error| error.delivery() != Some(Delivery::NotSent))
+        {
             self.session.end_abandoned_session().await;
         }
         result
@@ -1268,12 +1274,15 @@ impl ClientSession {
             meta: None,
         };
 
+        let generation = self.generation.load(Ordering::Acquire);
+        let id = RequestId::Number(self.next_request_id.fetch_add(1, Ordering::Relaxed));
+        let mut handshake = CancelOnDrop {
+            id: id.clone(),
+            command_tx: self.command_tx.clone(),
+            armed: true,
+        };
         let result: InitializeResult = self
-            .send_request_once(
-                self.generation.load(Ordering::Acquire),
-                "initialize",
-                &params,
-            )
+            .send_request_with_handshake(generation, "initialize", &params, Some(id.clone()))
             .await?;
 
         // The server picks the protocol version, not necessarily the one
@@ -1294,12 +1303,18 @@ impl ClientSession {
         // Send initialized notification. A delivery failure is an
         // initialization failure: the server will reject every subsequent
         // request until the notification arrives.
-        self.send_notification("notifications/initialized", &serde_json::json!({}))
-            .await
-            .map_err(|error| match error {
-                Error::SessionExpired => error,
-                cause => Error::InitializedNotification(Box::new(cause)),
-            })?;
+        self.send_notification_in_generation(
+            generation,
+            "notifications/initialized",
+            &serde_json::json!({}),
+            Some(id),
+        )
+        .await
+        .map_err(|error| match error {
+            Error::SessionExpired => error,
+            cause => Error::InitializedNotification(Box::new(cause)),
+        })?;
+        handshake.armed = false;
         if self.expired.load(Ordering::Acquire) {
             return Err(Error::SessionExpired);
         }
@@ -3268,6 +3283,17 @@ impl ClientSession {
         method: &str,
         params: &P,
     ) -> Result<R> {
+        self.send_request_with_handshake(generation, method, params, None)
+            .await
+    }
+
+    async fn send_request_with_handshake<P: serde::Serialize, R: serde::de::DeserializeOwned>(
+        &self,
+        generation: u64,
+        method: &str,
+        params: &P,
+        initialize_id: Option<RequestId>,
+    ) -> Result<R> {
         self.ensure_connected()?;
         let params_value = serde_json::to_value(params)
             .map_err(|e| Error::Transport(format!("{}{e}", msg::PARAMS_SERIALIZATION_PREFIX)))?;
@@ -3283,7 +3309,10 @@ impl ClientSession {
                 .await?;
         }
 
-        let id = RequestId::Number(self.next_request_id.fetch_add(1, Ordering::Relaxed));
+        let typed_initialize = initialize_id.is_some();
+        let id = initialize_id.unwrap_or_else(|| {
+            RequestId::Number(self.next_request_id.fetch_add(1, Ordering::Relaxed))
+        });
         let (response_tx, response_rx) = oneshot::channel();
         self.command_tx
             .send(LoopCommand::Request {
@@ -3292,6 +3321,7 @@ impl ClientSession {
                 method: method.to_string(),
                 params: params_value,
                 response_tx,
+                typed_initialize,
             })
             .await
             .map_err(|_| Error::Transport(msg::CONNECTION_CLOSED_BEFORE_SEND.to_string()))?;
@@ -3304,7 +3334,7 @@ impl ClientSession {
         let mut guard = CancelOnDrop {
             id,
             command_tx: self.command_tx.clone(),
-            armed: true,
+            armed: !typed_initialize,
         };
 
         let result = response_rx
@@ -3516,6 +3546,22 @@ impl ClientSession {
     }
 
     async fn send_notification<P: serde::Serialize>(&self, method: &str, params: &P) -> Result<()> {
+        self.send_notification_in_generation(
+            self.generation.load(Ordering::Acquire),
+            method,
+            params,
+            None,
+        )
+        .await
+    }
+
+    async fn send_notification_in_generation<P: serde::Serialize>(
+        &self,
+        generation: u64,
+        method: &str,
+        params: &P,
+        initialize_id: Option<RequestId>,
+    ) -> Result<()> {
         if method == "tools/call" && self.tool_call_policy.is_some() {
             return Err(Error::JsonRpc(
                 JsonRpcError::invalid_request("tools/call must be sent as a request")
@@ -3535,10 +3581,11 @@ impl ClientSession {
         let (done_tx, done_rx) = oneshot::channel();
         self.command_tx
             .send(LoopCommand::Notify {
-                generation: self.generation.load(Ordering::Acquire),
+                generation,
                 method: method.to_string(),
                 params: params_value,
                 done_tx,
+                initialize_id,
             })
             .await
             .map_err(|_| Error::Transport("Connection closed".to_string()))?;
@@ -3886,10 +3933,22 @@ struct ServerRequestOutcome {
 /// `too_many_arguments` limit.
 struct PendingState<'a> {
     session: &'a Arc<ClientSession>,
-    /// The elicitation capability in the last `initialize` request.
-    elicitation: Option<&'a ElicitationCapability>,
+    elicitation: &'a mut LegacyElicitation,
     pending_requests: &'a mut HashMap<RequestId, PendingRequest>,
     pending_server_requests: &'a mut HashMap<RequestId, crate::context::CancellationToken>,
+}
+
+#[derive(Default)]
+struct LegacyElicitation {
+    active: Option<ElicitationCapability>,
+    attempt: Option<LegacyInitialize>,
+}
+
+struct LegacyInitialize {
+    id: RequestId,
+    typed: bool,
+    declaration: Option<ElicitationCapability>,
+    replied: bool,
 }
 
 // Cancels any input rounds from this generation, including when the loop is
@@ -3923,19 +3982,14 @@ async fn message_loop<T: ClientTransport, H: ClientHandler>(
         HashMap::new();
     let (mut server_request_tx, mut server_request_rx) = mpsc::channel::<ServerRequestOutcome>(32);
     let mut input_resolution = InputResolutionScope::default();
-    // The elicitation capability as `initialize` sent it. Before 2026-07-28
-    // server requests are checked against this and not the builder's setting,
-    // because nothing is advertised before the handshake and a raw
-    // `initialize` sent through `McpClient::request` carries its own
-    // capabilities.
-    let mut elicitation: Option<ElicitationCapability> = None;
+    let mut elicitation = LegacyElicitation::default();
 
     loop {
         tokio::select! {
             // Commands from McpClient methods
             command = command_rx.recv() => {
                 match command {
-                    Some(LoopCommand::Request { generation, id, method, params, response_tx }) => {
+                    Some(LoopCommand::Request { generation, id, method, params, response_tx, typed_initialize }) => {
                         // A queued request must not escape onto the wire between
                         // reset and the replacement handshake.
                         let expired = session.expired.load(Ordering::Acquire);
@@ -3956,13 +4010,28 @@ async fn message_loop<T: ClientTransport, H: ClientHandler>(
                         }
 
                         if method == "initialize" {
-                            elicitation = initialize_elicitation(&params);
+                            if elicitation.attempt.is_some() {
+                                let _ = response_tx.send(Err(Error::JsonRpc(
+                                    JsonRpcError::invalid_request("an initialize handshake is already pending")
+                                        .with_delivery(Delivery::NotSent, None),
+                                )));
+                                continue;
+                            }
+                            elicitation.attempt = Some(LegacyInitialize {
+                                id: id.clone(),
+                                typed: typed_initialize,
+                                declaration: initialize_elicitation(&params),
+                                replied: false,
+                            });
                         }
                         let request = JsonRpcRequest::new(id.clone(), &method)
                             .with_params(params);
                         let json = match serde_json::to_string(&request) {
                             Ok(j) => j,
                             Err(e) => {
+                                if method == "initialize" {
+                                    elicitation.attempt = None;
+                                }
                                 let _ = response_tx.send(Err(Error::Transport(
                                     format!("{}{e}", msg::REQUEST_SERIALIZATION_PREFIX)
                                 )));
@@ -4020,6 +4089,20 @@ async fn message_loop<T: ClientTransport, H: ClientHandler>(
                         request_id,
                         done_tx,
                     }) => {
+                        if elicitation.attempt.as_ref().is_some_and(|attempt| attempt.id == request_id) {
+                            // Cancellation releases the local handshake slot.
+                            // MCP forbids sending a cancellation for initialize.
+                            elicitation.attempt = None;
+                            if let Some(pending) = pending_requests.remove(&request_id) {
+                                let _ = pending.response_tx.send(Err(Error::Transport(
+                                    "initialize abandoned".to_string(),
+                                )));
+                            }
+                            if let Some(done_tx) = done_tx {
+                                let _ = done_tx.send(Ok(()));
+                            }
+                            continue;
+                        }
                         // Any in-flight request may be cancelled, not only a
                         // subscription (#1202). An id with nothing pending is
                         // a no-op: the response already arrived, or the caller
@@ -4051,7 +4134,7 @@ async fn message_loop<T: ClientTransport, H: ClientHandler>(
                             let _ = done_tx.send(result);
                         }
                     }
-                    Some(LoopCommand::Notify { generation, method, params, done_tx }) => {
+                    Some(LoopCommand::Notify { generation, method, params, done_tx, initialize_id }) => {
                         if generation != session.generation.load(Ordering::Acquire)
                             || session.expired.load(Ordering::Acquire)
                             || (session.generation.load(Ordering::Acquire) > 0
@@ -4059,6 +4142,26 @@ async fn message_loop<T: ClientTransport, H: ClientHandler>(
                                 && method != "notifications/initialized")
                         {
                             let _ = done_tx.send(Err(Error::SessionExpired));
+                            continue;
+                        }
+                        let completes_initialize = method == "notifications/initialized"
+                            && elicitation.attempt.as_ref().is_some_and(|attempt| {
+                                attempt.replied && match &initialize_id {
+                                    Some(id) => attempt.typed && attempt.id == *id,
+                                    None => !attempt.typed,
+                                }
+                            });
+                        if initialize_id.is_some() && (!completes_initialize || done_tx.is_closed()) {
+                            let _ = done_tx.send(Err(Error::SessionExpired));
+                            continue;
+                        }
+                        if method == "notifications/initialized"
+                            && elicitation.attempt.is_some()
+                            && !completes_initialize
+                        {
+                            let _ = done_tx.send(Err(Error::JsonRpc(JsonRpcError::invalid_request(
+                                "initialize handshake cannot complete yet",
+                            ))));
                             continue;
                         }
                         let notification = JsonRpcNotification::new(&method)
@@ -4074,6 +4177,11 @@ async fn message_loop<T: ClientTransport, H: ClientHandler>(
                         };
                         if let Err(error) = &result {
                             tracing::warn!(method = %method, %error, "Notification send failed");
+                        }
+                        if matches!(result, Err(Error::SessionExpired)) {
+                            elicitation = LegacyElicitation::default();
+                        } else if completes_initialize && result.is_ok() {
+                            elicitation.active = elicitation.attempt.take().and_then(|attempt| attempt.declaration);
                         }
                         let _ = done_tx.send(result);
                     }
@@ -4098,7 +4206,7 @@ async fn message_loop<T: ClientTransport, H: ClientHandler>(
                     Some(LoopCommand::ResetSession { end_on_server, done_tx }) => {
                         tracing::info!(end_on_server, "Resetting transport session");
                         input_resolution = InputResolutionScope::default();
-                        elicitation = None;
+                        elicitation = LegacyElicitation::default();
                         session.initialized.store(false, Ordering::Release);
                         *session.server_info.write().await = None;
                         session.generation.fetch_add(1, Ordering::AcqRel);
@@ -4141,6 +4249,7 @@ async fn message_loop<T: ClientTransport, H: ClientHandler>(
                         handle_response(
                             &frame,
                             &mut pending_requests,
+                            &mut elicitation,
                             Some((failure.delivery, failure.http_status)),
                         );
                     }
@@ -4149,7 +4258,7 @@ async fn message_loop<T: ClientTransport, H: ClientHandler>(
                             &line,
                             PendingState {
                                 session: &session,
-                                elicitation: elicitation.as_ref(),
+                                elicitation: &mut elicitation,
                                 pending_requests: &mut pending_requests,
                                 pending_server_requests: &mut pending_server_requests,
                             },
@@ -4167,6 +4276,7 @@ async fn message_loop<T: ClientTransport, H: ClientHandler>(
                     Err(Error::SessionExpired) if !session.uses_final_protocol().await => {
                         let recover = transport.is_connected() && transport.supports_session_recovery();
                         session.session_lost(&mut pending_requests, recover);
+                        elicitation = LegacyElicitation::default();
                         if !recover {
                             session.initialized.store(false, Ordering::Release);
                             *session.server_info.write().await = None;
@@ -4362,6 +4472,7 @@ async fn handle_incoming<T: ClientTransport, H: ClientHandler>(
                 tracing::warn!(
                     "Session expired (-32005 with null id), failing all pending requests"
                 );
+                *elicitation = LegacyElicitation::default();
                 if transport.supports_session_recovery() && !session.uses_final_protocol().await {
                     session.session_lost(pending_requests, true);
                 } else {
@@ -4373,7 +4484,7 @@ async fn handle_incoming<T: ClientTransport, H: ClientHandler>(
             }
         }
 
-        handle_response(&parsed, pending_requests, None);
+        handle_response(&parsed, pending_requests, elicitation, None);
         return;
     }
 
@@ -4406,6 +4517,15 @@ async fn handle_incoming<T: ClientTransport, H: ClientHandler>(
             return;
         };
 
+        if method == "elicitation/create" && session.uses_final_protocol().await {
+            // The final lifecycle carries elicitation in an input_required result.
+            let error = JsonRpcError::method_not_found(&method);
+            if let Ok(json) = serde_json::to_string(&server_request_response(&id, Err(error))) {
+                let _ = transport.send(&json).await;
+            }
+            return;
+        }
+
         // Run on its own task, with its own CancellationToken, instead of
         // awaiting the handler inline: a notifications/cancelled for this
         // id needs to reach it before the handler returns, and a
@@ -4424,14 +4544,7 @@ async fn handle_incoming<T: ClientTransport, H: ClientHandler>(
 
         let task_handler = Arc::clone(handler);
         let task_roots = Arc::clone(roots);
-        // On 2026-07-28 every request declares the capabilities in `_meta`.
-        // `with_final_request_meta` writes the builder's there, over any the
-        // caller supplied. On other revisions only `initialize` declares them.
-        let elicitation = if session.uses_final_protocol().await {
-            session.capabilities.elicitation.clone()
-        } else {
-            elicitation.cloned()
-        };
+        let elicitation = elicitation.active.clone();
         let reply_tx = server_request_tx.clone();
         let task_id = id.clone();
         let task_token = token.clone();
@@ -4636,6 +4749,7 @@ async fn invalidate_response_cache(
 fn handle_response(
     parsed: &serde_json::Value,
     pending_requests: &mut HashMap<RequestId, PendingRequest>,
+    elicitation: &mut LegacyElicitation,
     transport_failure: Option<(Delivery, Option<u16>)>,
 ) {
     let id = match parse_request_id(parsed) {
@@ -4650,14 +4764,14 @@ fn handle_response(
     // fallback, accept a response whose id is the string form of a numeric
     // request id ("42" matching 42) -- some servers stringify numeric ids
     // when echoing them (rmcp #1021 analog).
-    let pending = match pending_requests.remove(&id) {
+    let (correlated_id, pending) = match pending_requests.remove_entry(&id) {
         Some(p) => p,
         None => {
             let numeric_fallback = match &id {
                 RequestId::String(s) => s
                     .parse::<i64>()
                     .ok()
-                    .and_then(|n| pending_requests.remove(&RequestId::Number(n))),
+                    .and_then(|n| pending_requests.remove_entry(&RequestId::Number(n))),
                 _ => None,
             };
             match numeric_fallback {
@@ -4677,6 +4791,27 @@ fn handle_response(
     // (`error` is checked first below); reject it as malformed instead. An
     // explicit `null` counts as absent, matching `JsonRpcResponse`.
     let error = parsed.get("error").filter(|error| !error.is_null());
+    if pending.method == "initialize" {
+        let Some(attempt) = elicitation
+            .attempt
+            .as_mut()
+            .filter(|attempt| attempt.id == correlated_id)
+        else {
+            // Expiration can invalidate an initialize before its reply arrives.
+            let _ = pending.response_tx.send(Err(Error::SessionExpired));
+            return;
+        };
+        if error.is_none()
+            && !pending.response_tx.is_closed()
+            && parsed.get("result").is_some_and(|result| {
+                serde_json::from_value::<InitializeResult>(result.clone()).is_ok()
+            })
+        {
+            attempt.replied = true;
+        } else {
+            elicitation.attempt = None;
+        }
+    }
     if error.is_some() && parsed.get("result").is_some_and(|result| !result.is_null()) {
         let _ = pending.response_tx.send(Err(Error::Transport(
             "Response has both result and error".to_string(),
@@ -4695,6 +4830,7 @@ fn handle_response(
 
         // -32005 = SessionNotFound: signal session expiry for recovery
         if code == -32005 {
+            *elicitation = LegacyElicitation::default();
             let _ = pending.response_tx.send(Err(Error::SessionExpired));
             return;
         }
@@ -4758,25 +4894,26 @@ fn server_request_response(
 /// mode. It declares no mode this client can accept, so it counts as no
 /// capability.
 fn initialize_elicitation(params: &serde_json::Value) -> Option<ElicitationCapability> {
-    let value = params.pointer("/capabilities/elicitation")?;
-    let is_empty = value.as_object()?.is_empty();
-    let modes = ElicitationCapability::deserialize(value).ok()?;
-    (is_empty || modes.form.is_some() || modes.url.is_some()).then_some(modes)
+    let modes = params.pointer("/capabilities/elicitation")?.as_object()?;
+    let form = modes.get("form").is_some_and(serde_json::Value::is_object);
+    let url = modes.get("url").is_some_and(serde_json::Value::is_object);
+    (modes.is_empty() || form || url).then(|| ElicitationCapability {
+        form: form.then(Default::default),
+        url: url.then(Default::default),
+    })
 }
 
-/// Decode 2025-11-25 `elicitation/create` params, letting `mode` decide.
-///
-/// `ElicitRequestParams` picks its variant by shape and tries the form first,
-/// so a URL request that also carries a `requestedSchema` would become a form.
-/// It also reads `"mode": null` as an omitted mode, but the schema requires a
-/// string when `mode` is present.
+/// Decode 2025-11-25 `elicitation/create` params. An omitted mode means form.
 fn decode_elicitation(
     params: serde_json::Value,
 ) -> std::result::Result<ElicitRequestParams, serde_json::Error> {
-    match params.get("mode") {
-        Some(serde_json::Value::Null) => Err(serde::de::Error::custom("`mode` must not be null")),
+    let fields = params
+        .as_object()
+        .ok_or_else(|| serde::de::Error::custom("elicitation params must be an object"))?;
+    match fields.get("mode") {
         Some(mode) if mode == "url" => serde_json::from_value(params).map(ElicitRequestParams::Url),
-        _ => serde_json::from_value(params),
+        Some(mode) if mode != "form" => Err(serde::de::Error::custom("invalid elicitation mode")),
+        _ => serde_json::from_value(params).map(ElicitRequestParams::Form),
     }
 }
 
@@ -4786,42 +4923,22 @@ fn decode_elicitation(
 /// only, and anything else accepts exactly the modes it names. Both protocol
 /// revisions define it this way; they differ in how a violation is reported,
 /// which is left to the caller. The error says what is wrong.
-///
-/// A request whose `mode` contradicts its fields is refused whatever the
-/// client declared. A request without `mode` is a form request by definition,
-/// but tower-mcp servers could send a URL request that way, and it reaches the
-/// handler as one: up to 0.30.3 on 2025-11-25, and up to 0.25.1 on 2026-07-28.
-/// It is accepted only if both modes are declared, so it cannot get past a
-/// client that declared form mode only.
 fn check_elicitation_mode(
     capability: Option<&ElicitationCapability>,
     params: &ElicitRequestParams,
 ) -> std::result::Result<(), String> {
-    let required: &[ElicitMode] = match params {
-        ElicitRequestParams::Form(form) => match form.mode {
-            None | Some(ElicitMode::Form) => &[ElicitMode::Form],
-            Some(_) => return Err("`mode` does not match the form fields".to_string()),
-        },
-        ElicitRequestParams::Url(url) => match url.mode {
-            None => &[ElicitMode::Form, ElicitMode::Url],
-            Some(ElicitMode::Url) => &[ElicitMode::Url],
-            Some(_) => return Err("`mode` does not match the URL fields".to_string()),
-        },
-        ElicitRequestParams::FinalUrl(_) => &[ElicitMode::Url],
+    let (name, declared) = match params {
+        ElicitRequestParams::Form(_) => (
+            "form",
+            capability.is_some_and(|modes| modes.form.is_some() || modes.url.is_none()),
+        ),
+        ElicitRequestParams::Url(_) | ElicitRequestParams::FinalUrl(_) => {
+            ("url", capability.is_some_and(|modes| modes.url.is_some()))
+        }
         _ => return Err("unsupported elicitation mode".to_string()),
     };
-    for mode in required {
-        let (name, declared) = match mode {
-            ElicitMode::Form => (
-                "form",
-                capability.is_some_and(|modes| modes.form.is_some() || modes.url.is_none()),
-            ),
-            ElicitMode::Url => ("url", capability.is_some_and(|modes| modes.url.is_some())),
-            _ => return Err("unsupported elicitation mode".to_string()),
-        };
-        if !declared {
-            return Err(format!("client did not declare elicitation mode '{name}'"));
-        }
+    if !declared {
+        return Err(format!("client did not declare elicitation mode '{name}'"));
     }
     Ok(())
 }
