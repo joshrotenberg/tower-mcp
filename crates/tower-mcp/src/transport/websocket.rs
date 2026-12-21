@@ -1019,6 +1019,12 @@ async fn handle_socket_bidirectional<S, R, E>(
                 Incoming::Notification(parsed, notification) => {
                     handle_notification(&parsed, notification, &service, &router);
                 }
+                Incoming::Rejected(response) => {
+                    if let Err(error) = send_response(&mut sender, &response).await {
+                        tracing::error!(%error, "Failed to send WebSocket response");
+                        break 'socket None;
+                    }
+                }
                 Incoming::Request(request) => {
                     let initializes = request.initializes;
                     match request.dispatch(&service, &mut in_flight) {
@@ -1224,6 +1230,7 @@ fn correlating_id(message: &JsonRpcMessage) -> Option<RequestId> {
 enum Incoming {
     Notification(serde_json::Value, Option<JsonRpcNotification>),
     Request(IncomingRequest),
+    Rejected(JsonRpcResponse),
 }
 
 enum Dispatch {
@@ -1322,7 +1329,14 @@ fn handle_incoming_message(
     pending_requests: &PendingClientRequests,
     connection: &CancellationToken,
 ) -> Result<Option<Incoming>> {
-    let parsed: serde_json::Value = serde_json::from_str(text)?;
+    let parsed: serde_json::Value = match serde_json::from_str(text) {
+        Ok(parsed) => parsed,
+        Err(error) => {
+            return Ok(Some(Incoming::Rejected(
+                crate::transport::stdio::parse_error_response(format!("Invalid JSON: {error}")),
+            )));
+        }
+    };
     match crate::framing::classify_frame(&parsed) {
         crate::framing::FrameClass::Notification => {
             let notification = serde_json::from_str::<JsonRpcNotification>(text).ok();
@@ -1461,7 +1475,14 @@ async fn process_message(
     router: &McpRouter,
     text: &str,
 ) -> Result<Option<crate::protocol::JsonRpcResponseMessage>> {
-    let parsed: serde_json::Value = serde_json::from_str(text)?;
+    let parsed: serde_json::Value = match serde_json::from_str(text) {
+        Ok(parsed) => parsed,
+        Err(error) => {
+            return Ok(Some(crate::protocol::JsonRpcResponseMessage::Single(
+                crate::transport::stdio::parse_error_response(format!("Invalid JSON: {error}")),
+            )));
+        }
+    };
 
     // Classify before validating, then response before request: same order
     // as `process_line` (stdio) and `handle_incoming_message` above (#1272,
