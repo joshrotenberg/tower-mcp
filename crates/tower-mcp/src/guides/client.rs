@@ -82,7 +82,13 @@ and read how the child exited with
 reaches only the child, so a server started through `npx` or a shell wrapper can
 leave descendants running; on Unix, spawn it with `process_group(0)` and enable
 [`process_group_shutdown`](crate::client::StdioClientTransport::process_group_shutdown)
-to stop the whole group.
+to stop the whole group. On Windows, start it with
+[`StdioClientTransport::spawn_command_in_job`](../../client/struct.StdioClientTransport.html#method.spawn_command_in_job),
+which puts the launcher and everything it starts, such as the server behind
+`npx.cmd`, in a Job Object. Closing the transport gives them one shared
+`close_timeout` to exit and terminates the rest, and dropping it terminates them
+at once. The method exists only on Windows, and its `creation_flags` argument
+replaces any creation flags already set on the `Command`.
 
 ### Stable lifecycle over HTTP
 

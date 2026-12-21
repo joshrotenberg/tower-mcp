@@ -44,7 +44,7 @@ urlencoding = { workspace = true, optional = true }
 tower-resilience = { workspace = true, optional = true, default-features = false, features = ["circuitbreaker", "ratelimiter", "bulkhead"] }
 # Default features off: no remote (`resolve-http`) or file (`resolve-file`) `$ref`
 # resolution, so validating a tool call never touches the network or filesystem.
-jsonschema = { version = "0.65", optional = true, default-features = false }
+jsonschema = { version = "0.66", optional = true, default-features = false }
 
 # Unix only: `killpg`/`getpgid` for `StdioClientTransport::process_group_shutdown`.
 # Already in the lockfile through tokio, so this adds no new crate to the build.
@@ -55,8 +55,15 @@ libc = "0.2"
 cap-fs-ext = { version = "4.0.3", optional = true }
 cap-std = { version = "4.0.3", optional = true }
 
+# Windows only: the Job Object behind `StdioClientTransport::spawn_command_in_job`.
+# `skills` adds the file system module.
 [target.'cfg(windows)'.dependencies]
-windows-sys = { version = "0.101", optional = true, features = ["Win32_Storage_FileSystem"] }
+windows-sys = { version = "0.101", features = [
+    "Win32_Security",
+    "Win32_System_Diagnostics_ToolHelp",
+    "Win32_System_JobObjects",
+    "Win32_System_Threading",
+] }
 
 [dev-dependencies]
 async-trait.workspace = true
@@ -70,12 +77,17 @@ tower-mcp-types = { path = "../tower-mcp-types", features = ["testing"] }
 tower-resilience = { workspace = true, default-features = false, features = ["coalesce", "ratelimiter", "circuitbreaker"] }
 tracing-subscriber.workspace = true
 reqwest = { version = "0.13", default-features = false, features = ["rustls", "json", "stream", "form"] }
-jsonschema = "0.65"
+jsonschema = "0.66"
 
 # Re-executes itself as a server over pipes, so it brings its own `main`: libtest
 # writes to stdout, which is the protocol stream in the server role.
 [[test]]
 name = "stdio_pipes"
+harness = false
+
+# Re-executes itself as a launcher and as the process the launcher starts.
+[[test]]
+name = "stdio_job"
 harness = false
 
 [features]
@@ -117,7 +129,7 @@ mcp-apps = ["dep:url"]
 protocol-2026-07-28 = ["stateless"]
 # Skills extension (SEP-2640): serve Agent Skills as `skill://` resources with
 # `skills/list`, `skills/get`, and optional `resources/directory/read`.
-skills = ["dep:cap-fs-ext", "dep:cap-std", "dep:icu_normalizer", "dep:icu_properties", "dep:sha2", "dep:urlencoding", "dep:windows-sys", "dep:yaml_serde"]
+skills = ["dep:cap-fs-ext", "dep:cap-std", "dep:icu_normalizer", "dep:icu_properties", "dep:sha2", "dep:urlencoding", "dep:yaml_serde", "windows-sys/Win32_Storage_FileSystem"]
 # Compatibility alias for the former feature name. New consumers should enable
 # `protocol-2026-07-28`; existing `stateless` users retain the same behavior.
 stateless = ["dep:sha2"]

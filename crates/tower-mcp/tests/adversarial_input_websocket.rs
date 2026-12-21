@@ -316,8 +316,8 @@ fn nested_raw_value_request() -> String {
     format!(r#"{{"jsonrpc":"2.0","id":1,"method":"ping","params":{nested}}}"#)
 }
 
-/// Both receive loops have to survive the frame. They do not agree on how to
-/// answer malformed JSON, so this checks only that the next request is served.
+/// Both receive loops have to survive the frame; this checks that the next
+/// request is served (the malformed JSON reply itself is covered below).
 #[tokio::test]
 async fn a_nested_raw_value_frame_does_not_end_the_connection() {
     for mut server in [
@@ -335,5 +335,40 @@ async fn a_nested_raw_value_frame_does_not_end_the_connection() {
         }
         assert_eq!(reply["id"], 2, "{reply}");
         assert!(reply["result"].is_object(), "{reply}");
+    }
+}
+
+/// A text frame that is not valid JSON must be answered with JSON-RPC parse
+/// error `-32700` and a null id in both receive loops, and the connection
+/// must keep serving afterward (#1775).
+#[tokio::test]
+async fn malformed_json_answers_parse_error_in_both_modes() {
+    for (mut server, mode) in [
+        (Server::simple(base_router()).await, "simple"),
+        (Server::bidirectional(base_router()).await, "bidirectional"),
+    ] {
+        server.initialize().await;
+
+        server.send_raw(r#"{"jsonrpc": "2.0", "id": 1,"#).await;
+        let frame = server.next_frame_within(Duration::from_secs(2)).await;
+        let frame = frame.unwrap_or_else(|| panic!("{mode}: malformed JSON must be answered"));
+        assert!(
+            frame["id"].is_null(),
+            "{mode}: a parse error must have a null id: {frame}"
+        );
+        assert_eq!(
+            frame["error"]["code"].as_i64(),
+            Some(-32700),
+            "{mode}: malformed JSON must answer with -32700: {frame}"
+        );
+
+        // The connection must keep serving afterward.
+        server.send(ping(2)).await;
+        let pong = server.next_frame().await;
+        assert_eq!(pong["id"], 2, "{mode}: {pong}");
+        assert!(
+            pong.get("result").is_some(),
+            "{mode}: ping must work: {pong}"
+        );
     }
 }
