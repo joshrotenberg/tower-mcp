@@ -16,7 +16,7 @@ members = [
 ]
 
 [workspace.package]
-version = "0.30.4"
+version = "0.31.0"
 edition = "2024"
 rust-version = "1.90"
 authors = ["Josh Rotenberg <joshrotenberg@gmail.com>"]
@@ -25,9 +25,9 @@ repository = "https://github.com/joshrotenberg/tower-mcp"
 
 [workspace.dependencies]
 # Internal crates
-tower-mcp = { version = "0.30", path = "crates/tower-mcp" }
-tower-mcp-types = { version = "0.30", path = "crates/tower-mcp-types" }
-tower-mcp-macros = { version = "0.30", path = "crates/tower-mcp-macros" }
+tower-mcp = { version = "0.31", path = "crates/tower-mcp" }
+tower-mcp-types = { version = "0.31", path = "crates/tower-mcp-types" }
+tower-mcp-macros = { version = "0.31", path = "crates/tower-mcp-macros" }
 
 # Serialization
 serde = { version = "1.0", features = ["derive"] }

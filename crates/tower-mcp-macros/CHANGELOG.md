@@ -2,6 +2,14 @@
 
 All notable changes to this project will be documented in this file.
 
+## [0.31.0] - 2026-12-21
+
+### Bug Fixes
+
+- [**breaking**] **macros:** Expose raw and keyword prompt argument names without r# (closes #1765) ([#1769](https://github.com/joshrotenberg/tower-mcp/pull/1769))
+
+
+
 ## [0.30.4] - 2026-12-15
 
 ### Bug Fixes
