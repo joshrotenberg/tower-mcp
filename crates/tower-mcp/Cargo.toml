@@ -96,7 +96,7 @@ default = []
 full = ["http", "websocket", "unix", "childproc", "oauth", "jwks", "testing", "dynamic-tools", "http-client", "oauth-client", "proxy", "macros", "resilience", "mcp-apps", "protocol-2026-07-28", "schema-validation", "skills"]
 # Transport features
 http = ["dep:axum", "dep:hyper", "dep:http", "dep:http-body-util", "dep:tokio-stream", "dep:uuid"]
-websocket = ["dep:axum", "dep:uuid", "dep:tokio-tungstenite", "dep:futures-util"]
+websocket = ["dep:axum", "dep:uuid", "dep:tokio-tungstenite", "dep:futures-util", "serde_json/raw_value"]
 unix = ["http"]
 childproc = []
 # OAuth 2.1 resource server support
