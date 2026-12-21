@@ -2,8 +2,8 @@
 
 This harness smoke-tests tower-mcp against the released official MCP SDKs:
 
-- TypeScript SDK `2.0.0`
-- Python SDK `2.0.0`
+- TypeScript client and server `2.6.0` with Node adapter `2.1.3`
+- Python SDK `2.4.0`
 - MCP `2025-11-25` (session-based `initialize`)
 - MCP `2026-07-28` (stateless `server/discover`)
 
@@ -33,10 +33,8 @@ The runner installs the exact npm lockfile, syncs the exact uv lockfile, builds
 the Rust fixture, reserves separate loopback ports, and always terminates child
 servers. Server logs are printed when a leg fails.
 
-The npm fixture overrides the Node adapter's transitive `@hono/node-server`
-dependency to `2.1.3`. The official SDK's declared 1.x range currently
-resolves to a version affected by a Windows static-file path-traversal advisory;
-the patched adapter API is covered by this matrix and `npm audit` is clean.
+The Node adapter supports `@hono/node-server` 2.x. The npm fixture pins it to
+`2.1.3` through an override so this matrix exercises a known adapter version.
 
 ## Updating SDK versions
 
