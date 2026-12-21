@@ -482,7 +482,10 @@ pub struct HttpClientTransport {
     /// and cloned for the SSE background task.
     incoming_tx: mpsc::Sender<TransportEvent>,
     /// Handle to the SSE background task, if running.
-    sse_task: Option<JoinHandle<Result<()>>>,
+    sse_task: Option<JoinHandle<std::result::Result<(), ListenerFailure>>>,
+    /// An SSE failure held until the messages queued when it was observed
+    /// have been delivered.
+    pending_listener_failure: Option<PendingListenerFailure>,
     /// The next listener is replacing one that reported an expired session.
     replacing_expired_listener: bool,
     /// In-flight POST response streams, keyed by their JSON-RPC request ID.
@@ -517,6 +520,16 @@ pub struct HttpClientTransport {
     /// Runtime policy for insufficient-scope challenges.
     #[cfg(feature = "oauth-client")]
     scope_escalation: Option<ScopeEscalationRuntime>,
+}
+
+struct ListenerFailure {
+    error: Error,
+    disconnect: bool,
+}
+
+struct PendingListenerFailure {
+    failure: ListenerFailure,
+    queued: usize,
 }
 
 impl HttpClientTransport {
@@ -563,6 +576,7 @@ impl HttpClientTransport {
             incoming_rx: rx,
             incoming_tx: tx,
             sse_task: None,
+            pending_listener_failure: None,
             replacing_expired_listener: false,
             request_tasks: HashMap::new(),
             initialize_request_id: None,
@@ -610,6 +624,7 @@ impl HttpClientTransport {
             incoming_rx: rx,
             incoming_tx: tx,
             sse_task: None,
+            pending_listener_failure: None,
             replacing_expired_listener: false,
             request_tasks: HashMap::new(),
             initialize_request_id: None,
@@ -937,6 +952,7 @@ impl HttpClientTransport {
 
     /// Start the SSE background stream after session is established.
     fn start_sse_stream(&mut self) {
+        self.pending_listener_failure = None;
         let url = self.url.clone();
         let client = self.client.clone();
         let session_id = self.session_id.clone().unwrap();
@@ -1444,6 +1460,9 @@ impl ClientTransport for HttpClientTransport {
         if !self.connected.load(Ordering::Acquire) {
             return Err(Error::Transport("Transport closed".to_string()));
         }
+        if self.has_pending_session_failure() {
+            return Err(Error::SessionExpired);
+        }
 
         // Notifications (frames without an `id`) are awaited inline (below) to
         // keep `notifications/initialized` ordered before the first request
@@ -1492,6 +1511,7 @@ impl ClientTransport for HttpClientTransport {
             // Final requests are sessionless even when a transitional peer
             // incorrectly returns a legacy session header from discovery.
             self.session_id = None;
+            self.pending_listener_failure = None;
             if let Some(listener) = self.sse_task.take() {
                 listener.abort();
                 self.protocol_version = watch::Sender::new(outbound_version.clone());
@@ -2110,20 +2130,43 @@ impl ClientTransport for HttpClientTransport {
     }
 
     async fn recv_event(&mut self) -> Result<Option<TransportEvent>> {
-        let message = if let Some(listener) = &mut self.sse_task {
-            tokio::select! {
-                msg = self.incoming_rx.recv() => msg,
-                outcome = listener => {
-                    self.sse_task = None;
-                    if let Ok(Err(error)) = outcome {
-                        self.replacing_expired_listener = matches!(error, Error::SessionExpired);
-                        return Err(error);
-                    }
-                    self.incoming_rx.recv().await
+        let message = loop {
+            if let Some(failure) = &mut self.pending_listener_failure {
+                if failure.queued > 0 {
+                    // Once the listener ends, newer POST arrivals cannot
+                    // delay reporting its error indefinitely.
+                    let message = self.incoming_rx.recv().await;
+                    failure.queued -= 1;
+                    break message;
                 }
+                let failure = self.pending_listener_failure.take().unwrap().failure;
+                if failure.disconnect {
+                    self.connected.store(false, Ordering::Release);
+                }
+                return Err(failure.error);
             }
-        } else {
-            self.incoming_rx.recv().await
+            if let Some(listener) = &mut self.sse_task {
+                tokio::select! {
+                    biased;
+                    outcome = listener => {
+                        self.sse_task = None;
+                        if let Ok(Err(failure)) = outcome {
+                            // A queued POST can start recovery before this
+                            // failure is delivered. Its replacement listener
+                            // still needs the initial-GET retry guard.
+                            self.replacing_expired_listener =
+                                matches!(failure.error, Error::SessionExpired);
+                            self.pending_listener_failure = Some(PendingListenerFailure {
+                                failure,
+                                queued: self.incoming_rx.len(),
+                            });
+                        }
+                    }
+                    msg = self.incoming_rx.recv() => break msg,
+                }
+            } else {
+                break self.incoming_rx.recv().await;
+            }
         };
         match message {
             // Capture streamed initialize replies and normalize tools/list
@@ -2149,8 +2192,13 @@ impl ClientTransport for HttpClientTransport {
         self.connected.load(Ordering::Acquire)
     }
 
+    fn has_pending_session_failure(&self) -> bool {
+        self.pending_listener_failure.is_some()
+    }
+
     async fn close(&mut self) -> Result<()> {
         self.connected.store(false, Ordering::Release);
+        self.pending_listener_failure = None;
 
         for (_, task) in self.request_tasks.drain() {
             task.abort();
@@ -2188,12 +2236,26 @@ impl ClientTransport for HttpClientTransport {
             task.abort();
         }
 
-        // Abort SSE task
+        // A POST can trigger reset after the GET listener has already
+        // returned but before recv_event has observed its outcome.
         if let Some(task) = self.sse_task.take() {
             task.abort();
+            if let Ok(Err(failure)) = task.await {
+                self.replacing_expired_listener = matches!(failure.error, Error::SessionExpired);
+                if failure.disconnect {
+                    self.connected.store(false, Ordering::Release);
+                }
+            }
         }
 
         // Clear session state but keep the transport alive
+        if self
+            .pending_listener_failure
+            .take()
+            .is_some_and(|pending| pending.failure.disconnect)
+        {
+            self.connected.store(false, Ordering::Release);
+        }
         self.session_id = None;
         self.protocol_version = watch::Sender::new(None);
         self.initialize_request_id = None;
@@ -2623,7 +2685,7 @@ struct SseLoopParams {
 /// Opens a GET request with `Accept: text/event-stream` and parses
 /// incoming SSE events. Events are pushed into the mpsc channel for
 /// `recv()` to return. Supports reconnection with `Last-Event-ID`.
-async fn sse_stream_loop(params: SseLoopParams) -> Result<()> {
+async fn sse_stream_loop(params: SseLoopParams) -> std::result::Result<(), ListenerFailure> {
     let SseLoopParams {
         url,
         client,
@@ -2694,9 +2756,11 @@ async fn sse_stream_loop(params: SseLoopParams) -> Result<()> {
                 // must not turn a missing endpoint into an initialize loop.
                 if replacement {
                     tracing::warn!("Replacement session expired on its initial listener GET");
-                    connected.store(false, Ordering::Release);
                 }
-                return Err(Error::SessionExpired);
+                return Err(ListenerFailure {
+                    error: Error::SessionExpired,
+                    disconnect: replacement,
+                });
             }
             Ok(r) => {
                 tracing::warn!(status = %r.status(), "SSE connection rejected");
@@ -3290,6 +3354,52 @@ impl SseParser {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[tokio::test]
+    async fn listener_failure_follows_the_messages_already_in_the_queue() {
+        let mut transport = HttpClientTransport::new("http://localhost");
+        let listener = tokio::spawn(async {
+            Err(ListenerFailure {
+                error: Error::SessionExpired,
+                disconnect: true,
+            })
+        });
+        tokio::time::timeout(Duration::from_secs(1), async {
+            while !listener.is_finished() {
+                tokio::task::yield_now().await;
+            }
+        })
+        .await
+        .unwrap();
+        transport.sse_task = Some(listener);
+
+        let first = r#"{"jsonrpc":"2.0","method":"notifications/tools/list_changed"}"#;
+        let second = r#"{"jsonrpc":"2.0","id":1,"result":{}}"#;
+        for frame in [first, second] {
+            transport
+                .queue_incoming(TransportEvent::Message(frame.to_owned()))
+                .await
+                .unwrap();
+        }
+        assert_eq!(transport.recv().await.unwrap().as_deref(), Some(first));
+        assert!(transport.is_connected());
+        assert!(transport.has_pending_session_failure());
+        assert!(transport.replacing_expired_listener);
+
+        // A POST response queued after the failure was observed cannot
+        // extend the drain or get delivered ahead of the error.
+        let later = r#"{"jsonrpc":"2.0","id":2,"result":{}}"#;
+        transport
+            .queue_incoming(TransportEvent::Message(later.to_owned()))
+            .await
+            .unwrap();
+        assert_eq!(transport.recv().await.unwrap().as_deref(), Some(second));
+        assert!(transport.is_connected());
+        assert!(matches!(transport.recv().await, Err(Error::SessionExpired)));
+        assert!(!transport.is_connected());
+        assert!(!transport.has_pending_session_failure());
+        assert_eq!(transport.recv().await.unwrap().as_deref(), Some(later));
+    }
     #[cfg(all(feature = "oauth-client", feature = "http"))]
     use crate::client::{
         OAuthAuthorizationAction, OAuthAuthorizationFlow, OAuthAuthorizationHandler,

@@ -3862,9 +3862,10 @@ async fn message_loop<T: ClientTransport, H: ClientHandler>(
     let mut input_resolution = InputResolutionScope::default();
 
     loop {
+        let receive_before_commands = transport.has_pending_session_failure();
         tokio::select! {
             // Commands from McpClient methods
-            command = command_rx.recv() => {
+            command = command_rx.recv(), if !receive_before_commands => {
                 match command {
                     Some(LoopCommand::Request { generation, id, method, params, response_tx }) => {
                         // A queued request must not escape onto the wire between
@@ -4110,7 +4111,7 @@ async fn message_loop<T: ClientTransport, H: ClientHandler>(
             // (#1483). The loop is the sole owner of the transport, so the
             // task hands its outcome back here instead of writing to it
             // directly; a cancelled request carries no response.
-            Some(outcome) = server_request_rx.recv() => {
+            Some(outcome) = server_request_rx.recv(), if !receive_before_commands => {
                 pending_server_requests.remove(&outcome.id);
                 if !session.expired.load(Ordering::Acquire)
                     && let Some(response) = outcome.response
