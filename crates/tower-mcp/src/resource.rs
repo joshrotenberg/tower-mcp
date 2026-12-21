@@ -1898,6 +1898,8 @@ pub struct ResourceTemplate {
     meta: Option<Value>,
     /// Compiled regex for matching URIs
     pattern: regex::Regex,
+    /// Fallback for URIs that percent-encode spaces and non-ASCII literals.
+    encoded_pattern: Option<regex::Regex>,
     /// Variables declared by a form-style query expression, empty when the
     /// template has none (#1253).
     query_variables: Vec<String>,
@@ -1922,6 +1924,7 @@ impl Clone for ResourceTemplate {
             arguments: self.arguments.clone(),
             meta: self.meta.clone(),
             pattern: self.pattern.clone(),
+            encoded_pattern: self.encoded_pattern.clone(),
             query_variables: self.query_variables.clone(),
             variables: self.variables.clone(),
             handler: self.handler.clone(),
@@ -2117,6 +2120,23 @@ impl ResourceTemplate {
     /// );
     /// ```
     pub fn match_uri(&self, uri: &str) -> Option<HashMap<String, String>> {
+        self.match_uri_raw(uri)
+            .or_else(|| self.match_uri_encoded(uri))
+    }
+
+    pub(crate) fn match_uri_raw(&self, uri: &str) -> Option<HashMap<String, String>> {
+        self.match_uri_pattern(uri, &self.pattern)
+    }
+
+    pub(crate) fn match_uri_encoded(&self, uri: &str) -> Option<HashMap<String, String>> {
+        self.match_uri_pattern(uri, self.encoded_pattern.as_ref()?)
+    }
+
+    fn match_uri_pattern(
+        &self,
+        uri: &str,
+        pattern: &regex::Regex,
+    ) -> Option<HashMap<String, String>> {
         // Only a template that declares a query expression splits the URI.
         // Without one the pattern matches the whole string, including any
         // literal `?`, exactly as it did before query support existed.
@@ -2129,16 +2149,16 @@ impl ResourceTemplate {
             }
         };
 
-        let mut matched: HashMap<String, String> = self.pattern.captures(path).map(|caps| {
-            self.variables
-                .iter()
-                .enumerate()
-                .filter_map(|(i, name)| {
-                    caps.get(i + 1)
-                        .map(|m| (name.clone(), m.as_str().to_string()))
-                })
-                .collect()
-        })?;
+        let caps = pattern.captures(path)?;
+        let mut matched: HashMap<String, String> = self
+            .variables
+            .iter()
+            .enumerate()
+            .filter_map(|(i, name)| {
+                caps.get(i + 1)
+                    .map(|m| (name.clone(), m.as_str().to_string()))
+            })
+            .collect();
 
         if let Some(query) = query {
             matched.extend(extract_query_variables(query, &self.query_variables));
@@ -2580,6 +2600,7 @@ impl ResourceTemplateBuilder {
     ) -> std::result::Result<ResourceTemplate, Error> {
         let CompiledTemplate {
             pattern,
+            encoded_pattern,
             variables,
             query_variables,
         } = compile_uri_template(&self.uri_template)?;
@@ -2596,6 +2617,7 @@ impl ResourceTemplateBuilder {
             arguments: self.arguments,
             meta: None,
             pattern,
+            encoded_pattern,
             query_variables,
             variables,
             handler: Some(handler),
@@ -2632,6 +2654,7 @@ impl ResourceTemplateBuilder {
     {
         let CompiledTemplate {
             pattern,
+            encoded_pattern,
             variables,
             query_variables,
         } = compile_uri_template(&self.uri_template)?;
@@ -2648,6 +2671,7 @@ impl ResourceTemplateBuilder {
             arguments: self.arguments,
             meta: None,
             pattern,
+            encoded_pattern,
             query_variables,
             variables,
             handler: None,
@@ -2722,6 +2746,7 @@ where
 struct CompiledTemplate {
     /// Matches the part of a URI before any query string.
     pattern: regex::Regex,
+    encoded_pattern: Option<regex::Regex>,
     /// Path variables, in capture order.
     variables: Vec<String>,
     /// Variables declared by a form-style query expression, if any.
@@ -2743,8 +2768,13 @@ struct CompiledTemplate {
 /// describes the query string and nothing can follow that (#1253).
 fn compile_uri_template(template: &str) -> std::result::Result<CompiledTemplate, Error> {
     let mut pattern = String::from("^");
+    let mut encoded_pattern = String::from("^");
+    let mut has_encoded_literals = false;
     let mut variables = Vec::new();
     let mut query_variables: Vec<String> = Vec::new();
+    let mut previous_was_variable = false;
+    let mut earlier_capture_can_span_slashes = false;
+    let mut reserved_captures_remaining = template.match_indices("{+").count();
 
     let mut chars = template.chars().peekable();
     while let Some(c) = chars.next() {
@@ -2781,6 +2811,7 @@ fn compile_uri_template(template: &str) -> std::result::Result<CompiledTemplate,
             let is_reserved = chars.peek() == Some(&'+');
             if is_reserved {
                 chars.next();
+                reserved_captures_remaining -= 1;
             }
 
             // Collect variable name
@@ -2788,36 +2819,79 @@ fn compile_uri_template(template: &str) -> std::result::Result<CompiledTemplate,
             variables.push(var_name);
 
             // Choose pattern based on expansion type
-            if is_reserved {
-                // Reserved expansion - match anything
-                pattern.push_str("(.+)");
-            } else {
-                // Simple expansion - match non-slash characters
-                pattern.push_str("([^/]+)");
-            }
+            let capture = if is_reserved { "(.+)" } else { "([^/]+)" };
+            pattern.push_str(capture);
+            encoded_pattern.push_str(capture);
+            previous_was_variable = true;
+            earlier_capture_can_span_slashes |= is_reserved;
         } else {
-            // Escape regex special characters
-            match c {
-                '.' | '+' | '*' | '?' | '^' | '$' | '(' | ')' | '[' | ']' | '{' | '}' | '|'
-                | '\\' => {
-                    pattern.push('\\');
-                    pattern.push(c);
-                }
-                _ => pattern.push(c),
+            let mut literal = String::from(c);
+            while let Some(next) = chars.next_if(|&next| next != '{') {
+                literal.push(next);
+            }
+            let mut next = chars.clone();
+            let next_is_variable =
+                next.next() == Some('{') && !matches!(next.peek(), Some('?') | Some('&'));
+            // A slash fixes the boundary when captures on either side
+            // cannot span slashes. Without that anchor, keep the separator
+            // exact so encoding one literal cannot shift another capture.
+            let between_variables = previous_was_variable
+                && next_is_variable
+                && (!literal.contains('/')
+                    || (earlier_capture_can_span_slashes && reserved_captures_remaining > 0));
+            let escaped = regex::escape(&literal);
+            pattern.push_str(&escaped);
+            if !between_variables && (!literal.is_ascii() || literal.contains(' ')) {
+                push_encoded_literals(&mut encoded_pattern, &literal);
+                has_encoded_literals = true;
+            } else {
+                encoded_pattern.push_str(&escaped);
             }
         }
     }
 
     pattern.push('$');
 
-    let regex = regex::Regex::new(&pattern)
-        .map_err(|e| Error::Internal(format!("Invalid URI template '{}': {}", template, e)))?;
+    let compile_pattern = |pattern: &str| {
+        regex::Regex::new(pattern)
+            .map_err(|error| Error::Internal(format!("Invalid URI template '{template}': {error}")))
+    };
+    encoded_pattern.push('$');
+    // The optional fallback can hit the regex size limit first. Keep an
+    // otherwise supported template usable with its original spelling.
+    let encoded_pattern = has_encoded_literals
+        .then(|| regex::Regex::new(&encoded_pattern).ok())
+        .flatten();
 
     Ok(CompiledTemplate {
-        pattern: regex,
+        pattern: compile_pattern(&pattern)?,
+        encoded_pattern,
         variables,
         query_variables,
     })
+}
+
+/// Add alternatives for the UTF-8 percent escapes of supported literals.
+fn push_encoded_literals(pattern: &mut String, mut literal: &str) {
+    use std::fmt::Write as _;
+
+    while let Some((index, character)) = literal
+        .char_indices()
+        .find(|&(_, character)| character == ' ' || !character.is_ascii())
+    {
+        pattern.push_str(&regex::escape(&literal[..index]));
+        pattern.push_str("(?:");
+        pattern.push(character);
+        // Hex digit case does not change the represented octet.
+        pattern.push_str("|(?i:");
+        let mut utf8 = [0; 4];
+        for byte in character.encode_utf8(&mut utf8).bytes() {
+            write!(pattern, "%{byte:02X}").expect("writing to a String cannot fail");
+        }
+        pattern.push_str("))");
+        literal = &literal[index + character.len_utf8()..];
+    }
+    pattern.push_str(&regex::escape(literal));
 }
 
 /// Percent-decode a query component, treating `+` as a space.
