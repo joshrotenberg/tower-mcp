@@ -381,8 +381,8 @@ impl WebSocketTransport {
     /// When sampling is enabled, tool handlers can use `ctx.sample()` to
     /// request LLM completions from connected clients.
     ///
-    /// While `initialize` is running, an individual text message over 4 MiB
-    /// closes the connection with code 1009. Up to 32 messages totaling
+    /// While `initialize` is running, the transport sends close code 1009
+    /// for text messages over 4 MiB delivered by the WebSocket reader. Up to 32 messages totaling
     /// 4 MiB can wait for dispatch. Exceeding the queue limits closes the
     /// connection with code 1013. Responses and cancellations bypass the queue.
     pub fn with_sampling(mut self) -> Self {
@@ -1357,29 +1357,66 @@ impl IncomingRequest {
 struct InitializeQueueFull;
 
 /// Read only the envelope keys needed for the immediate receive path.
-/// Borrowing raw values avoids allocating a JSON tree for a rejected frame.
-#[derive(serde::Deserialize)]
+#[derive(Default)]
 struct ImmediateEnvelope<'a> {
-    #[serde(default, borrow, deserialize_with = "present_value")]
     id: Option<&'a serde_json::value::RawValue>,
-    #[serde(default, borrow, deserialize_with = "present_value")]
     method: Option<&'a serde_json::value::RawValue>,
-    #[serde(default, borrow, deserialize_with = "present_value")]
     result: Option<&'a serde_json::value::RawValue>,
-    #[serde(default, borrow, deserialize_with = "present_value")]
     error: Option<&'a serde_json::value::RawValue>,
 }
 
-fn present_value<'de, D: serde::Deserializer<'de>>(
-    deserializer: D,
-) -> std::result::Result<Option<&'de serde_json::value::RawValue>, D::Error> {
-    serde::Deserialize::deserialize(deserializer).map(Some)
+impl<'de> serde::Deserialize<'de> for ImmediateEnvelope<'de> {
+    fn deserialize<D: serde::Deserializer<'de>>(
+        deserializer: D,
+    ) -> std::result::Result<Self, D::Error> {
+        #[derive(serde::Deserialize)]
+        #[serde(field_identifier, rename_all = "lowercase")]
+        enum Field {
+            Id,
+            Method,
+            Result,
+            Error,
+            #[serde(other)]
+            Other,
+        }
+
+        struct EnvelopeVisitor;
+
+        impl<'de> serde::de::Visitor<'de> for EnvelopeVisitor {
+            type Value = ImmediateEnvelope<'de>;
+
+            fn expecting(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+                formatter.write_str("a JSON-RPC envelope object")
+            }
+
+            fn visit_map<M: serde::de::MapAccess<'de>>(
+                self,
+                mut fields: M,
+            ) -> std::result::Result<Self::Value, M::Error> {
+                let mut envelope = ImmediateEnvelope::default();
+                while let Some(field) = fields.next_key()? {
+                    let value = match field {
+                        Field::Id => &mut envelope.id,
+                        Field::Method => &mut envelope.method,
+                        Field::Result => &mut envelope.result,
+                        Field::Error => &mut envelope.error,
+                        Field::Other => {
+                            fields.next_value::<serde::de::IgnoredAny>()?;
+                            continue;
+                        }
+                    };
+                    // Match Value's last-value behavior, including null.
+                    *value = Some(fields.next_value()?);
+                }
+                Ok(envelope)
+            }
+        }
+
+        deserializer.deserialize_map(EnvelopeVisitor)
+    }
 }
 
 fn can_handle_immediately(text: &str) -> bool {
-    if !text.trim_start().starts_with('{') {
-        return false;
-    }
     let Ok(envelope) = serde_json::from_str::<ImmediateEnvelope<'_>>(text) else {
         return false;
     };
@@ -1387,9 +1424,13 @@ fn can_handle_immediately(text: &str) -> bool {
         return envelope.method.is_none()
             && (envelope.result.is_some() || envelope.error.is_some());
     }
+    const CANCEL_METHOD: &str = "notifications/cancelled";
     envelope.method.is_some_and(|method| {
-        serde_json::from_str::<String>(method.get())
-            .is_ok_and(|name| name == "notifications/cancelled")
+        let token = method.get();
+        // Each ASCII character could be a six-byte Unicode escape. Longer
+        // tokens cannot name this method, so reject them without allocating.
+        token.len() <= 2 + 6 * CANCEL_METHOD.len()
+            && serde_json::from_str::<String>(token).is_ok_and(|name| name == CANCEL_METHOD)
     })
 }
 
@@ -1822,6 +1863,9 @@ mod tests {
         assert!(can_handle_immediately(r#"{"id":null,"result":null}"#));
         assert!(can_handle_immediately(
             r#"{"id":1,"error":{"code":-32602}}"#
+        ));
+        assert!(can_handle_immediately(
+            r#"{"id":null,"id":1,"result":null,"result":{}}"#
         ));
         assert!(can_handle_immediately(
             r#"{"method":"notifications\/cancelled","params":{}}"#
