@@ -147,6 +147,13 @@ pub trait ClientTransport: Send + 'static {
         Ok(self.recv().await?.map(TransportEvent::Message))
     }
 
+    /// Indicates that the client should finish receiving buffered events
+    /// before sending another frame or resetting the session.
+    #[doc(hidden)]
+    fn has_pending_session_failure(&self) -> bool {
+        false
+    }
+
     /// Check if the transport is still connected.
     fn is_connected(&self) -> bool;
 
