@@ -2,6 +2,23 @@
 
 All notable changes to this project will be documented in this file.
 
+## [0.31.0] - 2026-12-21
+
+### Bug Fixes
+
+- **http:** Close the legacy GET event stream when its session ends (closes #1754) ([#1770](https://github.com/joshrotenberg/tower-mcp/pull/1770))
+- **http:** Release a session's notification task when it ends (closes #1772) ([#1777](https://github.com/joshrotenberg/tower-mcp/pull/1777))
+- [**breaking**] **macros:** Expose raw and keyword prompt argument names without r# (closes #1765) ([#1769](https://github.com/joshrotenberg/tower-mcp/pull/1769))
+- **websocket:** Answer malformed JSON with -32700 in both receive loops ([#1779](https://github.com/joshrotenberg/tower-mcp/pull/1779))
+- **websocket:** Bound the initialize queue
+- **resources:** Match percent-encoded URI template literals
+
+### Features
+
+- **stdio:** Add spawn_command_in_job for Windows process trees (closes #1763) ([#1778](https://github.com/joshrotenberg/tower-mcp/pull/1778))
+
+
+
 ## [0.30.4] - 2026-12-15
 
 ### Bug Fixes
