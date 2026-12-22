@@ -226,6 +226,12 @@ pub trait ClientHandler: Send + Sync + 'static {
     /// lifecycle and [`ElicitRequestParams::FinalUrl`] on 2026-07-28, which has
     /// no `elicitationId`.
     ///
+    /// Only modes the client declared reach this method. A 2025-11-25 request
+    /// in another mode is answered with `-32602`; on 2026-07-28 the call that
+    /// asked for the input fails. See
+    /// [`with_elicitation`](crate::client::McpClientBuilder::with_elicitation)
+    /// for how to declare URL mode.
+    ///
     /// Default: returns `method_not_found` error.
     async fn handle_elicit(
         &self,
@@ -324,8 +330,10 @@ type SimpleCallback = Box<dyn Fn() + Send + Sync>;
 /// Provides typed callback registration for each notification type,
 /// without requiring a full [`ClientHandler`] trait implementation.
 /// Server-initiated requests (sampling, elicitation, roots) are
-/// rejected with `method_not_found` immediately, so there is nothing
-/// in flight for a `notifications/cancelled` to interrupt.
+/// rejected immediately, so there is nothing in flight for a
+/// `notifications/cancelled` to interrupt. The error is
+/// `method_not_found`, or `invalid_params` for an elicitation in a mode the
+/// client did not declare, which is every mode by default.
 ///
 /// # Example
 ///
