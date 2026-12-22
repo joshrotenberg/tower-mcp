@@ -1951,7 +1951,7 @@ pub(super) async fn handle_delete(
     // A session bound to a different principal is left alone and answered
     // like one that no longer exists.
     let principal = resolve_request_principal(&state, &http_extensions);
-    if state.sessions.remove_for(&session_id, &principal).await {
+    if state.sessions.remove_for(&session_id, principal).await {
         tracing::info!(session_id = %session_id, "Session terminated");
         StatusCode::OK.into_response()
     } else {
