@@ -1352,6 +1352,13 @@ impl HttpTransport {
     /// with a real [`session_store`](Self::session_store) — the store
     /// path runs first and preserves full identity when a record exists.
     ///
+    /// The ID is reserved with
+    /// [`SessionStore::create`](crate::session_store::SessionStore::create).
+    /// If the store gives the record another ID, the requested one is taken:
+    /// by a session another instance just created, or by an expired record
+    /// the store has not dropped yet. The transport then deletes the record
+    /// it created and answers 404, so the client initializes a new session.
+    ///
     /// Disabled by default. This is the pattern established by
     /// [anubis-mcp #125](https://github.com/zoedsoupe/anubis-mcp/pull/125).
     ///
@@ -1862,7 +1869,7 @@ use principal::{
     SessionPrincipal, SessionPrincipalResolver, custom_session_principal_resolver,
     default_session_principal_resolver, resolve_request_principal,
 };
-use session::{ExchangeGuard, Session, SessionRegistry};
+use session::{ExchangeGuard, Session, SessionRegistry, SessionUnavailable};
 // Gated in `stateless_dispatch` too, so importing any of these unconditionally
 // breaks the default build that `--all-features` never exercises.
 #[cfg(feature = "stateless")]
@@ -1875,5 +1882,7 @@ use stateless_dispatch::{
 
 #[cfg(all(test, feature = "dynamic-tools"))]
 mod session_release_tests;
+#[cfg(test)]
+mod session_restore_tests;
 #[cfg(test)]
 mod tests;

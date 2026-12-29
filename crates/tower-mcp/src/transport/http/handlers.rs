@@ -907,8 +907,11 @@ pub(super) async fn handle_post(
         // different principal is indistinguishable from one that is absent.
         let principal = resolve_request_principal(&state, &http_extensions);
         match state.sessions.get(&session_id, &principal).await {
-            Some(s) => s,
-            None => {
+            Err(SessionUnavailable) => {
+                return session_unavailable_response(extract_request_id(&parsed));
+            }
+            Ok(Some(s)) => s,
+            Ok(None) => {
                 // 404 is what tells spec clients to re-initialize; the body
                 // keeps the JSON-RPC error for clients that read it instead,
                 // answered with the request's own id so it correlates.
@@ -1830,8 +1833,9 @@ pub(super) async fn handle_get(
 
     let principal = resolve_request_principal(&state, &http_extensions);
     let session = match state.sessions.get(&session_id, &principal).await {
-        Some(s) => s,
-        None => {
+        Err(SessionUnavailable) => return session_unavailable_response(None),
+        Ok(Some(s)) => s,
+        Ok(None) => {
             return session_not_found_response(None, &session_id);
         }
     };
@@ -1951,12 +1955,16 @@ pub(super) async fn handle_delete(
     // A session bound to a different principal is left alone and answered
     // like one that no longer exists.
     let principal = resolve_request_principal(&state, &http_extensions);
-    if state.sessions.remove_for(&session_id, &principal).await {
-        tracing::info!(session_id = %session_id, "Session terminated");
-        StatusCode::OK.into_response()
-    } else {
-        tracing::debug!(session_id = %session_id, "Session already removed or never existed");
-        session_not_found_response(None, &session_id)
+    match state.sessions.remove_for(&session_id, &principal).await {
+        Ok(true) => {
+            tracing::info!(session_id = %session_id, "Session terminated");
+            StatusCode::OK.into_response()
+        }
+        Ok(false) => {
+            tracing::debug!(session_id = %session_id, "Session already removed or never existed");
+            session_not_found_response(None, &session_id)
+        }
+        Err(SessionUnavailable) => session_unavailable_response(None),
     }
 }
 
@@ -2023,6 +2031,24 @@ fn session_not_found_response(
         JsonRpcError::session_not_found_with_id(session_id),
         StatusCode::NOT_FOUND,
     )
+}
+
+/// HTTP 503 with `Retry-After` for a session ID that another operation is
+/// still working on.
+///
+/// Deliberately not the 404 above: the session may well exist, and a 404
+/// would make the client throw its session ID away.
+fn session_unavailable_response(id: Option<crate::protocol::RequestId>) -> Response {
+    let mut response = json_rpc_error_response_with_status(
+        id,
+        JsonRpcError::internal_error("Session is temporarily unavailable; retry the request"),
+        StatusCode::SERVICE_UNAVAILABLE,
+    );
+    response.headers_mut().insert(
+        header::RETRY_AFTER,
+        axum::http::HeaderValue::from_static("1"),
+    );
+    response
 }
 
 /// HTTP 400 with a `-32006` body for a request that carries no session ID
