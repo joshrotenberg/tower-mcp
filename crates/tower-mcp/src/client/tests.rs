@@ -5836,6 +5836,7 @@ struct LateFailureTransport {
     backlog: std::collections::VecDeque<String>,
     hook_calls: std::sync::atomic::AtomicUsize,
     failure_returned: bool,
+    recovery: bool,
     order: HandlingOrder,
 }
 
@@ -5876,7 +5877,7 @@ impl ClientTransport for LateFailureTransport {
     }
 
     fn supports_session_recovery(&self) -> bool {
-        true
+        self.recovery
     }
 }
 
@@ -5895,6 +5896,7 @@ async fn a_command_taken_as_the_session_fails_waits_for_the_backlog() {
             .collect(),
         hook_calls: std::sync::atomic::AtomicUsize::new(0),
         failure_returned: false,
+        recovery: true,
         order: order.clone(),
     };
     let client = McpClient::connect_with_handler(transport, BacklogHandler(order.clone()))
@@ -5919,4 +5921,192 @@ async fn a_command_taken_as_the_session_fails_waits_for_the_backlog() {
         *order.lock().unwrap(),
         ["tools", "resources", "prompts", "reset"]
     );
+}
+
+/// A request deferred when the session failed, on a transport that cannot
+/// recover, never went on the wire. Its caller is told so, as callers of
+/// commands still in the queue are.
+#[tokio::test]
+async fn a_deferred_request_reports_not_sent_when_the_session_cannot_recover() {
+    let transport = LateFailureTransport {
+        backlog: Default::default(),
+        hook_calls: std::sync::atomic::AtomicUsize::new(0),
+        failure_returned: false,
+        recovery: false,
+        order: HandlingOrder::default(),
+    };
+    let client = McpClient::connect(transport).await.unwrap();
+
+    let error = tokio::time::timeout(
+        Duration::from_secs(5),
+        client.request::<_, serde_json::Value>("deferred", &serde_json::json!({})),
+    )
+    .await
+    .expect("the deferred request is released")
+    .unwrap_err();
+    assert_eq!(error.delivery(), Some(Delivery::NotSent), "{error:?}");
+}
+
+/// What a send does once the scripted session has failed.
+#[derive(Clone, Copy)]
+enum SendAfterFailure {
+    Error,
+    Hang,
+}
+
+/// A session transport whose session fails after the client's request went
+/// out, holding a backlog that answers that request.
+struct FailedSessionTransport {
+    failed: Arc<AtomicBool>,
+    /// Fail the session as the client's request is sent.
+    fail_on_request: bool,
+    /// Frames delivered once the request is out, while the session is up.
+    before_failure: std::collections::VecDeque<String>,
+    /// Frames received before the failure and still queued when it happens.
+    /// `REQUEST_ID` stands for the id of the client's request.
+    backlog: std::collections::VecDeque<String>,
+    send_after_failure: SendAfterFailure,
+    request_id: Option<serde_json::Value>,
+    failure_returned: bool,
+}
+
+#[async_trait]
+impl ClientTransport for FailedSessionTransport {
+    async fn send(&mut self, message: &str) -> Result<()> {
+        if self.failed.load(Ordering::Acquire) {
+            return match self.send_after_failure {
+                SendAfterFailure::Error => Err(Error::Transport("session ended".to_string())),
+                SendAfterFailure::Hang => std::future::pending().await,
+            };
+        }
+        let frame: serde_json::Value = serde_json::from_str(message)?;
+        if frame.get("method").is_some() && frame.get("id").is_some() {
+            self.request_id = Some(frame["id"].clone());
+            if self.fail_on_request {
+                self.failed.store(true, Ordering::Release);
+            }
+        }
+        Ok(())
+    }
+
+    async fn recv(&mut self) -> Result<Option<String>> {
+        let Some(request_id) = &self.request_id else {
+            return std::future::pending().await;
+        };
+        if self.failure_returned {
+            return std::future::pending().await;
+        }
+        if !self.failed.load(Ordering::Acquire) {
+            return match self.before_failure.pop_front() {
+                Some(frame) => Ok(Some(frame)),
+                None => std::future::pending().await,
+            };
+        }
+        match self.backlog.pop_front() {
+            Some(frame) => Ok(Some(frame.replace("REQUEST_ID", &request_id.to_string()))),
+            None => {
+                self.failure_returned = true;
+                Err(Error::SessionExpired)
+            }
+        }
+    }
+
+    fn has_pending_session_failure(&self) -> bool {
+        self.failed.load(Ordering::Acquire) && !self.failure_returned
+    }
+
+    fn is_connected(&self) -> bool {
+        true
+    }
+
+    async fn close(&mut self) -> Result<()> {
+        Ok(())
+    }
+}
+
+const ANSWER: &str = r#"{"jsonrpc":"2.0","id":REQUEST_ID,"result":{"answered":true}}"#;
+
+/// The session fails while the loop waits, at the moment a server request's
+/// outcome becomes ready. The loop's guard was sampled before the wait, so
+/// the outcome's reply used to go out, fail, and end the loop with the
+/// client's answered request still queued. Which branch wins is random, so
+/// repeat it.
+#[tokio::test]
+async fn a_server_request_outcome_ready_as_the_session_fails_waits_for_the_backlog() {
+    /// Fails the session from inside the server request's handler, which
+    /// runs on its own task while the loop waits.
+    struct FailsSession(Arc<AtomicBool>);
+
+    #[async_trait]
+    impl ClientHandler for FailsSession {
+        async fn handle_list_roots(
+            &self,
+        ) -> std::result::Result<ListRootsResult, tower_mcp_types::JsonRpcError> {
+            self.0.store(true, Ordering::Release);
+            Ok(ListRootsResult {
+                roots: vec![],
+                meta: None,
+            })
+        }
+    }
+
+    for round in 0..100 {
+        let failed = Arc::new(AtomicBool::new(false));
+        let transport = FailedSessionTransport {
+            failed: failed.clone(),
+            fail_on_request: false,
+            before_failure: [r#"{"jsonrpc":"2.0","id":99,"method":"roots/list"}"#.to_string()]
+                .into(),
+            backlog: [ANSWER.to_string()].into(),
+            send_after_failure: SendAfterFailure::Error,
+            request_id: None,
+            failure_returned: false,
+        };
+        let client = McpClient::connect_with_handler(transport, FailsSession(failed))
+            .await
+            .unwrap();
+
+        let answer = tokio::time::timeout(
+            Duration::from_secs(5),
+            client.request::<_, serde_json::Value>("first", &serde_json::json!({})),
+        )
+        .await
+        .expect("the request settles")
+        .unwrap_or_else(|error| panic!("round {round}: {error:?}"));
+        assert_eq!(
+            answer,
+            serde_json::json!({"answered": true}),
+            "round {round}"
+        );
+    }
+}
+
+/// An invalid server request in the backlog is refused with an error
+/// response. Sent inline during the drain, that response held the rest of
+/// the backlog behind a send that can wait.
+#[tokio::test]
+async fn an_invalid_request_in_the_backlog_is_not_answered_during_the_drain() {
+    let transport = FailedSessionTransport {
+        failed: Arc::new(AtomicBool::new(false)),
+        fail_on_request: true,
+        before_failure: Default::default(),
+        backlog: [
+            r#"{"jsonrpc":"2.0","id":true,"method":"ping"}"#.to_string(),
+            ANSWER.to_string(),
+        ]
+        .into(),
+        send_after_failure: SendAfterFailure::Hang,
+        request_id: None,
+        failure_returned: false,
+    };
+    let client = McpClient::connect(transport).await.unwrap();
+
+    let answer = tokio::time::timeout(
+        Duration::from_secs(5),
+        client.request::<_, serde_json::Value>("first", &serde_json::json!({})),
+    )
+    .await
+    .expect("the answer queued behind the invalid request is delivered")
+    .unwrap();
+    assert_eq!(answer, serde_json::json!({"answered": true}));
 }

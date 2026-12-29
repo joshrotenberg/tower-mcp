@@ -3865,6 +3865,8 @@ async fn message_loop<T: ClientTransport, H: ClientHandler>(
     // failure. It runs once the events received before the failure, and the
     // failure itself, have been handled.
     let mut deferred_command: Option<Option<LoopCommand>> = None;
+    // The same for a server request's outcome, whose reply is a send.
+    let mut deferred_outcome: Option<ServerRequestOutcome> = None;
 
     loop {
         // While the transport holds events received before a session failure,
@@ -4130,7 +4132,18 @@ async fn message_loop<T: ClientTransport, H: ClientHandler>(
             // (#1483). The loop is the sole owner of the transport, so the
             // task hands its outcome back here instead of writing to it
             // directly; a cancelled request carries no response.
-            Some(outcome) = server_request_rx.recv(), if !receive_before_commands => {
+            Some(outcome) = async {
+                match deferred_outcome.take() {
+                    Some(outcome) => Some(outcome),
+                    None => server_request_rx.recv().await,
+                }
+            }, if !receive_before_commands => {
+                // As for a command: a reply sent now could fail and end the
+                // loop with answered requests still queued in the transport.
+                if transport.has_pending_session_failure() {
+                    deferred_outcome = Some(outcome);
+                    continue;
+                }
                 pending_server_requests.remove(&outcome.id);
                 if !session.expired.load(Ordering::Acquire)
                     && let Some(response) = outcome.response
@@ -4161,19 +4174,29 @@ async fn message_loop<T: ClientTransport, H: ClientHandler>(
     // Draining waits for outstanding slots, so every reply channel resolves.
     // Those commands never reached the transport, so their callers learn
     // the request was not sent rather than that its outcome is unknown.
+    // A deferred command was taken off the queue but never run, so it is
+    // released the same way, ahead of the commands queued behind it.
+    if let Some(Some(command)) = deferred_command.take() {
+        release_unsent_command(command);
+    }
     command_rx.close();
     while let Some(command) = command_rx.recv().await {
-        let unsent = || Error::Transport(msg::CONNECTION_CLOSED_BEFORE_SEND.into());
-        match command {
-            LoopCommand::Request { response_tx, .. }
-            | LoopCommand::StartSubscription { response_tx, .. } => {
-                let _ = response_tx.send(Err(unsent()));
-            }
-            LoopCommand::Notify { done_tx, .. } => {
-                let _ = done_tx.send(Err(unsent()));
-            }
-            _ => {}
+        release_unsent_command(command);
+    }
+}
+
+/// Resolve the reply channel of a command the message loop never ran.
+fn release_unsent_command(command: LoopCommand) {
+    let unsent = || Error::Transport(msg::CONNECTION_CLOSED_BEFORE_SEND.into());
+    match command {
+        LoopCommand::Request { response_tx, .. }
+        | LoopCommand::StartSubscription { response_tx, .. } => {
+            let _ = response_tx.send(Err(unsent()));
         }
+        LoopCommand::Notify { done_tx, .. } => {
+            let _ = done_tx.send(Err(unsent()));
+        }
+        _ => {}
     }
 }
 
@@ -4345,7 +4368,13 @@ async fn handle_incoming<T: ClientTransport, H: ClientHandler>(
                     "message": error.message
                 }
             });
-            if let Ok(json) = serde_json::to_string(&response) {
+            // Not while the transport drains events received before a
+            // session failure: the reply would go to the session that
+            // ended, and a send can wait (on an OAuth token, for one),
+            // holding up the events queued behind this one (#1774).
+            if transport.has_pending_session_failure() {
+                tracing::debug!("Not answering an invalid request on a failed session");
+            } else if let Ok(json) = serde_json::to_string(&response) {
                 let _ = transport.send(&json).await;
             }
             return;
