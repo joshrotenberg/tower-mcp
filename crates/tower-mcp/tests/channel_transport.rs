@@ -794,6 +794,9 @@ mod cancellation {
         async fn recv(&mut self) -> tower_mcp::Result<Option<String>> {
             self.inner.recv().await
         }
+        fn has_pending_session_failure(&self) -> bool {
+            self.inner.has_pending_session_failure()
+        }
         fn is_connected(&self) -> bool {
             self.inner.is_connected()
         }
