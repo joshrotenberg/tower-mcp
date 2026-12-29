@@ -258,6 +258,33 @@ async fn initialize(app: &Router) -> Response {
     app.clone().oneshot(request).await.unwrap()
 }
 
+/// Wait until `users` futures hold or wait for the guard of `id`: with the
+/// holder known, that is the moment a request has queued behind it. Yields
+/// instead of sleeping, so nothing is inferred from elapsed time.
+async fn guard_users_reach(handle: &SessionHandle, id: &str, users: usize) {
+    tokio::time::timeout(SETTLE_BOUND, async {
+        while handle.store.guard_users(id) != users {
+            tokio::task::yield_now().await;
+        }
+    })
+    .await
+    .unwrap_or_else(|_| {
+        panic!(
+            "expected {users} users of the guard, found {}",
+            handle.store.guard_users(id)
+        )
+    });
+}
+
+/// A TTL under which a session is expired as soon as it is idle, so that a
+/// test of idle cleanup needs no sleep. (Idle time is measured on the real
+/// clock, which a paused Tokio clock does not move.)
+fn expire_at_once() -> SessionConfig {
+    SessionConfig::with_ttl(Duration::ZERO)
+        .max_sessions(1)
+        .cleanup_interval(Duration::from_secs(3600))
+}
+
 /// Wait until no session ID has a guard registered.
 async fn operations_settle(handle: &SessionHandle) {
     tokio::time::timeout(SETTLE_BOUND, async {
@@ -427,22 +454,16 @@ async fn terminate_session_with_a_reconnect_queued_removes_the_session() {
 
 /// Idle cleanup takes an expired session out of the live map at once, which
 /// frees its place under `max_sessions`, and does not wait for a slow record
-/// delete. A reconnect that arrives meanwhile waits behind the delete and
-/// gets 404. Session idle time is measured on the real clock, so this test
-/// does not pause it.
+/// delete. A reconnect that arrives meanwhile queues behind the delete and
+/// gets 404.
 #[tokio::test]
 async fn idle_cleanup_with_a_reconnect_queued_deletes_the_record_and_frees_the_slot() {
-    let ttl = Duration::from_millis(50);
-    let config = SessionConfig::with_ttl(ttl)
-        .max_sessions(1)
-        .cleanup_interval(Duration::from_secs(3600));
     let (store, events) = (TestSessionStore::new(), TestEventStore::new());
     store.seed(&live_record()).await;
     let (app, handle) = transport(&store, &events)
-        .session_config(config)
+        .session_config(expire_at_once())
         .into_router_with_handle();
     assert_eq!(send(&app, "POST", SESSION_ID).await, StatusCode::OK);
-    tokio::time::sleep(ttl * 3).await;
 
     store.delete.arm();
     let sweep = tokio::time::timeout(SETTLE_BOUND, handle.store.cleanup_expired());
@@ -452,21 +473,21 @@ async fn idle_cleanup_with_a_reconnect_queued_deletes_the_record_and_frees_the_s
     );
     assert_eq!(handle.session_count().await, 0);
     store.delete.reached().await;
+    assert_eq!(handle.store.guard_users(SESSION_ID), 1, "the removal");
 
     let reconnect = spawn_send(&app, "POST");
+    guard_users_reach(&handle, SESSION_ID, 2).await;
     assert_eq!(
         initialize(&app).await.status(),
         StatusCode::OK,
         "the expired session still holds the only slot"
     );
-    // Give the reconnect time to run: it must still be waiting.
-    tokio::time::sleep(Duration::from_millis(20)).await;
     assert!(!reconnect.is_finished(), "answered before the delete ran");
     store.delete.open();
 
     assert_eq!(reconnect.await.unwrap(), StatusCode::NOT_FOUND);
-    assert_eq!(store.inner.len().await, 1, "only the new session's record");
     operations_settle(&handle).await;
+    assert_eq!(store.inner.len().await, 1, "only the new session's record");
 }
 
 /// An expired session whose guard is busy is evicted all the same. Its ID is
@@ -476,14 +497,10 @@ async fn idle_cleanup_with_a_reconnect_queued_deletes_the_record_and_frees_the_s
 /// the deletion has run the ID answers 404.
 #[tokio::test]
 async fn busy_eviction_frees_the_slot_and_fences_the_id_until_its_record_is_deleted() {
-    let ttl = Duration::from_millis(50);
-    let config = SessionConfig::with_ttl(ttl)
-        .max_sessions(1)
-        .cleanup_interval(Duration::from_secs(3600));
     let (store, events) = (TestSessionStore::new(), TestEventStore::new());
     store.seed(&live_record()).await;
     let (app, handle) = transport(&store, &events)
-        .session_config(config)
+        .session_config(expire_at_once())
         .into_router_with_handle();
     assert_eq!(send(&app, "POST", SESSION_ID).await, StatusCode::OK);
 
@@ -493,7 +510,7 @@ async fn busy_eviction_frees_the_slot_and_fences_the_id_until_its_record_is_dele
     let parked = spawn_send(&app, "POST");
     store.save.reached().await;
     let queued = spawn_send(&app, "POST");
-    tokio::time::sleep(ttl * 3).await;
+    guard_users_reach(&handle, SESSION_ID, 2).await;
 
     let sweep = tokio::time::timeout(SETTLE_BOUND, handle.store.cleanup_expired());
     assert_eq!(
@@ -501,6 +518,11 @@ async fn busy_eviction_frees_the_slot_and_fences_the_id_until_its_record_is_dele
         1
     );
     assert_eq!(handle.session_count().await, 0);
+    assert_eq!(
+        handle.store.guard_users(SESSION_ID),
+        3,
+        "the lookup, the reconnect, and the deletion queued last"
+    );
     assert_eq!(
         initialize(&app).await.status(),
         StatusCode::OK,
@@ -526,6 +548,48 @@ async fn busy_eviction_frees_the_slot_and_fences_the_id_until_its_record_is_dele
     assert_eq!(store.inner.len().await, 1, "the old record is still there");
     assert_eq!(send(&app, "POST", SESSION_ID).await, StatusCode::NOT_FOUND);
     assert_eq!(handle.session_count().await, 1, "the new session only");
+}
+
+/// The fence and the live map are read as one. A lookup that already holds
+/// the guard, and has not read the live map yet, is the busy operation when
+/// the sweep evicts its expired session. It must see the fence, not a miss:
+/// on a miss it would restore the session from a record that is still valid
+/// (another instance may have refreshed it), and the deletion queued behind
+/// it would then delete the record under a live session.
+#[tokio::test]
+async fn a_lookup_holding_the_guard_cannot_restore_a_session_evicted_under_it() {
+    let (store, events) = (TestSessionStore::new(), TestEventStore::new());
+    store.seed(&live_record()).await;
+    let (app, handle) = transport(&store, &events)
+        .session_config(expire_at_once())
+        .into_router_with_handle();
+    assert_eq!(send(&app, "POST", SESSION_ID).await, StatusCode::OK);
+
+    // Park a lookup after it took the guard and before it reads the live map.
+    handle.store.before_live_lookup.arm();
+    let lookup = spawn_send(&app, "POST");
+    handle.store.before_live_lookup.reached().await;
+
+    assert_eq!(handle.store.cleanup_expired().await, 1, "busy eviction");
+    assert_eq!(handle.session_count().await, 0);
+    assert_eq!(
+        handle.store.guard_users(SESSION_ID),
+        2,
+        "the lookup, and the deletion queued behind it"
+    );
+    // The record is valid when the lookup resumes.
+    store.seed(&live_record()).await;
+    handle.store.before_live_lookup.resume();
+
+    assert_eq!(
+        lookup.await.unwrap(),
+        StatusCode::SERVICE_UNAVAILABLE,
+        "the lookup must honor the fence set while it held the guard"
+    );
+    operations_settle(&handle).await;
+    assert_eq!(handle.session_count().await, 0, "the session was restored");
+    assert_eq!(store.inner.len().await, 0, "the record was not deleted");
+    assert_eq!(send(&app, "POST", SESSION_ID).await, StatusCode::NOT_FOUND);
 }
 
 /// A request that finds the guard of its ID held waits for

@@ -626,6 +626,9 @@ pub(super) struct SessionRegistry {
     fenced: Arc<std::sync::Mutex<std::collections::HashSet<String>>>,
     /// Admission for work that can outlive its caller.
     background: Arc<tokio::sync::Semaphore>,
+    /// Parks a lookup between taking the guard and reading the live map.
+    #[cfg(test)]
+    pub(super) before_live_lookup: TestPause,
     config: SessionConfig,
     sampling_enabled: bool,
     persistent: Arc<dyn crate::session_store::SessionStore>,
@@ -659,6 +662,47 @@ pub(super) struct SessionUnavailable;
 
 /// The answer about a session, or that it is not known yet.
 type Known<T> = std::result::Result<T, SessionUnavailable>;
+
+/// A point at which a test can park one caller, to run something else
+/// exactly there.
+#[cfg(test)]
+pub(super) struct TestPause {
+    armed: std::sync::atomic::AtomicBool,
+    reached: tokio::sync::Semaphore,
+    resume: tokio::sync::Semaphore,
+}
+
+#[cfg(test)]
+impl TestPause {
+    fn new() -> Self {
+        Self {
+            armed: false.into(),
+            reached: tokio::sync::Semaphore::new(0),
+            resume: tokio::sync::Semaphore::new(0),
+        }
+    }
+
+    /// Park the next caller that passes.
+    pub(super) fn arm(&self) {
+        self.armed.store(true, Ordering::SeqCst);
+    }
+
+    /// Wait until a caller is parked.
+    pub(super) async fn reached(&self) {
+        self.reached.acquire().await.unwrap().forget();
+    }
+
+    pub(super) fn resume(&self) {
+        self.resume.add_permits(1);
+    }
+
+    async fn pass(&self) {
+        if self.armed.swap(false, Ordering::SeqCst) {
+            self.reached.add_permits(1);
+            self.resume.acquire().await.unwrap().forget();
+        }
+    }
+}
 
 #[derive(Default)]
 struct GuardEntry {
@@ -814,6 +858,8 @@ impl SessionRegistry {
             guards: Arc::default(),
             fenced: Arc::default(),
             background: Arc::new(tokio::sync::Semaphore::new(MAX_BACKGROUND_SESSION_WORK)),
+            #[cfg(test)]
+            before_live_lookup: TestPause::new(),
             config,
             sampling_enabled,
             persistent,
@@ -849,24 +895,36 @@ impl SessionRegistry {
     }
 
     /// Wait for the guard of `id` on behalf of an HTTP request: for at most
-    /// [`SESSION_GUARD_WAIT`], and not at all for a fenced ID. A request
-    /// that was already waiting when its ID was fenced honors the fence once
-    /// it has the guard.
+    /// [`SESSION_GUARD_WAIT`], and not at all for an ID that is already
+    /// fenced. Holding the guard says nothing about the fence, which can be
+    /// set at any time while the guard is busy: see
+    /// [`live_unless_fenced`](Self::live_unless_fenced).
     async fn guard_for_request(&self, id: &str) -> Known<SessionGuard> {
-        let fenced = || self.fenced.lock().unwrap().contains(id);
-        if fenced() {
+        if self.fenced.lock().unwrap().contains(id) {
             return Err(SessionUnavailable);
         }
-        let guard = tokio::time::timeout(SESSION_GUARD_WAIT, self.guard(id))
+        tokio::time::timeout(SESSION_GUARD_WAIT, self.guard(id))
             .await
             .map_err(|_| {
                 tracing::warn!(session_id = %id, "Timed out waiting for another operation on the session");
                 SessionUnavailable
-            })?;
-        if fenced() {
+            })
+    }
+
+    /// The live session of `id`, read together with the fence.
+    ///
+    /// Idle cleanup evicts a session whose guard is busy and fences its ID
+    /// under the write lock of the live map. Reading both under that lock
+    /// gives one of three answers: the session, before the eviction; the
+    /// fence, after it; or a miss with no fence, which stays true for as long
+    /// as the caller holds the guard, because nothing can publish a session
+    /// under the ID without it and only a live session gets fenced.
+    async fn live_unless_fenced(&self, id: &str) -> Known<Option<Arc<Session>>> {
+        let sessions = self.sessions.read().await;
+        if self.fenced.lock().unwrap().contains(id) {
             return Err(SessionUnavailable);
         }
-        Ok(guard)
+        Ok(sessions.get(id).cloned())
     }
 
     /// Reserve a slot for work that can outlive its caller, if one is free.
@@ -899,6 +957,14 @@ impl SessionRegistry {
     #[cfg(test)]
     pub(super) fn guard_entries(&self) -> usize {
         self.guards.lock().unwrap().len()
+    }
+
+    /// Number of futures that hold or wait for the guard of `id`. One more
+    /// than before means a request has queued for it.
+    #[cfg(test)]
+    pub(super) fn guard_users(&self, id: &str) -> usize {
+        let guards = self.guards.lock().unwrap();
+        guards.get(id).map_or(0, |entry| entry.users)
     }
 
     /// Take every background slot, as if that much work were in progress.
@@ -1148,10 +1214,11 @@ impl SessionRegistry {
         principal: &SessionPrincipal,
     ) -> Known<Option<Arc<Session>>> {
         let guard = self.guard_for_request(id).await?;
+        #[cfg(test)]
+        self.before_live_lookup.pass().await;
 
         // Fast path: the session is live in this process.
-        let live = self.sessions.read().await.get(id).cloned();
-        if let Some(session) = live {
+        if let Some(session) = self.live_unless_fenced(id).await? {
             if !principal.matches(&session.principal) {
                 tracing::debug!(session_id = %id, "Session principal mismatch; treating session as unknown");
                 return Ok(None);
@@ -1175,7 +1242,7 @@ impl SessionRegistry {
                     return Ok(None);
                 }
                 tracing::info!(session_id = %id, "Restoring session from persistent store");
-                if let Some(session) = self.restore_from_record(record).await {
+                if let Some(session) = self.restore_from_record(record).await? {
                     return Ok(Some(session));
                 }
             }
@@ -1214,7 +1281,7 @@ impl SessionRegistry {
     async fn restore_from_record(
         &self,
         record: crate::session_store::SessionRecord,
-    ) -> Option<Arc<Session>> {
+    ) -> Known<Option<Arc<Session>>> {
         // The highest buffered event ID, so that new SSE events don't
         // collide with ones the client may still replay.
         let last_event_id = self
@@ -1227,6 +1294,12 @@ impl SessionRegistry {
         let session = {
             let mut sessions = self.sessions.write().await;
 
+            // Checked again where the session is published, under the lock
+            // the fence is set under.
+            if self.fenced.lock().unwrap().contains(&record.id) {
+                return Err(SessionUnavailable);
+            }
+
             if let Some(max) = self.config.max_sessions
                 && sessions.len() >= max
             {
@@ -1234,13 +1307,13 @@ impl SessionRegistry {
                     max_sessions = max,
                     "Session limit reached, cannot restore session"
                 );
-                return None;
+                return Ok(None);
             }
 
             // Guard against a concurrent create that beat us here.
             if let Some(existing) = sessions.get(&record.id).cloned() {
                 existing.touch().await;
-                return Some(existing);
+                return Ok(Some(existing));
             }
 
             let session: Arc<Session> = match &self.service_source {
@@ -1279,7 +1352,7 @@ impl SessionRegistry {
             tracing::warn!(session_id = %refreshed.id, error = %e, "Failed to refresh restored session record");
         }
 
-        Some(session)
+        Ok(Some(session))
     }
 
     /// Create a new session with the requested ID and synthetic client
@@ -1333,7 +1406,7 @@ impl SessionRegistry {
             })?,
         };
         match claimed {
-            Some(record) => Ok(self.restore_from_record(record).await),
+            Some(record) => self.restore_from_record(record).await,
             None => Ok(None),
         }
     }
@@ -1372,8 +1445,7 @@ impl SessionRegistry {
     /// disconnects, and changes nothing.
     pub(super) async fn remove_for(&self, id: &str, principal: &SessionPrincipal) -> Known<bool> {
         let guard = self.guard_for_request(id).await?;
-        let live = self.sessions.read().await.get(id).cloned();
-        let allowed = match live {
+        let allowed = match self.live_unless_fenced(id).await? {
             Some(session) => principal.matches(&session.principal),
             None => match self.persistent.load(id).await {
                 Ok(Some(record)) if !record.is_expired() => principal.matches(&record.principal),
