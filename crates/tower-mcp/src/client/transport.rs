@@ -147,9 +147,19 @@ pub trait ClientTransport: Send + 'static {
         Ok(self.recv().await?.map(TransportEvent::Message))
     }
 
-    /// Indicates that the client should finish receiving buffered events
-    /// before sending another frame or resetting the session.
-    #[doc(hidden)]
+    /// Whether the transport holds events it received before a session
+    /// failure it has yet to report (#1774).
+    ///
+    /// While this is `true` the client only calls
+    /// [`recv_event`](Self::recv_event), which must then return those events
+    /// in order, followed by the failure, without waiting on the peer. It
+    /// sends nothing and does not call [`reset_session`](Self::reset_session)
+    /// until this is `false` again, so a request answered before the session
+    /// ended gets its answer.
+    ///
+    /// The default is `false`, which suits a transport with no session to
+    /// lose. A transport that wraps another must forward this method, or the
+    /// client can reset the inner transport while it still holds events.
     fn has_pending_session_failure(&self) -> bool {
         false
     }

@@ -3861,11 +3861,30 @@ async fn message_loop<T: ClientTransport, H: ClientHandler>(
     let (mut server_request_tx, mut server_request_rx) = mpsc::channel::<ServerRequestOutcome>(32);
     let mut input_resolution = InputResolutionScope::default();
 
+    // A command taken off the queue just as the transport reported a session
+    // failure. It runs once the events received before the failure, and the
+    // failure itself, have been handled.
+    let mut deferred_command: Option<Option<LoopCommand>> = None;
+
     loop {
+        // While the transport holds events received before a session failure,
+        // only the receive branch runs: a command could reset the session
+        // and discard them, or fail requests they answer (#1774).
         let receive_before_commands = transport.has_pending_session_failure();
         tokio::select! {
             // Commands from McpClient methods
-            command = command_rx.recv(), if !receive_before_commands => {
+            command = async {
+                match deferred_command.take() {
+                    Some(command) => command,
+                    None => command_rx.recv().await,
+                }
+            }, if !receive_before_commands => {
+                // The failure can be reported while this select waits, and
+                // both branches are then ready. Which one wins is random.
+                if transport.has_pending_session_failure() {
+                    deferred_command = Some(command);
+                    continue;
+                }
                 match command {
                     Some(LoopCommand::Request { generation, id, method, params, response_tx }) => {
                         // A queued request must not escape onto the wire between

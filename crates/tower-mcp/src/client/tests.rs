@@ -5805,3 +5805,118 @@ async fn an_inline_http_answer_only_classifies_its_own_waiter() {
         format!("Transport error: Transport error: Transport error: {message}")
     );
 }
+
+// =========================================================================
+// Events received before a session failure (#1774)
+// =========================================================================
+
+/// The order in which the client handled a backlog and a session reset.
+type HandlingOrder = Arc<Mutex<Vec<&'static str>>>;
+
+struct BacklogHandler(HandlingOrder);
+
+#[async_trait]
+impl ClientHandler for BacklogHandler {
+    async fn on_notification(&self, notification: ServerNotification) {
+        self.0.lock().unwrap().push(match notification {
+            ServerNotification::ToolsListChanged => "tools",
+            ServerNotification::ResourcesListChanged => "resources",
+            ServerNotification::PromptsListChanged => "prompts",
+            _ => "other",
+        });
+    }
+}
+
+/// A session transport that reports its failure while the message loop is
+/// already waiting: the first `has_pending_session_failure` call, made
+/// before the loop waits, answers `false`, and every later one `true` until
+/// the failure has been returned. A reset discards the backlog, as the HTTP
+/// transport's does.
+struct LateFailureTransport {
+    backlog: std::collections::VecDeque<String>,
+    hook_calls: std::sync::atomic::AtomicUsize,
+    failure_returned: bool,
+    order: HandlingOrder,
+}
+
+#[async_trait]
+impl ClientTransport for LateFailureTransport {
+    async fn send(&mut self, _message: &str) -> Result<()> {
+        Ok(())
+    }
+
+    async fn recv(&mut self) -> Result<Option<String>> {
+        if self.failure_returned || self.hook_calls.load(Ordering::Acquire) < 2 {
+            return std::future::pending().await;
+        }
+        match self.backlog.pop_front() {
+            Some(message) => Ok(Some(message)),
+            None => {
+                self.failure_returned = true;
+                Err(Error::SessionExpired)
+            }
+        }
+    }
+
+    fn has_pending_session_failure(&self) -> bool {
+        !self.failure_returned && self.hook_calls.fetch_add(1, Ordering::AcqRel) >= 1
+    }
+
+    fn is_connected(&self) -> bool {
+        true
+    }
+
+    async fn close(&mut self) -> Result<()> {
+        Ok(())
+    }
+
+    async fn reset_session(&mut self) {
+        self.backlog.clear();
+        self.order.lock().unwrap().push("reset");
+    }
+
+    fn supports_session_recovery(&self) -> bool {
+        true
+    }
+}
+
+/// A command the loop takes off its queue in the same wait in which the
+/// transport reports a session failure runs after the backlog and the
+/// failure, not ahead of them.
+#[tokio::test]
+async fn a_command_taken_as_the_session_fails_waits_for_the_backlog() {
+    let order = HandlingOrder::default();
+    let transport = LateFailureTransport {
+        backlog: ["tools", "resources", "prompts"]
+            .into_iter()
+            .map(|kind| {
+                format!(r#"{{"jsonrpc":"2.0","method":"notifications/{kind}/list_changed"}}"#)
+            })
+            .collect(),
+        hook_calls: std::sync::atomic::AtomicUsize::new(0),
+        failure_returned: false,
+        order: order.clone(),
+    };
+    let client = McpClient::connect_with_handler(transport, BacklogHandler(order.clone()))
+        .await
+        .unwrap();
+    let (done_tx, done_rx) = oneshot::channel();
+    client
+        .session
+        .command_tx
+        .try_send(LoopCommand::ResetSession {
+            end_on_server: false,
+            done_tx,
+        })
+        .ok()
+        .unwrap();
+
+    tokio::time::timeout(Duration::from_secs(5), done_rx)
+        .await
+        .expect("the deferred reset runs once the backlog is handled")
+        .unwrap();
+    assert_eq!(
+        *order.lock().unwrap(),
+        ["tools", "resources", "prompts", "reset"]
+    );
+}

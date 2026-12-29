@@ -486,6 +486,9 @@ pub struct HttpClientTransport {
     /// An SSE failure held until the messages queued when it was observed
     /// have been delivered.
     pending_listener_failure: Option<PendingListenerFailure>,
+    /// Set by the current listener when it ends with a failure, before
+    /// `recv_event` has observed its outcome.
+    listener_failed: Arc<AtomicBool>,
     /// The next listener is replacing one that reported an expired session.
     replacing_expired_listener: bool,
     /// In-flight POST response streams, keyed by their JSON-RPC request ID.
@@ -577,6 +580,7 @@ impl HttpClientTransport {
             incoming_tx: tx,
             sse_task: None,
             pending_listener_failure: None,
+            listener_failed: Arc::new(AtomicBool::new(false)),
             replacing_expired_listener: false,
             request_tasks: HashMap::new(),
             initialize_request_id: None,
@@ -625,6 +629,7 @@ impl HttpClientTransport {
             incoming_tx: tx,
             sse_task: None,
             pending_listener_failure: None,
+            listener_failed: Arc::new(AtomicBool::new(false)),
             replacing_expired_listener: false,
             request_tasks: HashMap::new(),
             initialize_request_id: None,
@@ -968,7 +973,7 @@ impl HttpClientTransport {
 
         let replacement = std::mem::take(&mut self.replacing_expired_listener);
         let alive = ListenerAliveGuard::new(self.sse_listener_alive.clone());
-        self.sse_task = Some(tokio::spawn(async move {
+        self.spawn_listener(async move {
             let _alive = alive;
             sse_stream_loop(SseLoopParams {
                 url,
@@ -986,6 +991,27 @@ impl HttpClientTransport {
                 token_provider,
             })
             .await
+        });
+    }
+
+    /// Run `listener` as the session's GET listener.
+    ///
+    /// A failure is flagged the moment the listener ends, so
+    /// [`has_pending_session_failure`](ClientTransport::has_pending_session_failure)
+    /// reports it before `recv_event` has polled the task. Everything the
+    /// listener received is already in the queue by then.
+    fn spawn_listener(
+        &mut self,
+        listener: impl Future<Output = std::result::Result<(), ListenerFailure>> + Send + 'static,
+    ) {
+        let failed = Arc::new(AtomicBool::new(false));
+        self.listener_failed = failed.clone();
+        self.sse_task = Some(tokio::spawn(async move {
+            let outcome = listener.await;
+            if outcome.is_err() {
+                failed.store(true, Ordering::Release);
+            }
+            outcome
         }));
     }
 }
@@ -1460,10 +1486,6 @@ impl ClientTransport for HttpClientTransport {
         if !self.connected.load(Ordering::Acquire) {
             return Err(Error::Transport("Transport closed".to_string()));
         }
-        if self.has_pending_session_failure() {
-            return Err(Error::SessionExpired);
-        }
-
         // Notifications (frames without an `id`) are awaited inline (below) to
         // keep `notifications/initialized` ordered before the first request
         // (#967). That inline await blocks the whole message loop, so it must
@@ -2193,7 +2215,11 @@ impl ClientTransport for HttpClientTransport {
     }
 
     fn has_pending_session_failure(&self) -> bool {
+        // The flag covers a listener that has failed but whose outcome
+        // `recv_event` has not polled yet. A command handled in that window
+        // could reset the session and discard the backlog.
         self.pending_listener_failure.is_some()
+            || (self.sse_task.is_some() && self.listener_failed.load(Ordering::Acquire))
     }
 
     async fn close(&mut self) -> Result<()> {
@@ -3358,12 +3384,14 @@ mod tests {
     #[tokio::test]
     async fn listener_failure_follows_the_messages_already_in_the_queue() {
         let mut transport = HttpClientTransport::new("http://localhost");
-        let listener = tokio::spawn(async {
+        transport.spawn_listener(async {
             Err(ListenerFailure {
                 error: Error::SessionExpired,
                 disconnect: true,
             })
         });
+        assert!(!transport.has_pending_session_failure());
+        let listener = transport.sse_task.as_ref().unwrap();
         tokio::time::timeout(Duration::from_secs(1), async {
             while !listener.is_finished() {
                 tokio::task::yield_now().await;
@@ -3371,7 +3399,8 @@ mod tests {
         })
         .await
         .unwrap();
-        transport.sse_task = Some(listener);
+        // Reported as soon as the listener fails, before recv observes it.
+        assert!(transport.has_pending_session_failure());
 
         let first = r#"{"jsonrpc":"2.0","method":"notifications/tools/list_changed"}"#;
         let second = r#"{"jsonrpc":"2.0","id":1,"result":{}}"#;
@@ -3399,6 +3428,136 @@ mod tests {
         assert!(!transport.is_connected());
         assert!(!transport.has_pending_session_failure());
         assert_eq!(transport.recv().await.unwrap().as_deref(), Some(later));
+    }
+
+    /// Records the list-changed notifications the client delivers.
+    #[derive(Clone, Default)]
+    struct Delivered(Arc<std::sync::Mutex<Vec<&'static str>>>);
+
+    #[async_trait]
+    impl crate::client::ClientHandler for Delivered {
+        async fn on_notification(&self, notification: crate::client::ServerNotification) {
+            use crate::client::ServerNotification;
+            self.0.lock().unwrap().push(match notification {
+                ServerNotification::ToolsListChanged => "tools",
+                ServerNotification::ResourcesListChanged => "resources",
+                ServerNotification::PromptsListChanged => "prompts",
+                _ => "other",
+            });
+        }
+    }
+
+    /// A wrapper that forwards every method to the transport it holds.
+    struct Forwarding<T>(T);
+
+    #[async_trait]
+    impl<T: ClientTransport> ClientTransport for Forwarding<T> {
+        async fn send(&mut self, message: &str) -> Result<()> {
+            self.0.send(message).await
+        }
+
+        async fn recv(&mut self) -> Result<Option<String>> {
+            self.0.recv().await
+        }
+
+        async fn recv_event(&mut self) -> Result<Option<TransportEvent>> {
+            self.0.recv_event().await
+        }
+
+        fn has_pending_session_failure(&self) -> bool {
+            self.0.has_pending_session_failure()
+        }
+
+        fn is_connected(&self) -> bool {
+            self.0.is_connected()
+        }
+
+        async fn close(&mut self) -> Result<()> {
+            self.0.close().await
+        }
+
+        async fn reset_session(&mut self) {
+            self.0.reset_session().await;
+        }
+
+        async fn end_session(&mut self) {
+            self.0.end_session().await;
+        }
+
+        async fn cancel_request(&mut self, request_id: &RequestId) -> Result<()> {
+            self.0.cancel_request(request_id).await
+        }
+
+        fn supports_session_recovery(&self) -> bool {
+            self.0.supports_session_recovery()
+        }
+    }
+
+    /// The listener has failed with a backlog queued, and a session reset is
+    /// already waiting when the message loop first runs. Before #1774 the
+    /// loop chose between the two at random, and a reset that went first
+    /// discarded the backlog, so one round is not evidence: repeat it.
+    async fn backlog_is_delivered_ahead_of_a_waiting_reset<T: ClientTransport>(
+        wrap: fn(HttpClientTransport) -> T,
+    ) {
+        const BACKLOG: [&str; 3] = ["tools", "resources", "prompts"];
+
+        for round in 0..200 {
+            let mut transport = HttpClientTransport::new("http://localhost");
+            for kind in BACKLOG {
+                let frame =
+                    format!(r#"{{"jsonrpc":"2.0","method":"notifications/{kind}/list_changed"}}"#);
+                transport
+                    .queue_incoming(TransportEvent::Message(frame))
+                    .await
+                    .unwrap();
+            }
+            transport.spawn_listener(async {
+                Err(ListenerFailure {
+                    error: Error::SessionExpired,
+                    disconnect: false,
+                })
+            });
+            let listener = transport.sse_task.as_ref().unwrap();
+            while !listener.is_finished() {
+                tokio::task::yield_now().await;
+            }
+            let transport = wrap(transport);
+            // Reported before recv_event has polled the finished listener.
+            assert!(transport.has_pending_session_failure());
+
+            let delivered = Delivered::default();
+            let client =
+                crate::client::McpClient::connect_with_handler(transport, delivered.clone())
+                    .await
+                    .unwrap();
+            let (done_tx, done_rx) = tokio::sync::oneshot::channel();
+            client
+                .session
+                .command_tx
+                .try_send(crate::client::LoopCommand::ResetSession {
+                    end_on_server: false,
+                    done_tx,
+                })
+                .ok()
+                .unwrap();
+
+            tokio::time::timeout(Duration::from_secs(5), done_rx)
+                .await
+                .expect("the reset runs once the backlog is handled")
+                .unwrap();
+            assert_eq!(*delivered.0.lock().unwrap(), BACKLOG, "round {round}");
+        }
+    }
+
+    #[tokio::test]
+    async fn a_waiting_reset_does_not_discard_the_listener_backlog() {
+        backlog_is_delivered_ahead_of_a_waiting_reset(|transport| transport).await;
+    }
+
+    #[tokio::test]
+    async fn a_forwarding_wrapper_keeps_the_listener_backlog_ahead_of_a_reset() {
+        backlog_is_delivered_ahead_of_a_waiting_reset(Forwarding).await;
     }
     #[cfg(all(feature = "oauth-client", feature = "http"))]
     use crate::client::{
