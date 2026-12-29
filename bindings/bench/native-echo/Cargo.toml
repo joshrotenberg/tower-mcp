@@ -12,4 +12,8 @@ tower-mcp.workspace = true
 tokio.workspace = true
 serde = { workspace = true }
 axum.workspace = true
-serde_json.workspace = true
+mimalloc = { version = "0.1", optional = true }
+
+[features]
+# Experiment only: the reference row is measured with the system allocator.
+mimalloc = ["dep:mimalloc"]

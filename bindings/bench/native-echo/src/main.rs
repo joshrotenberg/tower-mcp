@@ -13,6 +13,10 @@ use serde::Deserialize;
 use tower_mcp::schemars::JsonSchema;
 use tower_mcp::{CallToolResult, HttpTransport, McpRouter, StdioTransport, ToolBuilder};
 
+#[cfg(feature = "mimalloc")]
+#[global_allocator]
+static GLOBAL: mimalloc::MiMalloc = mimalloc::MiMalloc;
+
 #[derive(Debug, Deserialize, JsonSchema)]
 #[schemars(crate = "tower_mcp::schemars")]
 struct EchoInput {
@@ -49,13 +53,16 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
 }
 
 /// The least a reply can be and still pass the load client's checks.
+///
+/// This is the floor row of the benchmark (HTTP only, no engine), so it does
+/// not parse the request: it copies the numeric `id` out of the bytes and
+/// looks for the word `initialize`. Requests without a numeric id get 202.
 async fn canned(body: axum::body::Bytes) -> axum::response::Response {
     use axum::response::IntoResponse;
-    let request: serde_json::Value = serde_json::from_slice(&body).unwrap_or_default();
-    let Some(id) = request.get("id") else {
+    let Some(id) = numeric_id(&body) else {
         return axum::http::StatusCode::ACCEPTED.into_response();
     };
-    let result = if request["method"] == "initialize" {
+    let result = if contains(&body, b"\"initialize\"") {
         r#"{"protocolVersion":"2025-11-25","capabilities":{},"serverInfo":{"name":"null","version":"0"}}"#
     } else {
         r#"{"content":[{"type":"text","text":"hello"}]}"#
@@ -65,4 +72,21 @@ async fn canned(body: axum::body::Bytes) -> axum::response::Response {
         format!(r#"{{"jsonrpc":"2.0","id":{id},"result":{result}}}"#),
     )
         .into_response()
+}
+
+fn contains(haystack: &[u8], needle: &[u8]) -> bool {
+    haystack.windows(needle.len()).any(|w| w == needle)
+}
+
+/// The digits after the first `"id":`, as a number.
+fn numeric_id(body: &[u8]) -> Option<u64> {
+    let key = b"\"id\":";
+    let start = body.windows(key.len()).position(|w| w == key)? + key.len();
+    let digits: String = body[start..]
+        .iter()
+        .skip_while(|b| **b == b' ')
+        .take_while(|b| b.is_ascii_digit())
+        .map(|b| *b as char)
+        .collect();
+    digits.parse().ok()
 }
