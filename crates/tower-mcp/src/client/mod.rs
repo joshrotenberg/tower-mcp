@@ -4061,6 +4061,10 @@ async fn message_loop<T: ClientTransport, H: ClientHandler>(
                         // An old handler can finish concurrently with cancellation.
                         // Its response and id must never reach the replacement session.
                         (server_request_tx, server_request_rx) = mpsc::channel(32);
+                        // So must an outcome deferred while the old session's
+                        // backlog drained: this reset clears `expired`, which is
+                        // all that kept its reply off the wire.
+                        deferred_outcome = None;
                         if end_on_server {
                             transport.end_session().await;
                         } else {

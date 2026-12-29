@@ -5952,6 +5952,7 @@ async fn a_deferred_request_reports_not_sent_when_the_session_cannot_recover() {
 enum SendAfterFailure {
     Error,
     Hang,
+    Record,
 }
 
 /// A session transport whose session fails after the client's request went
@@ -5968,6 +5969,9 @@ struct FailedSessionTransport {
     send_after_failure: SendAfterFailure,
     request_id: Option<serde_json::Value>,
     failure_returned: bool,
+    recovery: bool,
+    /// Frames sent after the failure, under [`SendAfterFailure::Record`].
+    sent_after_failure: Arc<Mutex<Vec<serde_json::Value>>>,
 }
 
 #[async_trait]
@@ -5977,6 +5981,11 @@ impl ClientTransport for FailedSessionTransport {
             return match self.send_after_failure {
                 SendAfterFailure::Error => Err(Error::Transport("session ended".to_string())),
                 SendAfterFailure::Hang => std::future::pending().await,
+                SendAfterFailure::Record => {
+                    let frame = serde_json::from_str(message)?;
+                    self.sent_after_failure.lock().unwrap().push(frame);
+                    Ok(())
+                }
             };
         }
         let frame: serde_json::Value = serde_json::from_str(message)?;
@@ -6022,6 +6031,10 @@ impl ClientTransport for FailedSessionTransport {
     async fn close(&mut self) -> Result<()> {
         Ok(())
     }
+
+    fn supports_session_recovery(&self) -> bool {
+        self.recovery
+    }
 }
 
 const ANSWER: &str = r#"{"jsonrpc":"2.0","id":REQUEST_ID,"result":{"answered":true}}"#;
@@ -6061,6 +6074,8 @@ async fn a_server_request_outcome_ready_as_the_session_fails_waits_for_the_backl
             send_after_failure: SendAfterFailure::Error,
             request_id: None,
             failure_returned: false,
+            recovery: false,
+            sent_after_failure: Default::default(),
         };
         let client = McpClient::connect_with_handler(transport, FailsSession(failed))
             .await
@@ -6098,6 +6113,8 @@ async fn an_invalid_request_in_the_backlog_is_not_answered_during_the_drain() {
         send_after_failure: SendAfterFailure::Hang,
         request_id: None,
         failure_returned: false,
+        recovery: false,
+        sent_after_failure: Default::default(),
     };
     let client = McpClient::connect(transport).await.unwrap();
 
@@ -6109,4 +6126,102 @@ async fn an_invalid_request_in_the_backlog_is_not_answered_during_the_drain() {
     .expect("the answer queued behind the invalid request is delivered")
     .unwrap();
     assert_eq!(answer, serde_json::json!({"answered": true}));
+}
+
+/// On a session that can recover, a reset queued behind the failure clears
+/// the expiry that kept a deferred outcome's reply off the wire. The reply
+/// answers a request from the session that ended, so the reset discards it.
+/// The reset and the deferred outcome are both ready after the drain and
+/// the loop picks one at random, so repeat it.
+#[tokio::test]
+async fn a_reset_discards_an_outcome_deferred_for_the_old_session() {
+    type ResetSlot = Arc<Mutex<Option<mpsc::Sender<LoopCommand>>>>;
+    type ResetDone = Arc<Mutex<Option<oneshot::Receiver<()>>>>;
+
+    /// Fails the session and queues a reset from inside the server
+    /// request's handler, so both are in place when its outcome is ready.
+    struct FailsAndResets {
+        failed: Arc<AtomicBool>,
+        commands: ResetSlot,
+        done: ResetDone,
+    }
+
+    #[async_trait]
+    impl ClientHandler for FailsAndResets {
+        async fn handle_list_roots(
+            &self,
+        ) -> std::result::Result<ListRootsResult, tower_mcp_types::JsonRpcError> {
+            self.failed.store(true, Ordering::Release);
+            let (done_tx, done_rx) = oneshot::channel();
+            let commands = self.commands.lock().unwrap().clone().unwrap();
+            commands
+                .try_send(LoopCommand::ResetSession {
+                    end_on_server: false,
+                    done_tx,
+                })
+                .ok()
+                .unwrap();
+            *self.done.lock().unwrap() = Some(done_rx);
+            Ok(ListRootsResult {
+                roots: vec![],
+                meta: None,
+            })
+        }
+    }
+
+    for round in 0..100 {
+        let failed = Arc::new(AtomicBool::new(false));
+        let sent_after_failure = Arc::new(Mutex::new(Vec::new()));
+        let commands = ResetSlot::default();
+        let done = ResetDone::default();
+        let transport = FailedSessionTransport {
+            failed: failed.clone(),
+            fail_on_request: false,
+            before_failure: [r#"{"jsonrpc":"2.0","id":99,"method":"roots/list"}"#.to_string()]
+                .into(),
+            backlog: [ANSWER.to_string()].into(),
+            send_after_failure: SendAfterFailure::Record,
+            request_id: None,
+            failure_returned: false,
+            recovery: true,
+            sent_after_failure: sent_after_failure.clone(),
+        };
+        let handler = FailsAndResets {
+            failed,
+            commands: commands.clone(),
+            done: done.clone(),
+        };
+        let client = McpClient::connect_with_handler(transport, handler)
+            .await
+            .unwrap();
+        *commands.lock().unwrap() = Some(client.session.command_tx.clone());
+
+        let answer = tokio::time::timeout(
+            Duration::from_secs(5),
+            client.request::<_, serde_json::Value>("first", &serde_json::json!({})),
+        )
+        .await
+        .expect("the request settles")
+        .unwrap_or_else(|error| panic!("round {round}: {error:?}"));
+        assert_eq!(
+            answer,
+            serde_json::json!({"answered": true}),
+            "round {round}"
+        );
+
+        let reset_done = done.lock().unwrap().take().unwrap();
+        tokio::time::timeout(Duration::from_secs(5), reset_done)
+            .await
+            .expect("the reset runs")
+            .unwrap();
+        // Let the loop take whatever it still holds for the old session.
+        for _ in 0..10 {
+            tokio::task::yield_now().await;
+        }
+        let sent = sent_after_failure.lock().unwrap();
+        assert!(
+            sent.iter().all(|frame| frame["id"] != 99),
+            "round {round}: the old session's reply was sent: {sent:?}"
+        );
+    }
 }
