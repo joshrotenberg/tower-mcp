@@ -15,6 +15,9 @@ export const {
   ToolError,
   ErrorCode,
   InputRequired,
+  elicitRequest,
+  sampleRequest,
+  rootsRequest,
   completable,
   engineVersion,
   version

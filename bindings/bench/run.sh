@@ -14,7 +14,9 @@ BENCH="$(cd "$(dirname "$0")" && pwd)"
 BINDINGS="$(dirname "$BENCH")"
 ENVS="$BENCH/.envs"
 export TM_CPU_LOCK="${TM_CPU_LOCK:-/tmp/tm-cpu.lock}"
-PYTHON="${PYTHON:-python3}"
+# One interpreter for every stack, by absolute path: given a bare name, uv may
+# pick a different Python for each venv.
+PYTHON="$(command -v "${PYTHON:-python3}")"
 
 # Builds share the machine with other work; measurements (in bench.py) do not.
 build() { flock -s "$TM_CPU_LOCK" "$@"; }

@@ -369,6 +369,14 @@ def freeze(env):
     return dict(line.split("==", 1) for line in listing.splitlines() if "==" in line)
 
 
+def python_version():
+    """The interpreter of every Python stack; they must be the same one."""
+    found = {env: run_text([py(env), "-V"]) for env in ("tower", "fastmcp", "mcp")}
+    if len(set(found.values())) != 1:
+        sys.exit(f"the Python stacks run different interpreters, so their numbers would not compare: {found}")
+    return found["tower"]
+
+
 def machine():
     model = ""
     with open("/proc/cpuinfo") as f:
@@ -383,7 +391,7 @@ def machine():
         "cores": os.cpu_count(),
         "memory_mb": mem_kb // 1024,
         "kernel": platform.release(),
-        "python": run_text([py("tower"), "-V"]),
+        "python": python_version(),
         "node": run_text(["node", "-v"]),
         "rustc": run_text(["rustc", "-V"]),
         "date_utc": datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%d %H:%M:%S"),

@@ -1128,6 +1128,8 @@ def register_tool(server, fn, *, name=None, title=None, description=None, input_
                 raise ToolError(failed(name, e)) from e
 
         def call(args, ctx=None):
+            if type(args) is not dict:
+                raise McpError(-32602, "Invalid request parameters", "")
             try:
                 kwargs = validate(args)
             except Exception as e:
@@ -1137,6 +1139,8 @@ def register_tool(server, fn, *, name=None, title=None, description=None, input_
             return run(kwargs)
     else:
         def call(args, ctx=None):
+            if type(args) is not dict:
+                raise McpError(-32602, "Invalid request parameters", "")
             try:
                 kwargs = validate(args)
             except Exception as e:

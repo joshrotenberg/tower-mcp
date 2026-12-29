@@ -669,7 +669,7 @@ class Server:
         request as it is read, so it is used only when a handler asks for it;
         ``Server(stdio_client_requests=True | False)`` decides explicitly.
         """
-        wanted = {"elicit", "elicit_url", "sample", "list_roots"}
+        wanted = {"elicit", "elicit_url", "sample", "list_roots", "create_message"}
         for table in (self._tools, self._resources, self._templates, self._prompts):
             for _, _, fn in table:
                 code = getattr(fn, "__code__", None)

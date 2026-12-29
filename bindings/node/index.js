@@ -62,6 +62,32 @@ class InputRequired {
   }
 }
 
+/** An `elicitation/create` request for `InputRequired`: a message and the JSON Schema of the form. */
+function elicitRequest (message, requestedSchema = { type: 'object', properties: {} }, extra) {
+  if (message !== null && typeof message === 'object') return { method: 'elicitation/create', params: message }
+  return { method: 'elicitation/create', params: { mode: 'form', message, requestedSchema, ...extra } }
+}
+
+/** A `sampling/createMessage` request for `InputRequired`: text, messages, or the whole params object. */
+function sampleRequest (messages, extra) {
+  let params
+  if (isPlain(messages) && Array.isArray(messages.messages)) params = messages
+  else {
+    params = {
+      messages: (Array.isArray(messages) ? messages : [messages]).map(m =>
+        typeof m === 'string' ? { role: 'user', content: { type: 'text', text: m } } : m),
+      maxTokens: 1024,
+      ...extra
+    }
+  }
+  return { method: 'sampling/createMessage', params }
+}
+
+/** A `roots/list` request for `InputRequired`. */
+function rootsRequest () {
+  return { method: 'roots/list', params: {} }
+}
+
 /** A URI template for `resource()` / `registerResource()`, as in the official SDK. */
 class ResourceTemplate {
   constructor (uriTemplate, callbacks = {}) {
@@ -221,7 +247,13 @@ class Context {
   get requestState () { return this._op('request_state') }
   get canSample () { return this._op('can_sample') === true }
   get canElicit () { return this._op('can_elicit') === true }
-  get sessionId () { return undefined }
+  /** The 2026-07-28 per-request `_meta` (protocol version, client info, capabilities), or null on an older session. */
+  get perRequestMeta () { return this._op('per_request_meta') }
+  get clientCapabilities () { return this._op('client_capabilities') }
+  /** Who the engine authenticated (`http.auth`), or null. */
+  get auth () { return this._op('auth') }
+  /** A stable identifier for this request's session; undefined when the transport has none. */
+  get sessionId () { return this._op('session_key') || undefined }
 
   isCancelled () { return this._op('is_cancelled') === true }
 
@@ -239,6 +271,19 @@ class Context {
 
   encodeState (state) { return this._op('encode_state', state === undefined ? null : state) }
   decodeState (token) { return this._op('decode_state', token === undefined ? null : token) }
+
+  /**
+   * Ask the client for more input and have it call again (2026-07-28).
+   * `requests` maps a key to `elicitRequest()`, `sampleRequest()` or
+   * `rootsRequest()`. `state` is any JSON value: it is signed with the
+   * server's `requestStateKey` and comes back from `decodeState()`.
+   */
+  inputRequired (requests, state) {
+    const value = {}
+    if (requests && Object.keys(requests).length) value.inputRequests = requests
+    if (state !== undefined) value.requestState = this.encodeState(state)
+    return new InputRequired(value)
+  }
 
   /** Send `notifications/progress` if the client asked for progress. */
   progress (progress, total, message) {
@@ -496,6 +541,33 @@ class Server {
   completion (fn) {
     if (this._n) throw new Error('register the completion handler before listen()')
     this._completion = fn
+    return this
+  }
+
+  /**
+   * Serve an Agent Skill (`skill://<path>/SKILL.md` and its files). `files`
+   * maps a path inside the skill to text or bytes. `{ listed: false }` keeps
+   * it readable but out of `skills/list`.
+   */
+  skill (path, skillMd, files = {}, options = {}) {
+    if (this._n) throw new Error('register skills before listen()')
+    const entries = {}
+    for (const name in files) {
+      const content = files[name]
+      entries[name] = content instanceof Uint8Array
+        ? { base64: Buffer.from(content.buffer, content.byteOffset, content.byteLength).toString('base64') }
+        : content
+    }
+    const skills = this._options.skills = this._options.skills || []
+    skills.push({ path, skillMd, files: entries, unlisted: options.listed === false })
+    return this
+  }
+
+  /** Serve every skill found under a directory. */
+  skillsDir (path) {
+    if (this._n) throw new Error('register skills before listen()')
+    const dirs = this._options.skillDirs = this._options.skillDirs || []
+    dirs.push(String(path))
     return this
   }
 
@@ -871,6 +943,9 @@ module.exports = {
   ToolError,
   ErrorCode,
   InputRequired,
+  elicitRequest,
+  sampleRequest,
+  rootsRequest,
   completable,
   engineVersion: native.engineVersion(),
   version: '0.1.0'
