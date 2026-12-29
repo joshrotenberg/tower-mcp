@@ -11,15 +11,20 @@ cd bindings/ports && python -m replay <command> ...      # same thing
 
 | Command | What it does | Exit code |
 |---|---|---|
-| `record --server-json E --out S [--fixture D] [--cases C] [--timeout 30]` | Runs the ORIGINAL and writes the session `S` | 0, or 1 if any request got no response |
-| `replay --server-json E --session S --out R [--fixture D] [--rules J] [--timeout 30]` | Runs the PORT with the same requests, compares, writes `R` | 0 pass, 1 any unexplained difference |
+| `check-port DIR [--rerecord]` | The one command for a port directory: records the original twice if needed, replays the port, counts lines, writes `result.json` | 0 pass or pass-with-waivers, 1 fail |
+| `record --server-json E --out S [--fixture D] [--cases C] [--once] [--timeout 30]` | Runs the ORIGINAL twice (fresh fixture each time), writes the session `S`, marks what differs between the runs | 0, or 1 if any request got no response |
+| `replay --server-json E --session S --out R [--fixture D] [--rules J] [--timeout 30]` | Runs the PORT with the same requests, compares, writes `R` | 0 pass or pass-with-waivers, 1 any unexplained difference |
 | `selftest [--keep DIR] [--http-port 8401]` | Proves the harness on the two sample servers | 0 only if every expectation holds |
 | `loc --original A --port B [--json]` | Lines added / removed between two files or directories | 0 |
-| `report.py [--verify] [--root DIR] [--out DIR]` | Writes `bindings/ports/STATUS.json` and `STATUS.md` | 0 |
+| `report.py [--trust-results] [--root DIR] [--out DIR]` | Re-runs every port's replay and writes `bindings/ports/STATUS.json` and `STATUS.md` | 0 |
 
 Exit code 2 means the harness could not run (bad entry, bad `rules.json`, bad `cases.json`).
 
-Tests: `cd bindings/ports/replay && python -m unittest` (standard library only; uses port 8410).
+Three verdicts: `pass` (only built-in rules were needed), `pass-with-waivers` (a hand-written
+rule in `rules.json` was needed; each is listed with its reason), `fail`. Only `pass` counts in the
+headline number of `STATUS.md`.
+
+Tests: `cd bindings/ports/replay && python -m unittest` (standard library only; uses port 8410; about 40 s).
 Selftest setup, once: `uv venv .venv && uv pip install -p .venv/bin/python fastmcp` here, and
 `npm install` in `samples/node/` (both git-ignored).
 
@@ -32,6 +37,8 @@ Selftest setup, once: `uv venv .venv && uv pip install -p .venv/bin/python fastm
 
 - `command` + `args` only: stdio. With `url`: streamable HTTP; if `command` is also given it is
   started first and the harness waits for the port to accept connections. `headers` adds HTTP headers.
+- `source` (optional, used by `check-port`): the server's source file or directory, relative to
+  the entry file, for the lines-changed count.
 - Tokens replaced in every string of the entry and in request arguments:
   `${FIXTURE}` (the fresh fixture copy), `${TMPDIR}` (a private temp directory), `${ENTRY_DIR}`
   (directory of the entry file).
@@ -57,10 +64,27 @@ Selftest setup, once: `uv venv .venv && uv pip install -p .venv/bin/python fastm
    make up the two. Every call carries `_meta.progressToken`.
 6. One call of a tool that does not exist (`unknown-tool`).
 7. Every listed resource read; every template read with the URIs in `$resources` or with each
-   variable set to `replay`; one unknown URI (`unknown-resource`).
+   variable set to `replay`; one unknown URI (`unknown-resource`). If the server advertises
+   `resources.subscribe`: `resources/subscribe` then `resources/unsubscribe` for every listed
+   resource. If it advertises `completions`: one `completion/complete` (empty value) per template
+   variable and per prompt argument.
 8. Every prompt with required arguments only and with every argument (plus `$prompts` cases); one
    with the first required argument left out (`prompt-missing-arg`); one unknown prompt.
 9. `ping`.
+
+Then the whole run is repeated in a second fresh fixture (unless `--once`), and each answer of
+run 1 is compared with run 2 by the same comparer and built-in rules that `replay` uses. A request
+whose answers differ is marked `unstable` with the exact places that differ:
+
+- JSON carried in a text block is entered, so one changing field does not excuse the rest;
+- for a string, the prefix and suffix both runs share are kept and only the middle may vary. The
+  middle is widened to whole tokens (`[A-Za-z0-9_.:+-]`), so a clock whose leading digits happened
+  to agree is excused as a whole;
+- a number, boolean or null may take any value of the same JSON type;
+- a key present in one run only may be present or absent.
+
+If the two runs do not even issue the same requests (the listings changed), recording stops with
+an error. Run 2's stderr is in `<out>.run2.stderr.log`.
 
 While a request is pending the harness records every notification and answers server requests
 with fixed replies: `roots/list` (the fixture directory), `sampling/createMessage` (the text
@@ -93,14 +117,17 @@ server does not list is an error.
 One JSON object per line.
 
 ```json
-{"type": "header", "formatVersion": 1, "entry": {...}, "transport": "stdio", "fixture": true, "cases": true, "recordedAt": "..."}
+{"type": "header", "formatVersion": 1, "entry": {...}, "transport": "stdio", "fixture": true, "cases": true,
+ "recordedTwice": true, "casesSha256": "...", "fixtureSha256": "...", "recordedAt": "..."}
 {"type": "exchange", "seq": 1, "label": "initialize:2025-11-25", "kind": "protocol",
  "request": {"method": "initialize", "params": {...}}, "response": {"result": {...}}, "events": [], "elapsedMs": 12.3}
 {"type": "notify", "seq": 2, "request": {"method": "notifications/initialized"}}
 {"type": "exchange", "seq": 9, "label": "tools/call:add:valid:0", "kind": "valid", "note": "plain sum",
  "request": {"method": "tools/call", "params": {"name": "add", "arguments": {"a": 2, "b": 40}, "_meta": {"progressToken": "replay-9"}}},
  "response": {"result": {...}}, "events": [{"type": "notification", "method": "notifications/progress", "params": {...}}]}
-{"type": "footer", "exchanges": 38, "byKind": {...}, "failures": []}
+{"type": "exchange", "seq": 31, "label": "tools/call:stamp:valid:0", "kind": "valid", "request": {...}, "response": {...}, "events": [],
+ "unstable": [{"path": "$.result.content[0].text", "tokens": ["result", "content", 0, "text"], "prefix": "stamped at ", "suffix": " ok"}]}
+{"type": "footer", "exchanges": 38, "byKind": {...}, "failures": [], "unstableRequests": 1}
 ```
 
 - `response` is `{"result": ...}`, `{"error": ...}` or `{"failure": "no response within 30s"}`.
@@ -119,14 +146,17 @@ equality of all of it: same keys, same values, same array order. Numbers compare
 listing arrays are matched by `name` / `uri` / `uriTemplate` so a missing entry is reported as
 missing, and a different order is still a difference.
 
-`_meta`, `structuredContent`, `isError` (including `false` versus absent), content block order and
-types, resource `mimeType`, prompt roles, tool `description` / `title` / `annotations`, error codes,
-and the text of every tool-authored error are exact.
+`_meta`, `structuredContent` (including FastMCP's `{"result": ...}` wrapping), `isError: true`,
+content block order and types, resource and template `mimeType`, prompt roles, tool `description` /
+`title` / `annotations` / `outputSchema`, the shape of logging notification `data`, error codes,
+the outcome kind of every request (unknown tools included), and the text of every tool-authored
+error are exact.
 
 A difference is tolerated only by a named normaliser. A normaliser rewrites both sides into a
 common form; it fires when that changes what differs. Every firing is written to the result
 (`requests[].normalisers`, with a detail and, for per-server rules, the written reason) and counted
-in `summary.normalisers`. What still differs after the last one is a failure.
+in `summary.normalisers`. What still differs after the last one is a failure. Built-in rules run
+first; a hand-written rule is charged as a waiver only if the answer would not match without it.
 
 ### Outcome kinds
 
@@ -143,16 +173,24 @@ kinds the harness built to be rejected, never for a `valid` call.
 
 | Name | Applies to | Tolerates | Still required |
 |---|---|---|---|
+| `unstable-in-original` | requests marked `unstable` in the session | exactly the places where two runs of the original differed (see `record`) | everything else in that answer, including the text around a changing token |
+| `default-isError-false` | results | `isError: false` on one side, absent on the other (the spec default) | `isError: true` on either side |
+| `framework-fingerprint` | results and definitions | keys named `fastmcp` (or `_fastmcp...`) inside `_meta`; schema keys starting with `x-fastmcp-`; `execution: {"taskSupport": "forbidden"}` on a tool definition (the TypeScript SDK writes the default out); `capabilities.extensions["io.modelcontextprotocol/ui"]` when the original lists no `ui://` resource or template | every other `_meta` key, the schemas themselves, any other `execution` value, any other extension |
 | `fixture-path` | everything | this run's fixture / temp path where the recording says `${FIXTURE}` / `${TMPDIR}` | the rest of the string |
 | `server-info` | `initialize` | extra `serverInfo` fields in the port; capabilities the port adds (a new key, or `false` becoming `true`) | `serverInfo.name`, `serverInfo.version`, `instructions`, `protocolVersion` equal; every recorded capability present in the port |
 | `schema-cosmetic` | `inputSchema` / `outputSchema` in `tools/list` | schemas whose normal forms are identical (below) | types, required sets, enums, defaults, descriptions, constraints, hand-written titles, property sets |
-| `validation-error-text` | requests of kind `invalid-*`, `unknown-*`, `prompt-missing-arg` | the wording of the rejection: the text blocks of an `isError` result, or `message` / `data` of a JSON-RPC error | same outcome kind; same error `code`; every other field |
+| `validation-error-text` | requests of kind `invalid-*`, `unknown-*`, `prompt-missing-arg` | the wording of the rejection: the text blocks of an `isError` result, or `message` / `data` of a JSON-RPC error | same outcome kind; same error `code`; every other field; and for `invalid-*` calls both sides must reject for the same reason (below) |
 | `text-json-whitespace` | text content blocks and resource `text` | two texts that both parse as a JSON object or array with equal values | the parsed values; plain text and JSON scalars stay exact |
-| `absent-capability` | the four list methods | original answers `-32601`, port answers an empty list | the port's list is empty and has no cursor |
+| `absent-capability` | list methods whose capability the original did not advertise in `initialize` | original answers `-32601`, port answers an empty list | the port's list is empty and has no cursor; an original that advertises the capability is matched exactly |
 | `opaque-cursor` | the four list methods | the value of `nextCursor` when both sides return one (replay continues with the port's cursor) | both have a cursor or neither; page contents |
 
 `validation-error-text` never applies to a `valid` call, so a message the server author wrote
 (`raise ToolError("...")`, `throw new Error("...")`) must match character for character.
+
+"Bad arguments" is not "no such tool". Each side's answer to an `invalid-*` call is compared with
+that side's own answer to the `unknown-tool` call (tool name blanked). If one side answers the way
+it answers an unknown tool and the other does not, the request fails, so a tool missing from the
+port fails its invalid calls as well as its valid ones.
 
 Schema normal form (`schema.py`): local `$ref`s inlined and `$defs` / `definitions` dropped;
 `$schema`, `$id`, `$comment` dropped; a `title` dropped when it sits at the root, on an inlined
@@ -194,12 +232,18 @@ tool names, for `tools/call`), `kinds` (list) and `labels` (regular expression o
 
 | Section | Reported as | Effect |
 |---|---|---|
-| `volatile` | `volatile:<name>` | `regex`: every match in every string becomes `<name>` on both sides. `path`: the value there becomes `<name>` on both sides where it exists (a value missing on one side still fails). |
-| `ignore` | `ignore:<path>` | The key at `path` is removed from both sides. |
-| `kindMismatch` | `error-kind` | Accepts the stated `recorded` → `port` outcome kinds (`result`, `tool-error`, `rpc-error`) for the listed rejection `kinds`; the bodies are then not compared. |
-| `notifications` | `notifications:<mode>` | `unordered`: same events in any order. `presence`: at least one event per method on both sides. `ignore`: events dropped. `notificationMethods` limits which events. |
-| `skip` | verdict `skipped` | The request is still sent (state stays in step) but not compared. Counted in `summary.skipped` and in STATUS. |
-| `enable` | the normaliser's name | Opt-in normalisers: `list-order` (listing order ignored), `trailing-whitespace` (trailing spaces and final newlines in text blocks ignored). |
+| `volatile` (waiver) | `volatile:<name>` | `regex`: every match in every string becomes `<name>` on both sides. `path`: the value there becomes `<name>` on both sides where it exists (a value missing on one side still fails). |
+| `ignore` (waiver) | `ignore:<path>` | The key at `path` is removed from both sides. |
+| `kindMismatch` (waiver) | `error-kind` | Accepts the stated `recorded` → `port` outcome kinds (`result`, `tool-error`, `rpc-error`) for the listed rejection `kinds`; the bodies are then not compared. |
+| `notifications` (waiver) | `notifications:<mode>` | `unordered`: same events in any order. `presence`: at least one event per method on both sides. `ignore`: events dropped. `notificationMethods` limits which events. |
+| `skip` (waiver) | verdict `skipped` | Allowed only for requests marked `unstable` in the session; a skip that covers a request the original answers identically twice, or that matches nothing, makes the rules file invalid (exit 2). The request is still sent (state stays in step) but not compared. |
+| `enable` (waiver) | the normaliser's name | Opt-in normalisers: `list-order` (listing order ignored), `trailing-whitespace` (trailing spaces and final newlines in text blocks ignored). |
+
+Whenever one of these is needed for a request to match, the port is `pass-with-waivers`, and the
+rule, its reason and the requests it was used on are listed in `summary.waivers` and in
+`STATUS.md`. A rule that is present but not needed (the built-in rules, including
+`unstable-in-original`, already cover the difference) costs nothing. Most `volatile` rules are
+unnecessary now: record twice and the evidence excuses the changing value.
 
 Paths are `$.result...`, `$.error...` or `$.events[...]...`, with `[n]`, `[*]`, `.*`, and `.$json`
 to step into JSON held in a string (the string is then rewritten in canonical form). A `volatile`
@@ -209,49 +253,59 @@ path for those.
 ## Result format (`result.json`)
 
 ```json
-{"summary": {"verdict": "pass", "pass": true, "requests": 38, "passed": 38, "failed": 0, "skipped": 0,
-             "exact": 21, "normalisers": {"schema-cosmetic": 1, "validation-error-text": 15}},
+{"summary": {"verdict": "pass-with-waivers", "pass": true, "requests": 38, "passed": 38, "failed": 0, "skipped": 0,
+             "exact": 21, "normalisers": {"schema-cosmetic": 1, "validation-error-text": 15, "ignore:$.result._meta": 2},
+             "waivers": [{"rule": "ignore:$.result._meta", "reason": "...", "requests": ["tools/call:a:valid:0", "..."]}]},
  "requests": [{"seq": 5, "label": "tools/list", "method": "tools/list", "kind": "list", "verdict": "pass",
                "exact": false, "normalisers": [{"name": "schema-cosmetic", "detail": "...", "differencesRemoved": 6}],
                "diffs": []}],
- "session": "...", "server": {...}, "original": {...}, "rules": {...}, "stderr": "..."}
+ "session": "...", "recordedTwice": true, "server": {...}, "original": {...}, "rules": {...}, "stderr": "...",
+ "loc": {"added": 3, "removed": 4, "total": 7, "originalLines": 68, "portLines": 67, "files": [...]}}
 ```
 
 `exact` counts requests that matched before any normaliser ran. A failing request lists every
 remaining difference as `{"path", "recorded", "port", "note"}`; `"<absent>"` marks a missing value.
-`summary.pass` is true only when nothing failed and at least one request passed.
+`summary.pass` is true when nothing failed and at least one request passed; `summary.verdict` is
+`pass`, `pass-with-waivers` or `fail`. A request marked unstable carries `unstableInOriginal` (the
+paths). `loc` is written by `check-port`.
 
 ## Layout every port must follow
 
 ```
 bindings/ports/<ecosystem>/<id>/
   <port source>      the ported server, same file names as the original where possible
-  original.json      server entry that starts the ORIGINAL (usually under bindings/ports/upstream/)
-  port.json          server entry that starts the PORT (use ${ENTRY_DIR})
+  original.json      server entry that starts the ORIGINAL (usually under bindings/ports/upstream/);
+                     "source": path of its source file or directory
+  port.json          server entry that starts the PORT (use ${ENTRY_DIR}); "source": the port's source
   cases.json         hand-written valid cases ({} if auto-generation covers the server)
-  rules.json         per-server rules ({} if none are needed)
+  rules.json         per-server rules ({} if none are needed; every entry may cost a waiver)
   fixture/           files the server reads or writes; omit if it touches none
-  session.jsonl      output of `record` against original.json
-  result.json        output of `replay` against port.json
-  PORT.md            what differed; must contain the first line printed by `replay.py loc`
+  session.jsonl      written by check-port (the original, recorded twice)
+  result.json        written by check-port
+  PORT.md            what was changed and why; one line per rules.json entry saying what it excuses
 ```
 
+One command does the work:
+
 ```
-R=bindings/ports/replay/replay.py; cd bindings/ports/<ecosystem>/<id>
-python $R record --server-json original.json --out session.jsonl --fixture fixture --cases cases.json
-python $R replay --server-json port.json --session session.jsonl --out result.json --fixture fixture --rules rules.json
-python $R loc --original ../../upstream/<...>/server.py --port server.py     # paste into PORT.md
+python bindings/ports/replay/replay.py check-port bindings/ports/<ecosystem>/<id>
 ```
 
-`PORT.md` must hold a line of the form `Lines changed: +<added> -<removed> (...)`, followed by what
-was changed and why, and one line per `rules.json` entry saying what it excuses.
+It records the original twice when `session.jsonl` is missing or no longer matches
+`original.json`, `cases.json` or `fixture/` (or with `--rerecord`), replays `port.json` with
+`rules.json`, writes `result.json` including the lines-changed count, refreshes a
+`Lines changed: ...` line in `PORT.md` if the file has one, and prints every failing request.
 
-`report.py` walks every `<ecosystem>/<id>/` (all directories except `replay`, `upstream`,
-`manifest`) and writes `STATUS.json` / `STATUS.md` with, per server: replay verdict, tools,
-requests compared, matched, byte-for-byte matches, skipped, normalisers fired, per-server rule
-counts, lines changed, and problems (missing files, a result older than its session, a session
-that lacks a valid call or two invalid calls for some tool, `port.json` equal to `original.json`).
-`--verify` re-runs every replay from `port.json` + `session.jsonl` instead of trusting `result.json`.
+`report.py` is what produces `STATUS.json` / `STATUS.md`. It walks every `<ecosystem>/<id>/` (all
+directories except `replay`, `upstream`, `manifest`) and re-runs each replay from `port.json` +
+`session.jsonl`, so a stale or hand-edited `result.json` cannot count (`--trust-results` reads the
+files instead and marks the output as not verified). Per server it reports: verdict (`pass`,
+`pass-with-waivers`, `fail`, or `missing`), tools, requests compared, matched, byte-for-byte
+matches, skipped, normalisers fired, per-server rule counts, lines changed, and problems (missing
+files, a session recorded once, a session that lacks a valid call or two invalid calls for some
+tool, `port.json` equal to `original.json`, a `result.json` that disagrees with the fresh replay).
+The headline counts `pass` only; ports that pass with waivers are counted separately and each
+waiver is listed with its reason.
 
 ## `loc`
 
@@ -263,5 +317,5 @@ Blank lines are removed from both sides, then `diff -U0` counts added and remove
 
 `replay.py` entry script, `cli.py`, `session.py` (record, replay), `transport.py` (stdio, HTTP),
 `synth.py` (arguments from schemas), `compare.py` (diff, normalisers, rules), `schema.py`,
-`loc.py`, `selftest.py`, `report.py`, `samples/` (a FastMCP and a TypeScript SDK original),
+`loc.py`, `checkport.py`, `selftest.py`, `report.py`, `samples/` (a FastMCP and a TypeScript SDK original),
 `tests/`.

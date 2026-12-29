@@ -1,0 +1,4 @@
+{"result":{"protocolVersion":"2025-06-18","capabilities":{"tools":{"listChanged":true},"resources":{"listChanged":true}},"serverInfo":{"name":"secure-filesystem-server","version":"2.6.0"}},"jsonrpc":"2.0","id":1}
+{"result":{"content":[{"type":"text","text":"Successfully wrote to /home/user/tower-mcp/bindings/ports/upstream/_work/js-modelcontextprotocol-server-filesystem/root/hello.txt"}],"structuredContent":{"content":"Successfully wrote to /home/user/tower-mcp/bindings/ports/upstream/_work/js-modelcontextprotocol-server-filesystem/root/hello.txt"}},"jsonrpc":"2.0","id":10}
+{"result":{"content":[{"type":"text","text":"[FILE] hello.txt"}],"structuredContent":{"content":"[FILE] hello.txt"}},"jsonrpc":"2.0","id":11}
+{"result":{"content":[{"type":"text","text":"hi\n"}],"structuredContent":{"content":"hi\n"}},"jsonrpc":"2.0","id":12}

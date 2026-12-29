@@ -1,0 +1,2 @@
+{"result":{"protocolVersion":"2024-11-05","capabilities":{"resources":{},"tools":{}},"serverInfo":{"name":"example-servers/postgres","version":"0.1.0"}},"jsonrpc":"2.0","id":1}
+{"result":{"content":[{"type":"text","text":"[\n  {\n    \"count\": \"1\"\n  }\n]"}],"isError":false},"jsonrpc":"2.0","id":10}

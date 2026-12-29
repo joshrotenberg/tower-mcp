@@ -2413,13 +2413,18 @@ dependencies = [
 name = "tower-mcp-host"
 version = "0.1.0"
 dependencies = [
+ "aws-lc-rs",
  "axum",
  "base64 0.22.1",
  "futures",
+ "jsonwebtoken",
+ "reqwest",
  "serde",
  "serde_json",
  "tokio",
+ "tower-layer",
  "tower-mcp",
+ "tower-service",
  "tracing",
 ]
 

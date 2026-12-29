@@ -6,6 +6,8 @@
 
 import os
 import sys
+import time
+import uuid
 from typing import Literal
 
 from fastmcp import Context, FastMCP
@@ -65,6 +67,18 @@ def append_note(text: str) -> dict:
         fh.write(text + "\n")
     with open(path, encoding="utf-8") as fh:
         return {"path": path, "lines": len(fh.read().splitlines())}
+
+
+@mcp.tool
+def issue_token(label: str) -> dict:
+    """Issue a fresh token: the token and the time change on every call, the rest does not."""
+    return {"label": label, "token": uuid.uuid4().hex, "issued_at": time.time(), "ttl_unit": "s"}
+
+
+@mcp.tool
+def stamp(label: str) -> str:
+    """Stamp a label with the current time."""
+    return f"{label} stamped at {time.time_ns()} ok"
 
 
 @mcp.resource("config://app", mime_type="application/json")

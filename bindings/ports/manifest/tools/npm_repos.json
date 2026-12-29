@@ -1,0 +1,278 @@
+{
+ "@playwright/mcp": {
+  "repo": "https://github.com/microsoft/playwright-mcp",
+  "directory": null,
+  "tags": [
+   "v0.0.88"
+  ],
+  "gitHead": "8725bb0ab6791d126c60561ba9c78b2782fe7779",
+  "license": "Apache-2.0",
+  "checked_out": "tag v0.0.88"
+ },
+ "chrome-devtools-mcp": {
+  "repo": "https://github.com/ChromeDevTools/chrome-devtools-mcp",
+  "directory": null,
+  "tags": [
+   "chrome-devtools-mcp-v1.17.0"
+  ],
+  "gitHead": "926947a31681253ff8630990582988e2a820ab73",
+  "license": "BSD-3-Clause",
+  "checked_out": "tag chrome-devtools-mcp-v1.17.0"
+ },
+ "@modelcontextprotocol/server-pdf": {
+  "repo": "https://github.com/modelcontextprotocol/ext-apps",
+  "directory": "examples/pdf-server",
+  "tags": [
+   "v2.2.0"
+  ],
+  "gitHead": "7ddbd2d16feb3ed9150b58e02dbc19bb36f069b0",
+  "license": "MIT",
+  "checked_out": "tag v2.2.0"
+ },
+ "@upstash/context7-mcp": {
+  "repo": "https://github.com/upstash/context7",
+  "directory": "packages/mcp",
+  "tags": [
+   "@upstash/context7-mcp@4.9.21",
+   "mcpb-v4.9.21"
+  ],
+  "gitHead": null,
+  "license": "MIT",
+  "checked_out": "tag @upstash/context7-mcp@4.9.21"
+ },
+ "@modelcontextprotocol/server-filesystem": {
+  "repo": "https://github.com/modelcontextprotocol/servers",
+  "directory": null,
+  "tags": [
+   "v2.6.0"
+  ],
+  "gitHead": null,
+  "license": "SEE LICENSE IN LICENSE",
+  "checked_out": "tag v2.6.0"
+ },
+ "@wonderwhy-er/desktop-commander": {
+  "repo": "https://github.com/wonderwhy-er/DesktopCommanderMCP",
+  "directory": null,
+  "tags": [
+   "v0.3.9"
+  ],
+  "gitHead": "71c34b2b79521643f6fbc40f9ee6bf831f03f796",
+  "license": "MIT",
+  "checked_out": "tag v0.3.9"
+ },
+ "@bytebase/dbhub": {
+  "repo": "https://github.com/bytebase/dbhub",
+  "directory": null,
+  "tags": [
+   "v2.9.0"
+  ],
+  "gitHead": null,
+  "license": "MIT",
+  "checked_out": "tag v2.9.0"
+ },
+ "@modelcontextprotocol/server-everything": {
+  "repo": "https://github.com/modelcontextprotocol/servers",
+  "directory": null,
+  "tags": [
+   "(none of 58 tags)"
+  ],
+  "gitHead": null,
+  "license": "SEE LICENSE IN LICENSE",
+  "checked_out": "no tag/gitHead"
+ },
+ "@pandacss/mcp": {
+  "repo": "https://github.com/chakra-ui/panda",
+  "directory": "packages/mcp",
+  "tags": [
+   "@pandacss/bun@2.8.0",
+   "@pandacss/cli@2.8.0",
+   "@pandacss/compiler-shared@2.8.0",
+   "@pandacss/compiler-wasm@2.8.0",
+   "@pandacss/compiler@2.8.0",
+   "@pandacss/config@2.8.0",
+   "@pandacss/dev@2.8.0",
+   "@pandacss/eslint-plugin@2.8.0",
+   "@pandacss/mcp@2.8.0",
+   "@pandacss/postcss@2.8.0",
+   "@pandacss/preset-base@2.8.0",
+   "@pandacss/preset-panda@2.8.0",
+   "@pandacss/preset-typography@2.8.0",
+   "@pandacss/rollup@2.8.0",
+   "@pandacss/transformer@2.8.0",
+   "@pandacss/types@2.8.0",
+   "@pandacss/vite@2.8.0",
+   "@pandacss/webpack@2.8.0"
+  ],
+  "gitHead": null,
+  "license": "MIT",
+  "checked_out": "tag @pandacss/mcp@2.8.0"
+ },
+ "next-devtools-mcp": {
+  "repo": "https://github.com/vercel/next-devtools-mcp",
+  "directory": null,
+  "tags": [
+   "v0.4.2"
+  ],
+  "gitHead": null,
+  "license": "MIT",
+  "checked_out": "tag v0.4.2"
+ },
+ "@modelcontextprotocol/server-memory": {
+  "repo": "https://github.com/modelcontextprotocol/servers",
+  "directory": null,
+  "tags": [
+   "(none of 58 tags)"
+  ],
+  "gitHead": null,
+  "license": "SEE LICENSE IN LICENSE",
+  "checked_out": "no tag/gitHead"
+ },
+ "@modelcontextprotocol/server-sequential-thinking": {
+  "repo": "https://github.com/modelcontextprotocol/servers",
+  "directory": null,
+  "tags": [
+   "(none of 58 tags)"
+  ],
+  "gitHead": null,
+  "license": "SEE LICENSE IN LICENSE",
+  "checked_out": "no tag/gitHead"
+ },
+ "@qwen-code/node-repl-mcp": {
+  "repo": "https://github.com/QwenLM/open-computer-use",
+  "directory": "packages/node-repl",
+  "tags": [
+   "cua-driver-rs-v0.33.3"
+  ],
+  "gitHead": null,
+  "license": "Apache-2.0",
+  "checked_out": "tag cua-driver-rs-v0.33.3"
+ },
+ "chrome-local-mcp": {
+  "repo": "https://github.com/callmehuyv/chrome-local-mcp",
+  "directory": null,
+  "tags": [
+   "(none of 0 tags)"
+  ],
+  "gitHead": "305290fe941eeb580f653525bf10083b575041dc",
+  "license": "MIT",
+  "checked_out": "FAIL fatal: remote error: upload-pack: not our ref 305290fe941eeb580f653525bf10083b575041dc\n"
+ },
+ "@shopify/dev-mcp": {
+  "repo": "",
+  "directory": null,
+  "tags": [],
+  "gitHead": null,
+  "license": "ISC",
+  "checked_out": "no repo"
+ },
+ "@modelcontextprotocol/server-postgres": {
+  "repo": "",
+  "directory": null,
+  "tags": [],
+  "gitHead": "94a36286d2ea49d095704167846283f0c2c2d5d1",
+  "license": "MIT",
+  "checked_out": "no repo"
+ },
+ "@ui5/mcp-server": {
+  "repo": "https://github.com/UI5/mcp-server",
+  "directory": null,
+  "tags": [
+   "v0.3.3"
+  ],
+  "gitHead": "c0df687b10b665f87c5121b16b2164f202161f7c",
+  "license": "Apache-2.0",
+  "checked_out": "tag v0.3.3"
+ },
+ "tlaplus-mcp": {
+  "repo": "https://github.com/sonoisa/tlaplus-mcp",
+  "directory": null,
+  "tags": [
+   "v1.0.3"
+  ],
+  "gitHead": "36d02a61654b492cb49a9f804d66e3001eb236e7",
+  "license": "MIT",
+  "checked_out": "tag v1.0.3"
+ },
+ "@eslint/mcp": {
+  "repo": "https://github.com/eslint/rewrite",
+  "directory": "packages/mcp",
+  "tags": [
+   "mcp-v0.3.17"
+  ],
+  "gitHead": "58e24e33b4e4a719e27c5cc8d8575429050f82fc",
+  "license": "Apache-2.0",
+  "checked_out": "tag mcp-v0.3.17"
+ },
+ "@letoribo/mcp-graphql-enhanced": {
+  "repo": "https://github.com/letoribo/mcp-graphql-enhanced",
+  "directory": null,
+  "tags": [
+   "(none of 114 tags)"
+  ],
+  "gitHead": "84b04ed8fcd76ee7dcc947b2f4d2d64fdfc0fd0a",
+  "license": "MIT",
+  "checked_out": "gitHead 84b04ed8fc"
+ },
+ "n8n-mcp": {
+  "repo": "https://github.com/czlonkowski/n8n-mcp",
+  "directory": null,
+  "tags": [
+   "v2.109.0"
+  ],
+  "gitHead": "b633d400451723bcf6a14b2e95122b60fd51c522",
+  "license": "MIT",
+  "checked_out": "tag v2.109.0"
+ },
+ "@drawio/mcp": {
+  "repo": "https://github.com/jgraph/drawio-mcp",
+  "directory": null,
+  "tags": [
+   "(none of 0 tags)"
+  ],
+  "gitHead": "d6e6e6d1f061aac503bfa3dcb37367d89264f025",
+  "license": "AGPL-3.0-only",
+  "checked_out": "gitHead d6e6e6d1f0"
+ },
+ "mcp-hello-world": {
+  "repo": "https://github.com/lobehub/mcp-hello-world",
+  "directory": null,
+  "tags": [
+   "v1.1.2"
+  ],
+  "gitHead": "29bb79ba92f39f0a46387263aae568eeee490753",
+  "license": "MIT",
+  "checked_out": "tag v1.1.2"
+ },
+ "@cap-js/mcp-server": {
+  "repo": "https://github.com/cap-js/mcp-server",
+  "directory": null,
+  "tags": [
+   "v0.1.0"
+  ],
+  "gitHead": "657bd80c808d4b611fa8bb29da950df88f57930b",
+  "license": "Apache-2.0",
+  "checked_out": "tag v0.1.0"
+ },
+ "@antv/mcp-server-chart": {
+  "repo": "https://github.com/antvis/mcp-server-chart",
+  "directory": null,
+  "tags": [
+   "0.9.10"
+  ],
+  "gitHead": "2ed4a03b12e2fd82f6d2d0ece337f6ddb12966b9",
+  "license": "MIT",
+  "checked_out": "tag 0.9.10"
+ },
+ "@react-grab/mcp": {
+  "repo": null,
+  "directory": null,
+  "tags": [],
+  "gitHead": null,
+  "license": null,
+  "checked_out": "no repo"
+ },
+ "@next-ai-drawio/mcp-server": {
+  "repo": "https://github.com/DayuanJiang/next-ai-draw-io",
+  "checked_out": "not cloned"
+ }
+}

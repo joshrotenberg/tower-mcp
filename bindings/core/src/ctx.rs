@@ -10,6 +10,11 @@ use tower_mcp::protocol::{LogLevel, LoggingMessageParams};
 
 use crate::Failure;
 
+#[derive(Clone)]
+struct SessionKey(String);
+
+static NEXT_SESSION_KEY: std::sync::atomic::AtomicU64 = std::sync::atomic::AtomicU64::new(1);
+
 fn rpc(error: tower_mcp::Error) -> Failure {
     match error {
         tower_mcp::Error::JsonRpc(e) => Failure::Rpc {
@@ -51,6 +56,25 @@ pub fn ctx_op_sync(ctx: &RequestContext, op: &str, args: &Value) -> Option<Resul
             .or_else(|| ctx.session().and_then(|session| session.get()))
             .and_then(|caps: tower_mcp::ClientCapabilities| serde_json::to_value(caps).ok())
             .unwrap_or(Value::Null),
+        // Who the engine authenticated (`http.auth`): `{subject, client_id,
+        // scopes, claims, token_type}`, or null without authentication.
+        "auth" => crate::auth::identity(ctx),
+        // A stable identifier for the session this request belongs to, made
+        // on first use; null when the transport has no session.
+        "session_key" => match ctx.session() {
+            Some(session) => {
+                let key = session.get::<SessionKey>().unwrap_or_else(|| {
+                    let key = SessionKey(format!(
+                        "{:016x}",
+                        NEXT_SESSION_KEY.fetch_add(1, std::sync::atomic::Ordering::Relaxed)
+                    ));
+                    session.insert(key.clone());
+                    key
+                });
+                json!(key.0)
+            }
+            None => Value::Null,
+        },
         "can_sample" => json!(ctx.can_sample()),
         "can_elicit" => json!(ctx.can_elicit()),
         "encode_state" => {

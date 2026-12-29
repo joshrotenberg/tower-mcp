@@ -86,3 +86,46 @@ jobs:
           name: python-sdist
           path: bindings/python/dist/*.tar.gz
           if-no-files-found: error
+
+  node-addon:
+    name: npm package (${{ matrix.name }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { name: linux-x64-gnu, os: ubuntu-latest }
+          - { name: linux-arm64-gnu, os: ubuntu-24.04-arm }
+          - { name: darwin-arm64, os: macos-latest }
+          - { name: darwin-x64, os: macos-15-intel }
+          - { name: win32-x64-msvc, os: windows-latest }
+    defaults:
+      run:
+        working-directory: bindings/node
+    steps:
+      - uses: actions/checkout@v7
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: bindings
+      - uses: actions/setup-node@v7
+        with:
+          node-version: "22"
+      - run: npm ci
+      - name: Build the addon
+        run: npm run build
+      - name: Tests (HTTP, stdio, API)
+        run: npm test
+      - name: Pack, install into an empty directory, serve
+        run: npm run pack:check
+      - name: Pack the two tarballs for upload
+        shell: bash
+        run: |
+          mkdir -p dist
+          npm pack --pack-destination dist
+          (cd "npm/${{ matrix.name }}" && npm pack --pack-destination ../../dist)
+      - uses: actions/upload-artifact@v7
+        with:
+          name: npm-${{ matrix.name }}
+          path: bindings/node/dist/*.tgz
+          if-no-files-found: error

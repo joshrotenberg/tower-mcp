@@ -108,6 +108,12 @@ pub struct ServerSpec {
     /// serving (see `Server::dynamic`).
     #[serde(default)]
     pub dynamic: bool,
+    /// Answer a call of an unknown tool with a tool result marked `isError`
+    /// carrying this text (`{name}` is replaced by the tool name) instead of
+    /// the engine's JSON-RPC `-32602`. For servers ported from frameworks
+    /// that answer this way.
+    #[serde(default)]
+    pub unknown_tool_result: Option<String>,
 }
 
 /// One skill: a `SKILL.md` and its supporting files.
@@ -327,6 +333,11 @@ pub struct HttpSpec {
     /// Headers added to every HTTP response.
     #[serde(default)]
     pub response_headers: BTreeMap<String, String>,
+    /// Who may call the server: static bearer tokens or API keys, JWTs, or an
+    /// OAuth 2.1 protected resource. Absent means no authentication. See
+    /// [`AuthSpec`](crate::auth::AuthSpec).
+    #[serde(default)]
+    pub auth: Option<crate::auth::AuthSpec>,
 }
 
 impl Default for HttpSpec {
@@ -346,6 +357,7 @@ impl Default for HttpSpec {
             max_sessions: None,
             protocol_versions: Vec::new(),
             response_headers: BTreeMap::new(),
+            auth: None,
         }
     }
 }

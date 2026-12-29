@@ -1,8 +1,11 @@
 #!/usr/bin/env python3
 """Walk every port directory and write bindings/ports/STATUS.json and STATUS.md.
 
-    python bindings/ports/replay/report.py            # read each port's result.json
-    python bindings/ports/replay/report.py --verify   # re-run every replay first (port.json + session.jsonl)
+    python bindings/ports/replay/report.py                  # re-runs every replay (port.json + session.jsonl)
+    python bindings/ports/replay/report.py --trust-results  # quick look: read each port's result.json instead
+
+Three states per port: `pass` (no hand-written rule was needed), `pass-with-waivers`, `fail`.
+Only `pass` counts toward the headline number.
 
 A port lives at bindings/ports/<ecosystem>/<id>/ (see README.md for the files it must hold).
 """
@@ -35,6 +38,7 @@ def _verify(port_dir):
     sys.path[:] = [p for p in sys.path if os.path.abspath(p or os.getcwd()) != HERE]
     if PORTS not in sys.path:
         sys.path.insert(0, PORTS)
+    from replay.checkport import port_loc
     from replay.compare import RulesError
     from replay.session import HarnessError, replay
 
@@ -42,9 +46,13 @@ def _verify(port_dir):
     rules = os.path.join(port_dir, "rules.json")
     with tempfile.TemporaryDirectory(prefix="replay-verify-") as tmp:
         try:
-            return replay(os.path.join(port_dir, "port.json"), os.path.join(port_dir, "session.jsonl"),
-                          os.path.join(tmp, "result.json"), fixture if os.path.isdir(fixture) else None,
-                          rules if os.path.exists(rules) else None)
+            fresh = replay(os.path.join(port_dir, "port.json"), os.path.join(port_dir, "session.jsonl"),
+                           os.path.join(tmp, "result.json"), fixture if os.path.isdir(fixture) else None,
+                           rules if os.path.exists(rules) else None)
+            lines = port_loc(port_dir)
+            if lines is not None:
+                fresh["loc"] = lines
+            return fresh
         except (HarnessError, RulesError, OSError, ValueError) as exc:
             return f"{type(exc).__name__}: {exc}"
 
@@ -76,7 +84,7 @@ def session_coverage(path):
 
 def inspect(ecosystem, port_id, port_dir, verify=False):
     row = {"ecosystem": ecosystem, "id": port_id, "verdict": "missing", "requests": 0, "passed": 0,
-           "failed": 0, "skipped": 0, "exact": 0, "tools": None, "normalisers": {}, "rules": {},
+           "failed": 0, "skipped": 0, "exact": 0, "tools": None, "normalisers": {}, "waivers": [], "rules": {},
            "linesChanged": None,
            "problems": []}
     for name in REQUIRED:
@@ -106,7 +114,13 @@ def inspect(ecosystem, port_id, port_dir, verify=False):
         summary = result["summary"]
         row.update({k: summary.get(k, 0) for k in ("requests", "passed", "failed", "skipped", "exact")})
         row["normalisers"] = summary.get("normalisers", {})
-        row["verdict"] = "pass" if summary.get("pass") is True and summary.get("failed") == 0 else "fail"
+        row["waivers"] = summary.get("waivers", [])
+        clean = summary.get("pass") is True and summary.get("failed") == 0
+        row["verdict"] = "fail" if not clean else "pass-with-waivers" if row["waivers"] else "pass"
+        if not result.get("recordedTwice"):
+            row["problems"].append("session was recorded once; record twice so unstable answers are marked")
+        if isinstance(result.get("loc"), dict):
+            row["linesChanged"] = {"added": result["loc"].get("added"), "removed": result["loc"].get("removed")}
         session = os.path.join(port_dir, "session.jsonl")
         if not verify and os.path.exists(session) and \
                 os.path.getmtime(session) > os.path.getmtime(os.path.join(port_dir, "result.json")):
@@ -119,10 +133,11 @@ def inspect(ecosystem, port_id, port_dir, verify=False):
     try:
         with open(os.path.join(port_dir, "PORT.md"), encoding="utf-8") as fh:
             match = LINES_CHANGED.search(fh.read())
-        if match:
+        if match and row["linesChanged"] is None:
             row["linesChanged"] = {"added": int(match.group(1)), "removed": int(match.group(2))}
-        else:
-            row["problems"].append("PORT.md has no 'Lines changed: +A -R' line (paste the output of `replay.py loc`)")
+        elif not match and row["linesChanged"] is None:
+            row["problems"].append("lines changed unknown: add \"source\" to original.json and port.json, "
+                                   "or a 'Lines changed: +A -R' line to PORT.md")
     except OSError:
         pass
     return row
@@ -142,11 +157,12 @@ def collect(root, verify=False):
 
 
 def build_status(rows, verified):
-    totals = {"ports": len(rows), "pass": 0, "fail": 0, "missing": 0, "complete": 0, "byEcosystem": {}}
+    totals = {"ports": len(rows), "pass": 0, "pass-with-waivers": 0, "fail": 0, "missing": 0, "complete": 0,
+              "byEcosystem": {}}
     for row in rows:
         totals[row["verdict"]] += 1
         totals["complete"] += 1 if row["verdict"] == "pass" and not row["problems"] else 0
-        eco = totals["byEcosystem"].setdefault(row["ecosystem"], {"ports": 0, "pass": 0, "fail": 0, "missing": 0})
+        eco = totals["byEcosystem"].setdefault(row["ecosystem"], {"ports": 0, "pass": 0, "pass-with-waivers": 0, "fail": 0, "missing": 0})
         eco["ports"] += 1
         eco[row["verdict"]] += 1
     return {"generatedAt": datetime.datetime.now(datetime.timezone.utc).isoformat(timespec="seconds"),
@@ -159,14 +175,16 @@ def render_markdown(status):
         "# Port replay status",
         "",
         f"Generated {status['generatedAt']} by `bindings/ports/replay/report.py`"
-        + (" with `--verify` (every replay re-run)." if status["verified"] else " from each port's `result.json`."),
+        + (" (every replay re-run)." if status["verified"] else " from each port's `result.json` (NOT re-run)."),
         "",
-        f"**{totals['pass']} of {totals['ports']} ports pass their recorded replay** "
-        f"({totals['fail']} fail, {totals['missing']} have no result; {totals['complete']} pass with every required file present).",
+        f"**{totals['pass']} of {totals['ports']} ports pass their recorded replay with no waiver.** "
+        f"{totals['pass-with-waivers']} more pass only with hand-written waivers, {totals['fail']} fail, "
+        f"{totals['missing']} have no result. {totals['complete']} pass with every required file present.",
         "",
     ]
     for eco, t in totals["byEcosystem"].items():
-        lines.append(f"- {eco}: {t['pass']}/{t['ports']} pass")
+        lines.append(f"- {eco}: {t['pass']}/{t['ports']} pass, {t['pass-with-waivers']} pass with waivers, "
+                     f"{t['fail']} fail, {t['missing']} without a result")
     lines += [
         "",
         "| Ecosystem | Server | Replay | Tools | Requests | Matched | Byte-for-byte | Skipped | Normalisers fired | Per-server rules | Lines changed | Problems |",
@@ -180,6 +198,15 @@ def render_markdown(status):
                      f"{'?' if row['tools'] is None else row['tools']} | {row['requests']} | "
                      f"{row['passed']} | {row['exact']} | {row['skipped']} | {fired} | {rules} | {loc} | "
                      f"{'; '.join(row['problems']) or ''} |")
+    waived = [row for row in status["ports"] if row["waivers"]]
+    if waived:
+        lines += ["", "## Waivers", "", "Each is a hand-written rule the replay needed; the reason is the porter's."]
+        for row in waived:
+            lines += ["", f"### {row['ecosystem']}/{row['id']}", ""]
+            for waiver in row["waivers"]:
+                lines.append(f"- `{waiver['rule']}` on {len(waiver['requests'])} request(s) "
+                             f"({', '.join(waiver['requests'][:3])}{', ...' if len(waiver['requests']) > 3 else ''}): "
+                             f"{waiver['reason']}")
     return "\n".join(lines) + "\n"
 
 
@@ -187,9 +214,12 @@ def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--root", default=PORTS, help="directory holding <ecosystem>/<id>/ (default: bindings/ports)")
     parser.add_argument("--out", help="directory to write STATUS.json and STATUS.md to (default: --root)")
-    parser.add_argument("--verify", action="store_true", help="re-run every replay instead of trusting result.json")
+    parser.add_argument("--verify", action="store_true", help="re-run every replay (the default)")
+    parser.add_argument("--trust-results", action="store_true",
+                        help="read each result.json without re-running; the output is marked as not verified")
     args = parser.parse_args(argv)
-    status = build_status(collect(args.root, args.verify), args.verify)
+    verify = not args.trust_results
+    status = build_status(collect(args.root, verify), verify)
     out = args.out or args.root
     with open(os.path.join(out, "STATUS.json"), "w", encoding="utf-8") as fh:
         json.dump(status, fh, indent=1)
@@ -197,7 +227,8 @@ def main(argv=None):
     with open(os.path.join(out, "STATUS.md"), "w", encoding="utf-8") as fh:
         fh.write(render_markdown(status))
     t = status["totals"]
-    print(f"{t['pass']}/{t['ports']} ports pass ({t['fail']} fail, {t['missing']} without a result); "
+    print(f"{t['pass']}/{t['ports']} ports pass, {t['pass-with-waivers']} pass with waivers "
+          f"({t['fail']} fail, {t['missing']} without a result); "
           f"wrote {os.path.join(out, 'STATUS.json')} and STATUS.md")
     return 0
 

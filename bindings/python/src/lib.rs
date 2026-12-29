@@ -168,7 +168,14 @@ struct Handler {
     ctx_name: Option<Py<PyString>>,
     /// Run a sync handler on the engine's own worker thread.
     inline: bool,
+    /// `FLAG_*` bits.
+    flags: u8,
 }
+
+/// A `str` result becomes `{"content": [text], "structuredContent": {"result": text}}`.
+const FLAG_WRAP_TEXT: u8 = 1;
+/// A wrapped handler is called as `func(args)`: it has no use for the context.
+const FLAG_NO_CTX: u8 = 2;
 
 /// The Python callables the native side needs besides the handlers.
 struct Shim {
@@ -307,6 +314,7 @@ fn output(
     inner: &Inner,
     kind: Kind,
     index: u32,
+    flags: u8,
     value: Bound<'_, PyAny>,
 ) -> Result<Output, Failure> {
     let shim = &inner.shim;
@@ -314,9 +322,14 @@ fn output(
     let mut value = value;
     for _ in 0..2 {
         if let Ok(text) = value.cast::<PyString>() {
-            return Ok(Output::Text(
-                text.to_str().map_err(|e| failure(py, shim, e))?.to_owned(),
-            ));
+            let text = text.to_str().map_err(|e| failure(py, shim, e))?;
+            if flags & FLAG_WRAP_TEXT != 0 {
+                return Ok(Output::Raw(serde_json::json!({
+                    "content": [{"type": "text", "text": text}],
+                    "structuredContent": {"result": text},
+                })));
+            }
+            return Ok(Output::Text(text.to_owned()));
         }
         if let Ok(raw) = value.cast::<Raw>() {
             return Ok(Output::Raw(convert(raw.get().value.bind(py))?));
@@ -355,6 +368,9 @@ fn call<'py>(
     };
     let func = handler.func.bind(py);
     if handler.wrapped {
+        if handler.flags & FLAG_NO_CTX != 0 {
+            return func.call1((to_py(py, args)?,));
+        }
         return func.call1((to_py(py, args)?, make_ctx()?));
     }
     let kwargs = match args {
@@ -396,6 +412,7 @@ impl Host for PyHost {
                             inner: Arc::clone(&inner),
                             kind,
                             index,
+                            flags: handler.flags,
                         },
                     )
                     .map_err(fail)?;
@@ -423,7 +440,7 @@ impl Host for PyHost {
             Python::attach(|py| {
                 let value = call(py, &inner, &handler, &args, &ctx)
                     .map_err(|e| failure(py, &inner.shim, e))?;
-                output(py, &inner, kind, index, value)
+                output(py, &inner, kind, index, handler.flags, value)
             })
         };
         if inline {
@@ -446,6 +463,7 @@ struct Done {
     inner: Arc<Inner>,
     kind: Kind,
     index: u32,
+    flags: u8,
 }
 
 #[pymethods]
@@ -479,7 +497,7 @@ impl Done {
                     let value = task
                         .call_method0("result")
                         .map_err(|e| failure(py, shim, e))?;
-                    output(py, &self.inner, self.kind, self.index, value)
+                    output(py, &self.inner, self.kind, self.index, self.flags, value)
                 }
                 Ok(exc) => Err(failure(py, shim, PyErr::from_value(exc))),
                 Err(e) => Err(failure(py, shim, e)),
@@ -766,19 +784,17 @@ impl ServerHandle {
 }
 
 fn handler_from(item: &Bound<'_, PyAny>) -> PyResult<Handler> {
-    let (func, is_async, wrapped, ctx_name, inline): (
-        Py<PyAny>,
-        bool,
-        bool,
-        Option<Py<PyString>>,
-        bool,
-    ) = item.extract()?;
+    // `(func, is_async, wrapped, ctx_name, inline)`, optionally followed by `flags`.
     Ok(Handler {
-        func,
-        is_async,
-        wrapped,
-        ctx_name,
-        inline,
+        func: item.get_item(0)?.unbind(),
+        is_async: item.get_item(1)?.extract()?,
+        wrapped: item.get_item(2)?.extract()?,
+        ctx_name: item.get_item(3)?.extract()?,
+        inline: item.get_item(4)?.extract()?,
+        flags: match item.len()? {
+            0..=5 => 0,
+            _ => item.get_item(5)?.extract()?,
+        },
     })
 }
 

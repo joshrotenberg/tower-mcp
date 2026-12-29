@@ -1,5 +1,6 @@
 // Sample ORIGINAL for the harness selftest: a small @modelcontextprotocol/sdk server (stdio).
 import { McpServer, ResourceTemplate } from "@modelcontextprotocol/sdk/server/mcp.js";
+import { completable } from "@modelcontextprotocol/sdk/server/completable.js";
 import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js";
 import { z } from "zod";
 
@@ -68,10 +69,19 @@ server.registerPrompt(
   "review",
   {
     description: "Ask for a code review.",
-    argsSchema: { code: z.string(), language: z.string().optional() },
+    argsSchema: {
+      code: z.string(),
+      language: completable(z.string(), (value) =>
+        ["javascript", "typescript"].filter((name) => name.startsWith(value)),
+      ),
+      focus: z.string().optional(),
+    },
   },
-  ({ code, language }) => ({
-    messages: [{ role: "user", content: { type: "text", text: `Please review this ${language ?? "js"} code:\n\n${code}` } }],
+  ({ code, language, focus }) => ({
+    messages: [{
+      role: "user",
+      content: { type: "text", text: `Please review this ${language} code for ${focus ?? "bugs"}:\n\n${code}` },
+    }],
   }),
 );
 

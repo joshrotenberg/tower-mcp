@@ -1,0 +1,1474 @@
+"""Output schemas, argument coercion and the conventions of other frameworks.
+
+`Server` itself stays plain. This module is loaded only when a server asks
+for one of these features (``Server(output_schemas=True)``,
+``Server(coerce_arguments=True)``) or when ``tower_mcp.fastmcp`` or
+``tower_mcp.mcpserver`` is imported. Everything a call needs is worked out
+once, when the handler is registered: a call runs a prebuilt validator, the
+function, and a prebuilt result converter.
+
+pydantic is never imported here. When the user's program has already imported
+it (their models, ``Field``), schemas and argument validation are pydantic's
+own, so they are exactly what FastMCP or the official SDK would produce.
+Otherwise the standard-library generator and coercers below do the same job
+for the types the standard library has.
+"""
+
+import sys
+
+from . import (Context, McpError, ToolError, _b64, _is_async, _jsonable, _Raw, _signature)
+from . import _schema
+
+_NoneType = type(None)
+_SCALARS = (str, int, float, bool, _NoneType)
+_CONTENT_TYPES = ("text", "image", "audio", "resource", "resource_link")
+_MISSING = object()
+
+FLAG_WRAP_TEXT = 1
+FLAG_NO_CTX = 2
+
+
+def _pydantic():
+    """pydantic, if the program has already imported it."""
+    return sys.modules.get("pydantic")
+
+
+# ---------------------------------------------------------------------------
+# Values to JSON
+# ---------------------------------------------------------------------------
+
+def _own_jsonable(obj):
+    if isinstance(obj, (bytes, bytearray, memoryview)):
+        try:
+            return bytes(obj).decode("utf-8")
+        except UnicodeDecodeError:
+            return _b64(bytes(obj))
+    iso = getattr(obj, "isoformat", None)
+    if iso is not None:
+        text = iso()
+        # pydantic writes UTC as "Z".
+        return text[:-6] + "Z" if text.endswith("+00:00") and "T" in text else text
+    return _jsonable(obj)
+
+
+def _own_plain(value):
+    if value is None or type(value) in (str, int, float, bool):
+        return value
+    if isinstance(value, dict):
+        return {(k if type(k) is str else str(_own_plain(k))): _own_plain(v) for k, v in value.items()}
+    if isinstance(value, (list, tuple)):
+        return [_own_plain(v) for v in value]
+    return _own_plain(_own_jsonable(value))
+
+
+def to_plain(value):
+    """Plain JSON types for a handler's return value."""
+    if type(value) in _SCALARS:
+        return value
+    core = sys.modules.get("pydantic_core")
+    if core is not None:
+        return core.to_jsonable_python(value, fallback=_fallback)
+    return _own_plain(value)
+
+
+def _fallback(obj):
+    try:
+        return _own_plain(_own_jsonable(obj))
+    except TypeError:
+        return str(obj)
+
+
+def json_text(plain):
+    import json
+    return json.dumps(plain, ensure_ascii=False, separators=(",", ":"))
+
+
+def is_content(obj):
+    """A content block object: ours (``_content``) or an ``mcp.types`` model."""
+    if hasattr(obj, "_content"):
+        return True
+    return getattr(obj, "type", None) in _CONTENT_TYPES and hasattr(obj, "model_dump")
+
+
+def block(obj):
+    content = getattr(obj, "_content", None)
+    if content is not None:
+        return content()
+    return obj.model_dump(mode="json", by_alias=True, exclude_none=True)
+
+
+def _whole_result(value):
+    """A handler that returned a complete tool result object."""
+    whole = getattr(value, "_tool_result", None)
+    if whole is not None:
+        return whole()
+    if hasattr(value, "model_dump") and hasattr(value, "content") and (
+            hasattr(value, "isError") or hasattr(value, "is_error") or hasattr(value, "structuredContent")):
+        return value.model_dump(mode="json", by_alias=True, exclude_none=True)
+    return None
+
+
+# ---------------------------------------------------------------------------
+# Schemas
+# ---------------------------------------------------------------------------
+
+def _resolve(schema, defs):
+    ref = schema.get("$ref") if isinstance(schema, dict) else None
+    if isinstance(ref, str) and ref.startswith("#/$defs/"):
+        return defs.get(ref[8:], schema)
+    return schema
+
+
+def is_object_schema(schema):
+    schema = _resolve(schema, schema.get("$defs", {}))
+    return schema.get("type") == "object" or "properties" in schema
+
+
+def tidy(schema, inline=True):
+    """Drop generated titles and, where nothing is recursive, inline ``$defs``."""
+    defs = schema.get("$defs") or {}
+
+    def walk(node, stack, prop=None):
+        if isinstance(node, list):
+            return [walk(n, stack) for n in node]
+        if not isinstance(node, dict):
+            return node
+        ref = node.get("$ref")
+        if inline and isinstance(ref, str) and ref.startswith("#/$defs/") and ref[8:] in defs:
+            name = ref[8:]
+            if name in stack:
+                recursive.add(name)
+                return dict(node)
+            target = walk(defs[name], stack + (name,))
+            if isinstance(target, dict):
+                target = {k: v for k, v in target.items() if k != "title"}
+                target.update({k: walk(v, stack) for k, v in node.items() if k != "$ref"})
+            return target
+        out = {}
+        for key, value in node.items():
+            if key == "$defs":
+                continue
+            if key == "title" and isinstance(value, str) and prop is not None and \
+                    value == prop.replace("_", " ").title():
+                continue
+            if key in ("properties", "$defs") and isinstance(value, dict):
+                out[key] = {k: walk(v, stack, prop=k) for k, v in value.items()}
+            else:
+                out[key] = walk(value, stack)
+        return out
+
+    recursive = set()
+    out = walk(schema, ())
+    out.pop("title", None)
+    if defs and (recursive or not inline):
+        keep = recursive if inline else set(defs)
+        out["$defs"] = {name: walk(defs[name], (name,)) for name in defs if name in keep}
+    return out
+
+
+def _has(tp, test, seen=None):
+    """Whether `test` holds for `tp` or a type inside it (unions, Annotated, containers)."""
+    if test(tp):
+        return True
+    for arg in getattr(tp, "__args__", None) or ():
+        if arg is not Ellipsis and _has(arg, test):
+            return True
+    return False
+
+
+def _strip_annotated(tp):
+    while hasattr(tp, "__metadata__"):
+        tp = tp.__args__[0] if getattr(tp, "__args__", None) else tp.__origin__
+    return tp
+
+
+def _is_any(tp):
+    return tp is object or getattr(tp, "_name", None) == "Any" or \
+        (getattr(tp, "__name__", None) == "Any" and getattr(tp, "__module__", "") == "typing")
+
+
+def _content_type(tp):
+    if not isinstance(tp, type):
+        return False
+    if hasattr(tp, "_content") or hasattr(tp, "_tool_result"):
+        return True
+    return tp.__name__ in ("TextContent", "ImageContent", "AudioContent", "EmbeddedResource",
+                           "ResourceLink", "CallToolResult", "ToolResult", "InputRequiredResult")
+
+
+def type_schema(tp, mode="validation"):
+    """The JSON Schema of one annotation, or None if it has none."""
+    pyd = _pydantic()
+    if pyd is not None:
+        try:
+            return pyd.TypeAdapter(tp).json_schema(mode=mode)
+        except Exception:
+            return None
+    defs = {}
+    try:
+        out = dict(_schema.schema_for(tp, defs, mode))
+    except Exception:
+        return None
+    if defs:
+        out["$defs"] = defs
+    return out
+
+
+def wrap_schema(base):
+    out = {"type": "object", "properties": {"result": {k: v for k, v in base.items() if k != "$defs"}},
+           "required": ["result"]}
+    if base.get("$defs"):
+        out["$defs"] = base["$defs"]
+    return out
+
+
+# ---------------------------------------------------------------------------
+# Arguments: schema and validation
+# ---------------------------------------------------------------------------
+
+class Invalid(Exception):
+    """An argument that does not fit its parameter."""
+
+
+def _fail(message):
+    raise Invalid(message)
+
+
+def _c_str(v):
+    if type(v) is str:
+        return v
+    if isinstance(v, str):
+        return str(v)
+    _fail("Input should be a valid string")
+
+
+def _c_int(v):
+    t = type(v)
+    if t is int:
+        return v
+    if t is bool:
+        return int(v)
+    if t is float:
+        if v == int(v):
+            return int(v)
+        _fail("Input should be a valid integer, got a number with a fractional part")
+    if t is str:
+        try:
+            return int(v.strip())
+        except ValueError:
+            try:
+                f = float(v)
+                if f == int(f):
+                    return int(f)
+            except (ValueError, OverflowError):
+                pass
+            _fail("Input should be a valid integer, unable to parse string as an integer")
+    _fail("Input should be a valid integer")
+
+
+def _c_float(v):
+    t = type(v)
+    if t is float:
+        return v
+    if t is int or t is bool:
+        return float(v)
+    if t is str:
+        try:
+            return float(v)
+        except ValueError:
+            _fail("Input should be a valid number, unable to parse string as a number")
+    _fail("Input should be a valid number")
+
+
+_TRUE = frozenset(("1", "true", "t", "yes", "y", "on"))
+_FALSE = frozenset(("0", "false", "f", "no", "n", "off"))
+
+
+def _c_bool(v):
+    t = type(v)
+    if t is bool:
+        return v
+    if t is str:
+        low = v.lower()
+        if low in _TRUE:
+            return True
+        if low in _FALSE:
+            return False
+    elif t in (int, float) and v in (0, 1):
+        return bool(v)
+    _fail("Input should be a valid boolean")
+
+
+def _c_none(v):
+    if v is None:
+        return None
+    _fail("Input should be None")
+
+
+def _c_bytes(v):
+    if isinstance(v, str):
+        return v.encode("utf-8")
+    if isinstance(v, (bytes, bytearray)):
+        return bytes(v)
+    _fail("Input should be a valid bytes")
+
+
+_BASIC = {str: _c_str, int: _c_int, float: _c_float, bool: _c_bool, bytes: _c_bytes, _NoneType: _c_none}
+_JSON_TYPE = {str: (str,), int: (int,), float: (float, int), bool: (bool,), _NoneType: (_NoneType,)}
+
+
+def _from_text(tp, what):
+    def convert(v):
+        if isinstance(v, tp):
+            return v
+        try:
+            if tp.__name__ in ("datetime", "date", "time"):
+                if isinstance(v, str):
+                    value = tp.fromisoformat(v.replace("Z", "+00:00") if v.endswith("Z") else v)
+                elif tp.__name__ != "time" and type(v) in (int, float):
+                    import datetime
+                    value = datetime.datetime.fromtimestamp(v, datetime.timezone.utc)
+                    value = value if tp.__name__ == "datetime" else value.date()
+                else:
+                    raise ValueError
+                return value
+            if tp.__name__ == "Decimal" and type(v) in (int, float):
+                return tp(str(v))
+            if not isinstance(v, str):
+                raise ValueError
+            return tp(v)
+        except Exception:
+            _fail(f"Input should be a valid {what}")
+    return convert
+
+
+def coercer(tp):
+    """A function that turns a JSON value into an instance of `tp` (or raises
+    `Invalid`), or None when any value is acceptable as it is."""
+    if tp is None:
+        return _c_none
+    basic = _BASIC.get(tp)
+    if basic is not None:
+        return basic
+    if isinstance(tp, str) or _is_any(tp):
+        return None
+    if hasattr(tp, "__metadata__"):
+        return coercer(_strip_annotated(tp))
+    origin = getattr(tp, "__origin__", None)
+    args = getattr(tp, "__args__", ()) or ()
+    if _schema._is_union(tp):
+        options = [(a, coercer(a)) for a in args]
+        if any(c is None for _, c in options):
+            return None
+        exact = [(_JSON_TYPE.get(a, ()), c) for a, c in options]
+
+        def union(v):
+            t = type(v)
+            for kinds, c in exact:
+                if t in kinds and not (t is bool and bool not in kinds):
+                    return c(v)
+            for _, c in options:
+                try:
+                    return c(v)
+                except Invalid:
+                    pass
+            _fail("Input does not match any of the allowed types")
+        return union
+    if getattr(origin, "_name", None) == "Literal" or type(tp).__name__ == "_LiteralGenericAlias":
+        allowed = tuple(args)
+
+        def literal(v):
+            for a in allowed:
+                if a == v and type(a) is type(v):
+                    return a
+            _fail("Input should be " + " or ".join(repr(a) for a in allowed))
+        return literal
+    base = origin or tp
+    if base in (list, set, frozenset, tuple) or getattr(base, "__name__", "") in (
+            "Sequence", "Iterable", "Collection", "MutableSequence", "AbstractSet"):
+        make = base if base in (set, frozenset, tuple) else list
+        fixed = None
+        if base is tuple and args and not (len(args) == 2 and args[1] is Ellipsis):
+            fixed = [coercer(a) for a in args]
+        item = coercer(args[0]) if args and fixed is None else None
+
+        def sequence(v):
+            if not isinstance(v, (list, tuple)):
+                _fail("Input should be a valid list")
+            if fixed is not None:
+                if len(v) != len(fixed):
+                    _fail(f"Input should have {len(fixed)} items")
+                return tuple(x if c is None else c(x) for c, x in zip(fixed, v))
+            if item is None:
+                return v if make is list and type(v) is list else make(v)
+            return make([item(x) for x in v])
+        return sequence
+    if base is dict or getattr(base, "__name__", "") in ("Mapping", "MutableMapping"):
+        value = coercer(args[1]) if len(args) == 2 else None
+        key = coercer(args[0]) if len(args) == 2 and args[0] is not str else None
+
+        def mapping(v):
+            if type(v) is not dict:
+                _fail("Input should be a valid dictionary")
+            if value is None and key is None:
+                return v
+            return {(k if key is None else key(k)): (x if value is None else value(x)) for k, x in v.items()}
+        return mapping
+    if isinstance(tp, type):
+        enum = sys.modules.get("enum")
+        if enum is not None and issubclass(tp, enum.Enum):
+            def member(v):
+                if isinstance(v, tp):
+                    return v
+                try:
+                    return tp(v)
+                except ValueError:
+                    _fail("Input should be " + " or ".join(repr(m.value) for m in tp))
+            return member
+        if hasattr(tp, "model_validate"):
+            def model(v):
+                try:
+                    return v if isinstance(v, tp) else tp.model_validate(v)
+                except Exception as e:
+                    _fail(str(e))
+            return model
+        fields = getattr(tp, "__dataclass_fields__", None)
+        if fields is not None:
+            import dataclasses
+            hints = _schema._hints(tp)
+            plan = [(n, coercer(hints.get(n, f.type)),
+                     f.default is dataclasses.MISSING and f.default_factory is dataclasses.MISSING)
+                    for n, f in fields.items() if f.init]
+
+            def dataclass(v):
+                if isinstance(v, tp):
+                    return v
+                if type(v) is not dict:
+                    _fail(f"Input should be a dictionary or an instance of {tp.__name__}")
+                kwargs = {}
+                for n, c, required in plan:
+                    if n in v:
+                        kwargs[n] = v[n] if c is None else c(v[n])
+                    elif required:
+                        _fail(f"{n}: Field required")
+                return tp(**kwargs)
+            return dataclass
+        if hasattr(tp, "__required_keys__"):
+            hints = _schema._hints(tp)
+            plan = [(n, coercer(h), n in tp.__required_keys__) for n, h in hints.items()]
+
+            def typed_dict(v):
+                if type(v) is not dict:
+                    _fail("Input should be a valid dictionary")
+                out = {}
+                for n, c, required in plan:
+                    if n in v:
+                        out[n] = v[n] if c is None else c(v[n])
+                    elif required:
+                        _fail(f"{n}: Field required")
+                return out
+            return typed_dict
+        name = tp.__name__
+        if name in ("datetime", "date", "time"):
+            return _from_text(tp, name)
+        if name in ("Path", "PurePath", "PosixPath", "WindowsPath", "UUID", "Decimal"):
+            return _from_text(tp, name.lower())
+    return None
+
+
+def _takes_text(tp):
+    """Whether a string argument is meant literally (not JSON to be decoded)."""
+    tp = _strip_annotated(tp)
+    if tp is str or isinstance(tp, str) or _is_any(tp):
+        return True
+    if _schema._is_union(tp):
+        return any(_takes_text(a) for a in tp.__args__)
+    if isinstance(tp, type):
+        enum = sys.modules.get("enum")
+        if enum is not None and issubclass(tp, enum.Enum):
+            return True
+        return tp.__name__ in ("datetime", "date", "time", "Path", "PurePath", "PosixPath", "UUID",
+                               "Decimal", "bytes")
+    return getattr(getattr(tp, "__origin__", None), "_name", None) == "Literal"
+
+
+class Arguments:
+    """A function's parameters: their schema and a validator for a call."""
+
+    __slots__ = ("schema", "validate", "names", "hints", "defaults", "fast")
+
+    def __init__(self, fn, skip, conv, docs=None, name=None):
+        names, defaults, hints = _signature(fn)
+        self.names = [n for n in names if n not in skip]
+        self.hints = hints
+        self.defaults = defaults
+        self.fast = False
+        pyd = _pydantic()
+        if pyd is not None and self.names:
+            try:
+                self._pydantic(pyd, fn, conv, name or fn.__name__)
+            except Exception:
+                self._own(conv)
+        else:
+            self._own(conv)
+        props = self.schema.get("properties", {})
+        if conv.unannotated_schema is not None:
+            for n in self.names:
+                if n not in hints and n in props:
+                    props[n] = {**conv.unannotated_schema,
+                                **({"default": props[n]["default"]} if "default" in props[n] else {})}
+        for n, text in (docs or {}).items():
+            if n in props and "description" not in props[n]:
+                props[n] = {**props[n], "description": text}
+        if conv.parse_json_strings:
+            self._parse_json_strings()
+
+    def _annotation(self, name, conv):
+        tp = self.hints.get(name, _MISSING)
+        if tp is _MISSING:
+            return tp
+        if conv.string_metadata_is_description and hasattr(tp, "__metadata__"):
+            meta = tp.__metadata__
+            if len(meta) == 1 and isinstance(meta[0], str):
+                pyd = _pydantic()
+                if pyd is not None:
+                    import typing
+                    return typing.Annotated[tp.__args__[0] if tp.__args__ else tp.__origin__,
+                                            pyd.Field(description=meta[0])]
+        return tp
+
+    def _pydantic(self, pyd, fn, conv, name):
+        import inspect
+        parameters = []
+        for n in self.names:
+            tp = self._annotation(n, conv)
+            parameters.append(inspect.Parameter(
+                n, inspect.Parameter.KEYWORD_ONLY,
+                default=self.defaults.get(n, inspect.Parameter.empty),
+                annotation=inspect.Parameter.empty if tp is _MISSING else tp))
+
+        def call(**kwargs):
+            return kwargs
+        call.__name__ = call.__qualname__ = name
+        call.__module__ = getattr(fn, "__module__", __name__)
+        call.__signature__ = inspect.Signature(parameters)
+        call.__annotations__ = {p.name: p.annotation for p in parameters
+                                if p.annotation is not inspect.Parameter.empty}
+        adapter = pyd.TypeAdapter(call, config=pyd.ConfigDict(arbitrary_types_allowed=True))
+        self.schema = tidy(adapter.json_schema(), inline=conv.inline_definitions)
+        self.schema.setdefault("properties", {})
+        validate = adapter.validate_python
+        if conv.forbid_extra_arguments:
+            self.validate = validate
+        else:
+            known = frozenset(self.names)
+
+            def lenient(args):
+                if not args.keys() <= known:
+                    args = {k: v for k, v in args.items() if k in known}
+                return validate(args)
+            self.validate = lenient
+
+    def _own(self, conv):
+        defs, props, required, plan = {}, {}, [], []
+        for n in self.names:
+            tp = self._annotation(n, conv)
+            if tp is _MISSING:
+                prop, convert = {}, None
+            else:
+                prop = _schema.schema_for(tp, defs)
+                if conv.string_metadata_is_description is False and hasattr(tp, "__metadata__") and \
+                        all(isinstance(m, str) for m in tp.__metadata__):
+                    prop = {k: v for k, v in prop.items() if k != "description"}
+                convert = coercer(tp)
+            if n in self.defaults:
+                default = _schema.default_value(self.defaults[n])
+                if default is not _schema.NO_DEFAULT:
+                    prop = {**prop, "default": default}
+            else:
+                required.append(n)
+            props[n] = prop
+            plan.append((n, convert, n not in self.defaults))
+        self.schema = {"type": "object", "properties": props}
+        if required:
+            self.schema["required"] = required
+        if defs:
+            self.schema["$defs"] = defs
+            self.schema = tidy(self.schema, inline=conv.inline_definitions)
+        forbid = conv.forbid_extra_arguments
+        count = len(plan)
+        self.fast = not any(c for _, c, _ in plan)
+
+        def validate(args):
+            seen = 0
+            for n, convert, needed in plan:
+                if n in args:
+                    seen += 1
+                    if convert is not None:
+                        try:
+                            args[n] = convert(args[n])
+                        except Invalid as e:
+                            raise Invalid(f"{n}: {e}") from None
+                elif needed:
+                    raise Invalid(f"{n}: Missing required argument")
+            if seen != len(args):
+                extra = [k for k in args if k not in known]
+                if forbid:
+                    raise Invalid(f"{extra[0]}: Unexpected keyword argument")
+                for k in extra:
+                    del args[k]
+            return args
+        known = frozenset(self.names)
+        if count == 0 and not forbid:
+            self.validate = lambda args: {}
+        else:
+            self.validate = validate
+
+    def _parse_json_strings(self):
+        """A string given to a parameter that is not text is tried as JSON first
+        (clients are known to send lists and objects that way)."""
+        targets = frozenset(n for n in self.names if n in self.hints and not _takes_text(self.hints[n]))
+        if not targets:
+            return
+        inner = self.validate
+
+        def validate(args):
+            for n in targets:
+                v = args.get(n)
+                if type(v) is str:
+                    import json
+                    try:
+                        parsed = json.loads(v)
+                    except (ValueError, RecursionError):
+                        continue
+                    if not isinstance(parsed, (str, int, float)):
+                        args[n] = parsed
+            return inner(args)
+        self.validate = validate
+
+
+# ---------------------------------------------------------------------------
+# Docstrings
+# ---------------------------------------------------------------------------
+
+_PARAM_SECTIONS = ("args", "arguments", "params", "parameters", "other parameters", "keyword args",
+                   "keyword arguments", "other args", "other arguments")
+_OTHER_SECTIONS = ("returns", "return", "raises", "raise", "yields", "yield", "examples", "example",
+                   "note", "notes", "warning", "warnings", "attributes", "see also", "references",
+                   "todo", "tip", "hint", "important", "caution", "danger", "attention", "error",
+                   "receives", "warns", "functions", "classes", "modules", "methods", "deprecated")
+
+
+def clean_doc(fn):
+    """The docstring the way `inspect.getdoc` returns it."""
+    doc = getattr(fn, "__doc__", None)
+    if not isinstance(doc, str) or not doc:
+        return None
+    lines = doc.expandtabs().split("\n")
+    indent = min((len(l) - len(l.lstrip()) for l in lines[1:] if l.strip()), default=0)
+    lines = [lines[0].lstrip()] + [l[indent:] for l in lines[1:]]
+    while lines and not lines[-1].strip():
+        lines.pop()
+    while lines and not lines[0].strip():
+        lines.pop(0)
+    return "\n".join(lines)
+
+
+def parse_doc(fn):
+    """(description, {parameter: description}) from a Google, NumPy or Sphinx
+    docstring. The description is the text before the first section."""
+    doc = clean_doc(fn)
+    if not doc:
+        return None, {}
+    lines = doc.split("\n")
+    params, description, i, structured = {}, [], 0, False
+    while i < len(lines):
+        line = lines[i]
+        stripped = line.strip()
+        head = stripped[:-1].lower() if stripped.endswith(":") else None
+        numpy = i + 1 < len(lines) and set(lines[i + 1].strip()) == {"-"} and \
+            len(lines[i + 1].strip()) >= 3 and stripped.lower() in _PARAM_SECTIONS + _OTHER_SECTIONS
+        if stripped.startswith((":param ", ":parameter ", ":arg ", ":argument ")):
+            structured = True
+            head_, _, text = stripped[1:].partition(":")
+            name = head_.split()[-1]
+            body = [text.strip()]
+            i += 1
+            while i < len(lines) and lines[i].strip() and not lines[i].strip().startswith(":"):
+                body.append(lines[i].strip())
+                i += 1
+            params[name] = "\n".join(b for b in body if b)
+            continue
+        if stripped.startswith((":return", ":rtype", ":raises", ":raise", ":type ")):
+            structured = True
+            i += 1
+            continue
+        if (head in _PARAM_SECTIONS or head in _OTHER_SECTIONS) and not line[:1].isspace() or numpy:
+            section = stripped.lower() if numpy else head
+            i += 2 if numpy else 1
+            body = []
+            while i < len(lines) and (not lines[i].strip() or lines[i][:1].isspace() or numpy):
+                if numpy and i + 1 < len(lines) and set(lines[i + 1].strip()) == {"-"} and lines[i].strip():
+                    break
+                body.append(lines[i])
+                i += 1
+            if not any(b.strip() for b in body) and not numpy:
+                # "Heading:" with nothing under it is prose.
+                description.append(line)
+                continue
+            structured = True
+            if section in _PARAM_SECTIONS:
+                _section_params(body, params, numpy)
+            continue
+        if not structured:
+            description.append(line)
+        i += 1
+    text = "\n".join(description).strip()
+    return (text or None), params
+
+
+def _section_params(body, params, numpy):
+    filled = [b for b in body if b.strip()]
+    if not filled:
+        return
+    indent = min(len(b) - len(b.lstrip()) for b in filled)
+    name, text = None, []
+    for raw in body:
+        if not raw.strip():
+            if name and text:
+                text.append("")
+            continue
+        line = raw[indent:]
+        if not line[:1].isspace():
+            if name:
+                params[name] = "\n".join(text).strip()
+            if numpy:
+                name, text = line.split(":")[0].strip(), []
+            else:
+                head, sep, rest = line.partition(":")
+                if not sep:
+                    name, text = None, []
+                    continue
+                name, text = head.split("(")[0].strip().lstrip("*"), [rest.strip()]
+        elif name:
+            text.append(line.strip())
+    if name:
+        params[name] = "\n".join(text).strip()
+
+
+# ---------------------------------------------------------------------------
+# Conventions
+# ---------------------------------------------------------------------------
+
+class Conventions:
+    """What a `Server` puts on the wire beyond the protocol itself.
+
+    This base is what ``Server(output_schemas=True)`` and
+    ``Server(coerce_arguments=True)`` use. The subclasses describe FastMCP and
+    the official Python SDK.
+    """
+
+    name = "tower-mcp"
+    output_schemas = True
+    coerce_arguments = True
+    forbid_extra_arguments = True
+    parse_json_strings = False
+    inline_definitions = True
+    unannotated_schema = None
+    string_metadata_is_description = True
+    auto_title = False
+    empty_description = None
+    resource_mime = None
+    unknown_tool = None
+    default_transport = "http"
+    json_resources = True
+    structured_dicts = False
+
+    # -- tools/list -----------------------------------------------------------
+    def describe(self, fn):
+        from . import _doc
+        return _doc(fn), {}
+
+    def title(self, name, title, annotations):
+        return title
+
+    def output(self, annotation, structured_output=None):
+        """(schema or None, 0 no structured content | 1 as returned | 2 under "result")."""
+        if annotation is _MISSING or annotation is None or annotation is _NoneType or _is_any(annotation):
+            return None, 0
+        if _has(annotation, lambda t: t is bytes or _content_type(t)):
+            return None, 0
+        base = type_schema(annotation, "serialization")
+        if base is None:
+            return None, 0
+        if is_object_schema(base):
+            return tidy(base, self.inline_definitions), 1
+        return tidy(wrap_schema(base), self.inline_definitions), 2
+
+    # -- tools/call -----------------------------------------------------------
+    def result(self, value, mode):
+        whole = _whole_result(value)
+        if whole is not None:
+            return whole
+        if value is None:
+            return {"content": [], "structuredContent": {"result": None}} if mode == 2 else {"content": []}
+        if isinstance(value, bytes):
+            return {"content": [{"type": "text", "text": to_plain(value)}]}
+        content = None
+        if is_content(value):
+            content = [block(value)]
+        elif isinstance(value, (list, tuple)) and any(is_content(v) for v in value):
+            content = [block(v) if is_content(v) else self._text_block(to_plain(v)) for v in value]
+        if content is not None and mode == 0:
+            return {"content": content}
+        plain = to_plain(value)
+        if content is None:
+            content = [] if plain is None else [self._text_block(plain)]
+        out = {"content": content}
+        if mode == 2:
+            out["structuredContent"] = {"result": plain}
+        elif mode == 1 or (self.structured_dicts and type(plain) is dict):
+            out["structuredContent"] = plain
+        return out
+
+    @staticmethod
+    def _text_block(plain):
+        return {"type": "text", "text": plain if type(plain) is str else json_text(plain)}
+
+    def invalid_arguments(self, name, exc):
+        return str(exc)
+
+    def tool_error(self, name, exc):
+        return str(exc)
+
+    # -- context ---------------------------------------------------------------
+    def log_data(self, message, extra):
+        return message
+
+    # -- resources -------------------------------------------------------------
+    def resource_text(self, value):
+        """Text of a resource for a value that is neither str nor bytes."""
+        return json_text(to_plain(value))
+
+    def resource_error(self, uri, exc, template=False):
+        return exc
+
+    def prompt_error(self, name, exc):
+        return exc
+
+
+class FastMCPConventions(Conventions):
+    """FastMCP (the `fastmcp` package), as observed with 4.2."""
+
+    name = "fastmcp"
+    auto_title = True
+    resource_mime = "text/plain"
+    unknown_tool = "Unknown tool: '{name}'"
+    default_transport = "stdio"
+    structured_dicts = True
+    mask_errors = False
+
+    def describe(self, fn):
+        return parse_doc(fn)
+
+    def title(self, name, title, annotations):
+        if title:
+            return title
+        if annotations and annotations.get("title"):
+            return annotations["title"]
+        return name.replace("_", " ").replace("-", " ").title()
+
+    def output(self, annotation, structured_output=None):
+        bare = _strip_annotated(annotation)
+        if bare in (list, tuple) or getattr(bare, "__name__", "") == "Sequence" and not getattr(bare, "__args__", None):
+            return None, 0
+        origin = getattr(bare, "__origin__", None)
+        args = getattr(bare, "__args__", None) or ()
+        if origin in (list, tuple) or getattr(origin, "__name__", "") == "Sequence":
+            if origin is tuple:
+                if len(args) == 2 and args[1] is Ellipsis and _is_any(args[0]):
+                    return None, 0
+            elif args and all(_is_any(a) for a in args):
+                return None, 0
+        return super().output(annotation)
+
+    def invalid_arguments(self, name, exc):
+        return str(exc)
+
+    def tool_error(self, name, exc):
+        if self.mask_errors:
+            return f"Error calling tool {name!r}"
+        return f"Error calling tool {name!r}: {exc}"
+
+    def log_data(self, message, extra):
+        return {"msg": message, "extra": extra}
+
+    def resource_text(self, value):
+        if value is None or isinstance(value, (dict, list, tuple, int, float, bool)):
+            import json
+            return json.dumps(to_plain(value), ensure_ascii=False)
+        raise TypeError(f"contents must be str, bytes, or list[ResourceContent], got {type(value).__name__}")
+
+    def resource_error(self, uri, exc, template=False):
+        if isinstance(exc, McpError):
+            return exc
+        if type(exc).__name__ in ("ResourceError", "NotFoundError"):
+            return McpError(-32603, str(exc))
+        if self.mask_errors:
+            return McpError(-32603, f"Error reading resource {uri!r}")
+        return McpError(-32603, f"Error reading resource {uri!r}: {exc}")
+
+    def prompt_error(self, name, exc):
+        if isinstance(exc, McpError):
+            return exc
+        if type(exc).__name__ == "PromptError":
+            return McpError(-32603, str(exc))
+        if self.mask_errors:
+            return McpError(-32603, f"Error rendering prompt {name!r}")
+        return McpError(-32603, f"Error rendering prompt {name!r}: {exc}")
+
+
+class SDKConventions(Conventions):
+    """The official Python SDK's `MCPServer` (mcp 2.x)."""
+
+    name = "mcp"
+    forbid_extra_arguments = False
+    parse_json_strings = True
+    inline_definitions = False
+    unannotated_schema = {"type": "string"}
+    string_metadata_is_description = False
+    empty_description = ""
+    resource_mime = "text/plain"
+    unknown_tool = "Unknown tool: {name}"
+    default_transport = "stdio"
+    mask_errors = True
+    error_code = None
+
+    def describe(self, fn):
+        doc = getattr(fn, "__doc__", None)
+        if not isinstance(doc, str):
+            return "", {}
+        if sys.version_info < (3, 13):
+            # 3.13 dedents docstrings when it compiles them; do the same.
+            lines = doc.split("\n")
+            indent = min((len(l) - len(l.lstrip()) for l in lines[1:] if l.strip()), default=0)
+            doc = "\n".join([lines[0]] + [l[indent:] if l.strip() else "" for l in lines[1:]])
+        return doc, {}
+
+    def output(self, annotation, structured_output=None):
+        if structured_output is False or annotation is _MISSING:
+            return None, 0
+        bare = _strip_annotated(annotation)
+        if bare in (dict, list, tuple, set, frozenset) or _is_any(bare):
+            return None, 0
+        if _has(bare, _content_type):
+            return None, 0
+        wrap = True
+        origin = getattr(bare, "__origin__", None)
+        if bare is None or bare is _NoneType:
+            pass
+        elif origin is dict:
+            args = getattr(bare, "__args__", ())
+            wrap = not (len(args) == 2 and args[0] is str)
+        elif origin is None and isinstance(bare, type):
+            if hasattr(bare, "model_json_schema") or hasattr(bare, "__required_keys__"):
+                wrap = False
+            elif bare in (str, int, float, bool, bytes):
+                pass
+            elif _schema._hints(bare):
+                wrap = False
+            else:
+                return None, 0
+        base = type_schema(annotation, "serialization" if not wrap else "validation")
+        if base is None:
+            return None, 0
+        if not wrap:
+            return tidy(base, self.inline_definitions), 1
+        return tidy(wrap_schema(base), self.inline_definitions), 2
+
+    def result(self, value, mode):
+        whole = _whole_result(value)
+        if whole is not None:
+            return whole
+        content = []
+        self._content(value, content)
+        if mode == 0:
+            return {"content": content}
+        if not content and isinstance(value, (list, tuple)):
+            content.append({"type": "text", "text": "[]"})
+        plain = to_plain(value)
+        return {"content": content, "structuredContent": {"result": plain} if mode == 2 else plain}
+
+    def _content(self, value, out):
+        if value is None:
+            return
+        if is_content(value):
+            out.append(block(value))
+        elif isinstance(value, (list, tuple)):
+            for item in value:
+                self._content(item, out)
+        elif isinstance(value, str):
+            out.append({"type": "text", "text": value})
+        else:
+            out.append({"type": "text", "text": json_text(to_plain(value))})
+
+    def invalid_arguments(self, name, exc):
+        return f"Error executing tool {name}: {exc}"
+
+    def tool_error(self, name, exc):
+        if self.mask_errors and not isinstance(exc, ToolError):
+            return f"Error executing tool {name}"
+        return f"Error executing tool {name}: {exc}"
+
+    def resource_text(self, value):
+        return json_text(to_plain(value))
+
+    def resource_error(self, uri, exc, template=False):
+        if isinstance(exc, McpError):
+            return exc
+        data = {"uri": uri}
+        if type(exc).__name__ == "ResourceError":
+            return McpError(-32603, str(exc), data)
+        if template:
+            return McpError(-32603, f"Error creating resource from template {uri}", data)
+        return McpError(-32603, f"Error reading resource {uri}", data)
+
+    def prompt_error(self, name, exc):
+        if isinstance(exc, McpError):
+            return exc
+        return McpError(-32603, "Internal server error")
+
+
+class SDK1Conventions(SDKConventions):
+    """`mcp.server.fastmcp.FastMCP` of the official SDK's 1.x line."""
+
+    name = "mcp1"
+    mask_errors = False
+    error_code = 0
+
+    def resource_error(self, uri, exc, template=False):
+        if isinstance(exc, McpError):
+            return exc
+        if template:
+            return McpError(0, "Error creating resource from template: "
+                               f"Error creating resource from template: {exc}")
+        return McpError(0, f"Error reading resource {uri}: {exc}")
+
+    def prompt_error(self, name, exc):
+        if isinstance(exc, McpError):
+            return exc
+        return McpError(0, f"Error rendering prompt {name}: {exc}")
+
+
+# ---------------------------------------------------------------------------
+# Registration
+# ---------------------------------------------------------------------------
+
+def context_parameter(fn):
+    names, _, hints = _signature(fn)
+    for name in names:
+        hint = hints.get(name)
+        if isinstance(hint, type) and issubclass(hint, Context):
+            return name
+        if isinstance(hint, str) and hint.split(".")[-1] == "Context":
+            return name
+    return None
+
+
+def register_tool(server, fn, *, name=None, title=None, description=None, input_schema=None,
+                  output_schema=_MISSING, annotations=None, meta=None, structured_output=None,
+                  inline=None, **spec_options):
+    """Build the spec and the handler of one tool under the server's conventions."""
+    conv = server._conv
+    name = name or getattr(fn, "__name__", None) or type(fn).__name__
+    target = fn if hasattr(fn, "__code__") else fn.__call__
+    ctx_name = context_parameter(target)
+    doc, param_docs = conv.describe(target)
+    if description is None:
+        description = doc if doc else conv.empty_description
+    if annotations is not None and not isinstance(annotations, dict):
+        annotations = to_plain(annotations)
+        annotations = {k: v for k, v in annotations.items() if v is not None}
+    arguments = Arguments(target, (ctx_name,), conv, param_docs, name)
+    if conv.coerce_arguments:
+        schema, validate = input_schema or arguments.schema, arguments.validate
+    else:
+        from . import _input_schema
+        schema, validate = input_schema or _input_schema(target, skip=(ctx_name,)), None
+
+    mode = 0
+    if output_schema is _MISSING or output_schema is Ellipsis:
+        output_schema = None
+        if conv.output_schemas:
+            output_schema, mode = conv.output(arguments.hints.get("return", _MISSING), structured_output)
+    elif output_schema is not None:
+        mode = 2 if output_schema.get("x-fastmcp-wrap-result") else 1
+    convert = conv.result
+    is_async = _is_async(target)
+    wrap_text = mode == 2
+    text_ok = mode != 1
+
+    def finish(value):
+        # A str goes back as it is: the engine makes the text block (and the
+        # structured copy, when the tool's flags say so).
+        if type(value) is str and text_ok:
+            return value
+        return _Raw(convert(value, mode))
+
+    invalid, failed = conv.invalid_arguments, conv.tool_error
+    if validate is None:
+        validate = _as_given
+    if is_async:
+        async def run(kwargs):
+            try:
+                return finish(await fn(**kwargs))
+            except (ToolError, McpError) as e:
+                raise _tool_failure(conv, name, e) from None
+            except Exception as e:
+                raise ToolError(failed(name, e)) from e
+
+        def call(args, ctx=None):
+            try:
+                kwargs = validate(args)
+            except Exception as e:
+                raise ToolError(invalid(name, e)) from None
+            if ctx_name is not None:
+                kwargs[ctx_name] = ctx
+            return run(kwargs)
+    else:
+        def call(args, ctx=None):
+            try:
+                kwargs = validate(args)
+            except Exception as e:
+                raise ToolError(invalid(name, e)) from None
+            if ctx_name is not None:
+                kwargs[ctx_name] = ctx
+            try:
+                return finish(fn(**kwargs))
+            except (ToolError, McpError) as e:
+                raise _tool_failure(conv, name, e) from None
+            except Exception as e:
+                raise ToolError(failed(name, e)) from e
+
+    flags = (FLAG_WRAP_TEXT if wrap_text else 0) | (FLAG_NO_CTX if ctx_name is None else 0)
+    spec = {
+        "name": name,
+        "title": conv.title(name, title, annotations),
+        "description": description,
+        "inputSchema": schema,
+        "outputSchema": output_schema,
+        "annotations": annotations,
+        "meta": meta,
+        # Arguments are validated above, where they are also converted; the
+        # result is built from the declared type.
+        "skipInputValidation": True if conv.coerce_arguments else None,
+        "skipOutputValidation": True if output_schema is not None else None,
+    }
+    spec.update(spec_options)
+    return spec, (call, is_async, True, None, bool(inline), flags)
+
+
+def _as_given(args):
+    return args
+
+
+def _tool_failure(conv, name, exc):
+    if isinstance(exc, McpError):
+        return exc
+    if isinstance(conv, SDKConventions):
+        return ToolError(conv.tool_error(name, exc))
+    return exc
+
+
+def _template_arguments(fn, uri, ctx_name, conv):
+    """Converters for the URI variables of a template, by parameter annotation."""
+    names, _, hints = _signature(fn)
+    plan = {}
+    for n in names:
+        if n == ctx_name or n not in hints:
+            continue
+        convert = coercer(hints[n])
+        if convert is not None and hints[n] is not str:
+            plan[n] = (convert, getattr(_strip_annotated(hints[n]), "__name__", "value"))
+    return plan
+
+
+def register_resource(server, uri, fn, *, name=None, title=None, description=None, mime_type=None,
+                      meta=None, annotations=None):
+    conv = server._conv
+    ctx_name = context_parameter(fn)
+    doc, _ = conv.describe(fn)
+    if description is None:
+        description = doc if doc else conv.empty_description
+    mime = mime_type or conv.resource_mime
+    common = {"name": name or fn.__name__, "title": title, "description": description,
+              "mimeType": mime, "meta": meta}
+    is_async = _is_async(fn)
+    template = "{" in uri
+    plan = _template_arguments(fn, uri, ctx_name, conv) if template else {}
+    error = conv.resource_error
+    names = _signature(fn)[0]
+    wildcard = [n for n in names if ("{" + n + "*}") in uri]
+
+    def kwargs_for(args, ctx):
+        kwargs = {}
+        if template:
+            for key, value in args["params"].items():
+                key = key.rstrip("*")
+                if key not in names:
+                    continue
+                if key in plan:
+                    convert, kind = plan[key]
+                    try:
+                        value = convert(value)
+                    except Invalid:
+                        raise McpError(-32602 if conv.name == "fastmcp" else -32603,
+                                       f"Invalid {kind} value for {key}: {value!r}") from None
+                kwargs[key] = value
+        if ctx_name:
+            kwargs[ctx_name] = ctx
+        return kwargs
+
+    def finish(value, args):
+        return resource_result(conv, value, args.get("uri") or uri, mime)
+
+    if is_async:
+        async def run(args, kwargs):
+            try:
+                return finish(await fn(**kwargs), args)
+            except Exception as e:
+                raise error(args.get("uri") or uri, e, template) from None
+
+        def call(args, ctx):
+            return run(args, kwargs_for(args, ctx))
+    else:
+        def call(args, ctx):
+            try:
+                return finish(fn(**kwargs_for(args, ctx)), args)
+            except Exception as e:
+                raise error(args.get("uri") or uri, e, template) from None
+
+    spec = {"uriTemplate": uri, **common} if template else {"uri": uri, "annotations": annotations, **common}
+    return template, spec, (call, is_async, True, None, False)
+
+
+def resource_result(conv, value, uri, mime):
+    contents = getattr(value, "_resource_contents", None)
+    if contents is not None:
+        return _Raw({"contents": contents(uri, mime)})
+    if isinstance(value, dict) and "contents" in value and isinstance(value["contents"], list) \
+            and conv.name == "tower-mcp":
+        return _Raw(value)
+    entry = {"uri": uri}
+    if mime:
+        entry["mimeType"] = mime
+    if isinstance(value, str):
+        entry["text"] = value
+    elif isinstance(value, (bytes, bytearray, memoryview)):
+        entry["blob"] = _b64(bytes(value))
+        entry.setdefault("mimeType", "application/octet-stream")
+    else:
+        entry["text"] = conv.resource_text(value)
+        entry.setdefault("mimeType", "application/json")
+    return _Raw({"contents": [entry]})
+
+
+def register_prompt(server, fn, *, name=None, title=None, description=None, arguments=None, meta=None):
+    conv = server._conv
+    name = name or fn.__name__
+    ctx_name = context_parameter(fn)
+    doc, param_docs = conv.describe(fn)
+    if description is None:
+        description = doc if doc else conv.empty_description
+    names, defaults, hints = _signature(fn)
+    names = [n for n in names if n != ctx_name]
+    shape = Arguments(fn, (ctx_name,), _PromptShape(conv), param_docs, name)
+    props = shape.schema.get("properties", {})
+    converters, listed = {}, []
+    pyd = _pydantic()
+    for n in names:
+        entry = {"name": n}
+        text = props.get(n, {}).get("description")
+        tp = hints.get(n, _MISSING)
+        if tp is not _MISSING and _strip_annotated(tp) is not str:
+            if conv.name == "fastmcp":
+                schema = type_schema(tp)
+                if schema is not None:
+                    import json
+                    note = ("Provide a value matching the following JSON schema: "
+                            + json.dumps(schema, separators=(",", ":"))
+                            + ". Encode non-string values as JSON.")
+                    text = f"{text}\n\n{note}" if text else note
+                converters[n] = _json_argument(n, tp, pyd)
+            else:
+                convert = coercer(tp) if pyd is None else _lax_argument(tp, pyd)
+                if convert is not None:
+                    converters[n] = convert
+        if text:
+            entry["description"] = text
+        entry["required"] = n not in defaults or _is_required_field(defaults[n])
+        listed.append(entry)
+    field_defaults = {n: _field_default(d) for n, d in defaults.items() if _is_field(d)}
+    is_async = _is_async(fn)
+    error = conv.prompt_error
+    required = [e["name"] for e in listed if e["required"]]
+
+    def kwargs_for(args, ctx):
+        kwargs = {}
+        missing = [n for n in required if n not in args]
+        if missing:
+            raise McpError(conv.error_code if getattr(conv, "error_code", None) is not None else -32602,
+                           "Missing required arguments: " + repr(set(missing)))
+        for key, value in args.items():
+            if key not in names:
+                continue
+            convert = converters.get(key)
+            kwargs[key] = value if convert is None else convert(value)
+        for key, value in field_defaults.items():
+            kwargs.setdefault(key, value)
+        if ctx_name:
+            kwargs[ctx_name] = ctx
+        return kwargs
+
+    def finish(value):
+        return _Raw(prompt_result(conv, value, description))
+
+    if is_async:
+        async def run(kwargs):
+            try:
+                return finish(await fn(**kwargs))
+            except Exception as e:
+                raise error(name, e) from None
+
+        def call(args, ctx):
+            try:
+                kwargs = kwargs_for(args, ctx)
+            except McpError:
+                raise
+            except Exception as e:
+                raise error(name, e) from None
+            return run(kwargs)
+    else:
+        def call(args, ctx):
+            try:
+                return finish(fn(**kwargs_for(args, ctx)))
+            except McpError:
+                raise
+            except Exception as e:
+                raise error(name, e) from None
+
+    spec = {"name": name, "title": title, "description": description,
+            "arguments": arguments if arguments is not None else listed, "meta": meta}
+    return spec, (call, is_async, True, None, False)
+
+
+class _PromptShape:
+    """Conventions for reading a prompt's parameters: only descriptions matter."""
+
+    def __init__(self, conv):
+        self.string_metadata_is_description = conv.string_metadata_is_description
+        self.unannotated_schema = None
+        self.parse_json_strings = False
+        self.forbid_extra_arguments = False
+        self.inline_definitions = True
+
+
+def _is_field(default):
+    return type(default).__name__ == "FieldInfo" and hasattr(default, "is_required")
+
+
+def _is_required_field(default):
+    return _is_field(default) and default.is_required()
+
+
+def _field_default(field):
+    return field.get_default(call_default_factory=True)
+
+
+def _json_argument(name, tp, pyd):
+    """FastMCP: a prompt argument that is not a str arrives as JSON text."""
+    def convert(value):
+        if not isinstance(value, str):
+            return value
+        if pyd is not None:
+            adapter = pyd.TypeAdapter(tp)
+            try:
+                return adapter.validate_json(value)
+            except Exception as first:
+                try:
+                    return adapter.validate_python(value)
+                except Exception:
+                    raise McpError(-32602, f"Could not convert argument {name!r} with value {value!r} "
+                                           f"to expected type {_type_name(tp)}. Error: {first}") from None
+        import json
+        convert_ = coercer(tp)
+        try:
+            parsed = json.loads(value)
+        except ValueError:
+            parsed = value
+        try:
+            return parsed if convert_ is None else convert_(parsed)
+        except Invalid as e:
+            raise McpError(-32602, f"Could not convert argument {name!r} with value {value!r} "
+                                   f"to expected type {_type_name(tp)}. Error: {e}") from None
+    return convert
+
+
+def _type_name(tp):
+    return repr(tp)
+
+
+def _lax_argument(tp, pyd):
+    adapter = pyd.TypeAdapter(tp)
+    return adapter.validate_python
+
+
+def _message(conv, item):
+    made = getattr(item, "_message", None)
+    if made is not None:
+        return made()
+    if isinstance(item, str):
+        return {"role": "user", "content": {"type": "text", "text": item}}
+    if hasattr(item, "role") and hasattr(item, "content") and hasattr(item, "model_dump"):
+        return item.model_dump(mode="json", by_alias=True, exclude_none=True)
+    if conv.name != "fastmcp":
+        if isinstance(item, dict) and "role" in item:
+            content = item.get("content")
+            if isinstance(content, str):
+                content = {"type": "text", "text": content}
+            elif is_content(content):
+                content = block(content)
+            return {"role": item["role"], "content": content}
+        return {"role": "user", "content": {"type": "text", "text": json_text(to_plain(item))}}
+    return None
+
+
+def prompt_result(conv, value, description):
+    whole = getattr(value, "_prompt_result", None)
+    if whole is not None:
+        out = whole()
+        if "description" not in out and description:
+            out["description"] = description
+        return out
+    if conv.name == "fastmcp":
+        if isinstance(value, str):
+            items = [value]
+        elif isinstance(value, (list, tuple)):
+            items = value
+        else:
+            raise TypeError("Prompt must return str, list[Message], or PromptResult, "
+                            f"got {type(value).__name__}")
+        messages = []
+        for index, item in enumerate(items):
+            message = _message(conv, item)
+            if message is None:
+                raise TypeError(f"messages[{index}] must be Message or str, got {type(item).__name__}. "
+                                f"Use Message({item!r}) to wrap the value.")
+            messages.append(message)
+    else:
+        items = value if isinstance(value, (list, tuple)) else [value]
+        messages = [_message(conv, item) for item in items]
+    out = {"messages": messages}
+    if description is not None and (description or conv.empty_description is not None):
+        out["description"] = description
+    return out

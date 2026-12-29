@@ -24,6 +24,7 @@ const MSG_CANCEL = 5
 const MSG_OP_OK = 6
 const MSG_OP_ERR = 7
 const MSG_EXIT = 8
+const MSG_STOPPED = 9
 
 const ErrorCode = Object.freeze({
   ConnectionClosed: -32000,
@@ -333,7 +334,6 @@ class Server {
     this._sdkErrors = false
     this._n = undefined
     this._handle = undefined
-    this._keep = undefined
     this._ops = new Map()
     this._nextOp = 0
     this._signals = new Map()
@@ -608,6 +608,18 @@ class Server {
     return { spec, tables }
   }
 
+  /**
+   * Whether any handler's own source asks the client for something. The
+   * engine's two-way stdio transport is needed for that, but it does not hold
+   * back input that is piped in ahead of the `initialize` answer, so it is
+   * used only when a handler needs it. A handler that asks through a helper
+   * function is not seen: set `stdioClientRequests: true` for those.
+   */
+  _asksClient () {
+    const asks = /\b(elicit|sample|listRoots|sendRequest|request)\s*\(/
+    return this._lists.some(list => list.some(entry => asks.test(Function.prototype.toString.call(entry.fn))))
+  }
+
   /** Completion from `completable()` prompt arguments and `ResourceTemplate` callbacks. */
   _completer () {
     const templates = () => this._lists[TEMPLATE].filter(t => t.enabled && t.template._callbacks.complete)
@@ -629,7 +641,7 @@ class Server {
   }
 
   // -- answering the engine --------------------------------------------------
-  _dispatcher () {
+  _dispatcher (hooks) {
     const server = this
     const signals = this._signals
     const ops = this._ops
@@ -686,7 +698,9 @@ class Server {
             else waiting[1](rpcError(JSON.parse(payload)))
           }
         } else if (kind === MSG_EXIT) {
-          server._ended(payload)
+          hooks.ended(payload)
+        } else if (kind === MSG_STOPPED) {
+          hooks.stopped()
         }
         return
       }
@@ -724,16 +738,27 @@ class Server {
     // Everything else in `options` is an HTTP option of the engine.
     const { transport: _t, workers, onError, ...http } = options
     const { spec, tables } = this._build(http)
+    if (transport === 'stdio' && spec.stdioClientRequests === undefined) {
+      spec.stdioClientRequests = this._asksClient()
+    }
     this._tables = tables
+    const hooks = {}
     const n = native.start(JSON.stringify(spec), transport,
-      workers || Number(process.env.TOWER_MCP_WORKERS) || undefined, this._dispatcher())
+      workers || Number(process.env.TOWER_MCP_WORKERS) || undefined, this._dispatcher(hooks))
     this._n = n
-    // The engine's thread-safe function does not hold the loop open; this does.
-    this._keep = setInterval(noop, 0x7fffffff)
-    let ended
+    // The engine's thread-safe function does not hold the loop open; this
+    // does, until the engine reports that it has stopped.
+    const keep = setInterval(noop, 0x7fffffff)
+    let ended, stopped
     const closed = new Promise((resolve, reject) => { ended = { resolve, reject } })
     closed.catch(noop)
-    this._ended = (message) => {
+    const gone = new Promise(resolve => { stopped = resolve })
+    hooks.stopped = () => {
+      clearInterval(keep)
+      stopped()
+    }
+    // The transport stopped by itself: stdin closed, or it failed.
+    hooks.ended = (message) => {
       if (this._n !== n) return
       this._release()
       if (message) {
@@ -752,11 +777,13 @@ class Server {
       port: n.port,
       url: transport === 'http' ? `http://${host.includes(':') ? `[${host}]` : host}:${n.port}${http.path || '/mcp'}` : undefined,
       closed,
+      // Resolves once the listener is closed and the engine's threads are gone.
       close: async () => {
         if (this._n === n) {
           this._release()
           ended.resolve()
         }
+        await gone
       }
     }
     this._handle = handle
@@ -767,7 +794,6 @@ class Server {
     const n = this._n
     this._n = undefined
     this._handle = undefined
-    clearInterval(this._keep)
     for (const controller of this._signals.values()) controller.abort()
     this._signals.clear()
     for (const waiting of this._ops.values()) waiting[1](new Error('the server is closed'))
@@ -817,15 +843,21 @@ class Server {
 
 /**
  * `Server` with the official SDK's defaults: every throw from a tool is an
- * `isError` result carrying the error's message, and registrations may change
- * while serving.
+ * `isError` result carrying the error's message, and the capabilities are the
+ * ones the SDK's McpServer would advertise. Pass `dynamic: true` to add,
+ * update and remove registrations after `listen()`, as the SDK allows.
  */
 class McpServer extends Server {
   constructor (info, options) {
     super(info, options)
     this._sdkErrors = true
-    // The official SDK lets tools come and go after connect().
-    if (this._options.dynamic === undefined) this._options.dynamic = true
+    // Advertise what the official SDK's McpServer advertises: logging only
+    // when asked for, and no resource subscriptions.
+    const capabilities = (options && options.capabilities) || {}
+    if (this._options.logging === undefined) this._options.logging = capabilities.logging !== undefined
+    if (this._options.resourceSubscriptions === undefined) {
+      this._options.resourceSubscriptions = !!(capabilities.resources && capabilities.resources.subscribe)
+    }
   }
 }
 

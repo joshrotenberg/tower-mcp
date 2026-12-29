@@ -1,0 +1,5 @@
+{"jsonrpc":"2.0","id":1,"result":{"protocolVersion":"2025-06-18","capabilities":{"experimental":{},"prompts":{"listChanged":false},"resources":{"subscribe":false,"listChanged":false},"tools":{"listChanged":false}},"serverInfo":{"name":"calculator","version":"1.30.0"}}}
+{"jsonrpc":"2.0","id":2,"result":{"tools":[{"name":"calculate","description":"Evaluate an expression using arithmetic and Python math names.\n\nSupports +, -, *, /, //, %, **, unary -, parentheses, and ^, ×, ÷ aliases.\nUse bare math functions and constants, such as sin(pi/2), sqrt(16), or log(e).\nNames outside Python's math module, including min and Rational, are not supported.\n","inputSchema":{"properties":{"expression":{"title":"Expression","type":"string"}},"required":["expression"],"title":"calculateArguments","type":"object"},"outputSchema":{"properties":{"result":{"title":"Result","type":"string"}},"required":["result"],"title":"calculateOutput","type":"object"}}]}}
+{"jsonrpc":"2.0","id":3,"result":{"resources":[]}}
+{"jsonrpc":"2.0","id":4,"result":{"resourceTemplates":[]}}
+{"jsonrpc":"2.0","id":5,"result":{"prompts":[]}}

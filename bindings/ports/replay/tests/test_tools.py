@@ -7,6 +7,8 @@ import tempfile
 import unittest
 
 from replay import cli, report
+from replay.checkport import check_port
+from replay.compare import RulesError
 from replay.loc import loc
 from replay.session import HarnessError, load_cases, record, replay
 
@@ -63,8 +65,7 @@ class EndToEndTest(unittest.TestCase):
         cls.session = os.path.join(cls.dir, "session.jsonl")
         cls.info = record(cls.original, cls.session, cls.fixture, log=lambda text: None)
         cls.volatile = write(os.path.join(cls.dir, "rules.json"), {"volatile": [
-            {"name": "pid", "path": "$.result.content[0].text.$json.pid", "tools": ["info"], "reason": REASON},
-            {"name": "time", "path": "$.result.content[0].text.$json.at", "tools": ["info"], "reason": REASON}]})
+            {"name": "pid", "path": "$.result.content[0].text.$json.pid", "tools": ["info"], "reason": REASON}]})
 
     @classmethod
     def tearDownClass(cls):
@@ -81,7 +82,7 @@ class EndToEndTest(unittest.TestCase):
     def run_replay(self, variant="", rules=None, http=False):
         name = (variant or "same").replace(",", "-") + ("-http" if http else "")
         return replay(self.entry(name, variant, http), self.session, os.path.join(self.dir, f"{name}.result.json"),
-                      self.fixture, rules or self.volatile)
+                      self.fixture, rules)
 
     def failed(self, result):
         return [r["label"] for r in result["requests"] if r["verdict"] == "fail"]
@@ -92,6 +93,13 @@ class EndToEndTest(unittest.TestCase):
             lines = [json.loads(line) for line in fh]
         self.assertEqual(lines[0]["type"], "header")
         self.assertEqual(lines[-1]["type"], "footer")
+        self.assertTrue(lines[0]["recordedTwice"])
+        unstable = {l["label"]: [e["path"] for e in l["unstable"]] for l in lines if l.get("unstable")}
+        self.assertTrue(all(label.startswith("tools/call:info:") for label in unstable), unstable)
+        self.assertIn("tools/call:info:valid:1", unstable)
+        self.assertEqual(unstable["tools/call:info:valid:0"],
+                         ["$.result.content[0].text.$json.at", "$.result.content[0].text.$json.pid"])
+        self.assertEqual(lines[-1]["unstableRequests"], len(unstable))
         labels = [l["label"] for l in lines if l["type"] == "exchange"]
         self.assertEqual(len(labels), len(set(labels)))
         for expected in ("initialize:2025-11-25", "ping:first", "tools/list", "tools/list:page2", "resources/list",
@@ -114,13 +122,56 @@ class EndToEndTest(unittest.TestCase):
     def test_same_server_passes(self):
         result = self.run_replay()
         self.assertTrue(result["summary"]["pass"], self.failed(result))
-        fired = set(result["summary"]["normalisers"])
-        self.assertTrue({"fixture-path", "volatile:pid"} <= fired <= {"fixture-path", "volatile:pid", "volatile:time"}, fired)
+        self.assertEqual(result["summary"]["verdict"], "pass")
+        self.assertEqual(set(result["summary"]["normalisers"]), {"fixture-path", "unstable-in-original"})
+        self.assertEqual(result["summary"]["waivers"], [])
+
+    def test_rule_covered_by_the_evidence_is_not_a_waiver(self):
+        result = self.run_replay("", self.volatile)
+        self.assertEqual((result["summary"]["verdict"], result["summary"]["waivers"]), ("pass", []))
         self.assertEqual(result["summary"]["requests"], self.info["exchanges"])
 
-    def test_without_rules_volatile_values_fail(self):
-        result = replay(self.entry("norules"), self.session, os.path.join(self.dir, "norules.result.json"), self.fixture)
+    def test_recorded_once_nothing_is_unstable(self):
+        session = os.path.join(self.dir, "once.session.jsonl")
+        info = record(self.original, session, self.fixture, log=lambda text: None, twice=False)
+        self.assertEqual((info["recordedTwice"], info["unstable"]), (False, 0))
+        result = replay(self.entry("once"), session, os.path.join(self.dir, "once.result.json"), self.fixture)
         self.assertEqual({l.split(":")[1] for l in self.failed(result)}, {"info"})
+        result = replay(self.entry("once"), session, os.path.join(self.dir, "once.result.json"), self.fixture,
+                        write(os.path.join(self.dir, "once.rules.json"), {"volatile": [
+                            {"name": "pid", "path": "$.result.content[0].text.$json.pid", "reason": REASON},
+                            {"name": "at", "path": "$.result.content[0].text.$json.at", "reason": REASON}]}))
+        self.assertEqual(result["summary"]["verdict"], "pass-with-waivers")
+        self.assertEqual([w["rule"] for w in result["summary"]["waivers"]], ["volatile:pid", "volatile:at"])
+
+    def test_unstable_request_still_compares_its_stable_parts(self):
+        result = self.run_replay("text")
+        self.assertIn("tools/call:info:valid:0", self.failed(result))
+        info = next(r for r in result["requests"] if r["label"] == "tools/call:info:valid:0")
+        self.assertEqual(len(info["diffs"]), 1)
+        self.assertIn('"unit": "s"', info["diffs"][0]["port"])
+
+    def test_completions_and_subscriptions_are_exercised(self):
+        session = os.path.join(self.dir, "full.session.jsonl")
+        record(self.entry("full", "full"), session, self.fixture, log=lambda text: None)
+        with open(session, encoding="utf-8") as fh:
+            labels = [json.loads(line).get("label") for line in fh]
+        for expected in ("resources/subscribe:mem://a", "resources/unsubscribe:mem://a",
+                         "completion/complete:resource:mem://{key}:key", "completion/complete:prompt:ask:topic"):
+            self.assertIn(expected, labels)
+        ok = replay(self.entry("full2", "full"), session, os.path.join(self.dir, "full.result.json"), self.fixture)
+        self.assertEqual(ok["summary"]["verdict"], "pass")
+        stale = replay(self.entry("stale", "full,stale"), session, os.path.join(self.dir, "stale.result.json"), self.fixture)
+        self.assertEqual(set(self.failed(stale)), {"completion/complete:resource:mem://{key}:key",
+                                                   "completion/complete:prompt:ask:topic"})
+
+    def test_missing_tool_fails_its_invalid_calls_too(self):
+        result = self.run_replay("notool")
+        failed = set(self.failed(result))
+        self.assertIn("tools/call:info:valid:0", failed)
+        invalid = [l for l in failed if l.startswith("tools/call:info:invalid")]
+        recorded = [r["label"] for r in result["requests"] if r["label"].startswith("tools/call:info:invalid")]
+        self.assertEqual(sorted(invalid), sorted(recorded))
 
     def test_same_server_over_http_passes(self):
         result = self.run_replay(http=True)
@@ -131,7 +182,7 @@ class EndToEndTest(unittest.TestCase):
         self.assertTrue(result["summary"]["pass"], [(r["label"], r["diffs"]) for r in result["requests"] if r["diffs"]])
         fired = result["summary"]["normalisers"]
         for name in ("server-info", "schema-cosmetic", "opaque-cursor", "absent-capability", "validation-error-text",
-                     "fixture-path", "volatile:pid"):
+                     "fixture-path", "unstable-in-original"):
             self.assertIn(name, fired)
         self.assertEqual(fired["absent-capability"], 2)
         self.assertLess(result["summary"]["exact"], result["summary"]["requests"])
@@ -155,11 +206,18 @@ class EndToEndTest(unittest.TestCase):
 
     def test_skip_rule_is_counted_not_hidden(self):
         rules = write(os.path.join(self.dir, "skip.json"), {
-            "skip": [{"labels": "^tools/call:info:", "reason": REASON}]})
+            "skip": [{"labels": "^tools/call:info:valid:", "reason": REASON}]})
         result = self.run_replay("", rules)
-        self.assertTrue(result["summary"]["pass"])
-        self.assertGreaterEqual(result["summary"]["skipped"], 3)
+        self.assertEqual(result["summary"]["verdict"], "pass-with-waivers")
+        self.assertGreaterEqual(result["summary"]["skipped"], 1)
+        self.assertEqual(result["summary"]["waivers"][0]["rule"], "skip")
         self.assertEqual(result["summary"]["passed"] + result["summary"]["skipped"], result["summary"]["requests"])
+
+    def test_skip_is_refused_for_a_stable_request(self):
+        for labels in ("^tools/call:add:valid:0$", "^tools/call:(info|add):", "^matches-nothing$"):
+            rules = write(os.path.join(self.dir, "bad-skip.json"), {"skip": [{"labels": labels, "reason": REASON}]})
+            with self.assertRaises(RulesError, msg=labels):
+                self.run_replay("", rules)
 
     def test_dead_port_fails_every_request(self):
         entry = write(os.path.join(self.dir, "dead.json"), {"command": sys.executable, "args": ["-c", "raise SystemExit(3)"]})
@@ -169,8 +227,10 @@ class EndToEndTest(unittest.TestCase):
     def test_cli_exit_codes(self):
         out = os.path.join(self.dir, "cli.result.json")
         base = ["replay", "--session", self.session, "--out", out, "--fixture", self.fixture, "--quiet"]
-        self.assertEqual(cli.main(base + ["--server-json", self.entry("cli-ok"), "--rules", self.volatile]), 0)
-        self.assertEqual(cli.main(base + ["--server-json", self.entry("cli-bad", "text"), "--rules", self.volatile]), 1)
+        self.assertEqual(cli.main(base + ["--server-json", self.entry("cli-ok")]), 0)
+        self.assertEqual(cli.main(base + ["--server-json", self.entry("cli-bad", "text")]), 1)
+        skip = write(os.path.join(self.dir, "cli-skip.json"), {"skip": [{"labels": "^ping:first$", "reason": REASON}]})
+        self.assertEqual(cli.main(base + ["--server-json", self.entry("cli-ok"), "--rules", skip]), 2)
         bad_rules = write(os.path.join(self.dir, "bad-rules.json"), {"volatile": [{"name": "x", "regex": "x"}]})
         self.assertEqual(cli.main(base + ["--server-json", self.entry("cli-ok"), "--rules", bad_rules]), 2)
 
@@ -200,6 +260,78 @@ class EndToEndTest(unittest.TestCase):
             record(self.original, os.path.join(self.dir, "unknown.jsonl"), self.fixture, path, log=lambda text: None)
 
 
+class CheckPortTest(unittest.TestCase):
+    def make(self, root, variant="", rules=None):
+        port = os.path.join(root, "python", "fake")
+        write(os.path.join(port, "upstream", "server.py"), "import original\n\nx = 1\n")
+        write(os.path.join(port, "server.py"), "import port\nx = 1\ny = 2\n")
+        write(os.path.join(port, "fixture", "data.txt"), "hello\n")
+        write(os.path.join(port, "original.json"), {"command": sys.executable, "args": [FAKE], "source": "upstream"})
+        write(os.path.join(port, "port.json"), {"command": sys.executable, "args": [FAKE], "source": "server.py",
+                                                "env": {"FAKE_VARIANT": variant}})
+        write(os.path.join(port, "cases.json"), {"add": [{"args": {"a": 1, "b": 2}, "note": "three"}]})
+        write(os.path.join(port, "rules.json"), rules or {})
+        write(os.path.join(port, "PORT.md"), "# fake\n\nLines changed: +0 -0 (stale)\n\nNotes.\n")
+        return port
+
+    def test_one_command_then_status(self):
+        with tempfile.TemporaryDirectory() as root:
+            port = self.make(root)
+            messages = []
+            result = check_port(port, log=messages.append)
+            self.assertEqual(result["summary"]["verdict"], "pass")
+            self.assertTrue(messages[0].startswith("recording the original twice (no session.jsonl yet)"))
+            self.assertEqual((result["loc"]["added"], result["loc"]["removed"]), (2, 1))
+            with open(os.path.join(port, "result.json"), encoding="utf-8") as fh:
+                self.assertEqual(json.load(fh)["loc"]["added"], 2)
+            with open(os.path.join(port, "PORT.md"), encoding="utf-8") as fh:
+                self.assertIn("Lines changed: +2 -1 (total 3;", fh.read())
+
+            messages.clear()
+            check_port(port, log=messages.append)
+            self.assertEqual(messages[0], "session.jsonl is current; not recording again")
+            write(os.path.join(port, "cases.json"), {"add": [{"args": {"a": 5, "b": 5}, "note": "ten"}]})
+            messages.clear()
+            check_port(port, log=messages.append)
+            self.assertIn("cases.json changed", messages[0])
+            write(os.path.join(port, "original.json"), {"command": sys.executable, "args": [FAKE], "source": "upstream",
+                                                        "env": {"X": "1"}})
+            messages.clear()
+            check_port(port, log=messages.append)
+            self.assertIn("original.json changed", messages[0])
+
+            self.assertEqual(report.main(["--root", root]), 0)
+            with open(os.path.join(root, "STATUS.json"), encoding="utf-8") as fh:
+                status = json.load(fh)
+            self.assertTrue(status["verified"])
+            row = status["ports"][0]
+            self.assertEqual((row["verdict"], row["problems"], row["linesChanged"]),
+                             ("pass", [], {"added": 2, "removed": 1}))
+            self.assertEqual(status["totals"]["pass"], 1)
+
+    def test_status_does_not_trust_a_stale_result(self):
+        with tempfile.TemporaryDirectory() as root:
+            port = self.make(root)
+            check_port(port, log=lambda text: None)
+            entry = {"command": sys.executable, "args": [FAKE], "source": "server.py", "env": {"FAKE_VARIANT": "text"}}
+            write(os.path.join(port, "port.json"), entry)  # the port regresses after result.json was written
+            report.main(["--root", root])
+            with open(os.path.join(root, "STATUS.json"), encoding="utf-8") as fh:
+                row = json.load(fh)["ports"][0]
+            self.assertEqual(row["verdict"], "fail")
+            self.assertIn("result.json disagrees with a fresh replay; fresh verdict used", row["problems"])
+
+    def test_cli(self):
+        with tempfile.TemporaryDirectory() as root:
+            self.assertEqual(cli.main(["check-port", self.make(root)]), 0)
+            self.assertEqual(cli.main(["check-port", self.make(root, "desc")]), 1)
+            waiver = {"ignore": [{"path": "$.result.tools[*].description", "reason": REASON}]}
+            self.assertEqual(cli.main(["check-port", self.make(root, "desc", waiver)]), 0)
+            with open(os.path.join(root, "python", "fake", "result.json"), encoding="utf-8") as fh:
+                self.assertEqual(json.load(fh)["summary"]["verdict"], "pass-with-waivers")
+            self.assertEqual(cli.main(["check-port", os.path.join(root, "nope")]), 2)
+
+
 class ReportTest(unittest.TestCase):
     def test_status_files(self):
         with tempfile.TemporaryDirectory() as root:
@@ -213,9 +345,14 @@ class ReportTest(unittest.TestCase):
                 {**call, "kind": "valid"}, {**call, "kind": "invalid-missing"}, {**call, "kind": "invalid-type"},
                 {**call, "kind": "unknown-tool"}]))
             write(os.path.join(good, "rules.json"), {"volatile": [{"name": "t", "regex": "x", "reason": REASON}]})
-            write(os.path.join(good, "result.json"), {"summary": {
-                "pass": True, "verdict": "pass", "requests": 30, "passed": 30, "failed": 0, "skipped": 0, "exact": 20,
-                "normalisers": {"schema-cosmetic": 1, "validation-error-text": 9}}})
+            summary = {"pass": True, "verdict": "pass", "requests": 30, "passed": 30, "failed": 0, "skipped": 0,
+                       "exact": 20, "normalisers": {"schema-cosmetic": 1, "validation-error-text": 9}, "waivers": []}
+            write(os.path.join(good, "result.json"), {"recordedTwice": True, "summary": summary})
+            waived = os.path.join(root, "python", "waived")
+            write(os.path.join(waived, "result.json"), {
+                "recordedTwice": True, "loc": {"added": 7, "removed": 1},
+                "summary": dict(summary, verdict="pass-with-waivers", waivers=[
+                    {"rule": "ignore:$.result._meta", "reason": "client never reads it", "requests": ["a", "b"]}])})
             write(os.path.join(good, "PORT.md"), "# good\n\nLines changed: +3 -2 (total 5; original 80 lines, port 81 lines)\n")
             bad = os.path.join(root, "node", "bad")
             write(os.path.join(bad, "session.jsonl"), json.dumps(
@@ -226,23 +363,30 @@ class ReportTest(unittest.TestCase):
             os.makedirs(os.path.join(root, "node", "empty"))
             os.makedirs(os.path.join(root, "replay", "samples"))
             os.makedirs(os.path.join(root, "upstream", "thing"))
-            self.assertEqual(report.main(["--root", root]), 0)
+            self.assertEqual(report.main(["--root", root, "--trust-results"]), 0)
             with open(os.path.join(root, "STATUS.json"), encoding="utf-8") as fh:
                 status = json.load(fh)
-            self.assertEqual(status["totals"]["ports"], 3)
-            self.assertEqual((status["totals"]["pass"], status["totals"]["fail"], status["totals"]["missing"]), (1, 1, 1))
+            totals = status["totals"]
+            self.assertEqual(totals["ports"], 4)
+            self.assertEqual((totals["pass"], totals["pass-with-waivers"], totals["fail"], totals["missing"]), (1, 1, 1, 1))
+            self.assertFalse(status["verified"])
             rows = {r["id"]: r for r in status["ports"]}
             self.assertEqual(rows["good"]["linesChanged"], {"added": 3, "removed": 2})
             self.assertEqual(rows["good"]["rules"], {"volatile": 1})
             self.assertEqual(rows["good"]["problems"], [])
             self.assertEqual(rows["bad"]["verdict"], "fail")
+            self.assertEqual(rows["waived"]["verdict"], "pass-with-waivers")
+            self.assertEqual(rows["waived"]["linesChanged"], {"added": 7, "removed": 1})
+            self.assertIn("session was recorded once; record twice so unstable answers are marked", rows["bad"]["problems"])
             self.assertIn("PORT.md missing", rows["bad"]["problems"])
             self.assertIn("session has no valid call of tool 't'", rows["bad"]["problems"])
             self.assertEqual(rows["good"]["tools"], 1)
             self.assertEqual(rows["empty"]["verdict"], "missing")
             with open(os.path.join(root, "STATUS.md"), encoding="utf-8") as fh:
                 text = fh.read()
-            self.assertIn("**1 of 3 ports pass", text)
+            self.assertIn("**1 of 4 ports pass their recorded replay with no waiver.** 1 more pass only with", text)
+            self.assertIn("- `ignore:$.result._meta` on 2 request(s) (a, b): client never reads it", text)
+            self.assertIn("(NOT re-run)", text)
             self.assertIn("| python | good | PASS | 1 | 30 | 30 | 20 | 0 | schema-cosmetic x1, validation-error-text x9 | volatile 1 | +3 -2 |", text)
 
 

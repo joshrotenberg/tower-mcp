@@ -1,4 +1,4 @@
-"""Command line: record, replay, selftest, loc."""
+"""Command line: record, replay, check-port, selftest, loc."""
 
 import argparse
 import json
@@ -33,6 +33,8 @@ def print_result(result, out=sys.stdout, max_diffs=6):
             print(f"SKIP  #{req['seq']} {req['label']}: {req['reason']}", file=out)
     if len(dead) > 1:
         print(f"      ... {len(dead) - 1} more requests got no response from the port; see {result['stderr']}", file=out)
+    for waiver in summary.get("waivers", []):
+        print(f"WAIVER  {waiver['rule']} on {len(waiver['requests'])} request(s): {waiver['reason']}", file=out)
     fired = ", ".join(f"{k} x{v}" for k, v in summary["normalisers"].items()) or "none"
     print(f"{summary['verdict'].upper()}: {summary['passed']}/{summary['requests']} requests match "
           f"({summary['exact']} byte-for-byte), {summary['failed']} differ, {summary['skipped']} skipped; "
@@ -49,6 +51,10 @@ def main(argv=None):
     p.add_argument("--fixture")
     p.add_argument("--cases")
     p.add_argument("--timeout", type=float, default=30.0, help="seconds to wait for each response")
+    group = p.add_mutually_exclusive_group()
+    group.add_argument("--twice", action="store_true", default=True,
+                       help="record two runs and mark what differs between them as unstable (default)")
+    group.add_argument("--once", action="store_true", help="record a single run; nothing can be marked unstable")
 
     p = sub.add_parser("replay", help="run a port against a recorded session and compare")
     p.add_argument("--server-json", required=True)
@@ -58,6 +64,11 @@ def main(argv=None):
     p.add_argument("--rules")
     p.add_argument("--timeout", type=float, default=30.0)
     p.add_argument("--quiet", action="store_true")
+
+    p = sub.add_parser("check-port", help="record if needed, replay, count lines: one command per port")
+    p.add_argument("port_dir")
+    p.add_argument("--rerecord", action="store_true", help="record the original again even if nothing changed")
+    p.add_argument("--timeout", type=float, default=30.0)
 
     p = sub.add_parser("selftest", help="prove the harness on the bundled sample servers")
     p.add_argument("--keep", help="directory to keep sessions and results in")
@@ -72,9 +83,11 @@ def main(argv=None):
     try:
         if args.command == "record":
             info = record(args.server_json, args.out, args.fixture, args.cases, args.timeout,
-                          log=lambda text: print(text, file=sys.stderr))
+                          log=lambda text: print(text, file=sys.stderr), twice=not args.once)
             kinds = ", ".join(f"{k} {v}" for k, v in sorted(info["byKind"].items()))
-            print(f"recorded {info['exchanges']} exchanges to {args.out} ({kinds}); stderr in {info['stderr']}")
+            runs = f"two runs, {info['unstable']} requests differ between them" if info["recordedTwice"] \
+                else "ONE run: unstable answers are not marked"
+            print(f"recorded {info['exchanges']} exchanges to {args.out} ({kinds}); {runs}; stderr in {info['stderr']}")
             for failure in info["failures"]:
                 print(f"NO RESPONSE  {failure}")
             return 1 if info["failures"] else 0
@@ -83,6 +96,11 @@ def main(argv=None):
             if not args.quiet:
                 print_result(result)
             return 0 if result["summary"]["pass"] else 1
+        if args.command == "check-port":
+            from .checkport import check_port
+            result = check_port(args.port_dir, args.rerecord, args.timeout)
+            print_result(result)
+            return 0 if result["summary"]["pass"] else 1
         if args.command == "selftest":
             from .selftest import selftest
             return selftest(args.keep, args.http_port)
@@ -90,7 +108,7 @@ def main(argv=None):
             report = loc(args.original, args.port)
             print(json.dumps(report, indent=1) if args.json else format_loc(report))
             return 0
-    except (HarnessError, RulesError, FileNotFoundError) as exc:
+    except (HarnessError, RulesError, FileNotFoundError, json.JSONDecodeError) as exc:
         print(f"replay: {exc}", file=sys.stderr)
         return 2
     return 2

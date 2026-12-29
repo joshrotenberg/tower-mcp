@@ -16,3 +16,12 @@ axum.workspace = true
 futures.workspace = true
 tracing.workspace = true
 base64 = "0.22"
+tower-layer = "0.3"
+tower-service = "0.3"
+# Same crates and features as the engine's `oauth` feature, to name its
+# algorithm type and to compare static credentials in constant time.
+jsonwebtoken = { version = "12", default-features = false, features = ["aws_lc_rs", "use_pem"] }
+aws-lc-rs = "1"
+
+[dev-dependencies]
+reqwest = { version = "0.13", default-features = false, features = ["json"] }

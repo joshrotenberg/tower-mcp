@@ -109,11 +109,12 @@ def _content_block(item):
 class Context:
     """The request context. Add a parameter annotated ``Context`` to a handler to get it."""
 
-    __slots__ = ("_n", "_loop")
+    __slots__ = ("_n", "_loop", "_server")
 
-    def __init__(self, native, loop=None):
+    def __init__(self, native, loop=None, server=None):
         self._n = native
         self._loop = loop
+        self._server = server
 
     # -- never wait ---------------------------------------------------------
     @property
@@ -371,7 +372,8 @@ def _ctx_param(fn):
     names, _, hints = _signature(fn)
     for name in names:
         hint = hints.get(name)
-        if hint is Context or (isinstance(hint, str) and hint.split(".")[-1] == "Context"):
+        if hint is Context or (isinstance(hint, str) and hint.split(".")[-1] == "Context") or \
+                (isinstance(hint, type) and issubclass(hint, Context)):
             return name
     return None
 
@@ -379,13 +381,34 @@ def _ctx_param(fn):
 class Server:
     """An MCP server. Register handlers with the decorators, then ``run()``."""
 
-    def __init__(self, name="tower-mcp", version="0.0.0", *, title=None, instructions=None, **options):
+    # What the server puts on the wire beyond the protocol: None for the plain
+    # conventions, or a `_compat.Conventions` (see `output_schemas` below and
+    # the `tower_mcp.fastmcp` and `tower_mcp.mcpserver` modules).
+    _conv = None
+    _context = Context
+
+    def __init__(self, name="tower-mcp", version="0.0.0", *, title=None, instructions=None,
+                 output_schemas=False, coerce_arguments=False, **options):
         """Options are engine settings by keyword, among them ``request_state_key``
         (signs ``InputRequired`` state), ``list_ttl_ms`` / ``read_ttl_ms``,
         ``page_size``, ``logging_deprecated`` (a dict with ``since``, ``message``),
         ``extensions`` (identifier to settings), ``dynamic`` (allow adding and
-        removing tools, prompts and resources while serving)."""
+        removing tools, prompts and resources while serving).
+
+        ``output_schemas=True`` derives each tool's ``outputSchema`` from its
+        return annotation and returns ``structuredContent`` to match (a value
+        that is not an object goes under ``"result"``). ``coerce_arguments=True``
+        converts arguments to the annotated Python types before the call
+        (``"5"`` to ``5``, a string to ``datetime``, ``Path`` or an ``Enum``,
+        an object to a dataclass or a pydantic model) and rejects arguments
+        the function does not declare.
+        """
         self.name, self.version, self.title, self.instructions = name, version, title, instructions
+        if (output_schemas or coerce_arguments) and self._conv is None:
+            from . import _compat
+            self._conv = _compat.Conventions()
+            self._conv.output_schemas = bool(output_schemas)
+            self._conv.coerce_arguments = bool(coerce_arguments)
         self._options = options
         self._tools, self._resources, self._templates, self._prompts = [], [], [], []
         self._completion = None
@@ -407,6 +430,15 @@ class Server:
             name, fn = fn, None
 
         def register(fn):
+            if self._conv is not None and not raw_args:
+                from . import _compat
+                extra = {} if output_schema is None else {"output_schema": output_schema}
+                spec, handler = _compat.register_tool(
+                    self, fn, name=name, title=title, description=description, input_schema=input_schema,
+                    annotations=annotations, meta=meta, inline=inline, mrtr=mrtr, taskSupport=task_support,
+                    requiredClientCapabilities=requires, **extra)
+                self._add(0, self._tools, spec, handler, fn)
+                return fn
             ctx_name = None if raw_args else _ctx_param(fn)
             spec = {
                 "name": name or fn.__name__,
@@ -430,6 +462,14 @@ class Server:
         """Register a resource. A URI with ``{placeholders}`` is a template."""
 
         def register(fn):
+            if self._conv is not None:
+                from . import _compat
+                template, spec, handler = _compat.register_resource(
+                    self, uri, fn, name=name, title=title, description=description, mime_type=mime_type,
+                    meta=meta)
+                self._add(2 if template else 1, self._templates if template else self._resources,
+                          spec, handler, fn)
+                return fn
             common = {"name": name or fn.__name__, "title": title,
                       "description": description if description is not None else _doc(fn),
                       "mimeType": mime_type, "meta": meta}
@@ -455,6 +495,13 @@ class Server:
             name, fn = fn, None
 
         def register(fn):
+            if self._conv is not None:
+                from . import _compat
+                spec, handler = _compat.register_prompt(
+                    self, fn, name=name, title=title, description=description, arguments=arguments,
+                    meta=meta)
+                self._add(3, self._prompts, spec, handler, fn)
+                return fn
             ctx_name = _ctx_param(fn)
             args = arguments
             if args is None:
@@ -562,7 +609,7 @@ class Server:
     _tm_mcp_error = McpError
 
     def _tm_context(self, native):
-        return Context(native, self._loop)
+        return self._context(native, self._loop, self)
 
     @staticmethod
     def _tm_error(exc):
@@ -609,6 +656,8 @@ class Server:
         tables.append(completions)
         for key, value in self._options.items():
             spec[_camel(key)] = value
+        if self._conv is not None and self._conv.unknown_tool:
+            spec.setdefault("unknownToolResult", self._conv.unknown_tool)
         if stdio and "stdioClientRequests" not in spec:
             spec["stdioClientRequests"] = self._asks_client()
         return json.dumps({k: v for k, v in spec.items() if v is not None}), tuple(tables)
@@ -669,8 +718,15 @@ class Server:
             loop.close()
 
 
-FastMCP = Server
-MCPServer = Server
+def __getattr__(name):
+    # The classes that keep another framework's conventions load on first use.
+    if name == "FastMCP":
+        from .fastmcp import FastMCP
+        return FastMCP
+    if name == "MCPServer":
+        from .mcpserver import MCPServer
+        return MCPServer
+    raise AttributeError(f"module {__name__!r} has no attribute {name!r}")
 
 
 def _on_loop_thread(loop):

@@ -12,6 +12,8 @@ FAKE_VARIANT (comma separated) alters behaviour so the tests can exercise each r
   notool     one tool is not registered
   noprogress progress notifications are not sent
   wordy      the tool's own error text changes
+  full       also advertises resources (with subscribe), prompts and completions, and serves them
+  stale      (with full) completion values change
 """
 
 import json
@@ -22,6 +24,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 VARIANT = set(filter(None, os.environ.get("FAKE_VARIANT", "").split(",")))
 COSMETIC = "cosmetic" in VARIANT
+FULL = "full" in VARIANT
 
 
 def tools():
@@ -83,6 +86,8 @@ def handle(msg, send):
 
     if method == "initialize":
         caps = {"tools": {"listChanged": False}}
+        if FULL:
+            caps.update(resources={"subscribe": True}, prompts={}, completions={})
         if COSMETIC:
             caps = {"tools": {"listChanged": True}, "logging": {}, "resources": {"subscribe": True}}
         info = {"name": "fake", "version": "1.0"}
@@ -102,6 +107,17 @@ def handle(msg, send):
             reply({"tools": listed[2:]})
         else:
             reply(error={"code": -32602, "message": "bad cursor"})
+    elif FULL and method == "resources/list":
+        reply({"resources": [{"uri": "mem://a", "name": "a"}]})
+    elif FULL and method == "resources/templates/list":
+        reply({"resourceTemplates": [{"uriTemplate": "mem://{key}", "name": "by key"}]})
+    elif FULL and method == "prompts/list":
+        reply({"prompts": [{"name": "ask", "arguments": [{"name": "topic", "required": True}]}]})
+    elif FULL and method in ("resources/subscribe", "resources/unsubscribe"):
+        reply({})
+    elif FULL and method == "completion/complete":
+        values = ["alpha", "beta"] if "stale" not in VARIANT else ["alpha"]
+        reply({"completion": {"values": values, "hasMore": False}})
     elif method in ("resources/list", "resources/templates/list"):
         if COSMETIC:
             reply({"resources" if method == "resources/list" else "resourceTemplates": []})
@@ -128,7 +144,7 @@ def handle(msg, send):
             reply({**text(str(total)), "structuredContent": {"result": total}})
         elif name == "info":
             data = {"fixture": os.environ.get("REPLAY_FIXTURE"), "files": sorted(os.listdir(os.environ["REPLAY_FIXTURE"])),
-                    "pid": os.getpid(), "at": time.strftime("%Y-%m-%dT%H:%M:%S")}
+                    "pid": os.getpid(), "at": time.time_ns(), "unit": "ns" if "text" not in VARIANT else "s"}
             reply(text(json.dumps(data, indent=2) if COSMETIC else json.dumps(data, sort_keys=True)))
         elif name == "fail":
             if "success" in VARIANT:

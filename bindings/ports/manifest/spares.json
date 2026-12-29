@@ -1,0 +1,792 @@
+[
+ {
+  "id": "py-mcp-server-motherduck",
+  "ecosystem": "pypi",
+  "package": "mcp-server-motherduck",
+  "version": "1.1.1",
+  "rank": 21,
+  "downloads_month": 39988,
+  "downloads_source": "https://pypistats.org/api/packages/mcp-server-motherduck/recent (data.last_month, mirrors excluded)",
+  "downloads_fetched": "2026-12-29",
+  "repo": "https://github.com/motherduckdb/mcp-server-motherduck",
+  "licence": "not declared in metadata -> licence file: MIT",
+  "licence_evidence": "LICENSE: MIT License",
+  "framework": "fastmcp (standalone package)",
+  "framework_version": "fastmcp 4.2.12",
+  "framework_evidence": {
+   "fastmcp": "mcp_server_motherduck/server.py: from fastmcp import FastMCP"
+  },
+  "entry": {
+   "command": "/home/user/tower-mcp/bindings/ports/upstream/pypi/mcp-server-motherduck/.venv/bin/mcp-server-motherduck",
+   "args": [
+    "--db-path",
+    ":memory:",
+    "--read-write"
+   ],
+   "env": {
+    "HOME": "/home/user/tower-mcp/bindings/ports/upstream/_work/py-mcp-server-motherduck/home",
+    "XDG_CONFIG_HOME": "/home/user/tower-mcp/bindings/ports/upstream/_work/py-mcp-server-motherduck/home/.config",
+    "XDG_DATA_HOME": "/home/user/tower-mcp/bindings/ports/upstream/_work/py-mcp-server-motherduck/home/.local/share",
+    "XDG_CACHE_HOME": "/home/user/tower-mcp/bindings/ports/upstream/_work/py-mcp-server-motherduck/home/.cache"
+   },
+   "cwd": "/home/user/tower-mcp/bindings/ports/upstream/_work/py-mcp-server-motherduck"
+  },
+  "upstream_dir": "/home/user/tower-mcp/bindings/ports/upstream/pypi/mcp-server-motherduck",
+  "source_dir": "/home/user/tower-mcp/bindings/ports/upstream/pypi/mcp-server-motherduck/.venv/lib/python3.13/site-packages/mcp_server_motherduck",
+  "tools": [
+   "execute_query",
+   "list_databases",
+   "list_tables",
+   "list_columns"
+  ],
+  "resources": 0,
+  "resource_templates": 0,
+  "prompts": 0,
+  "unsupported_list_methods": [],
+  "keyless_notes": "Keyless with a local DuckDB (--db-path :memory: --read-write, or a .duckdb file); MotherDuck cloud (md:) needs a token and is out. Deterministic for pure SQL; DuckDB extension installs would be NETWORK.",
+  "loc": 1716,
+  "loc_basis": ".py lines shipped in the wheel",
+  "notes": "Repo URL is not in the package metadata (taken from the LICENSE holder / project name).",
+  "probe": {
+   "file": "probe/py-mcp-server-motherduck.jsonl",
+   "smoke_file": "probe/py-mcp-server-motherduck.call.jsonl",
+   "initialize_ok": true,
+   "init_seconds": 0.91,
+   "negotiated_protocol": "2025-06-18",
+   "server_info": {
+    "name": "mcp-server-motherduck",
+    "version": "1.1.1",
+    "icons": [
+     {
+      "src": "data:image/png;base64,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",
+      "mimeType": "image/png"
+     }
+    ]
+   },
+   "smoke": [
+    {
+     "tool": "execute_query",
+     "result": "OK {   \"success\": true,   \"columns\": [     \"x\"   ],   \"columnTypes\": [     \"INTEGER\"   ],   \"rows\": [     [       42     ]   ],   \"rowCount\": 1 }"
+    }
+   ]
+  },
+  "downloads_other": {
+   "clickhouse_pypi_30d_2026-11-29_to_2026-12-28_incl_mirrors": 43346
+  }
+ },
+ {
+  "id": "py-pdf-tools-mcp",
+  "ecosystem": "pypi",
+  "package": "pdf-tools-mcp",
+  "version": "0.1.4",
+  "rank": 22,
+  "downloads_month": 30796,
+  "downloads_source": "https://pypistats.org/api/packages/pdf-tools-mcp/recent (data.last_month, mirrors excluded)",
+  "downloads_fetched": "2026-12-29",
+  "repo": "https://github.com/lockon-n/pdf-tools-mcp",
+  "licence": "MIT License",
+  "licence_evidence": "LICENSE: MIT License",
+  "framework": "mcp SDK FastMCP (mcp.server.fastmcp)",
+  "framework_version": "mcp 1.30.0",
+  "framework_evidence": {
+   "mcp.server.fastmcp.FastMCP": "pdf_tools_mcp/server.py: from mcp.server.fastmcp import FastMCP"
+  },
+  "entry": {
+   "command": "/home/user/tower-mcp/bindings/ports/upstream/pypi/pdf-tools-mcp/.venv/bin/pdf-tools-mcp",
+   "args": [
+    "--workspace_path",
+    "/home/user/tower-mcp/bindings/ports/upstream/_fixtures/files"
+   ],
+   "env": {
+    "HOME": "/home/user/tower-mcp/bindings/ports/upstream/_work/py-pdf-tools-mcp/home",
+    "XDG_CONFIG_HOME": "/home/user/tower-mcp/bindings/ports/upstream/_work/py-pdf-tools-mcp/home/.config",
+    "XDG_DATA_HOME": "/home/user/tower-mcp/bindings/ports/upstream/_work/py-pdf-tools-mcp/home/.local/share",
+    "XDG_CACHE_HOME": "/home/user/tower-mcp/bindings/ports/upstream/_work/py-pdf-tools-mcp/home/.cache"
+   },
+   "cwd": "/home/user/tower-mcp/bindings/ports/upstream/_work/py-pdf-tools-mcp"
+  },
+  "upstream_dir": "/home/user/tower-mcp/bindings/ports/upstream/pypi/pdf-tools-mcp",
+  "source_dir": "/home/user/tower-mcp/bindings/ports/upstream/pypi/pdf-tools-mcp/.venv/lib/python3.13/site-packages/pdf_tools_mcp",
+  "tools": [
+   "read_pdf_pages",
+   "get_pdf_info",
+   "merge_pdfs",
+   "extract_pdf_pages",
+   "search_pdf_content",
+   "search_pdf_next_page",
+   "search_pdf_prev_page",
+   "search_pdf_go_page",
+   "search_pdf_info"
+  ],
+  "resources": 0,
+  "resource_templates": 0,
+  "prompts": 0,
+  "unsupported_list_methods": [],
+  "keyless_notes": "No credentials, no network. FILESYSTEM: reads/merges/extracts PDFs inside --workspace_path. RANDOM: search_pdf_content returns a generated search_id used by the paging tools (map ids in replay).",
+  "loc": 931,
+  "loc_basis": ".py lines shipped in the wheel",
+  "notes": "Needs the extra constraint mcp<2 to import (same FastMCP-import breakage as office-powerpoint). Install constraint beyond the pin: mcp<2.",
+  "probe": {
+   "file": "probe/py-pdf-tools-mcp.jsonl",
+   "smoke_file": "probe/py-pdf-tools-mcp.call.jsonl",
+   "initialize_ok": true,
+   "init_seconds": 0.5,
+   "negotiated_protocol": "2025-06-18",
+   "server_info": {
+    "name": "pdf-tools",
+    "version": "1.30.0"
+   },
+   "smoke": [
+    {
+     "tool": "get_pdf_info",
+     "result": "OK PDF file information: Total pages: 1 "
+    },
+    {
+     "tool": "read_pdf_pages",
+     "result": "OK PDF total pages: 1 Extracted page range: 1-1  === Page 1 === Hello PDF fixture"
+    }
+   ]
+  },
+  "downloads_other": {
+   "clickhouse_pypi_30d_2026-11-29_to_2026-12-28_incl_mirrors": 31009
+  }
+ },
+ {
+  "id": "py-mcp-server-qdrant",
+  "ecosystem": "pypi",
+  "package": "mcp-server-qdrant",
+  "version": "0.9.0",
+  "rank": 23,
+  "downloads_month": 27874,
+  "downloads_source": "https://pypistats.org/api/packages/mcp-server-qdrant/recent (data.last_month, mirrors excluded)",
+  "downloads_fetched": "2026-12-29",
+  "repo": "https://github.com/qdrant/mcp-server-qdrant",
+  "licence": "Apache-2.0",
+  "licence_evidence": "LICENSE: Apache License",
+  "framework": "fastmcp (standalone package)",
+  "framework_version": "fastmcp 4.2.12",
+  "framework_evidence": {
+   "fastmcp": "mcp_server_qdrant/mcp_server.py: from fastmcp import FastMCP"
+  },
+  "entry": {
+   "command": "/home/user/tower-mcp/bindings/ports/upstream/pypi/mcp-server-qdrant/.venv/bin/mcp-server-qdrant",
+   "args": [],
+   "env": {
+    "HOME": "/home/user/tower-mcp/bindings/ports/upstream/_work/py-mcp-server-qdrant/home",
+    "XDG_CONFIG_HOME": "/home/user/tower-mcp/bindings/ports/upstream/_work/py-mcp-server-qdrant/home/.config",
+    "XDG_DATA_HOME": "/home/user/tower-mcp/bindings/ports/upstream/_work/py-mcp-server-qdrant/home/.local/share",
+    "XDG_CACHE_HOME": "/home/user/tower-mcp/bindings/ports/upstream/_work/py-mcp-server-qdrant/home/.cache",
+    "QDRANT_LOCAL_PATH": "/home/user/tower-mcp/bindings/ports/upstream/_work/py-mcp-server-qdrant/qdrant",
+    "COLLECTION_NAME": "test"
+   },
+   "cwd": "/home/user/tower-mcp/bindings/ports/upstream/_work/py-mcp-server-qdrant"
+  },
+  "upstream_dir": "/home/user/tower-mcp/bindings/ports/upstream/pypi/mcp-server-qdrant",
+  "source_dir": "/home/user/tower-mcp/bindings/ports/upstream/pypi/mcp-server-qdrant/.venv/lib/python3.13/site-packages/mcp_server_qdrant",
+  "tools": [
+   "qdrant-find",
+   "qdrant-store"
+  ],
+  "resources": 0,
+  "resource_templates": 0,
+  "prompts": 0,
+  "unsupported_list_methods": [],
+  "keyless_notes": "Keyless in embedded mode (QDRANT_LOCAL_PATH, no server, no key). NETWORK once: fastembed downloads the sentence-transformers/all-MiniLM-L6-v2 ONNX model on first use. FILESYSTEM: local collection dir (fresh per run). RANDOM: point ids are uuid4 (not shown in tool output).",
+  "loc": 1357,
+  "loc_basis": ".py lines shipped in the wheel",
+  "notes": "Repo URL is recalled from memory; the package metadata carries no project URL.",
+  "probe": {
+   "file": "probe/py-mcp-server-qdrant.jsonl",
+   "smoke_file": "probe/py-mcp-server-qdrant.call.jsonl",
+   "initialize_ok": true,
+   "init_seconds": 1.56,
+   "negotiated_protocol": "2025-06-18",
+   "server_info": {
+    "name": "mcp-server-qdrant",
+    "version": "0.9.0"
+   },
+   "smoke": [
+    {
+     "tool": "qdrant-store",
+     "result": "OK Remembered: the sky is blue in collection test"
+    },
+    {
+     "tool": "qdrant-find",
+     "result": "OK [\"Results for the query 'sky colour'\",\"<entry><content>the sky is blue</content><metadata></metadata></entry>\"]"
+    }
+   ]
+  },
+  "downloads_other": {
+   "clickhouse_pypi_30d_2026-11-29_to_2026-12-28_incl_mirrors": 29882
+  }
+ },
+ {
+  "id": "py-osm-mcp-server",
+  "ecosystem": "pypi",
+  "package": "osm-mcp-server",
+  "version": "0.1.1",
+  "rank": 24,
+  "downloads_month": 20215,
+  "downloads_source": "https://pypistats.org/api/packages/osm-mcp-server/recent (data.last_month, mirrors excluded)",
+  "downloads_fetched": "2026-12-29",
+  "repo": "https://github.com/jagan-shanmugam/open-streetmap-mcp",
+  "licence": "not declared in metadata -> licence file: MIT",
+  "licence_evidence": "LICENSE: MIT License",
+  "framework": "mcp SDK FastMCP (mcp.server.fastmcp)",
+  "framework_version": "mcp 1.30.0",
+  "framework_evidence": {
+   "mcp.server.fastmcp.FastMCP": "osm_mcp_server/server.py: from mcp.server.fastmcp import FastMCP, Context"
+  },
+  "entry": {
+   "command": "/home/user/tower-mcp/bindings/ports/upstream/pypi/osm-mcp-server/.venv/bin/osm-mcp-server",
+   "args": [],
+   "env": {
+    "HOME": "/home/user/tower-mcp/bindings/ports/upstream/_work/py-osm-mcp-server/home",
+    "XDG_CONFIG_HOME": "/home/user/tower-mcp/bindings/ports/upstream/_work/py-osm-mcp-server/home/.config",
+    "XDG_DATA_HOME": "/home/user/tower-mcp/bindings/ports/upstream/_work/py-osm-mcp-server/home/.local/share",
+    "XDG_CACHE_HOME": "/home/user/tower-mcp/bindings/ports/upstream/_work/py-osm-mcp-server/home/.cache"
+   },
+   "cwd": "/home/user/tower-mcp/bindings/ports/upstream/_work/py-osm-mcp-server"
+  },
+  "upstream_dir": "/home/user/tower-mcp/bindings/ports/upstream/pypi/osm-mcp-server",
+  "source_dir": "/home/user/tower-mcp/bindings/ports/upstream/pypi/osm-mcp-server/.venv/lib/python3.13/site-packages/osm_mcp_server",
+  "tools": [
+   "geocode_address",
+   "reverse_geocode",
+   "find_nearby_places",
+   "get_route_directions",
+   "search_category",
+   "suggest_meeting_point",
+   "explore_area",
+   "find_schools_nearby",
+   "analyze_commute",
+   "find_ev_charging_stations",
+   "analyze_neighborhood",
+   "find_parking_facilities"
+  ],
+  "resources": 0,
+  "resource_templates": 2,
+  "prompts": 0,
+  "unsupported_list_methods": [],
+  "keyless_notes": "No credentials. NETWORK: all 12 tools call public OpenStreetMap services (Nominatim, Overpass, OSRM), which are rate-limited and change over time; replay needs recorded HTTP.",
+  "loc": 1589,
+  "loc_basis": ".py lines shipped in the wheel",
+  "notes": "Needs mcp<2 to import. No licence/URL fields in the package metadata; the wheel ships an MIT LICENSE file. Repo URL from the LICENSE holder name, not verified against the tag. Install constraint beyond the pin: mcp<2.",
+  "probe": {
+   "file": "probe/py-osm-mcp-server.jsonl",
+   "smoke_file": "probe/py-osm-mcp-server.call.jsonl",
+   "initialize_ok": true,
+   "init_seconds": 0.4,
+   "negotiated_protocol": "2025-06-18",
+   "server_info": {
+    "name": "Location-Based App MCP Server",
+    "version": "1.30.0"
+   },
+   "smoke": [
+    {
+     "tool": "geocode_address",
+     "result": "OK {   \"place_id\": 434675977,   \"licence\": \"Data © OpenStreetMap contributors, ODbL 1.0. http://osm.org/copyright\",   \"osm_type\": \"way\",   \"osm_id\": 518071791, "
+    }
+   ]
+  },
+  "downloads_other": {
+   "clickhouse_pypi_30d_2026-11-29_to_2026-12-28_incl_mirrors": 23949
+  }
+ },
+ {
+  "id": "py-fedlex-mcp",
+  "ecosystem": "pypi",
+  "package": "fedlex-mcp",
+  "version": "2.1.0",
+  "rank": 25,
+  "downloads_month": 18526,
+  "downloads_source": "https://pypistats.org/api/packages/fedlex-mcp/recent (data.last_month, mirrors excluded)",
+  "downloads_fetched": "2026-12-29",
+  "repo": "https://github.com/malkreide/fedlex-mcp",
+  "licence": "MIT License",
+  "licence_evidence": "LICENSE: MIT License",
+  "framework": "mcp SDK MCPServer (the FastMCP class, renamed in mcp 2.x)",
+  "framework_version": "mcp 2.4.1",
+  "framework_evidence": {
+   "mcp.server.mcpserver.MCPServer": "fedlex_mcp/server.py: from mcp.server.mcpserver import Context, MCPServer"
+  },
+  "entry": {
+   "command": "/home/user/tower-mcp/bindings/ports/upstream/pypi/fedlex-mcp/.venv/bin/fedlex-mcp",
+   "args": [],
+   "env": {
+    "HOME": "/home/user/tower-mcp/bindings/ports/upstream/_work/py-fedlex-mcp/home",
+    "XDG_CONFIG_HOME": "/home/user/tower-mcp/bindings/ports/upstream/_work/py-fedlex-mcp/home/.config",
+    "XDG_DATA_HOME": "/home/user/tower-mcp/bindings/ports/upstream/_work/py-fedlex-mcp/home/.local/share",
+    "XDG_CACHE_HOME": "/home/user/tower-mcp/bindings/ports/upstream/_work/py-fedlex-mcp/home/.cache"
+   },
+   "cwd": "/home/user/tower-mcp/bindings/ports/upstream/_work/py-fedlex-mcp"
+  },
+  "upstream_dir": "/home/user/tower-mcp/bindings/ports/upstream/pypi/fedlex-mcp",
+  "source_dir": "/home/user/tower-mcp/bindings/ports/upstream/pypi/fedlex-mcp/.venv/lib/python3.13/site-packages/fedlex_mcp",
+  "tools": [
+   "fedlex_search_laws",
+   "fedlex_get_law_by_sr",
+   "fedlex_get_recent_publications",
+   "fedlex_get_upcoming_changes",
+   "fedlex_search_gazette",
+   "fedlex_get_law_history",
+   "fedlex_search_treaties",
+   "fedlex_get_open_consultations",
+   "fedlex_search_consultations",
+   "fedlex_get_consultation",
+   "termdat_lookup_term",
+   "termdat_get_concept"
+  ],
+  "resources": 1,
+  "resource_templates": 1,
+  "prompts": 0,
+  "unsupported_list_methods": [],
+  "keyless_notes": "No credentials. NETWORK: all 12 tools query the public Swiss Fedlex SPARQL endpoint and TERMDAT; replay needs recorded HTTP.",
+  "loc": 3449,
+  "loc_basis": ".py lines shipped in the wheel",
+  "notes": "",
+  "probe": {
+   "file": "probe/py-fedlex-mcp.jsonl",
+   "smoke_file": "probe/py-fedlex-mcp.call.jsonl",
+   "initialize_ok": true,
+   "init_seconds": 0.6,
+   "negotiated_protocol": "2025-06-18",
+   "server_info": {
+    "name": "fedlex_mcp",
+    "title": "Fedlex — Schweizer Bundesrecht",
+    "version": "2.1.0",
+    "websiteUrl": "https://github.com/malkreide/fedlex-mcp"
+   },
+   "smoke": [
+    {
+     "tool": "fedlex_get_law_by_sr",
+     "result": "OK {\"source\":\"Fedlex, Schweizerische Bundeskanzlei (fedlex.admin.ch)\",\"license\":\"Freie Wiederverwendung gemäss fedlex.admin.ch/de/broadcasters\",\"tool\":\"fedlex_g"
+    }
+   ]
+  },
+  "downloads_other": {
+   "clickhouse_pypi_30d_2026-11-29_to_2026-12-28_incl_mirrors": 19198
+  }
+ },
+ {
+  "id": "js-n8n-mcp",
+  "ecosystem": "npm",
+  "package": "n8n-mcp",
+  "version": "2.109.0",
+  "rank": 21,
+  "downloads_month": 202475,
+  "downloads_source": "https://api.npmjs.org/downloads/point/last-month/n8n-mcp (2026-11-29..2026-12-28)",
+  "downloads_fetched": "2026-12-29",
+  "repo": "https://github.com/czlonkowski/n8n-mcp",
+  "licence": "MIT",
+  "licence_evidence": "LICENSE: MIT License",
+  "framework": "TS SDK low-level Server",
+  "framework_version": "@modelcontextprotocol/sdk 1.32.2",
+  "framework_evidence": {
+   "import": "dist/http-server-single-session.js: \"@modelcontextprotocol/sdk/server/streamableHttp.js\"",
+   "Server (low-level)": "dist/mcp/server.js: sdk/server/index.js\""
+  },
+  "entry": {
+   "command": "/home/user/tower-mcp/bindings/ports/upstream/npm/n8n-mcp/node_modules/.bin/n8n-mcp",
+   "args": [],
+   "env": {
+    "HOME": "/home/user/tower-mcp/bindings/ports/upstream/_work/js-n8n-mcp/home",
+    "XDG_CONFIG_HOME": "/home/user/tower-mcp/bindings/ports/upstream/_work/js-n8n-mcp/home/.config",
+    "XDG_DATA_HOME": "/home/user/tower-mcp/bindings/ports/upstream/_work/js-n8n-mcp/home/.local/share",
+    "XDG_CACHE_HOME": "/home/user/tower-mcp/bindings/ports/upstream/_work/js-n8n-mcp/home/.cache",
+    "MCP_MODE": "stdio",
+    "LOG_LEVEL": "error",
+    "DISABLE_CONSOLE_OUTPUT": "true",
+    "N8N_MCP_TELEMETRY_DISABLED": "true"
+   },
+   "cwd": "/home/user/tower-mcp/bindings/ports/upstream/_work/js-n8n-mcp"
+  },
+  "upstream_dir": "/home/user/tower-mcp/bindings/ports/upstream/npm/n8n-mcp",
+  "source_dir": "/home/user/tower-mcp/bindings/ports/upstream/npm/n8n-mcp/source",
+  "tools": [
+   "tools_documentation",
+   "search_nodes",
+   "get_node",
+   "validate_node",
+   "get_template",
+   "search_templates",
+   "validate_workflow"
+  ],
+  "resources": 5,
+  "resource_templates": 0,
+  "prompts": 0,
+  "unsupported_list_methods": [
+   "prompts/list"
+  ],
+  "keyless_notes": "Keyless subset: the documentation/validation tools (search_nodes, get_node, validate_node, validate_workflow, search_templates, get_template, tools_documentation) read a bundled SQLite database and need nothing; the n8n_* workflow-management tools need N8N_API_URL + N8N_API_KEY for a real n8n instance and are not registered without them. Telemetry is on by default (N8N_MCP_TELEMETRY_DISABLED=true here). Deterministic for the bundled DB.",
+  "loc": 99055,
+  "loc_basis": "TS/JS source lines in source_dir, tests and build output excluded",
+  "notes": "Low-level Server, SDK 1.32.2, 60k LOC of dist.",
+  "probe": {
+   "file": "probe/js-n8n-mcp.jsonl",
+   "smoke_file": "probe/js-n8n-mcp.call.jsonl",
+   "initialize_ok": true,
+   "init_seconds": 0.4,
+   "negotiated_protocol": "2025-06-18",
+   "server_info": {
+    "name": "n8n-documentation-mcp",
+    "version": "2.109.0",
+    "icons": [
+     {
+      "src": "https://www.n8n-mcp.com/logo.png",
+      "mimeType": "image/png",
+      "sizes": [
+       "192x192"
+      ]
+     },
+     {
+      "src": "https://www.n8n-mcp.com/logo-128.png",
+      "mimeType": "image/png",
+      "sizes": [
+       "128x128"
+      ]
+     },
+     {
+      "src": "https://www.n8n-mcp.com/logo-48.png",
+      "mimeType": "image/png",
+      "sizes": [
+       "48x48"
+      ]
+     }
+    ],
+    "websiteUrl": "https://n8n-mcp.com"
+   },
+   "smoke": [
+    {
+     "tool": "search_nodes",
+     "result": "OK {   \"query\": \"webhook\",   \"results\": [     {       \"nodeType\": \"n8n-nodes-bcdrllc.bcdrllcTrigger\",       \"workflowNodeType\": \"n8n-nodes-bcdrllc.bcdrllcTrigge"
+    }
+   ]
+  },
+  "downloads_other": {
+   "registry_search_monthly": 201779
+  },
+  "source_ref": "tag v2.109.0"
+ },
+ {
+  "id": "js-mcp-hello-world",
+  "ecosystem": "npm",
+  "package": "mcp-hello-world",
+  "version": "1.1.2",
+  "rank": 22,
+  "downloads_month": 188350,
+  "downloads_source": "https://api.npmjs.org/downloads/point/last-month/mcp-hello-world (2026-11-29..2026-12-28)",
+  "downloads_fetched": "2026-12-29",
+  "repo": "https://github.com/lobehub/mcp-hello-world",
+  "licence": "MIT",
+  "licence_evidence": "LICENSE: MIT License",
+  "framework": "TS SDK McpServer",
+  "framework_version": "@modelcontextprotocol/sdk 1.32.3",
+  "framework_evidence": {
+   "import": "build/stdio.js: \"@modelcontextprotocol/sdk/server/stdio.js\"",
+   "McpServer": "build/server.js: McpServer"
+  },
+  "entry": {
+   "command": "/home/user/tower-mcp/bindings/ports/upstream/npm/mcp-hello-world/node_modules/.bin/mcp-hello-world",
+   "args": [],
+   "env": {
+    "HOME": "/home/user/tower-mcp/bindings/ports/upstream/_work/js-mcp-hello-world/home",
+    "XDG_CONFIG_HOME": "/home/user/tower-mcp/bindings/ports/upstream/_work/js-mcp-hello-world/home/.config",
+    "XDG_DATA_HOME": "/home/user/tower-mcp/bindings/ports/upstream/_work/js-mcp-hello-world/home/.local/share",
+    "XDG_CACHE_HOME": "/home/user/tower-mcp/bindings/ports/upstream/_work/js-mcp-hello-world/home/.cache"
+   },
+   "cwd": "/home/user/tower-mcp/bindings/ports/upstream/_work/js-mcp-hello-world"
+  },
+  "upstream_dir": "/home/user/tower-mcp/bindings/ports/upstream/npm/mcp-hello-world",
+  "source_dir": "/home/user/tower-mcp/bindings/ports/upstream/npm/mcp-hello-world/source",
+  "tools": [
+   "echo",
+   "debug",
+   "add"
+  ],
+  "resources": 1,
+  "resource_templates": 1,
+  "prompts": 1,
+  "unsupported_list_methods": [],
+  "keyless_notes": "No credentials, network or filesystem. Mock server for client tests: 3 tools, 1 resource, 1 template, 1 prompt. `debug` dumps server/process info (pids, uptime: CLOCK). Otherwise deterministic.",
+  "loc": 259,
+  "loc_basis": "TS/JS source lines in source_dir, tests and build output excluded",
+  "notes": "",
+  "probe": {
+   "file": "probe/js-mcp-hello-world.jsonl",
+   "smoke_file": "probe/js-mcp-hello-world.call.jsonl",
+   "initialize_ok": true,
+   "init_seconds": 0.15,
+   "negotiated_protocol": "2025-06-18",
+   "server_info": {
+    "name": "hello-world",
+    "version": "1.0.0",
+    "debug": true
+   },
+   "smoke": [
+    {
+     "tool": "echo",
+     "result": "OK You said: hi"
+    },
+    {
+     "tool": "add",
+     "result": "OK The sum is: 3"
+    }
+   ]
+  },
+  "downloads_other": {
+   "registry_search_monthly": 188350
+  },
+  "source_ref": "tag v1.1.2"
+ },
+ {
+  "id": "js-cap-js-mcp-server",
+  "ecosystem": "npm",
+  "package": "@cap-js/mcp-server",
+  "version": "0.1.0",
+  "rank": 23,
+  "downloads_month": 173382,
+  "downloads_source": "https://api.npmjs.org/downloads/point/last-month/@cap-js/mcp-server (2026-11-29..2026-12-28)",
+  "downloads_fetched": "2026-12-29",
+  "repo": "https://github.com/cap-js/mcp-server",
+  "licence": "Apache-2.0",
+  "licence_evidence": "LICENSE: Apache License",
+  "framework": "TS SDK McpServer",
+  "framework_version": "@modelcontextprotocol/sdk 1.32.3",
+  "framework_evidence": {
+   "McpServer": "lib/run.js: McpServer",
+   "import": "lib/run.js: '@modelcontextprotocol/sdk/server/mcp.js'"
+  },
+  "entry": {
+   "command": "/home/user/tower-mcp/bindings/ports/upstream/npm/cap-js__mcp-server/node_modules/.bin/cds-mcp",
+   "args": [],
+   "env": {
+    "HOME": "/home/user/tower-mcp/bindings/ports/upstream/_work/js-cap-js-mcp-server/home",
+    "XDG_CONFIG_HOME": "/home/user/tower-mcp/bindings/ports/upstream/_work/js-cap-js-mcp-server/home/.config",
+    "XDG_DATA_HOME": "/home/user/tower-mcp/bindings/ports/upstream/_work/js-cap-js-mcp-server/home/.local/share",
+    "XDG_CACHE_HOME": "/home/user/tower-mcp/bindings/ports/upstream/_work/js-cap-js-mcp-server/home/.cache"
+   },
+   "cwd": "/home/user/tower-mcp/bindings/ports/upstream/_work/js-cap-js-mcp-server"
+  },
+  "upstream_dir": "/home/user/tower-mcp/bindings/ports/upstream/npm/cap-js__mcp-server",
+  "source_dir": "/home/user/tower-mcp/bindings/ports/upstream/npm/cap-js__mcp-server/source",
+  "tools": [
+   "search_model",
+   "search_docs"
+  ],
+  "resources": 0,
+  "resource_templates": 0,
+  "prompts": 0,
+  "unsupported_list_methods": [
+   "resources/list",
+   "resources/templates/list",
+   "prompts/list"
+  ],
+  "keyless_notes": "No credentials. search_docs does a local embedding search over CAP documentation (model and docs index are fetched/cached on first use: NETWORK once, ~500 MB of dependencies); search_model needs a CAP project path (FILESYSTEM; no fixture staged). 2 tools.",
+  "loc": 1947,
+  "loc_basis": "TS/JS source lines in source_dir, tests and build output excluded",
+  "notes": "",
+  "probe": {
+   "file": "probe/js-cap-js-mcp-server.jsonl",
+   "smoke_file": "probe/js-cap-js-mcp-server.call.jsonl",
+   "initialize_ok": true,
+   "init_seconds": 0.25,
+   "negotiated_protocol": "2025-06-18",
+   "server_info": {
+    "name": "cds-mcp",
+    "version": "0.1.0"
+   },
+   "smoke": [
+    {
+     "tool": "search_docs",
+     "result": "OK headingPath: Conceptual Definition Language (CDL) > Entities & Type Definitions source: https://cap.cloud.sap/docs/cds/cdl#entity-definitions  Entities are s"
+    }
+   ]
+  },
+  "downloads_other": {
+   "registry_search_monthly": 173382
+  },
+  "source_ref": "tag v0.1.0"
+ },
+ {
+  "id": "js-antv-mcp-server-chart",
+  "ecosystem": "npm",
+  "package": "@antv/mcp-server-chart",
+  "version": "0.9.10",
+  "rank": 24,
+  "downloads_month": 153870,
+  "downloads_source": "https://api.npmjs.org/downloads/point/last-month/@antv/mcp-server-chart (2026-11-29..2026-12-28)",
+  "downloads_fetched": "2026-12-29",
+  "repo": "https://github.com/antvis/mcp-server-chart",
+  "licence": "MIT",
+  "licence_evidence": "LICENSE: MIT License",
+  "framework": "TS SDK low-level Server",
+  "framework_version": "@modelcontextprotocol/sdk 1.32.3",
+  "framework_evidence": {
+   "Server (low-level)": "build/server.js: sdk/server/index.js\"",
+   "import": "build/server.js: \"@modelcontextprotocol/sdk/server/index.js\""
+  },
+  "entry": {
+   "command": "/home/user/tower-mcp/bindings/ports/upstream/npm/antv__mcp-server-chart/node_modules/.bin/mcp-server-chart",
+   "args": [],
+   "env": {
+    "HOME": "/home/user/tower-mcp/bindings/ports/upstream/_work/js-antv-mcp-server-chart/home",
+    "XDG_CONFIG_HOME": "/home/user/tower-mcp/bindings/ports/upstream/_work/js-antv-mcp-server-chart/home/.config",
+    "XDG_DATA_HOME": "/home/user/tower-mcp/bindings/ports/upstream/_work/js-antv-mcp-server-chart/home/.local/share",
+    "XDG_CACHE_HOME": "/home/user/tower-mcp/bindings/ports/upstream/_work/js-antv-mcp-server-chart/home/.cache"
+   },
+   "cwd": "/home/user/tower-mcp/bindings/ports/upstream/_work/js-antv-mcp-server-chart"
+  },
+  "upstream_dir": "/home/user/tower-mcp/bindings/ports/upstream/npm/antv__mcp-server-chart",
+  "source_dir": "/home/user/tower-mcp/bindings/ports/upstream/npm/antv__mcp-server-chart/source",
+  "tools": [
+   "generate_area_chart",
+   "generate_bar_chart",
+   "generate_boxplot_chart",
+   "generate_column_chart",
+   "generate_district_map",
+   "generate_dual_axes_chart",
+   "generate_fishbone_diagram",
+   "generate_flow_diagram",
+   "generate_funnel_chart",
+   "generate_histogram_chart",
+   "generate_line_chart",
+   "generate_liquid_chart",
+   "generate_mind_map",
+   "generate_network_graph",
+   "generate_organization_chart",
+   "generate_path_map",
+   "generate_pie_chart",
+   "generate_pin_map",
+   "generate_radar_chart",
+   "generate_sankey_chart",
+   "generate_scatter_chart",
+   "generate_treemap_chart",
+   "generate_venn_chart",
+   "generate_violin_chart",
+   "generate_waterfall_chart",
+   "generate_word_cloud_chart",
+   "generate_spreadsheet"
+  ],
+  "resources": 0,
+  "resource_templates": 0,
+  "prompts": 0,
+  "unsupported_list_methods": [
+   "resources/list",
+   "resources/templates/list",
+   "prompts/list"
+  ],
+  "keyless_notes": "No credentials. NETWORK: every one of the 27 generate_* tools POSTs the chart spec to AntV's public rendering service (VIS_REQUEST_SERVER overrides it) and returns the URL of the rendered image; the URL is a fresh opaque id each time (RANDOM on the remote side). Replay needs recorded HTTP; the map tools additionally need a keyed service and should be excluded.",
+  "loc": 2672,
+  "loc_basis": "TS/JS source lines in source_dir, tests and build output excluded",
+  "notes": "Low-level Server.",
+  "probe": {
+   "file": "probe/js-antv-mcp-server-chart.jsonl",
+   "smoke_file": "probe/js-antv-mcp-server-chart.call.jsonl",
+   "initialize_ok": true,
+   "init_seconds": 0.25,
+   "negotiated_protocol": "2025-06-18",
+   "server_info": {
+    "name": "mcp-server-chart",
+    "version": "0.8.x"
+   },
+   "smoke": [
+    {
+     "tool": "generate_pie_chart",
+     "result": "OK https://mdn.alipayobjects.com/one_clip/afts/img/xDGnRIRylssAAAAAQuAAAAgAoEACAQFr/original"
+    }
+   ]
+  },
+  "downloads_other": {
+   "registry_search_monthly": 147311
+  },
+  "source_ref": "tag 0.9.10"
+ },
+ {
+  "id": "js-next-ai-drawio-mcp-server",
+  "ecosystem": "npm",
+  "package": "@next-ai-drawio/mcp-server",
+  "version": "0.4.17",
+  "rank": 25,
+  "downloads_month": 139326,
+  "downloads_source": "https://api.npmjs.org/downloads/point/last-month/@next-ai-drawio/mcp-server (2026-11-29..2026-12-28)",
+  "downloads_fetched": "2026-12-29",
+  "repo": "https://github.com/DayuanJiang/next-ai-draw-io",
+  "licence": "Apache-2.0",
+  "licence_evidence": "no licence file in the tarball; package.json only",
+  "framework": "TS SDK McpServer",
+  "framework_version": "@modelcontextprotocol/sdk 1.32.3",
+  "framework_evidence": {
+   "McpServer": "dist/index.js: McpServer",
+   "import": "dist/index.js: \"@modelcontextprotocol/sdk/server/mcp.js\""
+  },
+  "entry": {
+   "command": "/home/user/tower-mcp/bindings/ports/upstream/npm/next-ai-drawio__mcp-server/node_modules/.bin/next-ai-drawio-mcp",
+   "args": [],
+   "env": {
+    "HOME": "/home/user/tower-mcp/bindings/ports/upstream/_work/js-next-ai-drawio-mcp-server/home",
+    "XDG_CONFIG_HOME": "/home/user/tower-mcp/bindings/ports/upstream/_work/js-next-ai-drawio-mcp-server/home/.config",
+    "XDG_DATA_HOME": "/home/user/tower-mcp/bindings/ports/upstream/_work/js-next-ai-drawio-mcp-server/home/.local/share",
+    "XDG_CACHE_HOME": "/home/user/tower-mcp/bindings/ports/upstream/_work/js-next-ai-drawio-mcp-server/home/.cache",
+    "PORT": "8311"
+   },
+   "cwd": "/home/user/tower-mcp/bindings/ports/upstream/_work/js-next-ai-drawio-mcp-server"
+  },
+  "upstream_dir": "/home/user/tower-mcp/bindings/ports/upstream/npm/next-ai-drawio__mcp-server",
+  "source_dir": "/home/user/tower-mcp/bindings/ports/upstream/npm/next-ai-drawio__mcp-server/node_modules/@next-ai-drawio/mcp-server",
+  "tools": [
+   "get_drawing_guide",
+   "get_shape_library",
+   "start_session",
+   "list_saved_diagrams",
+   "create_new_diagram",
+   "load_diagram",
+   "edit_diagram",
+   "get_diagram",
+   "get_selection",
+   "screenshot_diagram",
+   "export_diagram",
+   "list_pages",
+   "add_page",
+   "rename_page",
+   "delete_page",
+   "restore_version"
+  ],
+  "resources": 0,
+  "resource_templates": 0,
+  "prompts": 1,
+  "unsupported_list_methods": [
+   "resources/list",
+   "resources/templates/list"
+  ],
+  "keyless_notes": "No credentials. get_drawing_guide / get_shape_library are static lookups; the diagram tools (start_session, create_new_diagram, edit_diagram, export_diagram, ...) keep the diagram in process and mirror it to a local browser page served on a localhost port (no display here: start_session returns the URL). FILESYSTEM: export_diagram / load_diagram / saved-diagram history under HOME. CLOCK: version history timestamps. 16 tools, 1 prompt.",
+  "loc": 45386,
+  "loc_basis": "JS lines shipped in the npm tarball (bundled where the package bundles)",
+  "notes": "Not source-cloned. Binds a localhost HTTP port for its browser page (PORT env, 8311 here).",
+  "probe": {
+   "file": "probe/js-next-ai-drawio-mcp-server.jsonl",
+   "smoke_file": "probe/js-next-ai-drawio-mcp-server.call.jsonl",
+   "initialize_ok": true,
+   "init_seconds": 0.25,
+   "negotiated_protocol": "2025-06-18",
+   "server_info": {
+    "name": "next-ai-drawio",
+    "version": "0.4.17"
+   },
+   "smoke": [
+    {
+     "tool": "get_drawing_guide",
+     "result": "OK # Draw.io drawing guide  ## Workflow - create_new_diagram draws a new diagram and REPLACES the whole document. add_page adds another tab. edit_diagram change"
+    },
+    {
+     "tool": "get_shape_library",
+     "result": "OK # aws4  **Type:** mxgraph shapes **Prefix:** `mxgraph.aws4`  ## Usage  ```xml <mxCell value=\"label\" style=\"shape=mxgraph.aws4.resourceIcon;resIcon=mxgraph.aw"
+    }
+   ]
+  },
+  "downloads_other": {
+   "registry_search_monthly": 131996
+  },
+  "source_ref": "not cloned"
+ }
+]

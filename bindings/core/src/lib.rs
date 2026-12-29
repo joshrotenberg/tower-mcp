@@ -31,6 +31,8 @@ use tower_mcp::{
 
 pub use tower_mcp;
 
+pub mod auth;
+pub mod compat;
 pub mod ctx;
 pub mod dynamic;
 pub mod notify;
@@ -518,6 +520,7 @@ fn skill_set(spec: &ServerSpec) -> Result<Option<tower_mcp::SkillSet>, BuildErro
 impl Server {
     /// Turn a spec and a host into a router.
     pub fn build(spec: ServerSpec, host: Arc<dyn Host>) -> Result<Self, BuildError> {
+        auth::validate(&spec.http)?;
         let mut router = McpRouter::new().server_info(&spec.name, &spec.version);
         if let Some(title) = &spec.title {
             router = router.server_title(title);
@@ -653,15 +656,27 @@ impl Server {
 
     /// Serve over stdio until stdin closes.
     pub async fn serve_stdio(self) -> Result<(), BuildError> {
+        let unknown_tool = self
+            .spec
+            .unknown_tool_result
+            .as_deref()
+            .map(compat::UnknownToolLayer::new);
         if self.spec.stdio_client_requests == Some(true) {
             // The two-way transport lets a handler send sampling, elicitation
             // and roots requests to the client over the pipe.
-            return tower_mcp::BidirectionalStdioTransport::new(self.router)
-                .run()
-                .await
-                .map_err(bad);
+            let mut transport = tower_mcp::BidirectionalStdioTransport::new(self.router);
+            return match unknown_tool {
+                Some(layer) => transport.layer(layer).run().await,
+                None => transport.run().await,
+            }
+            .map_err(bad);
         }
-        StdioTransport::new(self.router).run().await.map_err(bad)
+        let mut transport = StdioTransport::new(self.router);
+        match unknown_tool {
+            Some(layer) => transport.layer(layer).run().await,
+            None => transport.run().await,
+        }
+        .map_err(bad)
     }
 
     /// Bind the HTTP listener. Split from [`serve_http`](Self::serve_http) so
@@ -714,7 +729,14 @@ impl Server {
         if let Some(max) = http.max_sessions {
             transport = transport.max_sessions(max);
         }
-        let mut app = transport.into_router_at(&http.path);
+        // `HttpTransport::layer` keeps only the layer of its last call, so the
+        // layers the spec asks for are installed together, in one call.
+        let unknown_tool = self
+            .spec
+            .unknown_tool_result
+            .as_deref()
+            .map(compat::UnknownToolLayer::new);
+        let mut app = auth::into_router(transport, &http, &listener, unknown_tool).await?;
         if !http.response_headers.is_empty() {
             let mut headers = Vec::with_capacity(http.response_headers.len());
             for (name, value) in &http.response_headers {

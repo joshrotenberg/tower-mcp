@@ -236,6 +236,9 @@ def _json_type(value):
     return {str: "string", list: "array", dict: "object", type(None): "null"}.get(type(value), "other")
 
 
+_TOKEN_CHARS = set("abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789_.:+-")
+
+
 def unstable_entries(diffs):
     """Turn the differences between two runs of the ORIGINAL into the exact excuses replay may use.
 
@@ -264,6 +267,12 @@ def unstable_entries(diffs):
             suffix = 0
             while suffix < min(len(one), len(two)) - prefix and one[-1 - suffix] == two[-1 - suffix]:
                 suffix += 1
+            # Two runs seconds apart share the leading digits of a clock; widen the unstable
+            # middle to the whole token (timestamp, id, number) so a later replay still fits.
+            while prefix and one[prefix - 1] in _TOKEN_CHARS:
+                prefix -= 1
+            while suffix and one[len(one) - suffix] in _TOKEN_CHARS:
+                suffix -= 1
             entries.append({"path": d["path"], "tokens": tokens, "prefix": one[:prefix],
                             "suffix": one[len(one) - suffix:]})
         else:
@@ -728,37 +737,58 @@ def compare(recorded, port, ctx, rules=None, tokens=False):
     A normaliser that came from rules.json is marked "waiver": true.
     """
     rules = rules or {}
-    a, b = copy.deepcopy(recorded), copy.deepcopy(port)
-    a.setdefault("events", []), b.setdefault("events", [])
-    fired = []
-    remaining = diff(a, b, toks=[])
-    exact = not remaining
+    first, second = copy.deepcopy(recorded), copy.deepcopy(port)
+    first.setdefault("events", []), second.setdefault("events", [])
+    exact = not diff(first, second)
 
     # Built-in rules first, so a hand-written rule is only ever charged for what they do not cover.
     steps = [(name, None, _NORMALISERS[name], False) for name in BUILTIN]
     steps += [(name, reason, fn, True) for name, reason, fn in _rule_steps(rules, ctx)]
     steps.append(("error-kind", None, _kind_mismatch_step(rules, ctx), True))
 
-    for name, reason, fn, waiver in steps:
-        if not remaining:
-            break
-        a2, b2 = copy.deepcopy(a), copy.deepcopy(b)
-        detail = fn(ctx, a2, b2)
-        if detail is None:
-            continue
-        after = diff(a2, b2, toks=[])
-        if after != remaining:
-            entry = {"name": name, "detail": detail, "differencesRemoved": len(remaining) - len(after)}
-            reason = reason or getattr(fn, "reason", None)
-            if reason:
-                entry["reason"] = reason
-            if waiver:
-                entry["waiver"] = True
-            fired.append(entry)
-        # A normaliser is reported whenever it changes what differs, even if another one is
-        # needed to finish the job (a text holding both a temp path and a timestamp).
-        if len(after) <= len(remaining):
-            a, b, remaining = a2, b2, after
+    def run(without=()):
+        a, b = first, second
+        remaining = diff(a, b, toks=[])
+        fired = []
+        for index, (name, reason, fn, waiver) in enumerate(steps):
+            if not remaining:
+                break
+            if index in without:
+                continue
+            a2, b2 = copy.deepcopy(a), copy.deepcopy(b)
+            detail = fn(ctx, a2, b2)
+            if detail is None:
+                continue
+            after = diff(a2, b2, toks=[])
+            # A normaliser is reported whenever it changes what differs, even if another one is
+            # needed to finish the job (a text holding both a temp path and a timestamp).
+            if after != remaining:
+                entry = {"name": name, "detail": detail, "differencesRemoved": len(remaining) - len(after),
+                         "index": index}
+                reason = reason or getattr(fn, "reason", None)
+                if reason:
+                    entry["reason"] = reason
+                if waiver:
+                    entry["waiver"] = True
+                fired.append(entry)
+            if len(after) <= len(remaining):
+                a, b, remaining = a2, b2, after
+        return a, b, remaining, fired
+
+    def outcome(remaining):
+        return [(d["path"], d.get("note")) for d in remaining]
+
+    a, b, remaining, fired = run()
+    # A hand-written rule counts as a waiver only if the answer would not match without it.
+    # (Checked with every rule that did not fire switched off too, so writing a rule twice
+    # cannot make each copy look dispensable.)
+    waived = [e["index"] for e in fired if e.get("waiver")]
+    idle = [i for i in waived if outcome(run(without=(i,))[2]) == outcome(remaining)]
+    silent = [i for i, step in enumerate(steps) if step[3] and i not in waived]
+    if idle and outcome(run(without=[*idle, *silent])[2]) == outcome(remaining):
+        fired = [e for e in fired if e["index"] not in idle]
+    for entry in fired:
+        del entry["index"]
 
     if not tokens:
         for d in remaining:

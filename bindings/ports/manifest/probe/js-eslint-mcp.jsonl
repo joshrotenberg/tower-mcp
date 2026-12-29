@@ -1,0 +1,5 @@
+{"result":{"protocolVersion":"2025-06-18","capabilities":{"tools":{"listChanged":true}},"serverInfo":{"name":"ESLint","version":"0.3.17"}},"jsonrpc":"2.0","id":1}
+{"result":{"tools":[{"name":"lint-files","description":"Lint files using ESLint. You must provide a list of absolute file paths to the files you want to lint. The absolute file paths should be in the correct format for your operating system (e.g., forward slashes on Unix-like systems, backslashes on Windows).","inputSchema":{"type":"object","properties":{"filePaths":{"type":"array","items":{"type":"string","minLength":1},"minItems":1}},"required":["filePaths"],"additionalProperties":false,"$schema":"http://json-schema.org/draft-07/schema#"},"execution":{"taskSupport":"forbidden"}}]},"jsonrpc":"2.0","id":2}
+{"jsonrpc":"2.0","id":3,"error":{"code":-32601,"message":"Method not found"}}
+{"jsonrpc":"2.0","id":4,"error":{"code":-32601,"message":"Method not found"}}
+{"jsonrpc":"2.0","id":5,"error":{"code":-32601,"message":"Method not found"}}

@@ -1,0 +1,5 @@
+{"result":{"protocolVersion":"2025-06-18","capabilities":{"logging":{},"tools":{"listChanged":true}},"serverInfo":{"name":"react-grab-mcp","version":"0.1.0"}},"jsonrpc":"2.0","id":1}
+{"result":{"tools":[{"name":"get_element_context","description":"Get the latest React Grab context that was submitted. Returns the most recent UI element selection with its prompt.","inputSchema":{"type":"object","properties":{}},"execution":{"taskSupport":"forbidden"}}]},"jsonrpc":"2.0","id":2}
+{"jsonrpc":"2.0","id":3,"error":{"code":-32601,"message":"Method not found"}}
+{"jsonrpc":"2.0","id":4,"error":{"code":-32601,"message":"Method not found"}}
+{"jsonrpc":"2.0","id":5,"error":{"code":-32601,"message":"Method not found"}}

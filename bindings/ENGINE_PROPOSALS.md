@@ -48,3 +48,89 @@ as protocol errors of `tools/call`, such as `-32042`
 through as the request's JSON-RPC error and keep converting every other error
 to `isError`; or add a `ToolBuilder` opt-in (`.propagate_jsonrpc_errors()`)
 if the current mapping must stay the default.
+
+## Dynamic registries: advertise only what is asked for (from `node-binding`)
+
+**Seen.** A router with the four dynamic registries attached
+(`with_dynamic_tools/prompts/resources/resource_templates`, which is what
+`ServerSpec.dynamic` does) answers `initialize` with `tools`, `resources` and
+`prompts` capabilities even when the server only ever registers tools:
+`{"tools":{"listChanged":true},"resources":{"subscribe":true,"listChanged":true},"prompts":{"listChanged":true},"logging":{}}`
+against `{"tools":{"listChanged":true},"logging":{}}` for the same server
+without `dynamic`. The official TypeScript SDK's `McpServer`, whose
+registrations are always changeable, advertises a kind once something of that
+kind is registered. A ported server that wants `tool.update()` / `remove()`
+after connect therefore cannot answer `initialize` the way its original does.
+Separately, what the spec lists statically cannot be unregistered or replaced
+through a registry; the Node binding works around that by registering
+everything through the registries before the transport starts.
+
+**Proposed change.** Let each dynamic registry be attached without changing
+the advertised capabilities until it holds an entry (or add a builder switch,
+for example `.advertise_when_empty(false)`), so a binding can attach all four
+and keep `initialize` equal to the static server's.
+
+## Auth: require the claims `expected_issuer` and `expected_audience` name (from `auth`)
+
+**Seen.** `JwtValidator::expected_issuer` and `JwksValidatorBuilder::expected_issuer`
+call `Validation::set_issuer` but leave `iss` out of `required_spec_claims`, so
+a correctly signed token with no `iss` claim is accepted by a validator
+configured with an expected issuer. `JwksValidatorBuilder::expected_audience`
+has the same gap for `aud` (`JwtValidator::expected_audience` does add `aud`).
+`bindings/core/tests/auth.rs` shows both: with the bindings' own post-checks
+removed, the "no issuer" case returns 200 for every key source and the
+"no audience" case returns 200 for JWKS. `OAuthLayer` hides the audience case
+(it checks `aud` itself) but not the issuer case.
+
+**Proposed change.** In `expected_issuer` (both validators) insert `"iss"` into
+`required_spec_claims`; in `JwksValidatorBuilder::expected_audience` insert
+`"aud"`, as `JwtValidator::expected_audience` does. Worked around in
+`bindings/core/src/auth.rs` (`JwtCheck::validate`).
+
+## `HttpTransport::layer` replaces the previous layer (from `auth`)
+
+**Seen.** `HttpTransport::layer` assigns a new factory that wraps the bare
+router, so a second call discards the first layer without a word.
+`into_oauth_router*` call `self.layer(ScopeEnforcementLayer)` internally, so
+any layer the application installed before is dropped in OAuth mode. In the
+bindings this silently removed `compat::UnknownToolLayer` as soon as auth was
+on (test `other_transport_layers_survive`).
+
+**Proposed change.** Compose: the new factory wraps the result of the previous
+factory (`layer.layer(previous(router))`). Worked around by installing one
+`tower_layer::Stack` in a single call and composing the OAuth router by hand
+(`OAuthLayer` + `.oauth(metadata)` + `ScopeEnforcementLayer`) instead of
+calling `into_oauth_router_at`.
+
+## Auth pieces the bindings had to supply (from `auth`)
+
+- **A bearer layer without resource metadata.** `OAuthLayer` needs a
+  `ProtectedResourceMetadata`, always requires `aud == resource`, and reads
+  only `Authorization: Bearer`. `AuthLayer` sends no `WWW-Authenticate`, does
+  not put `TokenClaims` in the request (so nothing reaches handlers and
+  sessions are not bound), and its `ApiKeyValidator`/`StaticBearerValidator`
+  compare through a `HashSet` (not constant time) and name the caller by the
+  first eight characters of the secret. Proposal: let `OAuthLayer` be built
+  from a validator alone (no metadata: bare `Bearer` challenge, no audience
+  rule) with a configurable header, and give the static validators
+  constant-time comparison and a per-credential identity. The bindings' `Guard`
+  (about 60 lines in `bindings/core/src/auth.rs`) covers `bearer`, `apiKey` and
+  `jwt` modes until then, using the engine's validators, `ScopePolicy` and
+  `OAuthError::www_authenticate`.
+- **`JwtValidator::from_ed_pem`.** jsonwebtoken has it; the engine exposes RSA
+  and EC only, so EdDSA works through JWKS but not `publicKeyPem`.
+- **`JwksValidatorBuilder::algorithms`.** No way to narrow the accepted `alg`
+  values for JWKS keys; the bindings check the token header first.
+- **Other accepted audiences in `OAuthLayer`.** Identity providers that issue a
+  fixed API identifier as `aud` (not the resource URL) cannot be used in
+  `oauth` mode; an `OAuthLayer::accept_audience` would allow it.
+- **Error body code.** `oauth::middleware` answers 401/403 with JSON-RPC code
+  `-32001`, which `auth.rs` says SEP-2243 reclaimed for `HeaderMismatch` (it
+  uses `-32007`). The bindings' `Guard` uses `-32007`; `oauth` mode therefore
+  differs from the other modes in the body code.
+- **Per-tool scope failures over HTTP.** `ScopeEnforcementLayer` answers a
+  missing tool scope with a JSON-RPC error on HTTP 200. The MCP authorization
+  spec asks for `403` with `WWW-Authenticate: Bearer error="insufficient_scope",
+  scope="..."` so a client can step up; the transport would have to map this
+  error to that response.
+

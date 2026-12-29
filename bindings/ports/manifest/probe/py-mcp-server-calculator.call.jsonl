@@ -1,0 +1,2 @@
+{"jsonrpc":"2.0","id":1,"result":{"protocolVersion":"2025-06-18","capabilities":{"experimental":{},"prompts":{"listChanged":false},"resources":{"subscribe":false,"listChanged":false},"tools":{"listChanged":false}},"serverInfo":{"name":"calculator","version":"1.30.0"}}}
+{"jsonrpc":"2.0","id":10,"result":{"content":[{"type":"text","text":"14"}],"structuredContent":{"result":"14"},"isError":false}}

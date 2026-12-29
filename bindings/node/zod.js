@@ -205,7 +205,16 @@ function convert3 (schema, property) {
     case 'ZodUnion':
     case 'ZodDiscriminatedUnion': out = union3(def.options); break
     case 'ZodIntersection': {
-      const allOf = [convert3(def.left), convert3(def.right)].filter(Boolean)
+      // As zod-to-json-schema: nested intersections flatten, and a member
+      // must not forbid the other member's properties.
+      const allOf = [convert3(def.left), convert3(def.right)].filter(Boolean).flatMap(member => {
+        if (member.allOf && Object.keys(member).length === 1) return member.allOf
+        if (member.additionalProperties === false) {
+          const { additionalProperties, ...rest } = member
+          return [rest]
+        }
+        return [member]
+      })
       out = allOf.length ? { allOf } : undefined
       break
     }

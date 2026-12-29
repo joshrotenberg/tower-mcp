@@ -66,7 +66,7 @@ describe('examples/demo.mjs over stdio', () => {
       name: 'slow_count',
       arguments: { n: 200, delayMs: 50 },
       _meta: { progressToken: 8 }
-    }, 2000).then(reply => ({ reply }), error => ({ error }))
+    }, 1000).then(reply => ({ reply }), error => ({ error }))
     await new Promise(resolve => setTimeout(resolve, 180))
     client.notify('notifications/cancelled', { requestId: id, reason: 'test' })
     const { reply } = await pending

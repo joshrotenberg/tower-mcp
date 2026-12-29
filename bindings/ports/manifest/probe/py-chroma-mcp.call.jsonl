@@ -1,0 +1,6 @@
+Successfully initialized Chroma client
+Starting MCP server
+{"jsonrpc":"2.0","id":1,"result":{"protocolVersion":"2024-11-05","capabilities":{"experimental":{},"prompts":{"listChanged":false},"resources":{"subscribe":false,"listChanged":false},"tools":{"listChanged":false}},"serverInfo":{"name":"chroma","version":"1.6.0"}}}
+{"jsonrpc":"2.0","id":10,"result":{"content":[{"type":"text","text":"Successfully created collection col1 with configuration: {'embedding_function': <chromadb.api.types.DefaultEmbeddingFunction object at 0x7f7c043c4c00>}"}],"isError":false}}
+{"jsonrpc":"2.0","id":11,"result":{"content":[{"type":"text","text":"Successfully added 1 documents to collection col1, result is None"}],"isError":false}}
+{"jsonrpc":"2.0","id":12,"result":{"content":[{"type":"text","text":"{\"ids\": [[\"1\"]], \"embeddings\": null, \"documents\": [[\"hello world\"]], \"uris\": null, \"included\": [\"documents\", \"metadatas\", \"distances\"], \"data\": null, \"metadatas\": [[null]], \"distances\": [[0.4976866841316223]]}"}],"isError":false}}

@@ -12,6 +12,7 @@
 use std::collections::HashMap;
 use std::sync::atomic::{AtomicU32, Ordering};
 use std::sync::{Arc, Mutex};
+use std::time::Duration;
 
 use napi::bindgen_prelude::{FnArgs, Function};
 use napi::threadsafe_function::{ThreadsafeFunction, ThreadsafeFunctionCallMode};
@@ -29,6 +30,7 @@ const MSG_CANCEL: u32 = 5;
 const MSG_OP_OK: u32 = 6;
 const MSG_OP_ERR: u32 = 7;
 const MSG_EXIT: u32 = 8;
+const MSG_STOPPED: u32 = 9;
 
 // Result tags for `resolve`.
 const TAG_TEXT: u32 = 0;
@@ -343,13 +345,23 @@ impl Native {
         }
     }
 
-    /// Stop serving and release the engine's threads.
+    /// Stop serving and release the engine's threads. Returns at once;
+    /// `MSG_STOPPED` follows when the listener is closed and the threads are
+    /// gone, so `close()` can promise that the port is free.
     #[napi]
     pub fn stop(&self) {
         self.shutdown.notify_one();
-        if let Some(runtime) = self.runtime.lock().unwrap().take() {
-            runtime.shutdown_background();
-        }
+        let Some(runtime) = self.runtime.lock().unwrap().take() else {
+            return;
+        };
+        let shared = Arc::clone(&self.shared);
+        // Off the Node thread: shutting a runtime down waits for its threads.
+        // The wait is bounded because a stdio server's blocked read of stdin
+        // cannot be interrupted.
+        std::thread::spawn(move || {
+            runtime.shutdown_timeout(Duration::from_millis(250));
+            shared.send(MSG_STOPPED, 0, 0, String::new());
+        });
     }
 }
 
@@ -376,7 +388,7 @@ pub fn start(
             ("templates", "add_template"),
             ("prompts", "add_prompt"),
         ] {
-            if let Some(Value::Array(items)) = spec.get_mut(key).map(Value::take) {
+            if let Some(Value::Array(items)) = spec.as_object_mut().and_then(|o| o.remove(key)) {
                 late.extend(items.into_iter().map(|item| (op, item)));
             }
         }

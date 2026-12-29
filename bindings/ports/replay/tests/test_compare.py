@@ -1,7 +1,8 @@
 import copy
 import unittest
 
-from replay.compare import RulesError, compare, diff, load_rules, parse_path
+from replay.compare import RulesError, compare, diff, load_rules, parse_path, unstable_entries
+from replay.session import summarise
 from replay.schema import normalise_schema
 
 REASON = "written reason for the test"
@@ -73,7 +74,7 @@ class DefaultStrictTest(unittest.TestCase):
             other = copy.deepcopy(base)
             other["result"][path] = value
             self.assertEqual(compare(base, other, ctx())["verdict"], "fail", path)
-        for path in ("structuredContent", "isError", "_meta"):
+        for path in ("structuredContent", "_meta"):
             other = copy.deepcopy(base)
             del other["result"][path]
             self.assertEqual(compare(base, other, ctx())["verdict"], "fail", f"{path} absent")
@@ -297,11 +298,19 @@ class OtherBuiltinsTest(unittest.TestCase):
 
     def test_absent_capability(self):
         a = {"error": {"code": -32601, "message": "Method not found"}}
-        v = compare(a, {"result": {"resources": []}}, ctx("resources/list", "list"))
-        self.assertEqual((v["verdict"], names(v)), ("pass", ["absent-capability"]))
-        v = compare(a, {"result": {"resources": [{"uri": "a://b", "name": "b"}]}}, ctx("resources/list", "list"))
+        for method, field in (("resources/list", "resources"), ("resources/templates/list", "resourceTemplates")):
+            without = {**ctx(method, "list"), "originalCapabilities": {"tools": {}}}
+            v = compare(a, {"result": {field: []}}, without)
+            self.assertEqual((v["verdict"], names(v)), ("pass", ["absent-capability"]))
+            advertised = {**ctx(method, "list"), "originalCapabilities": {"tools": {}, "resources": {}}}
+            self.assertEqual(compare(a, {"result": {field: []}}, advertised)["verdict"], "fail",
+                             "an original that advertises the capability must be matched exactly")
+            self.assertEqual(compare(a, {"result": {field: []}}, ctx(method, "list"))["verdict"], "fail",
+                             "unknown capabilities are not assumed absent")
+        without = {**ctx("resources/list", "list"), "originalCapabilities": {}}
+        v = compare(a, {"result": {"resources": [{"uri": "a://b", "name": "b"}]}}, without)
         self.assertEqual(v["verdict"], "fail")
-        v = compare({"result": {"resources": []}}, a, ctx("resources/list", "list"))
+        v = compare({"result": {"resources": []}}, a, without)
         self.assertEqual(v["verdict"], "fail")
 
     def test_opaque_cursor(self):
@@ -387,10 +396,11 @@ class RulesTest(unittest.TestCase):
 
     def test_ignore_path(self):
         rules = load_rules({"ignore": [{"path": "$.result.tools[*]._meta", "methods": ["tools/list"], "reason": REASON}]})
-        a = {"result": {"tools": [{"name": "x", "_meta": {"fastmcp": {"tags": []}}}]}}
+        a = {"result": {"tools": [{"name": "x", "_meta": {"owner": "billing"}}]}}
         b = {"result": {"tools": [{"name": "x"}]}}
         v = compare(a, b, ctx("tools/list", "list"), rules)
         self.assertEqual((v["verdict"], names(v)), ("pass", ["ignore:$.result.tools[*]._meta"]))
+        self.assertTrue(v["normalisers"][0]["waiver"])
 
     def test_opt_in_normalisers(self):
         a = {"result": {"tools": [{"name": "x"}, {"name": "y"}]}}
@@ -407,6 +417,188 @@ class RulesTest(unittest.TestCase):
         for bad in ("a.b", "$", "$..a", "$.a[", "$.a.$json"):
             with self.assertRaises(RulesError, msg=bad):
                 parse_path(bad)
+
+
+class FingerprintTest(unittest.TestCase):
+    def test_is_error_false_is_the_default(self):
+        for a, b in ((text("x", isError=False), text("x")), (text("x"), text("x", isError=False))):
+            v = compare(a, b, ctx())
+            self.assertEqual((v["verdict"], names(v)), ("pass", ["default-isError-false"]))
+        for a, b in ((text("x", isError=True), text("x")), (text("x", isError=True), text("x", isError=False)),
+                     (text("x"), text("x", isError=True)), (text("x", isError=False), text("x", isError=True))):
+            self.assertEqual(compare(a, b, ctx())["verdict"], "fail")
+        self.assertEqual(compare(text("x", isError=None), text("x"), ctx())["verdict"], "fail")
+
+    def test_fastmcp_meta(self):
+        a = {"result": {"content": [], "_meta": {"fastmcp": {"wrap_result": True}}}}
+        v = compare(a, {"result": {"content": []}}, ctx())
+        self.assertEqual((v["verdict"], names(v)), ("pass", ["framework-fingerprint"]))
+        a = {"result": {"tools": [{"name": "t", "_meta": {"fastmcp": {"tags": []}, "owner": "me"}}]}}
+        b = {"result": {"tools": [{"name": "t", "_meta": {"owner": "me"}}]}}
+        self.assertEqual(compare(a, b, ctx("tools/list", "list"))["verdict"], "pass")
+        b = {"result": {"tools": [{"name": "t"}]}}
+        v = compare(a, b, ctx("tools/list", "list"))
+        self.assertEqual(v["verdict"], "fail", "the server's own _meta is not a fingerprint")
+        self.assertEqual(v["diffs"][0]["path"], "$.result.tools[name=t]._meta")
+        a = {"result": {"content": [], "fastmcp": {"x": 1}}}
+        self.assertEqual(compare(a, {"result": {"content": []}}, ctx())["verdict"], "fail", "only inside _meta")
+
+    def test_x_fastmcp_schema_keys_only(self):
+        def tools(schema):
+            return {"result": {"tools": [{"name": "t", "inputSchema": {"type": "object"}, "outputSchema": schema}]}}
+        wrapped = {"type": "object", "properties": {"result": {"type": "integer"}}, "required": ["result"],
+                   "x-fastmcp-wrap-result": True}
+        plain = {k: v for k, v in wrapped.items() if not k.startswith("x-")}
+        v = compare(tools(wrapped), tools(plain), ctx("tools/list", "list"))
+        self.assertEqual((v["verdict"], names(v)), ("pass", ["framework-fingerprint"]))
+        missing = tools(plain)
+        del missing["result"]["tools"][0]["outputSchema"]
+        self.assertEqual(compare(tools(wrapped), missing, ctx("tools/list", "list"))["verdict"], "fail",
+                         "the output schema itself must be reproduced")
+        other = dict(plain, **{"x-vendor-thing": 1})
+        self.assertEqual(compare(tools(other), tools(plain), ctx("tools/list", "list"))["verdict"], "fail")
+
+    def test_task_support_forbidden_is_the_default(self):
+        def tools(**extra):
+            return {"result": {"tools": [{"name": "t", "inputSchema": {"type": "object"}, **extra}]}}
+        v = compare(tools(execution={"taskSupport": "forbidden"}), tools(), ctx("tools/list", "list"))
+        self.assertEqual((v["verdict"], names(v)), ("pass", ["framework-fingerprint"]))
+        for value in ({"taskSupport": "optional"}, {"taskSupport": "required"}, {"taskSupport": "forbidden", "x": 1}):
+            self.assertEqual(compare(tools(execution=value), tools(), ctx("tools/list", "list"))["verdict"], "fail")
+        v = compare(tools(title="T"), tools(), ctx("tools/list", "list"))
+        self.assertEqual(v["verdict"], "fail", "tool title stays strict")
+
+    def test_ui_extension_only_without_ui_resources(self):
+        def init(caps):
+            return {"result": {"protocolVersion": "2025-11-25", "capabilities": caps,
+                               "serverInfo": {"name": "s", "version": "1"}}}
+        a = init({"tools": {}, "extensions": {"io.modelcontextprotocol/ui": {}}})
+        b = init({"tools": {}})
+        no_ui = {**ctx("initialize", "protocol"), "originalHasUiResources": False}
+        v = compare(a, b, no_ui)
+        self.assertEqual((v["verdict"], names(v)), ("pass", ["framework-fingerprint"]))
+        self.assertEqual(compare(a, b, {**no_ui, "originalHasUiResources": True})["verdict"], "fail")
+        self.assertEqual(compare(a, b, ctx("initialize", "protocol"))["verdict"], "fail", "unknown is not assumed")
+        other = init({"tools": {}, "extensions": {"io.modelcontextprotocol/ui": {}, "com.example/x": {}}})
+        self.assertEqual(compare(other, b, no_ui)["verdict"], "fail", "other extensions stay strict")
+
+    def test_structured_content_wrapping_and_log_shape_stay_strict(self):
+        a = {"result": {"content": [{"type": "text", "text": "3"}], "structuredContent": {"result": 3}}}
+        self.assertEqual(compare(a, text("3"), ctx())["verdict"], "fail")
+        log = {"type": "notification", "method": "notifications/message"}
+        a = {**text("ok"), "events": [{**log, "params": {"level": "info", "data": {"msg": "hi", "extra": None}}}]}
+        b = {**text("ok"), "events": [{**log, "params": {"level": "info", "data": "hi"}}]}
+        self.assertEqual(compare(a, b, ctx())["verdict"], "fail")
+
+
+class UnstableTest(unittest.TestCase):
+    def entries(self, one, two):
+        return unstable_entries(diff({"result": one}, {"result": two}, toks=[]))
+
+    def check(self, one, two, port, expected):
+        ctx_ = {**ctx(), "unstable": self.entries(one, two)}
+        v = compare({"result": one}, {"result": port}, ctx_)
+        self.assertEqual(v["verdict"], expected, v["diffs"])
+        if expected == "pass":
+            self.assertEqual(names(v), ["unstable-in-original"])
+
+    def test_only_the_changing_token_is_excused(self):
+        one = {"content": [{"type": "text", "text": "job 1798586410 done in s"}]}
+        two = {"content": [{"type": "text", "text": "job 1798586422 done in s"}]}
+        entry = self.entries(one, two)[0]
+        self.assertEqual((entry["prefix"], entry["suffix"]), ("job ", " done in s"), "widened to the whole number")
+        self.check(one, two, {"content": [{"type": "text", "text": "job 2000000000 done in s"}]}, "pass")
+        self.check(one, two, {"content": [{"type": "text", "text": "job 2000000000 done in ms"}]}, "fail")
+        self.check(one, two, {"content": [{"type": "text", "text": "task 2000000000 done in s"}]}, "fail")
+
+    def test_iso_timestamps_are_widened_whole(self):
+        entry = self.entries({"at": "2026-12-29T23:04:08Z!"}, {"at": "2026-12-29T23:04:09Z!"})[0]
+        self.assertEqual((entry["prefix"], entry["suffix"]), ("", "!"))
+
+    def test_json_text_is_entered(self):
+        one = {"content": [{"type": "text", "text": '{"id": "aaa", "unit": "s", "n": 1}'}]}
+        two = {"content": [{"type": "text", "text": '{"id": "bbb", "unit": "s", "n": 2}'}]}
+        self.assertEqual([e["path"] for e in self.entries(one, two)],
+                         ["$.result.content[0].text.$json.id", "$.result.content[0].text.$json.n"])
+        self.check(one, two, {"content": [{"type": "text", "text": '{"id":"zzz","unit":"s","n":9}'}]}, "pass")
+        self.check(one, two, {"content": [{"type": "text", "text": '{"id":"zzz","unit":"ms","n":9}'}]}, "fail")
+        self.check(one, two, {"content": [{"type": "text", "text": '{"id":"zzz","unit":"s","n":"9"}'}]}, "fail")
+
+    def test_other_paths_stay_exact(self):
+        one = {"structuredContent": {"id": 1, "items": [{"v": 1}, {"v": 2}]}}
+        two = {"structuredContent": {"id": 2, "items": [{"v": 1}, {"v": 2}]}}
+        self.check(one, two, {"structuredContent": {"id": 3, "items": [{"v": 1}, {"v": 2}]}}, "pass")
+        self.check(one, two, {"structuredContent": {"id": 3, "items": [{"v": 1}, {"v": 3}]}}, "fail")
+        self.check(one, two, {"structuredContent": {"items": [{"v": 1}, {"v": 2}]}}, "fail")
+
+    def test_key_present_in_one_run_only(self):
+        one, two = {"structuredContent": {"a": 1, "cached": True}}, {"structuredContent": {"a": 1}}
+        self.check(one, two, {"structuredContent": {"a": 1}}, "pass")
+        self.check(one, two, {"structuredContent": {"a": 2}}, "fail")
+
+    def test_stable_requests_get_no_excuse(self):
+        v = compare(text("a 1"), text("a 2"), {**ctx(), "unstable": None})
+        self.assertEqual(v["verdict"], "fail")
+
+
+class UnknownToolTest(unittest.TestCase):
+    SHAPES = {"recorded": '{"result": {"content": [{"text": "Unknown tool: <tool>", "type": "text"}], "isError": true}}',
+              "port": '{"result": {"content": [{"text": "no tool named <tool>", "type": "text"}], "isError": true}}'}
+
+    def ctx(self, kind="invalid-missing"):
+        return {**ctx(kind=kind, tool="add"), "unknownTool": self.SHAPES}
+
+    def test_bad_arguments_is_not_unknown_tool(self):
+        v = compare(text("a: field required", isError=True), text("no tool named add", isError=True), self.ctx())
+        self.assertEqual(v["verdict"], "fail")
+        self.assertEqual((v["diffs"][0]["recorded"], v["diffs"][0]["port"]), ("arguments rejected", "unknown tool"))
+        v = compare(text("Unknown tool: add", isError=True), text("a is required", isError=True), self.ctx())
+        self.assertEqual(v["verdict"], "fail")
+
+    def test_same_kind_of_rejection_still_passes(self):
+        v = compare(text("a: field required", isError=True), text("a is required", isError=True), self.ctx())
+        self.assertEqual((v["verdict"], names(v)), ("pass", ["validation-error-text"]))
+        v = compare(text("Unknown tool: add", isError=True), text("no tool named add", isError=True), self.ctx())
+        self.assertEqual(v["verdict"], "pass")
+
+
+class WaiverTest(unittest.TestCase):
+    RULE = {"name": "n", "regex": r"\d+", "reason": REASON}
+
+    def test_rule_that_was_not_needed_is_not_a_waiver(self):
+        rules = load_rules({"volatile": [self.RULE]})
+        ctx_ = {**ctx(), "unstable": unstable_entries(diff(text("job 1 ok"), text("job 2 ok"), toks=[]))}
+        v = compare(text("job 1 ok"), text("job 3 ok"), ctx_, rules)
+        self.assertEqual((v["verdict"], names(v)), ("pass", ["unstable-in-original"]))
+
+    def test_needed_rule_is_a_waiver_even_when_written_twice(self):
+        for rules in ({"volatile": [self.RULE]}, {"volatile": [self.RULE, dict(self.RULE, name="again")]}):
+            v = compare(text("job 1 ok"), text("job 3 ok"), ctx(), load_rules(rules))
+            self.assertEqual(v["verdict"], "pass")
+            self.assertTrue(any(n.get("waiver") for n in v["normalisers"]), rules)
+
+    def test_two_rules_that_are_both_needed(self):
+        rules = load_rules({"volatile": [self.RULE, {"name": "w", "regex": "(red|blue)", "reason": REASON}]})
+        v = compare(text("job 1 red"), text("job 2 blue"), ctx(), rules)
+        self.assertEqual((v["verdict"], names(v)), ("pass", ["volatile:n", "volatile:w"]))
+
+    def test_summary_states(self):
+        def req(verdict, normalisers=(), **extra):
+            return {"label": "l", "verdict": verdict, "normalisers": list(normalisers), **extra}
+        builtin = {"name": "schema-cosmetic", "detail": "d"}
+        waiver = {"name": "ignore:$.x", "detail": "d", "reason": REASON, "waiver": True}
+        self.assertEqual(summarise([req("pass", [builtin])])["verdict"], "pass")
+        s = summarise([req("pass", [builtin, waiver]), req("pass", [waiver])])
+        self.assertEqual((s["verdict"], s["pass"]), ("pass-with-waivers", True))
+        self.assertEqual(s["waivers"], [{"rule": "ignore:$.x", "reason": REASON, "requests": ["l", "l"]}])
+        s = summarise([req("pass"), req("skipped", reason=REASON)])
+        self.assertEqual((s["verdict"], s["waivers"][0]["rule"]), ("pass-with-waivers", "skip"))
+        self.assertEqual(summarise([req("pass", [waiver]), req("fail")])["verdict"], "fail")
+        self.assertEqual(summarise([])["verdict"], "fail")
+        v = compare({"error": {"code": -32602, "message": "m"}}, text("m", isError=True), ctx(kind="unknown-tool"),
+                    load_rules({"kindMismatch": [{"kinds": ["unknown-tool"], "recorded": "rpc-error",
+                                                  "port": "tool-error", "reason": REASON}]}))
+        self.assertTrue(v["normalisers"][0]["waiver"], "kindMismatch is a waiver")
 
 
 if __name__ == "__main__":
