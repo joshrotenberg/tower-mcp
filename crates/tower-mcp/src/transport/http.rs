@@ -532,6 +532,7 @@ pub struct HttpTransport {
     session_store: Arc<dyn crate::session_store::SessionStore>,
     event_store: Arc<dyn crate::event_store::EventStore>,
     auto_reinit_sessions: bool,
+    event_store_timeout: Duration,
     /// Caller-owned receiver for notifications pushed from outside any
     /// request handler. Drained by a background task and routed to live
     /// session SSE streams. Legacy resource updates honor each router-backed
@@ -588,6 +589,7 @@ impl HttpTransport {
             session_store: Arc::new(crate::session_store::MemorySessionStore::new()),
             event_store: Arc::new(crate::event_store::MemoryEventStore::new()),
             auto_reinit_sessions: false,
+            event_store_timeout: DEFAULT_EVENT_STORE_TIMEOUT,
             external_notifications: None,
             #[cfg(feature = "stateless")]
             stateless_config: None,
@@ -793,6 +795,7 @@ impl HttpTransport {
             session_store: Arc::new(crate::session_store::MemorySessionStore::new()),
             event_store: Arc::new(crate::event_store::MemoryEventStore::new()),
             auto_reinit_sessions: false,
+            event_store_timeout: DEFAULT_EVENT_STORE_TIMEOUT,
             external_notifications: None,
             #[cfg(feature = "stateless")]
             stateless_config: None,
@@ -1336,6 +1339,40 @@ impl HttpTransport {
         self
     }
 
+    /// Bound each event-store call the transport makes while it restores or
+    /// removes a session.
+    ///
+    /// Restore and removal of one session ID exclude each other, so an event
+    /// store that never answers would otherwise block every later request
+    /// for that ID. The default is [`DEFAULT_EVENT_STORE_TIMEOUT`].
+    ///
+    /// When the bound passes:
+    ///
+    /// - During restore, the
+    ///   [`replay_after`](crate::event_store::EventStore::replay_after) call
+    ///   that seeds the event counter is abandoned and the session is
+    ///   restored with a fresh counter, as it is when the call fails. Events
+    ///   buffered before the restore may then not replay in order for a
+    ///   client that resumes with `Last-Event-ID`.
+    /// - During removal, the
+    ///   [`purge_session`](crate::event_store::EventStore::purge_session)
+    ///   call is abandoned. The session and its record are already gone, and
+    ///   the buffered events are left to the store's own retention.
+    ///
+    /// # Example
+    ///
+    /// ```rust,no_run
+    /// use std::time::Duration;
+    /// use tower_mcp::{HttpTransport, McpRouter};
+    ///
+    /// let transport =
+    ///     HttpTransport::new(McpRouter::new()).event_store_timeout(Duration::from_secs(5));
+    /// ```
+    pub fn event_store_timeout(mut self, timeout: Duration) -> Self {
+        self.event_store_timeout = timeout;
+        self
+    }
+
     /// Enable auto-reinitialization for unknown session IDs.
     ///
     /// When a request arrives with an `mcp-session-id` that is not live
@@ -1351,6 +1388,14 @@ impl HttpTransport {
     /// client's identity and negotiated capabilities. Prefer pairing this
     /// with a real [`session_store`](Self::session_store) — the store
     /// path runs first and preserves full identity when a record exists.
+    ///
+    /// The ID is reserved with
+    /// [`SessionStore::create`](crate::session_store::SessionStore::create).
+    /// A store that still holds an expired record under the ID gives the new
+    /// record another one; the transport deletes that record and replaces
+    /// the expired one with
+    /// [`save`](crate::session_store::SessionStore::save), so the ID is
+    /// recovered without waiting for the store to drop the expired record.
     ///
     /// Disabled by default. This is the pattern established by
     /// [anubis-mcp #125](https://github.com/zoedsoupe/anubis-mcp/pull/125).
@@ -1565,14 +1610,17 @@ impl HttpTransport {
         #[cfg(not(feature = "stateless"))]
         let service_source = self.service_source.clone();
 
-        let sessions = Arc::new(SessionRegistry::new(
-            self.session_config.clone(),
-            self.sampling_enabled,
-            self.session_store.clone(),
-            self.event_store.clone(),
-            service_source.clone(),
-            self.auto_reinit_sessions,
-        ));
+        let sessions = Arc::new(
+            SessionRegistry::new(
+                self.session_config.clone(),
+                self.sampling_enabled,
+                self.session_store.clone(),
+                self.event_store.clone(),
+                service_source.clone(),
+                self.auto_reinit_sessions,
+            )
+            .event_store_timeout(self.event_store_timeout),
+        );
 
         // Spawn cleanup task
         let cleanup_sessions = sessions.clone();
@@ -1852,7 +1900,9 @@ mod session;
 mod stateless_dispatch;
 
 use handlers::{handle_delete, handle_get, handle_health, handle_post};
-pub use session::{DEFAULT_SESSION_TTL, SessionConfig, SessionHandle, SessionInfo};
+pub use session::{
+    DEFAULT_EVENT_STORE_TIMEOUT, DEFAULT_SESSION_TTL, SessionConfig, SessionHandle, SessionInfo,
+};
 // Only `stateless_dispatch` (gated below) calls back into these two; importing
 // them unconditionally would be an unused import (-> error under -D warnings)
 // in a build without the feature.
@@ -1875,5 +1925,7 @@ use stateless_dispatch::{
 
 #[cfg(all(test, feature = "dynamic-tools"))]
 mod session_release_tests;
+#[cfg(test)]
+mod session_restore_tests;
 #[cfg(test)]
 mod tests;
