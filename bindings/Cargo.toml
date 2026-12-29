@@ -3,7 +3,7 @@
 # library stays free of any Python or Node runtime (see issue #1583).
 [workspace]
 resolver = "3"
-members = ["core", "python"]
+members = ["core", "python", "node", "bench/tm-load", "bench/native-echo"]
 
 [workspace.package]
 version = "0.1.0"

@@ -1,0 +1,5 @@
+{
+  "command": "${ENTRY_DIR}/../.venv/bin/python",
+  "args": ["${ENTRY_DIR}/fastmcp_server.py"],
+  "env": {"FASTMCP_LOG_LEVEL": "ERROR", "FASTMCP_CHECK_FOR_UPDATES": "off"}
+}

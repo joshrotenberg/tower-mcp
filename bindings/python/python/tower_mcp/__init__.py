@@ -19,7 +19,8 @@ auth. Your code is the handlers::
 from . import _native
 from ._schema import input_schema as _input_schema, signature as _signature, schema_for as _schema_for
 
-__all__ = ["Server", "FastMCP", "MCPServer", "Context", "ToolError", "McpError", "Image", "Audio", "__version__"]
+__all__ = ["Server", "FastMCP", "MCPServer", "Context", "ToolError", "McpError", "Image", "Audio",
+           "InputRequired", "elicit_request", "sample_request", "roots_request", "__version__"]
 __version__ = "0.1.0"
 
 _Raw = _native.Raw
@@ -108,11 +109,11 @@ def _content_block(item):
 class Context:
     """The request context. Add a parameter annotated ``Context`` to a handler to get it."""
 
-    __slots__ = ("_n", "_on_loop")
+    __slots__ = ("_n", "_loop")
 
-    def __init__(self, native, on_loop=False):
+    def __init__(self, native, loop=None):
         self._n = native
-        self._on_loop = on_loop
+        self._loop = loop
 
     # -- never wait ---------------------------------------------------------
     @property
@@ -143,6 +144,36 @@ class Context:
 
     def decode_state(self, token=None):
         return self._n.op("decode_state", token)
+
+    @property
+    def can_sample(self):
+        """Whether ``sample()`` can reach the client on this request."""
+        return self._n.op("can_sample")
+
+    @property
+    def can_elicit(self):
+        """Whether ``elicit()`` can reach the client on this request."""
+        return self._n.op("can_elicit")
+
+    @property
+    def per_request_meta(self):
+        """The 2026-07-28 per-request ``_meta`` (protocol version, client info and
+        capabilities), or ``None`` on an older session."""
+        return self._n.op("per_request_meta")
+
+    @property
+    def client_capabilities(self):
+        return self._n.op("client_capabilities")
+
+    def input_required(self, requests=None, *, state=None, **named):
+        """Ask the client for more input and have it call again (2026-07-28).
+
+        Return the result from a handler registered with ``mrtr=True``. ``state``
+        is any JSON value; it is signed with the server's ``request_state_key``
+        and comes back verified from ``ctx.decode_state()`` on the retry.
+        """
+        token = None if state is None else self._n.op("encode_state", state)
+        return InputRequired(requests, request_state=token, **named)
 
     def progress(self, progress, total=None, message=None):
         """Send ``notifications/progress`` if the client asked for progress."""
@@ -181,17 +212,38 @@ class Context:
 
     # -- wait for the client -------------------------------------------------
     def _wait(self, name, args=None):
-        # In a coroutine this returns an awaitable; in a sync handler it blocks.
-        if self._on_loop:
+        # On the event loop (an async handler) this returns an awaitable. On any
+        # other thread (a sync handler, or code an async handler sent to a
+        # thread) it blocks that thread until the client answers.
+        loop = self._loop
+        if loop is not None and _on_loop_thread(loop):
             return self._n.op_async(name, args)
         return self._n.op_blocking(name, args)
 
-    def sample(self, params):
-        """``sampling/createMessage``. ``params`` is the request params object."""
-        return self._wait("sample", params)
+    def sample(self, messages, *, max_tokens=1024, **params):
+        """``sampling/createMessage``: ask the client's model.
 
-    def elicit(self, params):
-        """``elicitation/create``. ``params`` is the request params object."""
+        ``messages`` is a string, a list of strings or message objects, or the
+        whole request params object. Other params (``system_prompt``,
+        ``temperature``, ``model_preferences``...) go by keyword. Returns the
+        result object (``role``, ``content``, ``model``, ``stopReason``).
+        """
+        return self._wait("sample", _sample_params(messages, max_tokens, params))
+
+    def elicit(self, message, schema=None, **params):
+        """``elicitation/create``: ask the user for input through a form.
+
+        ``schema`` is a JSON Schema object, a mapping of field name to type or
+        property schema, or a dataclass, TypedDict or pydantic model. Returns
+        ``{"action": "accept" | "decline" | "cancel", "content": {...}}``.
+        """
+        return self._wait("elicit", _elicit_params(message, schema, params))
+
+    def elicit_url(self, message, url, elicitation_id=None):
+        """``elicitation/create`` in URL mode: send the user to ``url``."""
+        params = {"mode": "url", "message": message, "url": url}
+        if elicitation_id is not None:
+            params["elicitationId"] = elicitation_id
         return self._wait("elicit", params)
 
     def list_roots(self):
@@ -200,6 +252,87 @@ class Context:
     def request(self, method, params=None):
         """Any server-to-client request."""
         return self._wait("request", {"method": method, "params": params or {}})
+
+
+def _elicit_schema(schema):
+    if schema is None:
+        return {"type": "object", "properties": {}}
+    if isinstance(schema, dict):
+        if schema.get("type") == "object" and "properties" in schema:
+            return schema
+        props, required = {}, []
+        for name, value in schema.items():
+            prop = value if isinstance(value, dict) else _schema_for(value)
+            props[name] = prop
+            if "default" not in prop:
+                required.append(name)
+        out = {"type": "object", "properties": props}
+        if required:
+            out["required"] = required
+        return out
+    out = {k: v for k, v in _schema_for(schema).items() if k in ("type", "properties", "required")}
+    out.setdefault("type", "object")
+    out.setdefault("properties", {})
+    return out
+
+
+def _elicit_params(message, schema, extra):
+    if isinstance(message, dict):
+        return message
+    params = {"mode": "form", "message": message, "requestedSchema": _elicit_schema(schema)}
+    params.update({_camel(k): v for k, v in extra.items()})
+    return params
+
+
+def _sample_params(messages, max_tokens, extra):
+    if isinstance(messages, dict) and "messages" in messages:
+        return messages
+    if isinstance(messages, (str, dict)):
+        messages = [messages]
+    out = []
+    for message in messages:
+        if isinstance(message, dict) and "role" in message:
+            block = _content_block(message.get("content"))
+            out.append({**message, "content": block} if block is not None else message)
+        else:
+            out.append({"role": "user", "content": _content_block(message)})
+    params = {"messages": out, "maxTokens": max_tokens}
+    params.update({_camel(k): v for k, v in extra.items()})
+    return params
+
+
+def elicit_request(message, schema=None, **params):
+    """An ``elicitation/create`` request for ``InputRequired``."""
+    return {"method": "elicitation/create", "params": _elicit_params(message, schema, params)}
+
+
+def sample_request(messages, *, max_tokens=1024, **params):
+    """A ``sampling/createMessage`` request for ``InputRequired``."""
+    return {"method": "sampling/createMessage", "params": _sample_params(messages, max_tokens, params)}
+
+
+def roots_request():
+    """A ``roots/list`` request for ``InputRequired``."""
+    return {"method": "roots/list", "params": {}}
+
+
+def InputRequired(requests=None, *, request_state=None, **named):
+    """What a handler returns to ask the client for input and be called again.
+
+    ``requests`` maps a key you choose to ``elicit_request(...)``,
+    ``sample_request(...)`` or ``roots_request()``; keyword arguments add more.
+    The client answers and repeats the call, and the answers are in
+    ``ctx.input_responses`` under the same keys. Works on the 2026-07-28
+    protocol, for prompts and resources, and for tools registered with
+    ``mrtr=True``. To carry state between the rounds use
+    ``ctx.input_required(..., state=...)``, which signs it.
+    """
+    result = {}
+    if requests or named:
+        result["inputRequests"] = {**(requests or {}), **named}
+    if request_state is not None:
+        result["requestState"] = request_state
+    return _InputRequired(result)
 
 
 class _Done:
@@ -247,6 +380,11 @@ class Server:
     """An MCP server. Register handlers with the decorators, then ``run()``."""
 
     def __init__(self, name="tower-mcp", version="0.0.0", *, title=None, instructions=None, **options):
+        """Options are engine settings by keyword, among them ``request_state_key``
+        (signs ``InputRequired`` state), ``list_ttl_ms`` / ``read_ttl_ms``,
+        ``page_size``, ``logging_deprecated`` (a dict with ``since``, ``message``),
+        ``extensions`` (identifier to settings), ``dynamic`` (allow adding and
+        removing tools, prompts and resources while serving)."""
         self.name, self.version, self.title, self.instructions = name, version, title, instructions
         self._options = options
         self._tools, self._resources, self._templates, self._prompts = [], [], [], []
@@ -256,8 +394,15 @@ class Server:
 
     # -- registration -------------------------------------------------------
     def tool(self, fn=None, *, name=None, title=None, description=None, input_schema=None,
-             output_schema=None, annotations=None, meta=None, mrtr=False, inline=None, raw_args=False):
-        """Register a tool. Use as ``@server.tool`` or ``@server.tool(name=...)``."""
+             output_schema=None, annotations=None, meta=None, mrtr=False, inline=None, raw_args=False,
+             task_support=None, requires=None):
+        """Register a tool. Use as ``@server.tool`` or ``@server.tool(name=...)``.
+
+        ``mrtr=True`` lets the handler return ``InputRequired``. ``task_support``
+        is ``"optional"`` or ``"required"``. ``requires`` is the client
+        capabilities the caller must declare, for example ``{"sampling": {}}``.
+        Registering after ``start()`` needs ``Server(dynamic=True)``.
+        """
         if isinstance(fn, str):
             name, fn = fn, None
 
@@ -272,9 +417,11 @@ class Server:
                 "annotations": annotations,
                 "meta": meta,
                 "mrtr": mrtr,
+                "taskSupport": task_support,
+                "requiredClientCapabilities": requires,
             }
             is_async = _is_async(fn)
-            self._tools.append((spec, (fn, is_async, bool(raw_args), ctx_name, bool(inline)), fn))
+            self._add(0, self._tools, spec, (fn, is_async, bool(raw_args), ctx_name, bool(inline)), fn)
             return fn
 
         return register(fn) if fn is not None else register
@@ -293,11 +440,11 @@ class Server:
                     if ctx_name:
                         kwargs[ctx_name] = ctx
                     return fn(**kwargs)
-                self._templates.append(({"uriTemplate": uri, **common}, (call, _is_async(fn), True, None, False), fn))
+                self._add(2, self._templates, {"uriTemplate": uri, **common}, (call, _is_async(fn), True, None, False), fn)
             else:
                 def call(args, ctx, fn=fn):
                     return fn(**{ctx_name: ctx}) if ctx_name else fn()
-                self._resources.append(({"uri": uri, **common}, (call, _is_async(fn), True, None, False), fn))
+                self._add(1, self._resources, {"uri": uri, **common}, (call, _is_async(fn), True, None, False), fn)
             return fn
 
         return register
@@ -316,10 +463,94 @@ class Server:
             spec = {"name": name or fn.__name__, "title": title,
                     "description": description if description is not None else _doc(fn),
                     "arguments": args, "meta": meta}
-            self._prompts.append((spec, (fn, _is_async(fn), False, ctx_name, False), fn))
+            self._add(3, self._prompts, spec, (fn, _is_async(fn), False, ctx_name, False), fn)
             return fn
 
         return register(fn) if fn is not None else register
+
+    # -- changing a running server --------------------------------------------
+    def _add(self, kind, table, spec, handler, fn):
+        handle = self._handle
+        if handle is not None and not handle.finished:
+            if handler[1] and self._loop is None:
+                raise RuntimeError("an async handler was added, but the server was started without an event loop")
+            # Handler numbers are positions in these tables.
+            index = handle.add(kind, {k: v for k, v in spec.items() if v is not None}, handler)
+            assert index == len(table), "handler tables out of step"
+        table.append((spec, handler, fn))
+
+    def _remove(self, kind, table, field, key):
+        live = self._handle is not None and not self._handle.finished
+        if live:
+            return self._handle.remove(kind, key)
+        kept = [entry for entry in table if entry[0].get(field) != key]
+        removed = len(kept) != len(table)
+        table[:] = kept
+        return removed
+
+    def add_tool(self, fn, **options):
+        """Register ``fn`` as a tool; the same options as ``tool``."""
+        return self.tool(**options)(fn)
+
+    def remove_tool(self, name):
+        """Remove a tool. While serving this needs ``Server(dynamic=True)``, takes
+        effect at once, and clients get ``notifications/tools/list_changed``."""
+        return self._remove(0, self._tools, "name", name)
+
+    def add_prompt(self, fn, **options):
+        return self.prompt(**options)(fn)
+
+    def remove_prompt(self, name):
+        return self._remove(3, self._prompts, "name", name)
+
+    def add_resource(self, uri, fn, **options):
+        return self.resource(uri, **options)(fn)
+
+    def remove_resource(self, uri):
+        if "{" in uri:
+            return self._remove(2, self._templates, "uriTemplate", uri)
+        return self._remove(1, self._resources, "uri", uri)
+
+    def skill(self, path, skill_md, files=None, *, listed=True):
+        """Serve an Agent Skill (``skill://<path>/SKILL.md`` and its files).
+
+        ``files`` maps a path inside the skill to ``str`` or ``bytes``. With
+        ``listed=False`` the skill is readable but left out of ``skills/list``.
+        """
+        entries = {}
+        for name, content in (files or {}).items():
+            entries[name] = content if isinstance(content, (str, dict)) else {"base64": _b64(bytes(content))}
+        self._options.setdefault("skills", []).append(
+            {"path": path, "skillMd": skill_md, "files": entries, "unlisted": not listed})
+        return self
+
+    def skills_dir(self, path):
+        """Serve every skill found under the directory ``path``."""
+        self._options.setdefault("skill_dirs", []).append(str(path))
+        return self
+
+    def _notify(self, name, args=None):
+        handle = self._handle
+        return bool(handle is not None and not handle.finished and handle.notify(name, args))
+
+    def notify_tools_list_changed(self):
+        """Tell every connected client the tool list changed (HTTP transport).
+        Returns whether the transport took the notification."""
+        return self._notify("tools_list_changed")
+
+    def notify_prompts_list_changed(self):
+        return self._notify("prompts_list_changed")
+
+    def notify_resources_list_changed(self):
+        return self._notify("resources_list_changed")
+
+    def notify_resource_updated(self, uri):
+        """Tell the clients subscribed to ``uri`` that it changed (HTTP transport)."""
+        return self._notify("resource_updated", uri)
+
+    def log(self, level, data, logger=None):
+        """Send a log message to every connected client (HTTP transport)."""
+        return self._notify("log", {"level": level, "data": data, "logger": logger})
 
     def completion(self, fn):
         """Register the ``completion/complete`` handler: ``fn(params) -> list[str] | dict``."""
@@ -331,7 +562,7 @@ class Server:
     _tm_mcp_error = McpError
 
     def _tm_context(self, native):
-        return Context(native, self._loop is not None and _on_loop_thread(self._loop))
+        return Context(native, self._loop)
 
     @staticmethod
     def _tm_error(exc):
@@ -360,7 +591,7 @@ class Server:
         return _Raw(value)
 
     # -- running --------------------------------------------------------------
-    def _spec(self, http):
+    def _spec(self, http, stdio=False):
         import json
         tables = []
         spec = {"name": self.name, "version": self.version, "title": self.title,
@@ -378,7 +609,24 @@ class Server:
         tables.append(completions)
         for key, value in self._options.items():
             spec[_camel(key)] = value
+        if stdio and "stdioClientRequests" not in spec:
+            spec["stdioClientRequests"] = self._asks_client()
         return json.dumps({k: v for k, v in spec.items() if v is not None}), tuple(tables)
+
+    def _asks_client(self):
+        """Whether a handler sends requests to the client (elicit, sample, roots).
+
+        Over stdio that needs the engine's two-way transport. It answers each
+        request as it is read, so it is used only when a handler asks for it;
+        ``Server(stdio_client_requests=True | False)`` decides explicitly.
+        """
+        wanted = {"elicit", "elicit_url", "sample", "list_roots"}
+        for table in (self._tools, self._resources, self._templates, self._prompts):
+            for _, _, fn in table:
+                code = getattr(fn, "__code__", None)
+                if code is not None and not wanted.isdisjoint(code.co_names) and _ctx_param(fn):
+                    return True
+        return False
 
     def _needs_loop(self):
         return any(h[1] for table in (self._tools, self._resources, self._templates, self._prompts)
@@ -389,7 +637,7 @@ class Server:
         """Start serving on the engine's threads and return a handle (``.port``, ``.stop()``)."""
         options = {"host": host, "port": port, "path": path}
         options.update({_camel(k): v for k, v in http.items()})
-        spec, tables = self._spec(options)
+        spec, tables = self._spec(options, transport == "stdio")
         self._loop = loop
         self._handle = _native.start(spec, tables, self, transport, workers, loop, on_exit)
         return self._handle
@@ -500,7 +748,8 @@ def _prompt_message(item):
 
 def _prompt_result(value, spec):
     if isinstance(value, dict) and "messages" in value:
-        return value
+        # A whole result; its messages may still use the short forms.
+        return {**value, "messages": [_prompt_message(m) for m in value["messages"]]}
     items = value if isinstance(value, (list, tuple)) else [value]
     result = {"messages": [_prompt_message(i) for i in items]}
     if spec.get("description"):

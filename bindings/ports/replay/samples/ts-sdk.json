@@ -1,0 +1,4 @@
+{
+  "command": "node",
+  "args": ["${ENTRY_DIR}/node/server.mjs"]
+}

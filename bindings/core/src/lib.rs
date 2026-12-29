@@ -20,8 +20,8 @@ use std::time::Duration;
 use serde_json::{Map, Value, json};
 use tower_mcp::extract::{Context, RawArgs, State};
 use tower_mcp::protocol::{
-    CompleteParams, GetPromptResult, InputRequiredResult, PromptArgument,
-    ReadResourceResult, ToolAnnotations,
+    CompleteParams, GetPromptResult, InputRequiredResult, PromptArgument, ReadResourceResult,
+    ToolAnnotations,
 };
 use tower_mcp::{
     CallToolResult, CompleteResult, Error, HttpTransport, JsonRpcError, McpRouter, PromptBuilder,
@@ -32,7 +32,12 @@ use tower_mcp::{
 pub use tower_mcp;
 
 pub mod ctx;
+pub mod dynamic;
+pub mod notify;
 pub mod spec;
+
+pub use dynamic::Dynamic;
+pub use notify::Notifier;
 
 pub use spec::*;
 
@@ -122,7 +127,7 @@ pub trait Host: Send + Sync + 'static {
     fn invoke(&self, call: Invocation) -> BoxFuture<Result<Output, Failure>>;
 }
 
-type HostRef = Arc<dyn Host>;
+pub(crate) type HostRef = Arc<dyn Host>;
 
 /// Why a spec could not be turned into a server.
 #[derive(Debug)]
@@ -136,7 +141,7 @@ impl std::fmt::Display for BuildError {
 
 impl std::error::Error for BuildError {}
 
-fn bad(what: impl std::fmt::Display) -> BuildError {
+pub(crate) fn bad(what: impl std::fmt::Display) -> BuildError {
     BuildError(what.to_string())
 }
 
@@ -144,20 +149,24 @@ fn tool_output(output: Output) -> Result<RequestOutcome<CallToolResult>, Error> 
     Ok(match output {
         Output::Text(text) => RequestOutcome::Complete(CallToolResult::text(text)),
         Output::Structured(value) => RequestOutcome::Complete(CallToolResult::json(value)),
-        Output::Raw(value) => RequestOutcome::Complete(
-            serde_json::from_value(value)
-                .map_err(|e| Error::internal(format!("handler returned a malformed tool result: {e}")))?,
-        ),
+        Output::Raw(value) => {
+            RequestOutcome::Complete(serde_json::from_value(value).map_err(|e| {
+                Error::internal(format!("handler returned a malformed tool result: {e}"))
+            })?)
+        }
         Output::InputRequired(value) => RequestOutcome::input_required(input_required(value)?),
     })
 }
 
 fn input_required(value: Value) -> Result<InputRequiredResult, Error> {
-    serde_json::from_value(value)
-        .map_err(|e| Error::internal(format!("handler returned a malformed inputRequired result: {e}")))
+    serde_json::from_value(value).map_err(|e| {
+        Error::internal(format!(
+            "handler returned a malformed inputRequired result: {e}"
+        ))
+    })
 }
 
-fn build_tool(spec: &ToolSpec, host: &HostRef) -> Result<tower_mcp::Tool, BuildError> {
+pub(crate) fn build_tool(spec: &ToolSpec, host: &HostRef) -> Result<tower_mcp::Tool, BuildError> {
     let mut b = ToolBuilder::try_new(&spec.name).map_err(bad)?;
     if let Some(title) = &spec.title {
         b = b.title(title);
@@ -166,8 +175,12 @@ fn build_tool(spec: &ToolSpec, host: &HostRef) -> Result<tower_mcp::Tool, BuildE
         b = b.description(description);
     }
     if let Some(schema) = &spec.input_schema {
-        tower_mcp::check_schema(schema)
-            .map_err(|e| bad(format!("tool {}: inputSchema is not a valid schema {e}", spec.name)))?;
+        tower_mcp::check_schema(schema).map_err(|e| {
+            bad(format!(
+                "tool {}: inputSchema is not a valid schema {e}",
+                spec.name
+            ))
+        })?;
         b = b.input_schema(schema.clone());
     } else {
         b = b.input_schema(json!({"type": "object", "properties": {}}));
@@ -185,6 +198,12 @@ fn build_tool(spec: &ToolSpec, host: &HostRef) -> Result<tower_mcp::Tool, BuildE
     }
     if spec.skip_output_validation {
         b = b.skip_output_validation();
+    }
+    if let Some(mode) = &spec.task_support {
+        b = b.task_support(
+            serde_json::from_value(Value::String(mode.clone()))
+                .map_err(|e| bad(format!("tool {}: taskSupport: {e}", spec.name)))?,
+        );
     }
     let handler = spec.handler;
     let tool = if spec.mrtr {
@@ -236,6 +255,17 @@ fn build_tool(spec: &ToolSpec, host: &HostRef) -> Result<tower_mcp::Tool, BuildE
         )
         .build()
     };
+    let tool = match &spec.required_client_capabilities {
+        Some(required) => tool.require_client_capabilities(
+            serde_json::from_value(required.clone()).map_err(|e| {
+                bad(format!(
+                    "tool {}: requiredClientCapabilities: {e}",
+                    spec.name
+                ))
+            })?,
+        ),
+        None => tool,
+    };
     match &spec.meta {
         Some(meta) => tool.with_meta(Value::Object(meta.clone())).map_err(bad),
         None => Ok(tool),
@@ -257,14 +287,19 @@ fn read_output(
             value.to_string(),
             mime.unwrap_or("application/json"),
         )),
-        Output::Raw(value) => RequestOutcome::Complete(serde_json::from_value(value).map_err(|e| {
-            Error::internal(format!("handler returned a malformed resource result: {e}"))
-        })?),
+        Output::Raw(value) => {
+            RequestOutcome::Complete(serde_json::from_value(value).map_err(|e| {
+                Error::internal(format!("handler returned a malformed resource result: {e}"))
+            })?)
+        }
         Output::InputRequired(value) => RequestOutcome::input_required(input_required(value)?),
     })
 }
 
-fn build_resource(spec: &ResourceSpec, host: &HostRef) -> Result<tower_mcp::Resource, BuildError> {
+pub(crate) fn build_resource(
+    spec: &ResourceSpec,
+    host: &HostRef,
+) -> Result<tower_mcp::Resource, BuildError> {
     let mut b = ResourceBuilder::new(&spec.uri);
     if let Some(name) = &spec.name {
         b = b.name(name);
@@ -316,7 +351,7 @@ fn build_resource(spec: &ResourceSpec, host: &HostRef) -> Result<tower_mcp::Reso
     }
 }
 
-fn build_template(
+pub(crate) fn build_template(
     spec: &TemplateSpec,
     host: &HostRef,
 ) -> Result<tower_mcp::ResourceTemplate, BuildError> {
@@ -362,7 +397,10 @@ fn prompt_result(value: Value) -> Result<GetPromptResult, Error> {
         .map_err(|e| Error::internal(format!("handler returned a malformed prompt result: {e}")))
 }
 
-fn build_prompt(spec: &PromptSpec, host: &HostRef) -> Result<tower_mcp::Prompt, BuildError> {
+pub(crate) fn build_prompt(
+    spec: &PromptSpec,
+    host: &HostRef,
+) -> Result<tower_mcp::Prompt, BuildError> {
     let mut b = PromptBuilder::new(&spec.name);
     if let Some(title) = &spec.title {
         b = b.title(title);
@@ -375,8 +413,7 @@ fn build_prompt(spec: &PromptSpec, host: &HostRef) -> Result<tower_mcp::Prompt, 
             .map_err(|e| bad(format!("prompt {}: argument: {e}", spec.name)))?;
         b = b.argument(argument);
     }
-    let (host, handler, description) =
-        (Arc::clone(host), spec.handler, spec.description.clone());
+    let (host, handler, description) = (Arc::clone(host), spec.handler, spec.description.clone());
     let prompt = b
         .mrtr_handler(move |ctx: RequestContext, args: HashMap<String, String>| {
             let (host, description) = (Arc::clone(&host), description.clone());
@@ -418,6 +455,64 @@ pub struct Server {
     /// The router, for embedders that want to serve it themselves.
     pub router: McpRouter,
     spec: ServerSpec,
+    dynamic: Option<Dynamic>,
+    notifier: Notifier,
+}
+
+fn skill_set(spec: &ServerSpec) -> Result<Option<tower_mcp::SkillSet>, BuildError> {
+    if spec.skills.is_empty() && spec.skill_dirs.is_empty() {
+        return Ok(None);
+    }
+    let mut set = tower_mcp::SkillSet::new();
+    for dir in &spec.skill_dirs {
+        set = set
+            .load_dir(dir)
+            .map_err(|e| bad(format!("skills directory {dir}: {e}")))?;
+    }
+    for skill in &spec.skills {
+        let mut b = tower_mcp::SkillBuilder::new(&skill.path);
+        if let Some(md) = &skill.skill_md {
+            b = b.skill_md(md.as_bytes());
+        }
+        for (path, file) in &skill.files {
+            let (bytes, mime) = match file {
+                SkillFileSpec::Text(text) => (text.as_bytes().to_vec(), None),
+                SkillFileSpec::Full {
+                    text,
+                    base64,
+                    mime_type,
+                } => {
+                    let bytes = match (text, base64) {
+                        (Some(text), _) => text.as_bytes().to_vec(),
+                        (None, Some(encoded)) => {
+                            use base64::Engine;
+                            base64::engine::general_purpose::STANDARD
+                                .decode(encoded)
+                                .map_err(|e| {
+                                    bad(format!("skill {}: file {path}: base64: {e}", skill.path))
+                                })?
+                        }
+                        (None, None) => Vec::new(),
+                    };
+                    (bytes, mime_type.clone())
+                }
+            };
+            b = match mime {
+                Some(mime) => b.file_with_mime_type(path, bytes, mime),
+                None => b.file(path, bytes),
+            };
+        }
+        if skill.unlisted {
+            b = b.unlisted();
+        }
+        set = set
+            .skill(b)
+            .map_err(|e| bad(format!("skill {}: {e}", skill.path)))?;
+    }
+    if let Some(enabled) = spec.skills_directory_read {
+        set = set.directory_read(enabled);
+    }
+    Ok(Some(set))
 }
 
 impl Server {
@@ -438,6 +533,39 @@ impl Server {
         }
         if let Some(size) = spec.page_size {
             router = router.page_size(size);
+        }
+        if let Some(description) = &spec.description {
+            router = router.server_description(description);
+        }
+        if let Some(url) = &spec.website_url {
+            router = router.server_website_url(url);
+        }
+        if let Some(info) = &spec.logging_deprecated {
+            router = router.logging_deprecated(
+                serde_json::from_value(info.clone())
+                    .map_err(|e| bad(format!("loggingDeprecated: {e}")))?,
+            );
+        }
+        if let Some(advertise) = spec.logging {
+            router = router.mcp_logging(advertise);
+        }
+        if let Some(advertise) = spec.tools_list_changed {
+            router = router.tools_list_changed(advertise);
+        }
+        if let Some(advertise) = spec.prompts_list_changed {
+            router = router.prompts_list_changed(advertise);
+        }
+        if let Some(advertise) = spec.resources_list_changed {
+            router = router.resources_list_changed(advertise);
+        }
+        if let Some(advertise) = spec.resource_subscriptions {
+            router = router.resource_subscriptions(advertise);
+        }
+        for (identifier, settings) in &spec.extensions {
+            router = router.with_protocol_extension(
+                tower_mcp::ExtensionDeclaration::new(identifier, settings)
+                    .map_err(|e| bad(format!("extension {identifier}: {e}")))?,
+            );
         }
         if let Some(key) = &spec.request_state_key {
             let codec = tower_mcp::RequestStateCodec::new(
@@ -477,8 +605,8 @@ impl Server {
                             .map_err(Failure::into_error)?;
                         match output {
                             Output::Raw(value) | Output::Structured(value) => {
-                                let result: CompleteResult =
-                                    serde_json::from_value(value).map_err(|e| {
+                                let result: CompleteResult = serde_json::from_value(value)
+                                    .map_err(|e| {
                                         Error::internal(format!(
                                             "handler returned a malformed completion result: {e}"
                                         ))
@@ -493,11 +621,46 @@ impl Server {
                 },
             );
         }
-        Ok(Self { router, spec })
+        if let Some(skills) = skill_set(&spec)? {
+            router = router.skills(skills);
+        }
+        let dynamic = if spec.dynamic {
+            let (with, dynamic) = Dynamic::attach(router, Arc::clone(&host));
+            router = with;
+            Some(dynamic)
+        } else {
+            None
+        };
+        Ok(Self {
+            router,
+            spec,
+            dynamic,
+            notifier: Notifier::default(),
+        })
+    }
+
+    /// The handle for adding and removing tools, prompts and resources while
+    /// serving. `None` unless the spec set `dynamic`.
+    pub fn dynamic(&self) -> Option<Dynamic> {
+        self.dynamic.clone()
+    }
+
+    /// The handle for notifications that no request caused. Take it before
+    /// serving; it starts to deliver once the HTTP transport is up.
+    pub fn notifier(&self) -> Notifier {
+        self.notifier.clone()
     }
 
     /// Serve over stdio until stdin closes.
     pub async fn serve_stdio(self) -> Result<(), BuildError> {
+        if self.spec.stdio_client_requests == Some(true) {
+            // The two-way transport lets a handler send sampling, elicitation
+            // and roots requests to the client over the pipe.
+            return tower_mcp::BidirectionalStdioTransport::new(self.router)
+                .run()
+                .await
+                .map_err(bad);
+        }
         StdioTransport::new(self.router).run().await.map_err(bad)
     }
 
@@ -517,7 +680,13 @@ impl Server {
         shutdown: impl Future<Output = ()> + Send + 'static,
     ) -> Result<(), BuildError> {
         let http = self.spec.http.clone();
-        let mut transport = HttpTransport::new(self.router);
+        let mut transport =
+            HttpTransport::new(self.router).external_notifications(self.notifier.connect());
+        if !http.protocol_versions.is_empty() {
+            transport = transport
+                .protocol_versions(http.protocol_versions.iter().cloned())
+                .map_err(|e| bad(format!("protocolVersions: {e}")))?;
+        }
         if http.sampling {
             transport = transport.with_sampling();
         }
@@ -545,7 +714,30 @@ impl Server {
         if let Some(max) = http.max_sessions {
             transport = transport.max_sessions(max);
         }
-        let app = transport.into_router_at(&http.path);
+        let mut app = transport.into_router_at(&http.path);
+        if !http.response_headers.is_empty() {
+            let mut headers = Vec::with_capacity(http.response_headers.len());
+            for (name, value) in &http.response_headers {
+                headers.push((
+                    axum::http::HeaderName::try_from(name.as_str())
+                        .map_err(|e| bad(format!("responseHeaders: {name}: {e}")))?,
+                    axum::http::HeaderValue::try_from(value.as_str())
+                        .map_err(|e| bad(format!("responseHeaders: {name}: {e}")))?,
+                ));
+            }
+            let headers = Arc::new(headers);
+            app = app.layer(axum::middleware::map_response(
+                move |mut response: axum::response::Response| {
+                    let headers = Arc::clone(&headers);
+                    async move {
+                        for (name, value) in headers.iter() {
+                            response.headers_mut().insert(name.clone(), value.clone());
+                        }
+                        response
+                    }
+                },
+            ));
+        }
         axum::serve(listener, app)
             .with_graceful_shutdown(shutdown)
             .await

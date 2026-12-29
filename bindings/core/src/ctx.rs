@@ -44,6 +44,13 @@ pub fn ctx_op_sync(ctx: &RequestContext, op: &str, args: &Value) -> Option<Resul
         "client_info" => serde_json::to_value(ctx.client_info()).unwrap_or(Value::Null),
         "input_responses" => serde_json::to_value(ctx.input_responses()).unwrap_or(Value::Null),
         "request_state" => json!(ctx.request_state()),
+        "per_request_meta" => serde_json::to_value(ctx.per_request_meta()).unwrap_or(Value::Null),
+        "client_capabilities" => ctx
+            .per_request_meta()
+            .and_then(|meta| meta.client_capabilities.clone())
+            .or_else(|| ctx.session().and_then(|session| session.get()))
+            .and_then(|caps: tower_mcp::ClientCapabilities| serde_json::to_value(caps).ok())
+            .unwrap_or(Value::Null),
         "can_sample" => json!(ctx.can_sample()),
         "can_elicit" => json!(ctx.can_elicit()),
         "encode_state" => {
@@ -131,6 +138,8 @@ pub async fn ctx_op(ctx: &RequestContext, op: &str, args: Value) -> Result<Value
                 .await
                 .map_err(rpc)
         }
-        other => Err(Failure::Raised(format!("unknown context operation {other}"))),
+        other => Err(Failure::Raised(format!(
+            "unknown context operation {other}"
+        ))),
     }
 }

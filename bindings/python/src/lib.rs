@@ -8,7 +8,7 @@
 //! result comes back through a `oneshot`.
 
 use std::sync::atomic::{AtomicBool, Ordering};
-use std::sync::{Arc, Mutex};
+use std::sync::{Arc, Mutex, RwLock};
 use std::time::Duration;
 
 use pyo3::exceptions::{PyRuntimeError, PyValueError};
@@ -17,7 +17,9 @@ use pyo3::types::{PyBool, PyDict, PyFloat, PyInt, PyList, PyString, PyTuple};
 use serde_json::{Map, Number, Value};
 use tokio::sync::{Notify, oneshot};
 use tower_mcp_host::tower_mcp::RequestContext;
-use tower_mcp_host::{BoxFuture, Failure, Host, Invocation, Kind, Output, Server, ServerSpec, ctx};
+use tower_mcp_host::{
+    BoxFuture, Dynamic, Failure, Host, Invocation, Kind, Notifier, Output, Server, ServerSpec, ctx,
+};
 
 // ---------------------------------------------------------------------------
 // JSON <-> Python
@@ -84,7 +86,9 @@ fn from_py(obj: &Bound<'_, PyAny>, shim: &Shim, depth: u8) -> PyResult<Value> {
     }
     if obj.is_instance_of::<PyFloat>() {
         let f: f64 = obj.extract()?;
-        return Ok(Number::from_f64(f).map(Value::Number).unwrap_or(Value::Null));
+        return Ok(Number::from_f64(f)
+            .map(Value::Number)
+            .unwrap_or(Value::Null));
     }
     if let Ok(dict) = obj.cast::<PyDict>() {
         let mut map = Map::with_capacity(dict.len());
@@ -193,20 +197,57 @@ struct Inner {
     templates: Vec<Arc<Handler>>,
     prompts: Vec<Arc<Handler>>,
     completions: Vec<Arc<Handler>>,
+    /// Handlers registered after the server started, by kind. Their numbers
+    /// continue after the fixed tables, so a call to a handler that was there
+    /// at start never takes this lock.
+    added: RwLock<[Vec<Arc<Handler>>; 4]>,
     shim: Shim,
     runtime: tokio::runtime::Handle,
 }
 
 impl Inner {
-    fn handler(&self, kind: Kind, index: u32) -> Option<Arc<Handler>> {
-        let table = match kind {
+    fn table(&self, kind: Kind) -> &Vec<Arc<Handler>> {
+        match kind {
             Kind::Tool => &self.tools,
             Kind::Resource => &self.resources,
             Kind::Template => &self.templates,
             Kind::Prompt => &self.prompts,
             Kind::Completion => &self.completions,
-        };
-        table.get(index as usize).cloned()
+        }
+    }
+
+    fn handler(&self, kind: Kind, index: u32) -> Option<Arc<Handler>> {
+        let table = self.table(kind);
+        if let Some(handler) = table.get(index as usize) {
+            return Some(Arc::clone(handler));
+        }
+        let added = self.added.read().unwrap();
+        added
+            .get(kind_code(kind) as usize)?
+            .get(index as usize - table.len())
+            .cloned()
+    }
+
+    /// Add a handler while serving. `register` gets the handler's number and
+    /// makes it reachable; if it fails the number is given back, so the
+    /// numbers stay in step with the tables the Python side keeps.
+    fn add<E>(
+        &self,
+        kind: Kind,
+        handler: Handler,
+        register: impl FnOnce(u32) -> Result<(), E>,
+    ) -> Result<u32, E> {
+        let mut added = self.added.write().unwrap();
+        let table = &mut added[kind_code(kind) as usize];
+        let index = (self.table(kind).len() + table.len()) as u32;
+        table.push(Arc::new(handler));
+        match register(index) {
+            Ok(()) => Ok(index),
+            Err(e) => {
+                table.pop();
+                Err(e)
+            }
+        }
     }
 }
 
@@ -231,7 +272,9 @@ fn failure(py: Python<'_>, shim: &Shim, err: PyErr) -> Failure {
         Ok((Some(code), message, data)) => Failure::Rpc {
             code,
             message,
-            data: from_py(data.bind(py), shim, 0).ok().filter(|v| !v.is_null()),
+            data: from_py(data.bind(py), shim, 0)
+                .ok()
+                .filter(|v| !v.is_null()),
         },
         Ok((None, message, _)) => Failure::Raised(message),
         Err(_) => Failure::Raised(err.to_string()),
@@ -612,6 +655,9 @@ struct ServerHandle {
     shutdown: Arc<Notify>,
     finished: Arc<AtomicBool>,
     error: Arc<Mutex<Option<String>>>,
+    inner: Arc<Inner>,
+    dynamic: Option<Dynamic>,
+    notifier: Notifier,
     #[pyo3(get)]
     port: u16,
     #[pyo3(get)]
@@ -638,6 +684,65 @@ impl ServerHandle {
         }
     }
 
+    /// Register a tool (`kind` 0), resource (1), template (2) or prompt (3)
+    /// while serving. `spec` is the same object as in the server spec, without
+    /// `handler`; `handler` is `(func, is_async, wrapped, ctx_name, inline)`.
+    /// Returns the handler's number.
+    fn add(&self, kind: u8, spec: &Bound<'_, PyAny>, handler: &Bound<'_, PyAny>) -> PyResult<u32> {
+        let (kind, op) = match kind {
+            0 => (Kind::Tool, "add_tool"),
+            1 => (Kind::Resource, "add_resource"),
+            2 => (Kind::Template, "add_template"),
+            3 => (Kind::Prompt, "add_prompt"),
+            _ => return Err(PyValueError::new_err("unknown kind")),
+        };
+        let dynamic = self.dynamic()?;
+        let mut spec = from_py(spec, &self.inner.shim, 0)?;
+        self.inner.add(kind, handler_from(handler)?, |index| {
+            spec["handler"] = Value::from(index);
+            dynamic
+                .apply(op, spec)
+                .map(drop)
+                .map_err(|e| PyValueError::new_err(e.to_string()))
+        })
+    }
+
+    /// Unregister by name (tools, prompts), URI (resources) or URI template.
+    /// Returns whether it was registered.
+    fn remove(&self, kind: u8, key: &str) -> PyResult<bool> {
+        let op = match kind {
+            0 => "remove_tool",
+            1 => "remove_resource",
+            2 => "remove_template",
+            3 => "remove_prompt",
+            _ => return Err(PyValueError::new_err("unknown kind")),
+        };
+        let removed = self
+            .dynamic()?
+            .apply(op, Value::from(key))
+            .map_err(|e| PyValueError::new_err(e.to_string()))?;
+        Ok(removed.as_bool().unwrap_or(false))
+    }
+
+    /// Send a notification that no request caused. Returns whether a
+    /// transport took it.
+    #[pyo3(signature = (name, args=None))]
+    fn notify(
+        &self,
+        py: Python<'_>,
+        name: &str,
+        args: Option<&Bound<'_, PyAny>>,
+    ) -> PyResult<bool> {
+        let args = match args {
+            Some(args) => from_py(args, &self.inner.shim, 0)?,
+            None => Value::Null,
+        };
+        match self.notifier.notify(name, &args) {
+            Ok(sent) => Ok(sent.as_bool().unwrap_or(false)),
+            Err(f) => Err(to_pyerr(py, &self.inner.shim, f)),
+        }
+    }
+
     /// Stop serving and release the engine's threads.
     fn stop(&self, py: Python<'_>) {
         self.shutdown.notify_one();
@@ -649,23 +754,38 @@ impl ServerHandle {
     }
 }
 
+impl ServerHandle {
+    fn dynamic(&self) -> PyResult<&Dynamic> {
+        self.dynamic.as_ref().ok_or_else(|| {
+            PyRuntimeError::new_err(
+                "this server was not created with dynamic=True, so nothing can be \
+                 added or removed while it runs",
+            )
+        })
+    }
+}
+
+fn handler_from(item: &Bound<'_, PyAny>) -> PyResult<Handler> {
+    let (func, is_async, wrapped, ctx_name, inline): (
+        Py<PyAny>,
+        bool,
+        bool,
+        Option<Py<PyString>>,
+        bool,
+    ) = item.extract()?;
+    Ok(Handler {
+        func,
+        is_async,
+        wrapped,
+        ctx_name,
+        inline,
+    })
+}
+
 fn handlers(list: &Bound<'_, PyAny>) -> PyResult<Vec<Arc<Handler>>> {
     let mut table = Vec::new();
     for item in list.try_iter()? {
-        let (func, is_async, wrapped, ctx_name, inline): (
-            Py<PyAny>,
-            bool,
-            bool,
-            Option<Py<PyString>>,
-            bool,
-        ) = item?.extract()?;
-        table.push(Arc::new(Handler {
-            func,
-            is_async,
-            wrapped,
-            ctx_name,
-            inline,
-        }));
+        table.push(Arc::new(handler_from(&item?)?));
     }
     Ok(table)
 }
@@ -690,7 +810,11 @@ fn start(
     let spec: ServerSpec =
         serde_json::from_str(spec).map_err(|e| PyValueError::new_err(format!("bad spec: {e}")))?;
     let workers = workers
-        .or_else(|| std::thread::available_parallelism().ok().map(|n| n.get().min(4)))
+        .or_else(|| {
+            std::thread::available_parallelism()
+                .ok()
+                .map(|n| n.get().min(4))
+        })
         .unwrap_or(2)
         .max(1);
     let runtime = tokio::runtime::Builder::new_multi_thread()
@@ -712,6 +836,7 @@ fn start(
         templates: handlers(&tables.get_item(2)?)?,
         prompts: handlers(&tables.get_item(3)?)?,
         completions: handlers(&tables.get_item(4)?)?,
+        added: RwLock::default(),
         shim: Shim {
             jsonable: attr("_tm_jsonable")?,
             convert: attr("_tm_convert")?,
@@ -725,8 +850,9 @@ fn start(
         runtime: runtime.handle().clone(),
     });
 
-    let server = Server::build(spec.clone(), Arc::new(PyHost(inner)))
+    let server = Server::build(spec.clone(), Arc::new(PyHost(Arc::clone(&inner))))
         .map_err(|e| PyValueError::new_err(e.to_string()))?;
+    let (dynamic, notifier) = (server.dynamic(), server.notifier());
     let shutdown = Arc::new(Notify::new());
     let finished = Arc::new(AtomicBool::new(false));
     let error = Arc::new(Mutex::new(None));
@@ -751,7 +877,10 @@ fn start(
             let listener = py
                 .detach(|| runtime.block_on(server.bind()))
                 .map_err(|e| PyRuntimeError::new_err(e.to_string()))?;
-            let port = listener.local_addr().map(|a| a.port()).unwrap_or(spec.http.port);
+            let port = listener
+                .local_addr()
+                .map(|a| a.port())
+                .unwrap_or(spec.http.port);
             let signal = Arc::clone(&shutdown);
             runtime.spawn(async move {
                 report(
@@ -785,6 +914,9 @@ fn start(
         shutdown,
         finished,
         error,
+        inner,
+        dynamic,
+        notifier,
         port,
         host,
     })

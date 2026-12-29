@@ -3,6 +3,8 @@
 //! Field names are camelCase on the wire, so both bindings can build the spec
 //! as a plain JSON object.
 
+use std::collections::BTreeMap;
+
 use serde::Deserialize;
 use serde_json::{Map, Value};
 
@@ -58,6 +60,92 @@ pub struct ServerSpec {
     /// HTTP transport options.
     #[serde(default)]
     pub http: HttpSpec,
+    /// Server description, as reported in `serverInfo`.
+    #[serde(default)]
+    pub description: Option<String>,
+    /// Server website, as reported in `serverInfo`.
+    #[serde(default)]
+    pub website_url: Option<String>,
+    /// Mark the logging capability deprecated (SEP-2577): a `DeprecationInfo`
+    /// object (`since`, `message`, `removeIn`, `replacement`).
+    #[serde(default)]
+    pub logging_deprecated: Option<Value>,
+    /// Advertise MCP logging. `None` leaves it to the engine.
+    #[serde(default)]
+    pub logging: Option<bool>,
+    /// Advertise `tools.listChanged`. `None` leaves it to the engine.
+    #[serde(default)]
+    pub tools_list_changed: Option<bool>,
+    /// Advertise `prompts.listChanged`. `None` leaves it to the engine.
+    #[serde(default)]
+    pub prompts_list_changed: Option<bool>,
+    /// Advertise `resources.listChanged`. `None` leaves it to the engine.
+    #[serde(default)]
+    pub resources_list_changed: Option<bool>,
+    /// Advertise `resources.subscribe`. `None` leaves it to the engine.
+    #[serde(default)]
+    pub resource_subscriptions: Option<bool>,
+    /// Protocol extensions to declare: identifier to settings object.
+    #[serde(default)]
+    pub extensions: Map<String, Value>,
+    /// Skills (SEP-2640) defined inline.
+    #[serde(default)]
+    pub skills: Vec<SkillSpec>,
+    /// Directories to load skills from.
+    #[serde(default)]
+    pub skill_dirs: Vec<String>,
+    /// Serve `resources/directory/read` for skills.
+    #[serde(default)]
+    pub skills_directory_read: Option<bool>,
+    /// Over stdio, let handlers send requests to the client (sampling,
+    /// elicitation, roots) by serving with the engine's two-way transport.
+    /// Off unless set to `true`: that transport dispatches every request as
+    /// it is read, so a client that pipelines requests behind `initialize`
+    /// can be told the session is not initialized yet.
+    #[serde(default)]
+    pub stdio_client_requests: Option<bool>,
+    /// Allow tools, prompts and resources to be added and removed while
+    /// serving (see `Server::dynamic`).
+    #[serde(default)]
+    pub dynamic: bool,
+}
+
+/// One skill: a `SKILL.md` and its supporting files.
+#[derive(Debug, Clone, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct SkillSpec {
+    /// Path under the `skill://` root, for example `acme/billing/refunds`.
+    pub path: String,
+    /// Contents of `SKILL.md`.
+    #[serde(default)]
+    pub skill_md: Option<String>,
+    /// Supporting files by path relative to the skill.
+    #[serde(default)]
+    pub files: BTreeMap<String, SkillFileSpec>,
+    /// Serve the skill without listing it in `skills/list`.
+    #[serde(default)]
+    pub unlisted: bool,
+}
+
+/// One file of a skill: text, or an object for bytes or an explicit MIME type.
+#[derive(Debug, Clone, Deserialize)]
+#[serde(untagged)]
+pub enum SkillFileSpec {
+    /// UTF-8 text.
+    Text(String),
+    /// Text or base64 bytes, with an optional MIME type.
+    #[serde(rename_all = "camelCase")]
+    Full {
+        /// UTF-8 contents.
+        #[serde(default)]
+        text: Option<String>,
+        /// Base64 contents, when the file is not text.
+        #[serde(default)]
+        base64: Option<String>,
+        /// MIME type; inferred when absent.
+        #[serde(default)]
+        mime_type: Option<String>,
+    },
 }
 
 /// One tool.
@@ -95,6 +183,12 @@ pub struct ToolSpec {
     /// Do not validate `structuredContent` against the output schema.
     #[serde(default)]
     pub skip_output_validation: bool,
+    /// Task support: `"forbidden"`, `"optional"` or `"required"`.
+    #[serde(default)]
+    pub task_support: Option<String>,
+    /// `ClientCapabilities` the caller must declare for this tool to run.
+    #[serde(default)]
+    pub required_client_capabilities: Option<Value>,
 }
 
 /// One fixed-URI resource.
@@ -227,6 +321,12 @@ pub struct HttpSpec {
     /// Cap on open sessions.
     #[serde(default)]
     pub max_sessions: Option<usize>,
+    /// Protocol versions to serve; empty serves every version the engine has.
+    #[serde(default)]
+    pub protocol_versions: Vec<String>,
+    /// Headers added to every HTTP response.
+    #[serde(default)]
+    pub response_headers: BTreeMap<String, String>,
 }
 
 impl Default for HttpSpec {
@@ -244,6 +344,8 @@ impl Default for HttpSpec {
             max_body_size: None,
             session_ttl_secs: None,
             max_sessions: None,
+            protocol_versions: Vec::new(),
+            response_headers: BTreeMap::new(),
         }
     }
 }

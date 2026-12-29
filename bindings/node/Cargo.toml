@@ -1,0 +1,21 @@
+[package]
+name = "tower-mcp-node"
+description = "Node bindings for tower-mcp: the Rust engine owns the socket, protocol, JSON, sessions, streaming and auth"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish = false
+
+[lib]
+crate-type = ["cdylib"]
+
+[dependencies]
+tower-mcp-host.workspace = true
+serde_json.workspace = true
+tokio.workspace = true
+napi = { version = "3", default-features = false, features = ["napi6"] }
+napi-derive = "3"
+
+[build-dependencies]
+napi-build = "2"
