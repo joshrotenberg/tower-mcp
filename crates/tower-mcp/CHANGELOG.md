@@ -2,6 +2,14 @@
 
 All notable changes to this project will be documented in this file.
 
+## [0.31.1] - 2026-12-29
+
+### Features
+
+- **apps:** Implement FromStr for McpAppUri ([#1803](https://github.com/joshrotenberg/tower-mcp/pull/1803))
+
+
+
 ## [0.31.0] - 2026-12-21
 
 ### Bug Fixes
