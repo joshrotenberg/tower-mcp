@@ -470,6 +470,56 @@ fn test_resource_template_match_uri() {
 }
 
 #[test]
+fn resource_templates_match_percent_encoded_literals() {
+    let template = ResourceTemplateBuilder::new("file:///project docs/café/{name}")
+        .handler(|_, _| async { Ok(ReadResourceResult::default()) });
+
+    for uri in [
+        "file:///project docs/café/notes%20one.txt",
+        "file:///project%20docs/caf%C3%A9/notes%20one.txt",
+        "file:///project%20docs/caf%c3%a9/notes%20one.txt",
+        "file:///project%20docs/café/notes%20one.txt",
+    ] {
+        let variables = template.match_uri(uri).unwrap_or_else(|| panic!("{uri}"));
+        assert_eq!(variables["name"], "notes%20one.txt");
+    }
+
+    let adjacent = ResourceTemplateBuilder::new("file:///docs/{date} {title}")
+        .handler(|_, _| async { Ok(ReadResourceResult::default()) });
+    assert!(
+        adjacent
+            .match_uri("file:///docs/2026-12-20%20Release%20Notes")
+            .is_none()
+    );
+
+    let reserved = ResourceTemplateBuilder::new("file:///project docs/{+folder}/café/{+path}")
+        .handler(|_, _| async { Ok(ReadResourceResult::default()) });
+    let variables = reserved
+        .match_uri("file:///project%20docs/sales/café/reports/caf%C3%A9/summary")
+        .unwrap();
+    assert_eq!(variables["folder"], "sales");
+    assert_eq!(variables["path"], "reports/caf%C3%A9/summary");
+
+    let intervening =
+        ResourceTemplateBuilder::new("file:///project docs/{+folder}/{section}/café/{+path}")
+            .handler(|_, _| async { Ok(ReadResourceResult::default()) });
+    let variables = intervening
+        .match_uri("file:///project%20docs/team/sales/café/reports/archive/caf%C3%A9/summary")
+        .unwrap();
+    assert_eq!(variables["folder"], "team");
+    assert_eq!(variables["section"], "sales");
+    assert_eq!(variables["path"], "reports/archive/caf%C3%A9/summary");
+
+    let anchored = ResourceTemplateBuilder::new("file:///project docs/{+folder}/café/{name}")
+        .handler(|_, _| async { Ok(ReadResourceResult::default()) });
+    let variables = anchored
+        .match_uri("file:///project%20docs/team/sales/caf%C3%A9/guide")
+        .unwrap();
+    assert_eq!(variables["folder"], "team/sales");
+    assert_eq!(variables["name"], "guide");
+}
+
+#[test]
 fn test_resource_template_match_multiple_vars() {
     let template = ResourceTemplateBuilder::new("api://{version}/{resource}/{id}")
         .name("API Resources")

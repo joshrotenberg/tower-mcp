@@ -330,6 +330,32 @@ impl McpRouter {
         Ok(())
     }
 
+    fn match_resource_template(
+        &self,
+        uri: &str,
+    ) -> Option<(Arc<ResourceTemplate>, HashMap<String, String>)> {
+        let direct = self.inner.resource_templates.iter().find_map(|template| {
+            template
+                .match_uri_raw(uri)
+                .map(|variables| (Arc::clone(template), variables))
+        });
+        if direct.is_some() {
+            return direct;
+        }
+        let static_fallback = || {
+            self.inner.resource_templates.iter().find_map(|template| {
+                template
+                    .match_uri_encoded(uri)
+                    .map(|variables| (Arc::clone(template), variables))
+            })
+        };
+        #[cfg(feature = "dynamic-tools")]
+        if let Some(dynamic) = &self.inner.dynamic_resource_templates {
+            return dynamic.match_uri(uri, static_fallback);
+        }
+        static_fallback()
+    }
+
     /// Authorize a resource-template completion without disclosing whether
     /// the referenced template exists under the default denial policy.
     fn authorize_completion_resource_template(
@@ -501,24 +527,8 @@ impl McpRouter {
                     return self.authorize_completion_resource_template(&context, &template, uri);
                 }
 
-                // Concrete URIs produced by a template are resource
-                // references too. Preserve resources/read's first-match and
-                // static-before-dynamic routing semantics.
-                if let Some(template) = self
-                    .inner
-                    .resource_templates
-                    .iter()
-                    .find(|template| template.match_uri(uri).is_some())
-                {
-                    return self.authorize_completion_resource_template(&context, template, uri);
-                }
-                #[cfg(feature = "dynamic-tools")]
-                if let Some((template, _variables)) = self
-                    .inner
-                    .dynamic_resource_templates
-                    .as_ref()
-                    .and_then(|dynamic| dynamic.match_uri(uri))
-                {
+                // Concrete URIs must select the same template as resources/read.
+                if let Some((template, _variables)) = self.match_resource_template(uri) {
                     return self.authorize_completion_resource_template(&context, &template, uri);
                 }
 
@@ -2783,96 +2793,45 @@ impl McpRouter {
                     }
                 }
 
-                // Try static templates
-                for template in &self.inner.resource_templates {
-                    if let Some(variables) = template.match_uri(&params.uri) {
-                        self.authorize_resource_template(&filter_context, template, &params.uri)?;
-                        tracing::debug!(
-                            uri = %params.uri,
-                            template = %template.uri_template,
-                            "Reading resource via template"
-                        );
-                        let ctx =
-                            self.create_context_with_extensions(request_id, None, &extensions);
-                        #[cfg(feature = "stateless")]
-                        let ctx = {
-                            let mut ctx = ctx;
-                            ctx.extensions_mut().insert(crate::mrtr::MrtrRequest::new(
-                                params.input_responses.clone(),
-                                params.request_state.clone(),
-                            ));
-                            ctx
-                        };
-                        return match template
-                            .read_outcome_with_context(ctx, &params.uri, variables)
-                            .await?
-                        {
-                            RequestOutcome::Complete(result) => Ok(McpResponse::ReadResource(
-                                self.apply_read_cache_hints(result),
-                            )),
-                            RequestOutcome::InputRequired(result) => {
-                                #[cfg(feature = "stateless")]
-                                {
-                                    validate_input_required_result(&extensions, &result)?;
-                                    Ok(McpResponse::InputRequired(result))
-                                }
-                                #[cfg(not(feature = "stateless"))]
-                                {
-                                    let _ = result;
-                                    Err(Error::invalid_params(
-                                        "InputRequiredResult support was not compiled",
-                                    ))
-                                }
+                if let Some((template, variables)) = self.match_resource_template(&params.uri) {
+                    self.authorize_resource_template(&filter_context, &template, &params.uri)?;
+                    tracing::debug!(
+                        uri = %params.uri,
+                        template = %template.uri_template,
+                        "Reading resource via template"
+                    );
+                    let ctx = self.create_context_with_extensions(request_id, None, &extensions);
+                    #[cfg(feature = "stateless")]
+                    let ctx = {
+                        let mut ctx = ctx;
+                        ctx.extensions_mut().insert(crate::mrtr::MrtrRequest::new(
+                            params.input_responses.clone(),
+                            params.request_state.clone(),
+                        ));
+                        ctx
+                    };
+                    return match template
+                        .read_outcome_with_context(ctx, &params.uri, variables)
+                        .await?
+                    {
+                        RequestOutcome::Complete(result) => Ok(McpResponse::ReadResource(
+                            self.apply_read_cache_hints(result),
+                        )),
+                        RequestOutcome::InputRequired(result) => {
+                            #[cfg(feature = "stateless")]
+                            {
+                                validate_input_required_result(&extensions, &result)?;
+                                Ok(McpResponse::InputRequired(result))
                             }
-                        };
-                    }
-                }
-
-                // Try dynamic templates
-                #[cfg(feature = "dynamic-tools")]
-                #[allow(clippy::collapsible_if)]
-                if let Some(ref dynamic) = self.inner.dynamic_resource_templates {
-                    if let Some((template, variables)) = dynamic.match_uri(&params.uri) {
-                        self.authorize_resource_template(&filter_context, &template, &params.uri)?;
-                        tracing::debug!(
-                            uri = %params.uri,
-                            template = %template.uri_template,
-                            "Reading resource via dynamic template"
-                        );
-                        let ctx =
-                            self.create_context_with_extensions(request_id, None, &extensions);
-                        #[cfg(feature = "stateless")]
-                        let ctx = {
-                            let mut ctx = ctx;
-                            ctx.extensions_mut().insert(crate::mrtr::MrtrRequest::new(
-                                params.input_responses.clone(),
-                                params.request_state.clone(),
-                            ));
-                            ctx
-                        };
-                        return match template
-                            .read_outcome_with_context(ctx, &params.uri, variables)
-                            .await?
-                        {
-                            RequestOutcome::Complete(result) => Ok(McpResponse::ReadResource(
-                                self.apply_read_cache_hints(result),
-                            )),
-                            RequestOutcome::InputRequired(result) => {
-                                #[cfg(feature = "stateless")]
-                                {
-                                    validate_input_required_result(&extensions, &result)?;
-                                    Ok(McpResponse::InputRequired(result))
-                                }
-                                #[cfg(not(feature = "stateless"))]
-                                {
-                                    let _ = result;
-                                    Err(Error::invalid_params(
-                                        "InputRequiredResult support was not compiled",
-                                    ))
-                                }
+                            #[cfg(not(feature = "stateless"))]
+                            {
+                                let _ = result;
+                                Err(Error::invalid_params(
+                                    "InputRequiredResult support was not compiled",
+                                ))
                             }
-                        };
-                    }
+                        }
+                    };
                 }
 
                 // No match found

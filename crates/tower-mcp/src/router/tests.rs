@@ -1742,6 +1742,41 @@ async fn test_read_resource_via_template() {
     }
 }
 
+#[tokio::test]
+async fn encoded_literal_fallback_preserves_direct_resource_template_routes() {
+    use crate::resource::ResourceTemplateBuilder;
+
+    let template = |pattern: &str, label: &'static str| {
+        ResourceTemplateBuilder::new(pattern)
+            .handler(move |uri, _| async move { Ok(ReadResourceResult::text(uri, label)) })
+    };
+    let mut router = McpRouter::new()
+        .resource_template(template("file:///project docs/café/{name}", "fallback"))
+        .resource_template(template("file:///docs/café/{name}", "readable"))
+        .resource_template(template("file:///docs/caf%C3%A9/{name}", "existing"));
+    init_router(&mut router).await;
+
+    for (id, uri, expected) in [
+        (1, "file:///project%20docs/caf%C3%A9/guide", "fallback"),
+        (2, "file:///docs/caf%C3%A9/guide", "existing"),
+    ] {
+        let request = RouterRequest::new(
+            RequestId::Number(id),
+            McpRequest::ReadResource(ReadResourceParams {
+                uri: uri.to_string(),
+                input_responses: None,
+                request_state: None,
+                meta: None,
+            }),
+        );
+        let response = router.ready().await.unwrap().call(request).await.unwrap();
+        let Ok(McpResponse::ReadResource(result)) = response.inner else {
+            panic!("expected resource contents for {uri}");
+        };
+        assert_eq!(result.contents[0].text.as_deref(), Some(expected));
+    }
+}
+
 /// A template whose handler answers with the request id it was given.
 fn request_id_template(pattern: &str) -> crate::resource::ResourceTemplate {
     use crate::resource::ResourceTemplateBuilder;

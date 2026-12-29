@@ -76,7 +76,7 @@ use axum::{
     Router,
     extract::{
         State, WebSocketUpgrade,
-        ws::{Message, WebSocket},
+        ws::{CloseFrame, Message, WebSocket, close_code},
     },
     response::Response,
     routing::get,
@@ -107,6 +107,8 @@ use crate::{ProtocolSupport, ProtocolSupportError};
 
 const CANCEL_GRACE: Duration = Duration::from_millis(500);
 const OUTGOING_REQUEST_CAPACITY: usize = 32;
+const MAX_INITIALIZE_QUEUE_FRAMES: usize = 32;
+const MAX_INITIALIZE_QUEUE_BYTES: usize = 4 * 1024 * 1024;
 
 struct CancelConnectionOnDrop<'a>(&'a CancellationToken);
 
@@ -378,6 +380,11 @@ impl WebSocketTransport {
     ///
     /// When sampling is enabled, tool handlers can use `ctx.sample()` to
     /// request LLM completions from connected clients.
+    ///
+    /// While `initialize` is running, the transport sends close code 1009
+    /// for text messages over 4 MiB delivered by the WebSocket reader. Up to 32 messages totaling
+    /// 4 MiB can wait for dispatch. Exceeding the queue limits closes the
+    /// connection with code 1013. Responses and cancellations bypass the queue.
     pub fn with_sampling(mut self) -> Self {
         self.sampling_enabled = true;
         self
@@ -1003,7 +1010,8 @@ async fn handle_socket_bidirectional<S, R, E>(
     let mut in_flight = JoinSet::new();
     let mut request_ids = HashMap::new();
     let _cancel_on_drop = CancelConnectionOnDrop(&connection);
-    let mut queued = VecDeque::<Incoming>::new();
+    let mut queued = VecDeque::<(Incoming, usize)>::new();
+    let mut queued_bytes = 0;
     let mut initializing = None;
 
     let close = 'socket: loop {
@@ -1012,9 +1020,10 @@ async fn handle_socket_bidirectional<S, R, E>(
         // admitting later frames in receive order after initialize's response,
         // while still accepting replies and cancels.
         while initializing.is_none() {
-            let Some(input) = queued.pop_front() else {
+            let Some((input, bytes)) = queued.pop_front() else {
                 break;
             };
+            queued_bytes -= bytes;
             match input {
                 Incoming::Notification(parsed, notification) => {
                     handle_notification(&parsed, notification, &service, &router);
@@ -1062,13 +1071,32 @@ async fn handle_socket_bidirectional<S, R, E>(
                         // See the matching comment in `handle_socket_simple`
                         // (#1303, #1335): both server loops must strip a
                         // leading BOM the way the crate's own client does.
+                        let bytes = text.len();
+                        if initializing.is_some() && bytes > MAX_INITIALIZE_QUEUE_BYTES {
+                            tracing::warn!(%session_id, "WebSocket message exceeds size limit during initialize");
+                            break Some(Message::Close(Some(CloseFrame {
+                                code: close_code::SIZE,
+                                reason: "Message too large during initialize".into(),
+                            })));
+                        }
                         let text = crate::framing::clean_input_line(&text);
+                        let can_queue = initializing.is_none()
+                            || initialize_queue_has_capacity(queued.len(), queued_bytes, bytes);
                         match handle_incoming_message(
-                            text, &service, &router, &pending_requests, &connection,
+                            text, &service, &router, &pending_requests, &connection, can_queue,
                         ) {
-                            Ok(Some(input)) => queued.push_back(input),
+                            Ok(Some(input)) => {
+                                queued.push_back((input, bytes));
+                                queued_bytes += bytes;
+                            }
                             Ok(None) => {}
-                            Err(error) => tracing::error!(%error, "Error handling incoming message"),
+                            Err(InitializeQueueFull) => {
+                                tracing::warn!(%session_id, "WebSocket initialize queue limit reached");
+                                break Some(Message::Close(Some(CloseFrame {
+                                    code: close_code::AGAIN,
+                                    reason: "Initialize queue limit reached".into(),
+                                })));
+                            }
                         }
                     }
                     Message::Binary(_) => {
@@ -1197,6 +1225,11 @@ async fn handle_socket_bidirectional<S, R, E>(
     }
 }
 
+fn initialize_queue_has_capacity(frames: usize, queued_bytes: usize, bytes: usize) -> bool {
+    frames < MAX_INITIALIZE_QUEUE_FRAMES
+        && queued_bytes.saturating_add(bytes) <= MAX_INITIALIZE_QUEUE_BYTES
+}
+
 /// Serialize `value` and send it as one text frame.
 async fn send_response<S>(sender: &mut S, value: &impl serde::Serialize) -> Result<()>
 where
@@ -1320,6 +1353,87 @@ impl IncomingRequest {
     }
 }
 
+#[derive(Debug)]
+struct InitializeQueueFull;
+
+/// Read only the envelope keys needed for the immediate receive path.
+#[derive(Default)]
+struct ImmediateEnvelope<'a> {
+    id: Option<&'a serde_json::value::RawValue>,
+    method: Option<&'a serde_json::value::RawValue>,
+    result: Option<&'a serde_json::value::RawValue>,
+    error: Option<&'a serde_json::value::RawValue>,
+}
+
+impl<'de> serde::Deserialize<'de> for ImmediateEnvelope<'de> {
+    fn deserialize<D: serde::Deserializer<'de>>(
+        deserializer: D,
+    ) -> std::result::Result<Self, D::Error> {
+        #[derive(serde::Deserialize)]
+        #[serde(field_identifier, rename_all = "lowercase")]
+        enum Field {
+            Id,
+            Method,
+            Result,
+            Error,
+            #[serde(other)]
+            Other,
+        }
+
+        struct EnvelopeVisitor;
+
+        impl<'de> serde::de::Visitor<'de> for EnvelopeVisitor {
+            type Value = ImmediateEnvelope<'de>;
+
+            fn expecting(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+                formatter.write_str("a JSON-RPC envelope object")
+            }
+
+            fn visit_map<M: serde::de::MapAccess<'de>>(
+                self,
+                mut fields: M,
+            ) -> std::result::Result<Self::Value, M::Error> {
+                let mut envelope = ImmediateEnvelope::default();
+                while let Some(field) = fields.next_key()? {
+                    let value = match field {
+                        Field::Id => &mut envelope.id,
+                        Field::Method => &mut envelope.method,
+                        Field::Result => &mut envelope.result,
+                        Field::Error => &mut envelope.error,
+                        Field::Other => {
+                            fields.next_value::<serde::de::IgnoredAny>()?;
+                            continue;
+                        }
+                    };
+                    // Match Value's last-value behavior, including null.
+                    *value = Some(fields.next_value()?);
+                }
+                Ok(envelope)
+            }
+        }
+
+        deserializer.deserialize_map(EnvelopeVisitor)
+    }
+}
+
+fn can_handle_immediately(text: &str) -> bool {
+    let Ok(envelope) = serde_json::from_str::<ImmediateEnvelope<'_>>(text) else {
+        return false;
+    };
+    if envelope.id.is_some() {
+        return envelope.method.is_none()
+            && (envelope.result.is_some() || envelope.error.is_some());
+    }
+    const CANCEL_METHOD: &str = "notifications/cancelled";
+    envelope.method.is_some_and(|method| {
+        let token = method.get();
+        // Each ASCII character could be a six-byte Unicode escape. Longer
+        // tokens cannot name this method, so reject them without allocating.
+        token.len() <= 2 + 6 * CANCEL_METHOD.len()
+            && serde_json::from_str::<String>(token).is_ok_and(|name| name == CANCEL_METHOD)
+    })
+}
+
 /// Handle replies and cancellation as soon as they arrive. Requests and other
 /// notifications can wait behind an initialize frame that changes their revision.
 fn handle_incoming_message(
@@ -1328,26 +1442,35 @@ fn handle_incoming_message(
     router: &McpRouter,
     pending_requests: &PendingClientRequests,
     connection: &CancellationToken,
-) -> Result<Option<Incoming>> {
+    can_queue: bool,
+) -> std::result::Result<Option<Incoming>, InitializeQueueFull> {
+    if !can_queue && !can_handle_immediately(text) {
+        return Err(InitializeQueueFull);
+    }
     let parsed: serde_json::Value = match serde_json::from_str(text) {
         Ok(parsed) => parsed,
-        Err(error) => {
+        Err(error) if can_queue => {
             return Ok(Some(Incoming::Rejected(
                 crate::transport::stdio::parse_error_response(format!("Invalid JSON: {error}")),
             )));
         }
+        Err(_) => return Err(InitializeQueueFull),
     };
+    use crate::framing::FrameClass;
     match crate::framing::classify_frame(&parsed) {
-        crate::framing::FrameClass::Notification => {
+        FrameClass::Response => handle_response(&parsed, pending_requests),
+        FrameClass::Notification
+            if parsed.get("method").and_then(|m| m.as_str()) == Some("notifications/cancelled") =>
+        {
             let notification = serde_json::from_str::<JsonRpcNotification>(text).ok();
-            if parsed.get("method").and_then(|m| m.as_str()) == Some("notifications/cancelled") {
-                handle_notification(&parsed, notification, service, router);
-            } else {
-                return Ok(Some(Incoming::Notification(parsed, notification)));
-            }
+            handle_notification(&parsed, notification, service, router);
         }
-        crate::framing::FrameClass::Response => handle_response(&parsed, pending_requests),
-        crate::framing::FrameClass::Request => {
+        _ if !can_queue => return Err(InitializeQueueFull),
+        FrameClass::Notification => {
+            let notification = serde_json::from_str(text).ok();
+            return Ok(Some(Incoming::Notification(parsed, notification)));
+        }
+        FrameClass::Request => {
             let message = serde_json::from_str(text).ok();
             return Ok(Some(Incoming::Request(IncomingRequest::new(
                 parsed, message, router, connection,
@@ -1716,6 +1839,44 @@ mod tests {
         assert!(socket.output.next().await.is_none());
     }
 
+    #[test]
+    fn initialize_queue_checks_frame_and_byte_limits_independently() {
+        assert!(initialize_queue_has_capacity(
+            MAX_INITIALIZE_QUEUE_FRAMES - 1,
+            MAX_INITIALIZE_QUEUE_BYTES - 1,
+            1
+        ));
+        assert!(!initialize_queue_has_capacity(
+            MAX_INITIALIZE_QUEUE_FRAMES,
+            0,
+            1
+        ));
+        assert!(!initialize_queue_has_capacity(
+            1,
+            MAX_INITIALIZE_QUEUE_BYTES,
+            1
+        ));
+    }
+
+    #[test]
+    fn immediate_envelopes_follow_the_receive_path_classification() {
+        assert!(can_handle_immediately(r#"{"id":null,"result":null}"#));
+        assert!(can_handle_immediately(
+            r#"{"id":1,"error":{"code":-32602}}"#
+        ));
+        assert!(can_handle_immediately(
+            r#"{"id":null,"id":1,"result":null,"result":{}}"#
+        ));
+        assert!(can_handle_immediately(
+            r#"{"method":"notifications\/cancelled","params":{}}"#
+        ));
+        assert!(!can_handle_immediately(
+            r#"{"method":null,"id":1,"result":null}"#
+        ));
+        assert!(!can_handle_immediately(r#"{"method":"ping","id":1}"#));
+        assert!(!can_handle_immediately(r#"[{"id":1,"result":null}]"#));
+    }
+
     #[tokio::test]
     async fn initialize_fences_pipelined_requests_without_blocking_socket_control() {
         let initialize = Arc::new(DispatchGate::default());
@@ -1763,7 +1924,7 @@ mod tests {
             JsonRpcService::new((identity_factory())(router.clone())).protocol_support(support);
         let pending = PendingClientRequests::new();
         let receive =
-            |text| handle_incoming_message(text, &service, &router, &pending, &connection);
+            |text| handle_incoming_message(text, &service, &router, &pending, &connection, true);
         let Some(Incoming::Request(request)) = receive(
             r#"[{"jsonrpc":"2.0","id":2,"method":"ping"},{"jsonrpc":"2.0","id":3,"method":"ping"}]"#,
         )
@@ -2144,6 +2305,7 @@ mod tests {
             &router,
             &pending,
             &CancellationToken::new(),
+            false,
         )
         .expect("a reply needs no write");
         assert!(input.is_none());
