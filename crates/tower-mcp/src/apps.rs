@@ -127,6 +127,14 @@ impl TryFrom<&str> for McpAppUri {
     }
 }
 
+impl std::str::FromStr for McpAppUri {
+    type Err = McpAppError;
+
+    fn from_str(value: &str) -> Result<Self, Self::Err> {
+        Self::new(value)
+    }
+}
+
 /// A minimally validated complete HTML5 document.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct McpAppHtml(String);
@@ -729,6 +737,16 @@ mod tests {
         ] {
             assert!(McpAppUri::new(invalid).is_err(), "{invalid}");
         }
+    }
+
+    #[test]
+    fn ui_uri_parses_from_str_like_try_from() {
+        let parsed: McpAppUri = "ui://weather/dashboard".parse().unwrap();
+        assert_eq!(
+            parsed,
+            McpAppUri::try_from("ui://weather/dashboard").unwrap()
+        );
+        assert!("https://example.com/app".parse::<McpAppUri>().is_err());
     }
 
     #[test]
