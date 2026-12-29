@@ -1955,7 +1955,7 @@ pub(super) async fn handle_delete(
     // A session bound to a different principal is left alone and answered
     // like one that no longer exists.
     let principal = resolve_request_principal(&state, &http_extensions);
-    match state.sessions.remove_for(&session_id, principal).await {
+    match state.sessions.remove_for(&session_id, &principal).await {
         Ok(true) => {
             tracing::info!(session_id = %session_id, "Session terminated");
             StatusCode::OK.into_response()
@@ -2033,8 +2033,8 @@ fn session_not_found_response(
     )
 }
 
-/// HTTP 503 with `Retry-After` for a session whose stores, or whose operation
-/// already in flight, did not answer within the store timeout.
+/// HTTP 503 with `Retry-After` for a session ID that another operation is
+/// still working on.
 ///
 /// Deliberately not the 404 above: the session may well exist, and a 404
 /// would make the client throw its session ID away.

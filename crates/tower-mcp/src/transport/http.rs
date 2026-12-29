@@ -532,7 +532,6 @@ pub struct HttpTransport {
     session_store: Arc<dyn crate::session_store::SessionStore>,
     event_store: Arc<dyn crate::event_store::EventStore>,
     auto_reinit_sessions: bool,
-    store_timeout: Duration,
     /// Caller-owned receiver for notifications pushed from outside any
     /// request handler. Drained by a background task and routed to live
     /// session SSE streams. Legacy resource updates honor each router-backed
@@ -589,7 +588,6 @@ impl HttpTransport {
             session_store: Arc::new(crate::session_store::MemorySessionStore::new()),
             event_store: Arc::new(crate::event_store::MemoryEventStore::new()),
             auto_reinit_sessions: false,
-            store_timeout: DEFAULT_STORE_TIMEOUT,
             external_notifications: None,
             #[cfg(feature = "stateless")]
             stateless_config: None,
@@ -795,7 +793,6 @@ impl HttpTransport {
             session_store: Arc::new(crate::session_store::MemorySessionStore::new()),
             event_store: Arc::new(crate::event_store::MemoryEventStore::new()),
             auto_reinit_sessions: false,
-            store_timeout: DEFAULT_STORE_TIMEOUT,
             external_notifications: None,
             #[cfg(feature = "stateless")]
             stateless_config: None,
@@ -1339,59 +1336,6 @@ impl HttpTransport {
         self
     }
 
-    /// Bound how long a request waits for the store calls that create,
-    /// refresh, restore or remove its session.
-    ///
-    /// Those operations exclude each other for one session ID, so a store
-    /// that never answers would otherwise block every later request for that
-    /// ID. The bound applies to the wait for each session-store and
-    /// event-store call made under that per-ID lock (the record `create`,
-    /// `save`, `load` and `delete`, the `replay_after` that seeds a restored
-    /// session's event counter, and the `purge_session` of a removal) and to
-    /// the wait for the lock itself. The default is
-    /// [`DEFAULT_STORE_TIMEOUT`].
-    ///
-    /// It does not cover store calls made outside the lock. In particular
-    /// the [`replay_after`](crate::event_store::EventStore::replay_after) that
-    /// serves a GET with `Last-Event-ID`, and the `append` of each event,
-    /// have no deadline.
-    ///
-    /// When the bound passes, the request is answered HTTP 503 with a
-    /// `Retry-After` header and a JSON-RPC internal error. It is not answered
-    /// 404, and the session is neither restored nor recreated: the client
-    /// keeps its session ID and retries.
-    ///
-    /// - The store call itself is never abandoned, read or write, because a
-    ///   store does not promise that dropping a call takes it back. It keeps
-    ///   running, and the session ID stays locked until it settles, so a late
-    ///   write cannot land after a later DELETE.
-    /// - A restore whose `replay_after` call fails or outlasts the bound
-    ///   inserts no session and leaves the stored record alone. The event
-    ///   counter of a restored session always continues after the events
-    ///   already buffered.
-    /// - Idle cleanup waits at most this long for a session ID that has a
-    ///   store call in flight. It then drops the expired session, which frees
-    ///   its place under [`SessionConfig::max_sessions`], and deletes the
-    ///   record once the call settles.
-    /// - [`SessionHandle::terminate_session`] ends the live session in the
-    ///   same way when the ID is still busy after the bound.
-    /// - An `initialize` whose record takes longer than this to create is
-    ///   still answered. The session is live; later requests for it get 503
-    ///   until the create settles.
-    ///
-    /// # Example
-    ///
-    /// ```rust,no_run
-    /// use std::time::Duration;
-    /// use tower_mcp::{HttpTransport, McpRouter};
-    ///
-    /// let transport = HttpTransport::new(McpRouter::new()).store_timeout(Duration::from_secs(5));
-    /// ```
-    pub fn store_timeout(mut self, timeout: Duration) -> Self {
-        self.store_timeout = timeout;
-        self
-    }
-
     /// Enable auto-reinitialization for unknown session IDs.
     ///
     /// When a request arrives with an `mcp-session-id` that is not live
@@ -1414,7 +1358,6 @@ impl HttpTransport {
     /// by a session another instance just created, or by an expired record
     /// the store has not dropped yet. The transport then deletes the record
     /// it created and answers 404, so the client initializes a new session.
-    /// It does not take over an expired record's ID.
     ///
     /// Disabled by default. This is the pattern established by
     /// [anubis-mcp #125](https://github.com/zoedsoupe/anubis-mcp/pull/125).
@@ -1629,17 +1572,14 @@ impl HttpTransport {
         #[cfg(not(feature = "stateless"))]
         let service_source = self.service_source.clone();
 
-        let sessions = Arc::new(
-            SessionRegistry::new(
-                self.session_config.clone(),
-                self.sampling_enabled,
-                self.session_store.clone(),
-                self.event_store.clone(),
-                service_source.clone(),
-                self.auto_reinit_sessions,
-            )
-            .store_timeout(self.store_timeout),
-        );
+        let sessions = Arc::new(SessionRegistry::new(
+            self.session_config.clone(),
+            self.sampling_enabled,
+            self.session_store.clone(),
+            self.event_store.clone(),
+            service_source.clone(),
+            self.auto_reinit_sessions,
+        ));
 
         // Spawn cleanup task
         let cleanup_sessions = sessions.clone();
@@ -1919,9 +1859,7 @@ mod session;
 mod stateless_dispatch;
 
 use handlers::{handle_delete, handle_get, handle_health, handle_post};
-pub use session::{
-    DEFAULT_SESSION_TTL, DEFAULT_STORE_TIMEOUT, SessionConfig, SessionHandle, SessionInfo,
-};
+pub use session::{DEFAULT_SESSION_TTL, SessionConfig, SessionHandle, SessionInfo};
 // Only `stateless_dispatch` (gated below) calls back into these two; importing
 // them unconditionally would be an unused import (-> error under -D warnings)
 // in a build without the feature.
