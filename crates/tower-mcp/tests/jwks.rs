@@ -14,7 +14,7 @@ use axum::routing::get;
 use jsonwebtoken::{Algorithm, EncodingKey, Header};
 use serde_json::json;
 use tokio::sync::RwLock;
-use tower_mcp::oauth::{JwksError, JwksValidator, TokenValidator};
+use tower_mcp::oauth::{JwksError, JwksValidator, OAuthError, TokenValidator};
 
 /// RSA key pair generated for testing (2048-bit).
 ///
@@ -251,4 +251,51 @@ async fn test_jwks_validator_with_audience_and_issuer() {
     let bad_token = create_signed_token(&bad_claims, &encoding_key, Some("test-key-1"));
     let result = validator.validate_token(&bad_token).await;
     assert!(result.is_err());
+}
+
+#[tokio::test]
+async fn jwks_validator_requires_configured_issuer_and_audience_claims() {
+    let (encoding_key, public_jwk) = test_rsa_keypair();
+    let jwks_json = Arc::new(RwLock::new(json!({ "keys": [public_jwk] })));
+    let (base_url, _handle) = start_jwks_server(jwks_json).await;
+    let url = format!("{base_url}/.well-known/jwks.json");
+    let audience = "https://mcp.example.com";
+    let issuer = "https://auth.example.com";
+    let sign = |claims| create_signed_token(&claims, &encoding_key, Some("test-key-1"));
+
+    let by_issuer = JwksValidator::builder(&url)
+        .expected_issuer(issuer)
+        .build()
+        .await
+        .unwrap();
+    assert!(
+        by_issuer
+            .validate_token(&sign(json!({"iss": issuer})))
+            .await
+            .is_ok()
+    );
+    for claims in [json!({"iss": "https://other.example.com"}), json!({})] {
+        assert!(matches!(
+            by_issuer.validate_token(&sign(claims)).await,
+            Err(OAuthError::InvalidToken { .. })
+        ));
+    }
+
+    let by_audience = JwksValidator::builder(&url)
+        .expected_audience(audience)
+        .build()
+        .await
+        .unwrap();
+    assert!(
+        by_audience
+            .validate_token(&sign(json!({"aud": audience})))
+            .await
+            .is_ok()
+    );
+    for claims in [json!({"aud": "https://other.example.com"}), json!({})] {
+        assert!(matches!(
+            by_audience.validate_token(&sign(claims)).await,
+            Err(OAuthError::InvalidAudience)
+        ));
+    }
 }

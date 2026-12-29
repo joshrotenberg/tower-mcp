@@ -243,6 +243,7 @@ impl JwtValidator {
     pub fn expected_issuer(mut self, issuer: &str) -> Self {
         let mut validation = (*self.validation).clone();
         validation.set_issuer(&[issuer]);
+        validation.required_spec_claims.insert("iss".to_string());
         self.validation = Arc::new(validation);
         self
     }
@@ -503,6 +504,9 @@ impl JwksValidatorBuilder {
     pub fn expected_audience(mut self, audience: &str) -> Self {
         self.validation.set_audience(&[audience]);
         self.validation.validate_aud = true;
+        self.validation
+            .required_spec_claims
+            .insert("aud".to_string());
         self
     }
 
@@ -511,6 +515,9 @@ impl JwksValidatorBuilder {
     /// Tokens without a matching `iss` claim will be rejected.
     pub fn expected_issuer(mut self, issuer: &str) -> Self {
         self.validation.set_issuer(&[issuer]);
+        self.validation
+            .required_spec_claims
+            .insert("iss".to_string());
         self
     }
 
@@ -714,6 +721,11 @@ impl TokenValidator for JwksValidator {
                 .map_err(|e| match e.kind() {
                     jsonwebtoken::errors::ErrorKind::ExpiredSignature => OAuthError::ExpiredToken,
                     jsonwebtoken::errors::ErrorKind::InvalidAudience => OAuthError::InvalidAudience,
+                    jsonwebtoken::errors::ErrorKind::MissingRequiredClaim(claim)
+                        if claim == "aud" =>
+                    {
+                        OAuthError::InvalidAudience
+                    }
                     _ => OAuthError::InvalidToken {
                         description: e.to_string(),
                     },
@@ -1124,6 +1136,32 @@ mod tests {
             assert!(matches!(
                 scoped.validate_token(&token).await,
                 Err(OAuthError::InvalidAudience)
+            ));
+            assert!(validator.validate_token(&token).await.is_ok());
+        }
+    }
+
+    #[tokio::test]
+    async fn jwt_validator_requires_a_matching_issuer_when_configured() {
+        let secret = b"test-secret";
+        let key = jsonwebtoken::EncodingKey::from_secret(secret).unwrap();
+        let header = jsonwebtoken::Header::new(Algorithm::HS256);
+        let sign = |claims| jsonwebtoken::encode(&header, &claims, &key).unwrap();
+        let expected = "https://auth.example.com";
+        let validator = JwtValidator::from_secret(secret).unwrap();
+        let scoped = validator.clone().expected_issuer(expected);
+
+        let token = sign(serde_json::json!({"iss": expected}));
+        assert!(scoped.validate_token(&token).await.is_ok());
+
+        for claims in [
+            serde_json::json!({"iss": "https://other.example.com"}),
+            serde_json::json!({}),
+        ] {
+            let token = sign(claims);
+            assert!(matches!(
+                scoped.validate_token(&token).await,
+                Err(OAuthError::InvalidToken { .. })
             ));
             assert!(validator.validate_token(&token).await.is_ok());
         }
