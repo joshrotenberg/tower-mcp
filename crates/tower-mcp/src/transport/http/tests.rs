@@ -2378,6 +2378,7 @@ async fn live_session_get_refreshes_persistent_expiry() {
         registry
             .get(&session.id, &SessionPrincipal::Resolved(None))
             .await
+            .unwrap()
             .is_some()
     );
 
@@ -2504,7 +2505,10 @@ async fn live_session_get_survives_persistent_refresh_failure() {
         .get(&session.id, &SessionPrincipal::Resolved(None))
         .await;
 
-    assert!(found.is_some(), "store failure must not fail a live lookup");
+    assert!(
+        found.is_ok_and(|session| session.is_some()),
+        "store failure must not fail a live lookup"
+    );
     assert_eq!(
         store
             .save_attempts
@@ -2621,7 +2625,7 @@ async fn concurrent_remove_cannot_be_undone_by_live_session_refresh() {
     );
 
     store.allow_save.add_permits(1);
-    assert!(get_task.await.unwrap().is_some());
+    assert!(get_task.await.unwrap().unwrap().is_some());
     assert!(remove_task.await.unwrap());
     assert!(
         store.inner.load(&session_id).await.unwrap().is_none(),
@@ -7757,10 +7761,13 @@ async fn idle_expiry_ends_other_streams_while_one_delete_is_pending() {
 }
 
 /// A client that disconnects during DELETE still gets its session removed.
+/// The removal keeps the session ID locked after its caller is gone: a
+/// request that arrives while the record is still being deleted waits for it
+/// and cannot restore the session from that record.
 #[tokio::test(start_paused = true)]
 async fn abandoned_delete_finishes_removing_the_session() {
     let store = GatedRemovalStore::new();
-    let (app, _handle, session_id, mut stream) =
+    let (app, handle, session_id, mut stream) =
         open_stream_on_gated_store(&store, SessionConfig::default()).await;
 
     let delete = spawn_delete(&app, &session_id);
@@ -7769,7 +7776,23 @@ async fn abandoned_delete_finishes_removing_the_session() {
     delete.abort();
     assert!(delete.await.unwrap_err().is_cancelled());
     assert_open_and_idle(&mut stream);
+
+    use crate::session_store::SessionStore;
+    assert!(store.inner.load(&session_id).await.unwrap().is_some());
+    let reconnect = tokio::spawn({
+        let (app, request) = (app.clone(), legacy_get_request(&session_id, None));
+        async move { app.oneshot(request).await.unwrap().status() }
+    });
+    // The paused clock moves only once every task is idle, so the request
+    // has gone as far as it can.
+    tokio::time::sleep(Duration::from_millis(1)).await;
+    assert!(
+        !reconnect.is_finished(),
+        "a request must wait for the abandoned removal of its session"
+    );
+    assert_eq!(handle.session_count().await, 0, "the session was restored");
     store.allow_delete.add_permits(1);
+    assert_eq!(reconnect.await.unwrap(), StatusCode::NOT_FOUND);
 
     let end = tokio::time::timeout(STREAM_END_BOUND, stream.next())
         .await

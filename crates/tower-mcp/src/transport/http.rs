@@ -532,7 +532,7 @@ pub struct HttpTransport {
     session_store: Arc<dyn crate::session_store::SessionStore>,
     event_store: Arc<dyn crate::event_store::EventStore>,
     auto_reinit_sessions: bool,
-    event_store_timeout: Duration,
+    store_timeout: Duration,
     /// Caller-owned receiver for notifications pushed from outside any
     /// request handler. Drained by a background task and routed to live
     /// session SSE streams. Legacy resource updates honor each router-backed
@@ -589,7 +589,7 @@ impl HttpTransport {
             session_store: Arc::new(crate::session_store::MemorySessionStore::new()),
             event_store: Arc::new(crate::event_store::MemoryEventStore::new()),
             auto_reinit_sessions: false,
-            event_store_timeout: DEFAULT_EVENT_STORE_TIMEOUT,
+            store_timeout: DEFAULT_STORE_TIMEOUT,
             external_notifications: None,
             #[cfg(feature = "stateless")]
             stateless_config: None,
@@ -795,7 +795,7 @@ impl HttpTransport {
             session_store: Arc::new(crate::session_store::MemorySessionStore::new()),
             event_store: Arc::new(crate::event_store::MemoryEventStore::new()),
             auto_reinit_sessions: false,
-            event_store_timeout: DEFAULT_EVENT_STORE_TIMEOUT,
+            store_timeout: DEFAULT_STORE_TIMEOUT,
             external_notifications: None,
             #[cfg(feature = "stateless")]
             stateless_config: None,
@@ -1339,25 +1339,33 @@ impl HttpTransport {
         self
     }
 
-    /// Bound each event-store call the transport makes while it restores or
-    /// removes a session.
+    /// Bound every wait for the session store and the event store.
     ///
-    /// Restore and removal of one session ID exclude each other, so an event
-    /// store that never answers would otherwise block every later request
-    /// for that ID. The default is [`DEFAULT_EVENT_STORE_TIMEOUT`].
+    /// Create, restore, refresh and removal of one session ID exclude each
+    /// other, so a store that never answers would otherwise block every later
+    /// request for that ID. This bound applies to each store call made for a
+    /// session and to the wait for another operation on the same ID. The
+    /// default is [`DEFAULT_STORE_TIMEOUT`].
     ///
-    /// When the bound passes:
+    /// When the bound passes, the request is answered HTTP 503 with a
+    /// `Retry-After` header and a JSON-RPC internal error. It is not answered
+    /// 404, and the session is neither restored nor recreated: the client
+    /// keeps its session ID and retries.
     ///
-    /// - During restore, the
+    /// - A write or delete that has been sent to a store is never abandoned,
+    ///   because a store does not promise that dropping the call takes it
+    ///   back. It keeps running, and the session ID stays locked until it
+    ///   settles, so a late write cannot land after a later DELETE.
+    /// - A restore whose
     ///   [`replay_after`](crate::event_store::EventStore::replay_after) call
-    ///   that seeds the event counter is abandoned and the session is
-    ///   restored with a fresh counter, as it is when the call fails. Events
-    ///   buffered before the restore may then not replay in order for a
-    ///   client that resumes with `Last-Event-ID`.
-    /// - During removal, the
-    ///   [`purge_session`](crate::event_store::EventStore::purge_session)
-    ///   call is abandoned. The session and its record are already gone, and
-    ///   the buffered events are left to the store's own retention.
+    ///   fails or outlasts the bound inserts no session and leaves the stored
+    ///   record alone. The event counter of a restored session always
+    ///   continues after the events already buffered.
+    /// - Idle cleanup skips a session ID that has a store call in flight and
+    ///   waits at most this long for each removal it starts.
+    /// - An `initialize` whose record takes longer than this to create is
+    ///   still answered. The session is live; later requests for it get 503
+    ///   until the create settles.
     ///
     /// # Example
     ///
@@ -1365,11 +1373,10 @@ impl HttpTransport {
     /// use std::time::Duration;
     /// use tower_mcp::{HttpTransport, McpRouter};
     ///
-    /// let transport =
-    ///     HttpTransport::new(McpRouter::new()).event_store_timeout(Duration::from_secs(5));
+    /// let transport = HttpTransport::new(McpRouter::new()).store_timeout(Duration::from_secs(5));
     /// ```
-    pub fn event_store_timeout(mut self, timeout: Duration) -> Self {
-        self.event_store_timeout = timeout;
+    pub fn store_timeout(mut self, timeout: Duration) -> Self {
+        self.store_timeout = timeout;
         self
     }
 
@@ -1391,11 +1398,13 @@ impl HttpTransport {
     ///
     /// The ID is reserved with
     /// [`SessionStore::create`](crate::session_store::SessionStore::create).
-    /// A store that still holds an expired record under the ID gives the new
-    /// record another one; the transport deletes that record and replaces
-    /// the expired one with
-    /// [`save`](crate::session_store::SessionStore::save), so the ID is
-    /// recovered without waiting for the store to drop the expired record.
+    /// If the store gives the record another ID, the requested one is taken:
+    /// by a session another instance just created, or by an expired record
+    /// the store has not dropped yet. The transport then deletes the record
+    /// it created and answers 404, so the client initializes a new session.
+    /// It does not take over an expired record's ID. Events still buffered
+    /// under a free ID, from a session whose record is gone, are purged
+    /// before the ID is handed out.
     ///
     /// Disabled by default. This is the pattern established by
     /// [anubis-mcp #125](https://github.com/zoedsoupe/anubis-mcp/pull/125).
@@ -1619,7 +1628,7 @@ impl HttpTransport {
                 service_source.clone(),
                 self.auto_reinit_sessions,
             )
-            .event_store_timeout(self.event_store_timeout),
+            .store_timeout(self.store_timeout),
         );
 
         // Spawn cleanup task
@@ -1901,7 +1910,7 @@ mod stateless_dispatch;
 
 use handlers::{handle_delete, handle_get, handle_health, handle_post};
 pub use session::{
-    DEFAULT_EVENT_STORE_TIMEOUT, DEFAULT_SESSION_TTL, SessionConfig, SessionHandle, SessionInfo,
+    DEFAULT_SESSION_TTL, DEFAULT_STORE_TIMEOUT, SessionConfig, SessionHandle, SessionInfo,
 };
 // Only `stateless_dispatch` (gated below) calls back into these two; importing
 // them unconditionally would be an unused import (-> error under -D warnings)
@@ -1912,7 +1921,7 @@ use principal::{
     SessionPrincipal, SessionPrincipalResolver, custom_session_principal_resolver,
     default_session_principal_resolver, resolve_request_principal,
 };
-use session::{ExchangeGuard, Session, SessionRegistry};
+use session::{ExchangeGuard, Session, SessionRegistry, SessionUnavailable};
 // Gated in `stateless_dispatch` too, so importing any of these unconditionally
 // breaks the default build that `--all-features` never exercises.
 #[cfg(feature = "stateless")]
