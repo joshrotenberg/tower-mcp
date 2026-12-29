@@ -601,6 +601,11 @@ pub(crate) struct DynamicResourceTemplatesInner {
     notification_senders: RwLock<NotificationSenders>,
 }
 
+type ResourceTemplateMatch = (
+    Arc<crate::resource::ResourceTemplate>,
+    std::collections::HashMap<String, String>,
+);
+
 impl DynamicResourceTemplatesInner {
     pub(crate) fn new() -> Self {
         Self {
@@ -630,13 +635,22 @@ impl DynamicResourceTemplatesInner {
     pub(crate) fn match_uri(
         &self,
         uri: &str,
-    ) -> Option<(
-        Arc<crate::resource::ResourceTemplate>,
-        std::collections::HashMap<String, String>,
-    )> {
+        static_fallback: impl FnOnce() -> Option<ResourceTemplateMatch>,
+    ) -> Option<ResourceTemplateMatch> {
         let templates = self.templates.read().unwrap();
+        Self::find_uri(&templates, |template| template.match_uri_raw(uri))
+            .or_else(static_fallback)
+            .or_else(|| Self::find_uri(&templates, |template| template.match_uri_encoded(uri)))
+    }
+
+    fn find_uri(
+        templates: &[Arc<crate::resource::ResourceTemplate>],
+        match_template: impl Fn(
+            &crate::resource::ResourceTemplate,
+        ) -> Option<std::collections::HashMap<String, String>>,
+    ) -> Option<ResourceTemplateMatch> {
         for template in templates.iter() {
-            if let Some(variables) = template.match_uri(uri) {
+            if let Some(variables) = match_template(template) {
                 return Some((Arc::clone(template), variables));
             }
         }
@@ -649,7 +663,8 @@ impl DynamicResourceTemplatesInner {
 /// Obtained from [`McpRouter::with_dynamic_resource_templates()`](crate::McpRouter::with_dynamic_resource_templates).
 /// Templates registered here are merged with the router's static templates
 /// when handling `resources/templates/list` and `resources/read` requests.
-/// Static templates are checked before dynamic ones.
+/// Direct matches precede encoded-literal fallback matches. Within each
+/// group, static templates are checked before dynamic ones.
 ///
 /// Protocol requests are subject to the router's
 /// [`resource_template_filter`](crate::McpRouter::resource_template_filter).
@@ -1448,12 +1463,12 @@ mod tests {
             templates.push(Arc::new(template));
         }
 
-        let result = inner.match_uri("db://tables/users");
+        let result = inner.match_uri("db://tables/users", || None);
         assert!(result.is_some());
         let (_, vars) = result.unwrap();
         assert_eq!(vars.get("table").unwrap(), "users");
 
-        assert!(inner.match_uri("db://other/path").is_none());
+        assert!(inner.match_uri("db://other/path", || None).is_none());
     }
 
     fn make_template(pattern: &str, body: &'static str) -> crate::resource::ResourceTemplate {
@@ -1489,10 +1504,10 @@ mod tests {
         ));
         assert!(rx.try_recv().is_err());
 
-        let (template, vars) = inner.match_uri("db://tables/users").unwrap();
+        let (template, vars) = inner.match_uri("db://tables/users", || None).unwrap();
         let result = template.read("db://tables/users", vars).await.unwrap();
         assert_eq!(result.contents[0].text.as_deref(), Some("table v2"));
-        assert!(inner.match_uri("db://views/v").is_none());
+        assert!(inner.match_uri("db://views/v", || None).is_none());
     }
 
     #[tokio::test]
@@ -1504,7 +1519,7 @@ mod tests {
             make_template("db://users/{id}", "narrow"),
             make_template("db://{+rest}", "wide"),
         ]);
-        let (template, _) = inner.match_uri("db://users/1").unwrap();
+        let (template, _) = inner.match_uri("db://users/1", || None).unwrap();
         assert_eq!(template.uri_template, "db://users/{id}");
 
         // A repeated pattern keeps the later one, at the later position.
@@ -1520,7 +1535,7 @@ mod tests {
             .map(|t| t.uri_template.clone())
             .collect();
         assert_eq!(patterns, ["db://{+rest}", "db://users/{id}"]);
-        let (template, _) = inner.match_uri("db://users/1").unwrap();
+        let (template, _) = inner.match_uri("db://users/1", || None).unwrap();
         assert_eq!(template.uri_template, "db://{+rest}");
     }
 }

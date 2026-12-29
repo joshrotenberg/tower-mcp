@@ -50,6 +50,10 @@ impl ClientTransport for Killable {
         }
     }
 
+    fn has_pending_session_failure(&self) -> bool {
+        self.inner.has_pending_session_failure()
+    }
+
     fn is_connected(&self) -> bool {
         !self.cut.dead.load(Ordering::Acquire) && self.inner.is_connected()
     }
