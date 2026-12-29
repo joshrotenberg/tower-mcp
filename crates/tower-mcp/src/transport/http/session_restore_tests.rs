@@ -73,7 +73,10 @@ struct TestSessionStore {
     /// Parks `save` before it writes.
     save: Gate,
     /// Parks `load` after it read the record.
-    load: Gate,
+    load: Arc<Gate>,
+    /// Makes `load` write the record back after it read it, as a layered
+    /// store does when it fills its cache.
+    load_writes_back: std::sync::atomic::AtomicBool,
     /// Parks `delete` before it removes anything.
     delete: Gate,
     /// Makes the next `load` miss, as if the record were written just after.
@@ -86,7 +89,8 @@ impl TestSessionStore {
             inner: MemorySessionStore::new(),
             create: Gate::new(),
             save: Gate::new(),
-            load: Gate::new(),
+            load: Arc::new(Gate::new()),
+            load_writes_back: false.into(),
             delete: Gate::new(),
             hide_next_load: false.into(),
         })
@@ -117,9 +121,20 @@ impl SessionStore for TestSessionStore {
         if self.hide_next_load.swap(false, Ordering::SeqCst) {
             return Ok(None);
         }
-        let record = self.inner.load(id).await;
-        self.load.pass().await;
-        record
+        // The work is detached, as it is for a store whose request has
+        // already gone out: dropping the caller's future does not stop it.
+        let (inner, gate, id) = (self.inner.clone(), self.load.clone(), id.to_owned());
+        let write_back = self.load_writes_back.load(Ordering::SeqCst);
+        tokio::spawn(async move {
+            let record = inner.load(&id).await?;
+            gate.pass().await;
+            if let (true, Some(record)) = (write_back, &record) {
+                inner.save(record).await?;
+            }
+            Ok(record)
+        })
+        .await
+        .unwrap()
     }
 
     async fn delete(&self, id: &str) -> crate::session_store::Result<()> {
@@ -130,20 +145,23 @@ impl SessionStore for TestSessionStore {
 
 struct TestEventStore {
     inner: MemoryEventStore,
-    replay: Gate,
+    replay: Arc<Gate>,
     purge: Gate,
     fail_next_replay: std::sync::atomic::AtomicBool,
-    fail_next_purge: std::sync::atomic::AtomicBool,
+    /// Replays in flight. While there is one, another replay sees only the
+    /// first event: what a layered store's cache holds when it is half
+    /// filled.
+    replaying: Arc<std::sync::atomic::AtomicUsize>,
 }
 
 impl TestEventStore {
     fn new() -> Arc<Self> {
         Arc::new(Self {
             inner: MemoryEventStore::new(),
-            replay: Gate::new(),
+            replay: Arc::new(Gate::new()),
             purge: Gate::new(),
             fail_next_replay: false.into(),
-            fail_next_purge: false.into(),
+            replaying: Arc::default(),
         })
     }
 }
@@ -159,18 +177,33 @@ impl EventStore for TestEventStore {
         session_id: &str,
         after_id: u64,
     ) -> crate::event_store::Result<Vec<EventRecord>> {
-        self.replay.pass().await;
         if self.fail_next_replay.swap(false, Ordering::SeqCst) {
             return Err(crate::event_store::EventStoreError::Backend("down".into()));
         }
-        self.inner.replay_after(session_id, after_id).await
+        if self.replaying.load(Ordering::SeqCst) > 0 {
+            let mut partial = self.inner.replay_after(session_id, after_id).await?;
+            partial.truncate(1);
+            return Ok(partial);
+        }
+        // Detached, like the session store's `load`.
+        let (inner, gate, replaying) = (
+            self.inner.clone(),
+            self.replay.clone(),
+            self.replaying.clone(),
+        );
+        let session_id = session_id.to_owned();
+        tokio::spawn(async move {
+            replaying.fetch_add(1, Ordering::SeqCst);
+            gate.pass().await;
+            replaying.fetch_sub(1, Ordering::SeqCst);
+            inner.replay_after(&session_id, after_id).await
+        })
+        .await
+        .unwrap()
     }
 
     async fn purge_session(&self, session_id: &str) -> crate::event_store::Result<()> {
         self.purge.pass().await;
-        if self.fail_next_purge.swap(false, Ordering::SeqCst) {
-            return Err(crate::event_store::EventStoreError::Backend("down".into()));
-        }
         self.inner.purge_session(session_id).await
     }
 }
@@ -413,55 +446,6 @@ async fn auto_reinit_does_not_take_over_another_principals_record() {
     assert_eq!(store.inner.len().await, 1, "a reassigned record was left");
 }
 
-/// F5: a free ID can still have an event log, from a session whose record is
-/// gone. The auto-reinitialized session does not inherit it.
-#[tokio::test]
-async fn auto_reinit_purges_the_event_log_left_under_a_free_id() {
-    let (store, events) = (TestSessionStore::new(), TestEventStore::new());
-    events
-        .inner
-        .append(SESSION_ID, EventRecord::new(7, "for the earlier session"))
-        .await
-        .unwrap();
-    let (app, handle) = transport(&store, &events)
-        .auto_reinitialize_sessions(true)
-        .into_router_with_handle();
-
-    assert_eq!(send(&app, "POST", SESSION_ID).await, StatusCode::OK);
-    assert_eq!(events.inner.total_events().await, 0);
-    let replayed = events.inner.replay_after(SESSION_ID, 0).await.unwrap();
-    assert!(replayed.is_empty(), "{replayed:?}");
-    let session = handle.store.sessions.read().await[SESSION_ID].clone();
-    assert_eq!(session.next_event_id(), 1);
-}
-
-/// F5: if that log cannot be purged, the ID is not handed out. The record
-/// just created is rolled back and the request can be retried.
-#[tokio::test]
-async fn auto_reinit_fails_when_the_old_event_log_cannot_be_purged() {
-    let (store, events) = (TestSessionStore::new(), TestEventStore::new());
-    events
-        .inner
-        .append(SESSION_ID, EventRecord::new(7, "for the earlier session"))
-        .await
-        .unwrap();
-    let (app, handle) = transport(&store, &events)
-        .auto_reinitialize_sessions(true)
-        .into_router_with_handle();
-
-    events.fail_next_purge.store(true, Ordering::SeqCst);
-    assert_eq!(
-        send(&app, "POST", SESSION_ID).await,
-        StatusCode::SERVICE_UNAVAILABLE
-    );
-    assert_eq!(handle.session_count().await, 0);
-    assert_eq!(store.inner.len().await, 0, "the record was not rolled back");
-    assert_eq!(handle.store.busy_operations(), 0);
-
-    assert_eq!(send(&app, "POST", SESSION_ID).await, StatusCode::OK);
-    assert_eq!(events.inner.total_events().await, 0);
-}
-
 /// The caller disconnects while the record the store redirected to another ID
 /// is being rolled back. The rollback still finishes, with the ID locked
 /// until it has: the redirected record is gone and nothing else changed.
@@ -656,19 +640,22 @@ async fn idle_cleanup_is_not_stalled_by_a_delete_that_never_resolves() {
     assert_eq!(store.inner.len().await, 0);
 }
 
-/// F6: a `replay_after` that outlasts the store timeout fails the restore.
-/// No session is published with a counter that restarts below the buffered
-/// IDs, the record stays, and the lock is free, so a retry restores the
-/// session with the counter continuing after the last buffered event.
+/// F6, R3: a `replay_after` that outlasts the store timeout fails the
+/// restore. No session is published, the record stays, and the replay keeps
+/// the ID locked until it lands. A retry in the meantime is answered 503: it
+/// does not run a second replay against the half-filled cache, which would
+/// seed the counter from a partial result, below the last buffered event.
 #[tokio::test(start_paused = true)]
-async fn a_stuck_replay_fails_the_restore_and_publishes_nothing() {
+async fn a_replay_that_lands_late_cannot_seed_the_counter_from_a_partial_result() {
     let (store, events) = (TestSessionStore::new(), TestEventStore::new());
     store.seed(&live_record()).await;
-    events
-        .inner
-        .append(SESSION_ID, EventRecord::new(41, "earlier"))
-        .await
-        .unwrap();
+    for id in [41, 42] {
+        events
+            .inner
+            .append(SESSION_ID, EventRecord::new(id, "earlier"))
+            .await
+            .unwrap();
+    }
     let (app, handle) = transport(&store, &events)
         .store_timeout(BOUND)
         .into_router_with_handle();
@@ -680,11 +667,152 @@ async fn a_stuck_replay_fails_the_restore_and_publishes_nothing() {
         store.stored(SESSION_ID).await.is_some(),
         "the record is gone"
     );
-    assert_eq!(handle.store.busy_operations(), 0);
+    assert_eq!(
+        handle.store.busy_operations(),
+        1,
+        "the replay kept the lock"
+    );
+    for method in ["POST", "DELETE"] {
+        assert_unavailable_at_the_bound(&app, method).await;
+        assert_eq!(handle.session_count().await, 0, "{method}");
+    }
+    events.replay.open();
 
+    operations_settle(&handle).await;
     assert_eq!(send(&app, "POST", SESSION_ID).await, StatusCode::OK);
     let session = handle.store.sessions.read().await[SESSION_ID].clone();
-    assert_eq!(session.next_event_id(), 42);
+    assert_eq!(session.next_event_id(), 43);
+}
+
+/// R3: a record `load` that outlasts the store timeout is not dropped
+/// either. Here it writes the record back when it lands, as a layered store
+/// filling its cache does. It keeps the ID locked, so no DELETE is admitted
+/// before it lands, and the DELETE that follows leaves no record.
+#[tokio::test(start_paused = true)]
+async fn a_load_that_lands_late_cannot_recreate_a_deleted_record() {
+    let (store, events) = (TestSessionStore::new(), TestEventStore::new());
+    store.seed(&live_record()).await;
+    let (app, handle) = transport(&store, &events)
+        .store_timeout(BOUND)
+        .into_router_with_handle();
+
+    store.load_writes_back.store(true, Ordering::SeqCst);
+    store.load.arm();
+    assert_unavailable_at_the_bound(&app, "POST").await;
+    assert_eq!(handle.store.busy_operations(), 1, "the load kept the lock");
+    assert_unavailable_at_the_bound(&app, "DELETE").await;
+    assert!(
+        store.stored(SESSION_ID).await.is_some(),
+        "the DELETE ran ahead of the load"
+    );
+    store.load.open();
+
+    operations_settle(&handle).await;
+    assert_eq!(send(&app, "DELETE", SESSION_ID).await, StatusCode::OK);
+    assert_deleted(&app, &handle, &store).await;
+}
+
+/// R5: `terminate_session` ends a session whose ID is held by a store call
+/// that does not settle. It answers `true`, the live session is gone at
+/// once, the ID answers 503 while the call is still running, and the record
+/// is deleted when it lets go.
+#[tokio::test(start_paused = true)]
+async fn terminate_session_ends_a_session_with_a_stuck_store_call() {
+    let (store, events) = (TestSessionStore::new(), TestEventStore::new());
+    store.seed(&live_record()).await;
+    let (app, handle) = transport(&store, &events)
+        .store_timeout(BOUND)
+        .into_router_with_handle();
+    assert_eq!(send(&app, "POST", SESSION_ID).await, StatusCode::OK);
+
+    store.save.arm();
+    assert_unavailable_at_the_bound(&app, "POST").await;
+    assert_eq!(handle.session_count().await, 1);
+
+    assert!(handle.terminate_session(SESSION_ID).await);
+    assert_eq!(handle.session_count().await, 0);
+    assert!(!handle.terminate_session(SESSION_ID).await, "none is left");
+    assert_unavailable_at_the_bound(&app, "POST").await;
+    assert_eq!(handle.session_count().await, 0, "the session was restored");
+    store.save.open();
+
+    operations_settle(&handle).await;
+    assert_deleted(&app, &handle, &store).await;
+}
+
+async fn initialize(app: &Router) -> Response {
+    let request = Request::builder()
+        .method("POST")
+        .uri("/")
+        .header("Content-Type", "application/json")
+        .header(header::ACCEPT, "application/json, text/event-stream")
+        .body(Body::from(
+            serde_json::json!({
+                "jsonrpc": "2.0",
+                "id": 1,
+                "method": "initialize",
+                "params": {
+                    "protocolVersion": "2025-11-25",
+                    "capabilities": {},
+                    "clientInfo": { "name": "test", "version": "1.0" }
+                }
+            })
+            .to_string(),
+        ))
+        .unwrap();
+    app.clone().oneshot(request).await.unwrap()
+}
+
+/// R4: an expired session whose store call never settles does not keep its
+/// place under `max_sessions`. The sweep drops it after the store timeout,
+/// another client can initialize, the stuck ID answers 503 meanwhile, and
+/// the record its create wrote late is deleted. Session idle time is
+/// measured on the real clock, so this test does not pause it.
+#[tokio::test]
+async fn a_stuck_store_call_does_not_keep_an_expired_sessions_slot() {
+    let ttl = Duration::from_millis(50);
+    let config = SessionConfig::with_ttl(ttl)
+        .max_sessions(1)
+        .cleanup_interval(Duration::from_secs(3600));
+    let (store, events) = (TestSessionStore::new(), TestEventStore::new());
+    let (app, handle) = transport(&store, &events)
+        .session_config(config)
+        .store_timeout(BOUND)
+        .into_router_with_handle();
+
+    store.create.arm();
+    let first = initialize(&app).await;
+    assert_eq!(first.status(), StatusCode::OK);
+    let stuck = first.headers()[MCP_SESSION_ID_HEADER]
+        .to_str()
+        .unwrap()
+        .to_string();
+    assert_eq!(
+        initialize(&app).await.status(),
+        StatusCode::SERVICE_UNAVAILABLE,
+        "the limit is one session"
+    );
+
+    tokio::time::sleep(ttl * 3).await;
+    let sweep = tokio::time::timeout(SETTLE_BOUND, handle.store.cleanup_expired());
+    assert_eq!(sweep.await.expect("the sweep must be bounded"), 1);
+    assert_eq!(handle.session_count().await, 0, "the slot is still taken");
+    assert_eq!(
+        send(&app, "POST", &stuck).await,
+        StatusCode::SERVICE_UNAVAILABLE,
+        "the stuck ID is locked, not gone"
+    );
+    assert_eq!(initialize(&app).await.status(), StatusCode::OK);
+    assert_eq!(handle.session_count().await, 1);
+    store.create.open();
+
+    operations_settle(&handle).await;
+    assert!(
+        store.stored(&stuck).await.is_none(),
+        "the late record is left"
+    );
+    assert_eq!(store.inner.len().await, 1, "only the second session's");
+    assert_eq!(send(&app, "POST", &stuck).await, StatusCode::NOT_FOUND);
 }
 
 /// F6: the same for a `replay_after` that fails.
@@ -718,14 +846,12 @@ async fn a_failed_replay_fails_the_restore_and_publishes_nothing() {
 
 /// A `purge_session` that never resolves is not dropped either. The DELETE
 /// is answered 503 at the store timeout with the record already gone, and
-/// the ID stays locked, so nothing can reuse the event log until it is
-/// purged.
+/// the ID stays locked until the purge settles.
 #[tokio::test(start_paused = true)]
 async fn a_purge_that_never_resolves_keeps_the_id_locked() {
     let (store, events) = (TestSessionStore::new(), TestEventStore::new());
     store.seed(&live_record()).await;
     let (app, handle) = transport(&store, &events)
-        .auto_reinitialize_sessions(true)
         .store_timeout(BOUND)
         .into_router_with_handle();
     assert_eq!(send(&app, "POST", SESSION_ID).await, StatusCode::OK);
@@ -737,7 +863,7 @@ async fn a_purge_that_never_resolves_keeps_the_id_locked() {
         "record not deleted"
     );
     assert_unavailable_at_the_bound(&app, "POST").await;
-    assert_eq!(handle.session_count().await, 0, "the ID was reused");
+    assert_eq!(handle.session_count().await, 0, "the session was restored");
     events.purge.open();
 
     operations_settle(&handle).await;

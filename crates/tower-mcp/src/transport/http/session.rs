@@ -526,7 +526,8 @@ impl Drop for ExchangeGuard {
 /// Default cleanup interval (1 minute)
 const DEFAULT_CLEANUP_INTERVAL: Duration = Duration::from_secs(60);
 
-/// Default bound on a wait for a session's stores. See
+/// Default bound on a request's wait for the store calls that create,
+/// refresh, restore or remove its session. See
 /// [`HttpTransport::store_timeout`](super::HttpTransport::store_timeout).
 pub const DEFAULT_STORE_TIMEOUT: Duration = Duration::from_secs(30);
 
@@ -622,7 +623,7 @@ impl SessionConfig {
 ///   [`MemorySessionStore`](crate::session_store::MemorySessionStore) keeps
 ///   metadata in-process (same behavior as before this trait existed).
 pub(super) struct SessionRegistry {
-    pub(super) sessions: RwLock<HashMap<String, Arc<Session>>>,
+    pub(super) sessions: Arc<RwLock<HashMap<String, Arc<Session>>>>,
     operations: Arc<std::sync::Mutex<HashMap<String, SessionOperationEntry>>>,
     config: SessionConfig,
     sampling_enabled: bool,
@@ -704,17 +705,11 @@ type Known<T> = std::result::Result<T, SessionUnavailable>;
 /// expired record's ID would hand its event log, and possibly another
 /// principal's session, to this caller.
 ///
-/// A free ID can still have an event log, from a session whose record is
-/// gone. It is purged before the ID is handed out.
-///
-/// Returns the record of the reserved ID, `None` when the ID is taken, and
-/// [`SessionUnavailable`] when the ID was free but its old event log could
-/// not be purged, in which case the record is rolled back.
+/// Returns the record of the reserved ID, or `None` when the ID is taken.
 async fn claim_session_id(
     persistent: &dyn crate::session_store::SessionStore,
-    events: &dyn crate::event_store::EventStore,
     mut record: crate::session_store::SessionRecord,
-) -> Known<Option<crate::session_store::SessionRecord>> {
+) -> Option<crate::session_store::SessionRecord> {
     let id = record.id.clone();
     let created = persistent.create(&mut record).await;
     if record.id != id {
@@ -724,20 +719,36 @@ async fn claim_session_id(
         if let Err(error) = persistent.delete(&record.id).await {
             tracing::warn!(session_id = %record.id, %error, "Failed to discard the reassigned session record; it is left to expire");
         }
-        return Ok(None);
+        return None;
     }
     if let Err(error) = created {
         // The in-memory session still works without its record.
         tracing::warn!(session_id = %id, %error, "Failed to persist auto-reinitialized session");
     }
-    if let Err(error) = events.purge_session(&id).await {
-        tracing::warn!(session_id = %id, %error, "Failed to purge the earlier events of an auto-reinitialized session");
-        if let Err(error) = persistent.delete(&id).await {
-            tracing::warn!(session_id = %id, %error, "Failed to discard the auto-reinitialized session record");
-        }
-        return Err(SessionUnavailable);
+    Some(record)
+}
+
+/// Delete the record and the buffered events of a session that has left the
+/// live map. The caller holds the operation lock of `id`.
+///
+/// `termination` ends the session's streams. It drops between the two: after
+/// the record is gone, so that a client reconnecting in response cannot
+/// restore the session, and before the purge, so that the streams stop
+/// buffering events first.
+async fn delete_stored(
+    persistent: &dyn crate::session_store::SessionStore,
+    events: &dyn crate::event_store::EventStore,
+    id: &str,
+    termination: Option<DropGuard>,
+) {
+    tracing::debug!(session_id = %id, "Removed session");
+    if let Err(e) = persistent.delete(id).await {
+        tracing::warn!(session_id = %id, error = %e, "Failed to delete session record");
     }
-    Ok(Some(record))
+    drop(termination);
+    if let Err(e) = events.purge_session(id).await {
+        tracing::warn!(session_id = %id, error = %e, "Failed to purge session events");
+    }
 }
 
 impl SessionRegistry {
@@ -750,7 +761,7 @@ impl SessionRegistry {
         auto_reinit: bool,
     ) -> Self {
         Self {
-            sessions: RwLock::new(HashMap::new()),
+            sessions: Arc::default(),
             operations: Arc::default(),
             config,
             sampling_enabled,
@@ -806,10 +817,12 @@ impl SessionRegistry {
         }
     }
 
-    /// Run a store write or delete to completion while `held` is held.
+    /// Run a store call to completion while `held` is held.
     ///
     /// A store does not promise that dropping the future of a call takes the
-    /// call back, so one that has been dispatched is never dropped. It runs in
+    /// call back, so one that has been dispatched is never dropped. That
+    /// goes for reads too: a layered store writes to its cache while it
+    /// reads. It runs in
     /// a task that shares the operation lock, unless it is done at once. The
     /// caller waits for it up to the store timeout and then gets [`SessionUnavailable`], as it does when
     /// the caller itself goes away, and in both cases the task keeps the lock
@@ -952,17 +965,16 @@ impl SessionRegistry {
         Ok(())
     }
 
-    /// Load the record of `id`, bounded by the store timeout.
+    /// Load the record of `id`.
     async fn load(
         &self,
+        held: &Held,
         id: &str,
     ) -> Known<crate::session_store::Result<Option<crate::session_store::SessionRecord>>> {
-        tokio::time::timeout(self.store_timeout, self.persistent.load(id))
+        let persistent = Arc::clone(&self.persistent);
+        let id = id.to_owned();
+        self.settle(held, "load", async move { persistent.load(&id).await })
             .await
-            .map_err(|error| {
-                tracing::warn!(session_id = %id, %error, "Timed out loading session record");
-                SessionUnavailable
-            })
     }
 
     /// Create a session for an incoming `initialize` request.
@@ -1141,7 +1153,7 @@ impl SessionRegistry {
 
         // Slow path #1: the session is unknown locally but the persistent
         // store has a record — rebuild it.
-        match self.load(id).await? {
+        match self.load(&held, id).await? {
             Ok(Some(record)) => {
                 // Check the stored principal before rebuilding anything. A
                 // mismatch also skips auto-reinitialization below, which
@@ -1187,7 +1199,8 @@ impl SessionRegistry {
     /// counter is seeded from the event store before the live session is
     /// published. If that replay fails or outlasts the store timeout, the
     /// restore fails with [`SessionUnavailable`]: nothing is inserted and
-    /// the record is left alone, because a session published with a counter
+    /// the record is left alone (a replay still running keeps the lock, so a
+    /// retry cannot read a result it has half written to a cache), because a session published with a counter
     /// that restarts below IDs already buffered would break `Last-Event-ID`
     /// resumption. The stored record's expiry is extended last. Legacy
     /// resource subscription memberships are not persisted and the client
@@ -1197,15 +1210,19 @@ impl SessionRegistry {
         held: &Held,
         record: crate::session_store::SessionRecord,
     ) -> Known<Option<Arc<Session>>> {
-        let replay = self.events.replay_after(&record.id, 0);
-        let last_event_id = match tokio::time::timeout(self.store_timeout, replay).await {
-            Ok(Ok(events)) => events.iter().map(|event| event.id).max(),
-            Ok(Err(error)) => {
-                tracing::warn!(session_id = %record.id, %error, "Failed to replay session events; not restoring the session");
-                return Err(SessionUnavailable);
-            }
+        let events = Arc::clone(&self.events);
+        let id = record.id.clone();
+        let replayed = self
+            .settle(
+                held,
+                "replay",
+                async move { events.replay_after(&id, 0).await },
+            )
+            .await?;
+        let last_event_id = match replayed {
+            Ok(events) => events.iter().map(|event| event.id).max(),
             Err(error) => {
-                tracing::warn!(session_id = %record.id, %error, "Timed out replaying session events; not restoring the session");
+                tracing::warn!(session_id = %record.id, %error, "Failed to replay session events; not restoring the session");
                 return Err(SessionUnavailable);
             }
         };
@@ -1308,25 +1325,30 @@ impl SessionRegistry {
 
         // Persist first so a concurrent request sees the record.
         let persistent = Arc::clone(&self.persistent);
-        let events = Arc::clone(&self.events);
         let claimed = self
             .settle(held, "claim", async move {
-                claim_session_id(persistent.as_ref(), events.as_ref(), record).await
+                claim_session_id(persistent.as_ref(), record).await
             })
-            .await??;
+            .await?;
         match claimed {
-            // The event log is empty, so the counter starts fresh.
-            Some(record) => Ok(self.publish(&record, None).await),
+            Some(record) => self.restore_from_record(held, record).await,
             None => Ok(None),
         }
     }
 
-    /// End a live session. Returns `false` when there was none, and also
-    /// when another operation on the ID did not finish within the store
-    /// timeout, in which case the session is left as it is.
+    /// End a live session. Returns `false` only when there was none.
+    ///
+    /// If another operation on the ID does not finish within the store
+    /// timeout, the live session is ended at once all the same, and its
+    /// record and events are deleted when that operation lets go of the ID.
     pub(super) async fn remove(&self, id: &str) -> bool {
         let Ok(held) = self.hold(id).await else {
-            return false;
+            let Some(session) = self.sessions.write().await.remove(id) else {
+                return false;
+            };
+            drop(session.terminate_on_drop());
+            self.remove_when_free(id, true);
+            return true;
         };
         let removed = self.sessions.write().await.remove(id);
         let Some(session) = removed else {
@@ -1336,6 +1358,45 @@ impl SessionRegistry {
             .finish_removal(held, Some(session.terminate_on_drop()))
             .await;
         true
+    }
+
+    /// Finish, in a task, the removal of a session whose ID is held by an
+    /// operation that has not settled within the store timeout.
+    ///
+    /// The caller has already dropped the live session. The task queues for
+    /// the ID's lock with no bound and then deletes the record and the
+    /// events, so nothing the stuck operation wrote late is left behind.
+    /// Requests for the ID are answered 503 until then. A request can get
+    /// the lock before this task and restore the session from the record:
+    /// with `evict_live` that session is ended too (the session was
+    /// terminated), without it the session is left alone with its record
+    /// (the session had only idled out, and its client is back).
+    fn remove_when_free(&self, id: &str, evict_live: bool) {
+        let operation = self.operation(id);
+        let sessions = Arc::clone(&self.sessions);
+        let persistent = Arc::clone(&self.persistent);
+        let events = Arc::clone(&self.events);
+        tokio::spawn(async move {
+            let guard = Arc::clone(&operation.lock).lock_owned().await;
+            let held = HeldOperation {
+                _guard: guard,
+                operation,
+            };
+            let id = held.operation.id.as_str();
+            let termination = {
+                let mut sessions = sessions.write().await;
+                if evict_live {
+                    sessions
+                        .remove(id)
+                        .map(|session| session.terminate_on_drop())
+                } else if sessions.contains_key(id) {
+                    return;
+                } else {
+                    None
+                }
+            };
+            delete_stored(persistent.as_ref(), events.as_ref(), id, termination).await;
+        });
     }
 
     /// Remove the session if its live state or stored record belongs to the
@@ -1356,7 +1417,7 @@ impl SessionRegistry {
                 }
                 None => {
                     drop(sessions);
-                    if !self.can_remove_stored(id, &principal).await? {
+                    if !self.can_remove_stored(&held, id, &principal).await? {
                         return Ok(false);
                     }
                     None
@@ -1370,8 +1431,13 @@ impl SessionRegistry {
         Ok(true)
     }
 
-    async fn can_remove_stored(&self, id: &str, principal: &SessionPrincipal) -> Known<bool> {
-        let record = match self.load(id).await? {
+    async fn can_remove_stored(
+        &self,
+        held: &Held,
+        id: &str,
+        principal: &SessionPrincipal,
+    ) -> Known<bool> {
+        let record = match self.load(held, id).await? {
             Ok(Some(record)) if !record.is_expired() => record,
             Ok(_) => return Ok(false),
             Err(e) => {
@@ -1387,12 +1453,7 @@ impl SessionRegistry {
     }
 
     /// Drop the persistent record and buffered events of a session that was
-    /// just removed from the live map, if it was in it.
-    ///
-    /// `termination` ends the session's streams. It drops between the two:
-    /// after the record is gone, so that a client reconnecting in response
-    /// cannot restore the session, and before the purge, so that the streams
-    /// stop buffering events first.
+    /// just removed from the live map, if it was in it. See [`delete_stored`].
     ///
     /// The work runs in a task that owns the operation lock, all of it: a
     /// caller that goes away, or stops waiting at the store timeout, leaves
@@ -1407,14 +1468,7 @@ impl SessionRegistry {
             // the guard behind in the caller's future.
             let held = held;
             let id = held.operation.id.as_str();
-            tracing::debug!(session_id = %id, "Removed session");
-            if let Err(e) = persistent.delete(id).await {
-                tracing::warn!(session_id = %id, error = %e, "Failed to delete session record");
-            }
-            drop(termination);
-            if let Err(e) = events.purge_session(id).await {
-                tracing::warn!(session_id = %id, error = %e, "Failed to purge session events");
-            }
+            delete_stored(persistent.as_ref(), events.as_ref(), id, termination).await;
         })
         .await
     }
@@ -1460,14 +1514,23 @@ impl SessionRegistry {
         // Each wait is bounded by the store timeout, and so is the sweep: a
         // removal that is still running then goes on by itself.
         let removed = futures::future::join_all(expired.into_iter().map(|id| async move {
-            let operation = self.operation(&id);
-            // An ID with a store call in flight is skipped, so one that
-            // never settles cannot hold up later sweeps either.
-            let guard = Arc::clone(&operation.lock).try_lock_owned().ok()?;
-            let held = Arc::new(HeldOperation {
-                _guard: guard,
-                operation,
-            });
+            let Ok(held) = self.hold(&id).await else {
+                // An operation on this ID has been stuck for the whole store
+                // timeout. The expired session must not keep its place
+                // under `max_sessions` for as long as that lasts, so it is
+                // dropped now. The stuck operation keeps the ID locked, and
+                // the record is deleted once it lets go.
+                {
+                    let mut sessions = self.sessions.write().await;
+                    if !sessions.get(&id)?.is_expired(ttl).await {
+                        return None;
+                    }
+                    drop(sessions.remove(&id)?.terminate_on_drop());
+                }
+                tracing::warn!(session_id = %id, "Expired session dropped while a store call for it is still running");
+                self.remove_when_free(&id, false);
+                return Some(());
+            };
             let termination = {
                 let mut sessions = self.sessions.write().await;
                 let session = sessions.get(&id)?;

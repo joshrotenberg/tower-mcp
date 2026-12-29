@@ -1339,30 +1339,42 @@ impl HttpTransport {
         self
     }
 
-    /// Bound every wait for the session store and the event store.
+    /// Bound how long a request waits for the store calls that create,
+    /// refresh, restore or remove its session.
     ///
-    /// Create, restore, refresh and removal of one session ID exclude each
-    /// other, so a store that never answers would otherwise block every later
-    /// request for that ID. This bound applies to each store call made for a
-    /// session and to the wait for another operation on the same ID. The
-    /// default is [`DEFAULT_STORE_TIMEOUT`].
+    /// Those operations exclude each other for one session ID, so a store
+    /// that never answers would otherwise block every later request for that
+    /// ID. The bound applies to the wait for each session-store and
+    /// event-store call made under that per-ID lock (the record `create`,
+    /// `save`, `load` and `delete`, the `replay_after` that seeds a restored
+    /// session's event counter, and the `purge_session` of a removal) and to
+    /// the wait for the lock itself. The default is
+    /// [`DEFAULT_STORE_TIMEOUT`].
+    ///
+    /// It does not cover store calls made outside the lock. In particular
+    /// the [`replay_after`](crate::event_store::EventStore::replay_after) that
+    /// serves a GET with `Last-Event-ID`, and the `append` of each event,
+    /// have no deadline.
     ///
     /// When the bound passes, the request is answered HTTP 503 with a
     /// `Retry-After` header and a JSON-RPC internal error. It is not answered
     /// 404, and the session is neither restored nor recreated: the client
     /// keeps its session ID and retries.
     ///
-    /// - A write or delete that has been sent to a store is never abandoned,
-    ///   because a store does not promise that dropping the call takes it
-    ///   back. It keeps running, and the session ID stays locked until it
-    ///   settles, so a late write cannot land after a later DELETE.
-    /// - A restore whose
-    ///   [`replay_after`](crate::event_store::EventStore::replay_after) call
-    ///   fails or outlasts the bound inserts no session and leaves the stored
-    ///   record alone. The event counter of a restored session always
-    ///   continues after the events already buffered.
-    /// - Idle cleanup skips a session ID that has a store call in flight and
-    ///   waits at most this long for each removal it starts.
+    /// - The store call itself is never abandoned, read or write, because a
+    ///   store does not promise that dropping a call takes it back. It keeps
+    ///   running, and the session ID stays locked until it settles, so a late
+    ///   write cannot land after a later DELETE.
+    /// - A restore whose `replay_after` call fails or outlasts the bound
+    ///   inserts no session and leaves the stored record alone. The event
+    ///   counter of a restored session always continues after the events
+    ///   already buffered.
+    /// - Idle cleanup waits at most this long for a session ID that has a
+    ///   store call in flight. It then drops the expired session, which frees
+    ///   its place under [`SessionConfig::max_sessions`], and deletes the
+    ///   record once the call settles.
+    /// - [`SessionHandle::terminate_session`] ends the live session in the
+    ///   same way when the ID is still busy after the bound.
     /// - An `initialize` whose record takes longer than this to create is
     ///   still answered. The session is live; later requests for it get 503
     ///   until the create settles.
@@ -1402,9 +1414,7 @@ impl HttpTransport {
     /// by a session another instance just created, or by an expired record
     /// the store has not dropped yet. The transport then deletes the record
     /// it created and answers 404, so the client initializes a new session.
-    /// It does not take over an expired record's ID. Events still buffered
-    /// under a free ID, from a session whose record is gone, are purged
-    /// before the ID is handed out.
+    /// It does not take over an expired record's ID.
     ///
     /// Disabled by default. This is the pattern established by
     /// [anubis-mcp #125](https://github.com/zoedsoupe/anubis-mcp/pull/125).
