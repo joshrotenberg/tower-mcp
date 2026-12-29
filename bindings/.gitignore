@@ -1,0 +1,6 @@
+.venv/
+target/
+*.so
+__pycache__/
+node_modules/
+dist/

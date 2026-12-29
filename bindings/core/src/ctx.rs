@@ -1,0 +1,136 @@
+//! Context operations by name.
+//!
+//! Both bindings expose the request context to handlers through this one
+//! function, so `ctx.progress(...)`, `ctx.sample(...)` and the rest behave the
+//! same in Python and in Node. Arguments and results are JSON in wire shape.
+
+use serde_json::{Value, json};
+use tower_mcp::RequestContext;
+use tower_mcp::protocol::{LogLevel, LoggingMessageParams};
+
+use crate::Failure;
+
+fn rpc(error: tower_mcp::Error) -> Failure {
+    match error {
+        tower_mcp::Error::JsonRpc(e) => Failure::Rpc {
+            code: e.code,
+            message: e.message,
+            data: e.data,
+        },
+        other => Failure::Raised(other.to_string()),
+    }
+}
+
+fn invalid(what: impl std::fmt::Display) -> Failure {
+    Failure::Rpc {
+        code: -32602,
+        message: what.to_string(),
+        data: None,
+    }
+}
+
+/// Operations that never wait: safe to call while holding an interpreter lock.
+///
+/// Returns `None` when `op` is not a synchronous operation.
+pub fn ctx_op_sync(ctx: &RequestContext, op: &str, args: &Value) -> Option<Result<Value, Failure>> {
+    Some(Ok(match op {
+        "is_cancelled" => json!(ctx.is_cancelled()),
+        "request_id" => serde_json::to_value(ctx.request_id()).unwrap_or(Value::Null),
+        "progress_token" => serde_json::to_value(ctx.progress_token()).unwrap_or(Value::Null),
+        "request_meta" => ctx
+            .request_meta()
+            .map(|m| Value::Object(m.clone()))
+            .unwrap_or(Value::Null),
+        "client_info" => serde_json::to_value(ctx.client_info()).unwrap_or(Value::Null),
+        "input_responses" => serde_json::to_value(ctx.input_responses()).unwrap_or(Value::Null),
+        "request_state" => json!(ctx.request_state()),
+        "can_sample" => json!(ctx.can_sample()),
+        "can_elicit" => json!(ctx.can_elicit()),
+        "encode_state" => {
+            let Some(codec) = ctx.request_state_codec() else {
+                return Some(Err(Failure::Raised(
+                    "no request-state key is configured on the server".into(),
+                )));
+            };
+            match codec.encode(args) {
+                Ok(token) => json!(token),
+                Err(e) => return Some(Err(Failure::Raised(e.to_string()))),
+            }
+        }
+        "decode_state" => {
+            let Some(codec) = ctx.request_state_codec() else {
+                return Some(Err(Failure::Raised(
+                    "no request-state key is configured on the server".into(),
+                )));
+            };
+            let Some(token) = args.as_str().or_else(|| ctx.request_state()) else {
+                return Some(Ok(Value::Null));
+            };
+            match codec.decode::<Value>(token) {
+                Ok(value) => value,
+                Err(e) => return Some(Err(invalid(format!("invalid requestState: {e}")))),
+            }
+        }
+        "progress" => {
+            ctx.report_progress_sync(
+                args["progress"].as_f64().unwrap_or(0.0),
+                args["total"].as_f64(),
+                args["message"].as_str(),
+            );
+            Value::Null
+        }
+        "log" => {
+            let level: LogLevel = match serde_json::from_value(args["level"].clone()) {
+                Ok(level) => level,
+                Err(e) => return Some(Err(invalid(format!("log level: {e}")))),
+            };
+            let mut params = LoggingMessageParams::new(level, args["data"].clone());
+            if let Some(logger) = args["logger"].as_str() {
+                params.logger = Some(logger.to_string());
+            }
+            ctx.send_log(params);
+            Value::Null
+        }
+        "notify_tools_list_changed" => json!(ctx.notify_tools_list_changed()),
+        "notify_prompts_list_changed" => json!(ctx.notify_prompts_list_changed()),
+        "notify_resources_list_changed" => json!(ctx.notify_resources_list_changed()),
+        "notify_resource_updated" => {
+            json!(ctx.notify_resource_updated(args.as_str().unwrap_or_default()))
+        }
+        _ => return None,
+    }))
+}
+
+/// Run one context operation. Operations that talk to the client wait for its
+/// answer; the rest return at once.
+pub async fn ctx_op(ctx: &RequestContext, op: &str, args: Value) -> Result<Value, Failure> {
+    if let Some(done) = ctx_op_sync(ctx, op, &args) {
+        return done;
+    }
+    match op {
+        "cancelled" => {
+            ctx.cancelled().await;
+            Ok(Value::Null)
+        }
+        "sample" => {
+            let params = serde_json::from_value(args).map_err(invalid)?;
+            let result = ctx.sample(params).await.map_err(rpc)?;
+            serde_json::to_value(result).map_err(|e| Failure::Raised(e.to_string()))
+        }
+        "elicit" => ctx
+            .request_raw("elicitation/create", args)
+            .await
+            .map_err(rpc),
+        "list_roots" => ctx.request_raw("roots/list", args).await.map_err(rpc),
+        "request" => {
+            let method = args["method"]
+                .as_str()
+                .ok_or_else(|| invalid("request: `method` must be a string"))?
+                .to_string();
+            ctx.request_raw(&method, args["params"].clone())
+                .await
+                .map_err(rpc)
+        }
+        other => Err(Failure::Raised(format!("unknown context operation {other}"))),
+    }
+}
