@@ -3,7 +3,7 @@
 // stdio. Proves that what `npm pack` produces is what a user can run.
 // Nothing is published.
 import { execFileSync, spawn } from 'node:child_process'
-import { copyFileSync, existsSync, mkdtempSync, readdirSync, rmSync, writeFileSync } from 'node:fs'
+import { copyFileSync, existsSync, mkdirSync, mkdtempSync, readdirSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -15,12 +15,13 @@ const target = local.slice('tower-mcp.'.length, -'.node'.length)
 if (!existsSync(join(root, 'npm', target, local))) throw new Error(`npm/${target}/${local} is missing: run \`npm run build\``)
 
 const work = mkdtempSync(join(tmpdir(), 'tower-mcp-pack-'))
-const run = (cmd, args, cwd) => execFileSync(cmd, args, { cwd, encoding: 'utf8', stdio: ['ignore', 'pipe', 'inherit'] })
+// npm is npm.cmd on Windows, which needs a shell to start.
+const run = (cmd, args, cwd) => execFileSync(cmd, args, { cwd, encoding: 'utf8', stdio: ['ignore', 'pipe', 'inherit'], shell: process.platform === 'win32' })
 try {
   const tarballs = [root, join(root, 'npm', target)].map(dir =>
     join(work, run('npm', ['pack', '--silent', '--pack-destination', work], dir).trim().split('\n').pop()))
   const app = join(work, 'app')
-  run('mkdir', [app])
+  mkdirSync(app)
   writeFileSync(join(app, 'package.json'), '{"name":"app","private":true}\n')
   run('npm', ['install', '--no-audit', '--no-fund', '--silent', ...tarballs], app)
   copyFileSync(join(root, 'examples', 'echo.mjs'), join(app, 'echo.mjs'))
