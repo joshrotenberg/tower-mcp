@@ -1,0 +1,88 @@
+name: Bindings
+
+# Builds the Python wheels (and, in a later job, the npm packages) under
+# bindings/ for Linux, macOS and Windows, installs each into a clean
+# environment and smoke-tests it. Nothing here publishes: the wheels are only
+# uploaded as workflow artifacts.
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "bindings/**"
+      - "crates/**"
+      - ".github/workflows/bindings.yml"
+  pull_request:
+    branches: [main]
+    paths:
+      - "bindings/**"
+      - "crates/**"
+      - ".github/workflows/bindings.yml"
+
+permissions:
+  contents: read
+
+env:
+  CARGO_TERM_COLOR: always
+
+jobs:
+  python-wheels:
+    name: Python wheel (${{ matrix.name }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { name: linux-x86_64, os: ubuntu-latest, target: x86_64, manylinux: auto }
+          - { name: linux-aarch64, os: ubuntu-24.04-arm, target: aarch64, manylinux: auto }
+          - { name: macos-arm64, os: macos-latest, target: aarch64, manylinux: "" }
+          - { name: macos-x86_64, os: macos-15-intel, target: x86_64, manylinux: "" }
+          - { name: windows-x64, os: windows-latest, target: x64, manylinux: "" }
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.13"
+      - name: Build wheel
+        uses: PyO3/maturin-action@v1
+        with:
+          working-directory: bindings/python
+          target: ${{ matrix.target }}
+          manylinux: ${{ matrix.manylinux }}
+          args: --release --out dist
+          sccache: "true"
+      - name: Install the wheel into a clean environment
+        shell: bash
+        run: |
+          python -m venv smoke-env
+          if [ -x smoke-env/bin/python ]; then PY=smoke-env/bin/python; else PY=smoke-env/Scripts/python.exe; fi
+          "$PY" -m pip install --no-index --find-links bindings/python/dist tower-mcp
+          echo "PY=$PY" >> "$GITHUB_ENV"
+      - name: Smoke test (stdio and HTTP, sync and async handlers)
+        shell: bash
+        run: |
+          # Run from outside the source tree so the installed wheel is what gets imported.
+          cp bindings/python/ci_smoke.py "$RUNNER_TEMP/ci_smoke.py"
+          "$PY" "$RUNNER_TEMP/ci_smoke.py"
+      - uses: actions/upload-artifact@v7
+        with:
+          name: python-wheel-${{ matrix.name }}
+          path: bindings/python/dist/*.whl
+          if-no-files-found: error
+
+  python-sdist:
+    name: Python sdist
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - name: Build sdist
+        uses: PyO3/maturin-action@v1
+        with:
+          working-directory: bindings/python
+          command: sdist
+          args: --out dist
+      - uses: actions/upload-artifact@v7
+        with:
+          name: python-sdist
+          path: bindings/python/dist/*.tar.gz
+          if-no-files-found: error
