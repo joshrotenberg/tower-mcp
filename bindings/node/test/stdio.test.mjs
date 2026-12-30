@@ -1,6 +1,7 @@
 // The examples, driven over stdio with raw newline-delimited JSON-RPC.
 import assert from 'node:assert/strict'
 import { after, before, describe, it } from 'node:test'
+import { fileURLToPath } from 'node:url'
 import { example, StdioClient } from './helpers.mjs'
 
 describe('examples/echo.mjs over stdio', () => {
@@ -66,7 +67,7 @@ describe('examples/demo.mjs over stdio', () => {
   })
 
   it('writes a progress value that is not whole as it is', async () => {
-    const client = new StdioClient(new URL('./fixtures/progress-numbers.mjs', import.meta.url).pathname)
+    const client = new StdioClient(fileURLToPath(new URL('./fixtures/progress-numbers.mjs', import.meta.url)))
     const written = []
     client.lines.on('line', line => { if (line.includes('notifications/progress')) written.push(line) })
     await client.initialize()
@@ -108,7 +109,7 @@ describe('examples/demo.mjs over stdio', () => {
 
 describe('stdio pipes that Node made non-blocking (test/fixtures/stdio-nonblocking.mjs)', () => {
   it('waits for input that comes late and writes an answer larger than the pipe', async () => {
-    const client = new StdioClient(new URL('./fixtures/stdio-nonblocking.mjs', import.meta.url).pathname)
+    const client = new StdioClient(fileURLToPath(new URL('./fixtures/stdio-nonblocking.mjs', import.meta.url)))
     await new Promise(resolve => setTimeout(resolve, 300))
     const init = await client.initialize()
     assert.equal(init.result.serverInfo.name, 'nonblocking')
