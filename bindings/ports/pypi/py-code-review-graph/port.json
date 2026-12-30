@@ -1,0 +1,16 @@
+{
+ "command": "${ENTRY_DIR}/start.sh",
+ "args": [
+  "${ENTRY_DIR}/../../upstream/pypi/code-review-graph/.venv/bin/python",
+  "-m",
+  "code_review_graph",
+  "serve"
+ ],
+ "env": {
+  "HOME": "${TMPDIR}/home",
+  "PYTHONPATH": "${ENTRY_DIR}/../../upstream/_work/py-code-review-graph-port",
+  "FASTMCP_CHECK_FOR_UPDATES": "off"
+ },
+ "source": "../../upstream/_work/py-code-review-graph-port/code_review_graph",
+ "timeoutSec": 60
+}

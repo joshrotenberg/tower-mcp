@@ -1,0 +1,49 @@
+diff -ruN -x __pycache__ -x '*.pyc' a/code_review_graph/main.py b/code_review_graph/main.py
+--- a/code_review_graph/main.py
++++ b/code_review_graph/main.py
+@@ -21,9 +21,9 @@
+ from typing import TYPE_CHECKING, Any, Optional
+ 
+ import anyio.to_thread
+-from fastmcp import FastMCP
+-from fastmcp.exceptions import ToolError
+-from fastmcp.prompts import Message
++from tower_mcp.fastmcp import FastMCP
++from tower_mcp.fastmcp.exceptions import ToolError
++from tower_mcp.fastmcp.prompts import Message
+ 
+ from . import __version__
+ from . import incremental as _incremental
+@@ -1829,7 +1829,6 @@
+             # this server (DNS rebinding) and drive the tools, which read the
+             # user's code. Non-browser MCP clients send no Origin and are
+             # unaffected; see code_review_graph.http_origin_guard.
+-            from .http_origin_guard import build_http_middleware
+ 
+             if remote_bind:
+                 warning = _remote_bind_warning(
+@@ -1842,7 +1841,11 @@
+                 transport="streamable-http",
+                 host=host,
+                 port=port,
+-                middleware=build_http_middleware(host, port, allowed_hosts=extra_names),
++                # tower-mcp port: the engine checks Host and Origin itself (ASGI middleware
++                # is not carried over). It takes names, not "any IP address": on a
++                # non-loopback bind, name the address clients use with --allowed-host.
++                allowed_hosts=list(dict.fromkeys(
++                    ["localhost", "127.0.0.1", "[::1]", host, *extra_names])),
+             )
+         else:
+             raise ValueError(f"unsupported transport: {transport!r}")
+diff -ruN -x __pycache__ -x '*.pyc' a/code_review_graph/prompts.py b/code_review_graph/prompts.py
+--- a/code_review_graph/prompts.py
++++ b/code_review_graph/prompts.py
+@@ -12,7 +12,7 @@
+ 
+ from __future__ import annotations
+ 
+-from fastmcp.prompts import Message
++from tower_mcp.fastmcp.prompts import Message
+ 
+ _TOKEN_EFFICIENCY_PREAMBLE = (  # nosec B105 — prompt template, not a password
+     """\

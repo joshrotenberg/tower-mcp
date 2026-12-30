@@ -1,0 +1,270 @@
+[01/03/26 00:00:00] INFO     Starting MCP server                transport.py:320
+                             'code-review-graph' with transport                 
+                             'stdio'                                            
+[01/03/26 00:00:00] Error calling tool 'build_or_update_graph_tool'             
+                    ╭─────────── Traceback (most recent call last) ────────────╮
+                    │ /home/user/tower-mcp/bindings/ports/upstream/pypi/code-r │
+                    │ eview-graph/.venv/lib/python3.13/site-packages/fastmcp/s │
+                    │ erver/server.py:1886 in call_tool                        │
+                    │                                                          │
+                    │ /home/user/tower-mcp/bindings/ports/upstream/pypi/code-r │
+                    │ eview-graph/.venv/lib/python3.13/site-packages/fastmcp/t │
+                    │ ools/base.py:626 in _run                                 │
+                    │                                                          │
+                    │                 ... 14 frames hidden ...                 │
+                    │                                                          │
+                    │ /home/user/tower-mcp/bindings/ports/upstream/pypi/code-r │
+                    │ eview-graph/.venv/lib/python3.13/site-packages/code_revi │
+                    │ ew_graph/tools/_common.py:446 in _resolve_root           │
+                    │                                                          │
+                    │   443                                                    │
+                    │   444 def _resolve_root(repo_root: str | None = None) -> │
+                    │   445 │   """Resolve and validate the repository root wi │
+                    │ ❱ 446 │   return _validate_repo_root(Path(repo_root)) if │
+                    │   447                                                    │
+                    │   448                                                    │
+                    │   449 def _open_graph_store(db_path: Path, command: str) │
+                    │                                                          │
+                    │ /home/user/tower-mcp/bindings/ports/upstream/pypi/code-r │
+                    │ eview-graph/.venv/lib/python3.13/site-packages/code_revi │
+                    │ ew_graph/tools/_common.py:413 in _validate_repo_root     │
+                    │                                                          │
+                    │   410 │   │   │   │   "purpose, start the server with -- │
+                    │   411 │   │   │   )                                      │
+                    │   412 │   if not resolved.is_dir():                      │
+                    │ ❱ 413 │   │   raise ValueError(                          │
+                    │   414 │   │   │   f"repo_root is not an existing directo │
+                    │   415 │   │   )                                          │
+                    │   416 │   marker = resolved / ".code-review-graph"       │
+                    ╰──────────────────────────────────────────────────────────╯
+                    ValueError: repo_root is not an existing directory:         
+                    /tmp/replay-dv72b0ql/fixture/missing                        
+                    WARNING  Invalid arguments for tool           server.py:1891
+                             'build_or_update_graph_tool':                      
+                             {'error_count': 1, 'error_types':                  
+                             ['bool_parsing']}                                  
+                    WARNING  Invalid arguments for tool           server.py:1891
+                             'build_or_update_graph_tool':                      
+                             {'error_count': 1, 'error_types':                  
+                             ['string_type']}                                   
+                    WARNING  Invalid arguments for tool           server.py:1891
+                             'run_postprocess_tool':                            
+                             {'error_count': 1, 'error_types':                  
+                             ['bool_parsing']}                                  
+                    WARNING  Invalid arguments for tool           server.py:1891
+                             'run_postprocess_tool':                            
+                             {'error_count': 1, 'error_types':                  
+                             ['bool_parsing']}                                  
+                    WARNING  Invalid arguments for tool           server.py:1891
+                             'get_minimal_context_tool':                        
+                             {'error_count': 1, 'error_types':                  
+                             ['string_type']}                                   
+                    WARNING  Invalid arguments for tool           server.py:1891
+                             'get_minimal_context_tool':                        
+                             {'error_count': 1, 'error_types':                  
+                             ['list_type']}                                     
+                    WARNING  Invalid arguments for tool           server.py:1891
+                             'get_impact_radius_tool':                          
+                             {'error_count': 1, 'error_types':                  
+                             ['list_type']}                                     
+                    WARNING  Invalid arguments for tool           server.py:1891
+                             'get_impact_radius_tool':                          
+                             {'error_count': 1, 'error_types':                  
+                             ['int_parsing']}                                   
+                    WARNING  Invalid arguments for tool           server.py:1891
+                             'query_graph_tool': {'error_count':                
+                             1, 'error_types':                                  
+                             ['missing_argument']}                              
+                    WARNING  Invalid arguments for tool           server.py:1891
+                             'query_graph_tool': {'error_count':                
+                             1, 'error_types': ['string_type']}                 
+                    WARNING  Invalid arguments for tool           server.py:1891
+                             'get_review_context_tool':                         
+                             {'error_count': 1, 'error_types':                  
+                             ['list_type']}                                     
+                    WARNING  Invalid arguments for tool           server.py:1891
+                             'get_review_context_tool':                         
+                             {'error_count': 1, 'error_types':                  
+                             ['int_parsing']}                                   
+                    WARNING  Invalid arguments for tool           server.py:1891
+                             'semantic_search_nodes_tool':                      
+                             {'error_count': 1, 'error_types':                  
+                             ['missing_argument']}                              
+                    WARNING  Invalid arguments for tool           server.py:1891
+                             'semantic_search_nodes_tool':                      
+                             {'error_count': 1, 'error_types':                  
+                             ['string_type']}                                   
+embed_graph: Unknown embedding provider 'bogus'. Valid: local, openai, google, minimax, voyage
+                    WARNING  Invalid arguments for tool           server.py:1891
+                             'embed_graph_tool': {'error_count':                
+                             1, 'error_types': ['string_type']}                 
+                    WARNING  Invalid arguments for tool           server.py:1891
+                             'embed_graph_tool': {'error_count':                
+                             1, 'error_types': ['string_type']}                 
+                    WARNING  Invalid arguments for tool           server.py:1891
+                             'list_graph_stats_tool':                           
+                             {'error_count': 1, 'error_types':                  
+                             ['string_type']}                                   
+                    WARNING  Invalid arguments for tool           server.py:1891
+                             'list_graph_stats_tool':                           
+                             {'error_count': 1, 'error_types':                  
+                             ['unexpected_keyword_argument']}                   
+                    WARNING  Invalid arguments for tool           server.py:1891
+                             'get_docs_section_tool':                           
+                             {'error_count': 1, 'error_types':                  
+                             ['missing_argument']}                              
+                    WARNING  Invalid arguments for tool           server.py:1891
+                             'get_docs_section_tool':                           
+                             {'error_count': 1, 'error_types':                  
+                             ['string_type']}                                   
+                    WARNING  Invalid arguments for tool           server.py:1891
+                             'find_large_functions_tool':                       
+                             {'error_count': 1, 'error_types':                  
+                             ['int_parsing']}                                   
+                    WARNING  Invalid arguments for tool           server.py:1891
+                             'find_large_functions_tool':                       
+                             {'error_count': 1, 'error_types':                  
+                             ['string_type']}                                   
+                    WARNING  Invalid arguments for tool           server.py:1891
+                             'list_flows_tool': {'error_count':                 
+                             1, 'error_types': ['string_type']}                 
+                    WARNING  Invalid arguments for tool           server.py:1891
+                             'list_flows_tool': {'error_count':                 
+                             1, 'error_types': ['int_parsing']}                 
+                    WARNING  Invalid arguments for tool           server.py:1891
+                             'get_flow_tool': {'error_count': 1,                
+                             'error_types': ['int_parsing']}                    
+                    WARNING  Invalid arguments for tool           server.py:1891
+                             'get_flow_tool': {'error_count': 1,                
+                             'error_types': ['string_type']}                    
+                    WARNING  Invalid arguments for tool           server.py:1891
+                             'get_affected_flows_tool':                         
+                             {'error_count': 1, 'error_types':                  
+                             ['list_type']}                                     
+                    WARNING  Invalid arguments for tool           server.py:1891
+                             'get_affected_flows_tool':                         
+                             {'error_count': 1, 'error_types':                  
+                             ['string_type']}                                   
+                    WARNING  Invalid arguments for tool           server.py:1891
+                             'list_communities_tool':                           
+                             {'error_count': 1, 'error_types':                  
+                             ['string_type']}                                   
+                    WARNING  Invalid arguments for tool           server.py:1891
+                             'list_communities_tool':                           
+                             {'error_count': 1, 'error_types':                  
+                             ['int_parsing']}                                   
+                    WARNING  Invalid arguments for tool           server.py:1891
+                             'get_community_tool':                              
+                             {'error_count': 1, 'error_types':                  
+                             ['string_type']}                                   
+                    WARNING  Invalid arguments for tool           server.py:1891
+                             'get_community_tool':                              
+                             {'error_count': 1, 'error_types':                  
+                             ['int_parsing']}                                   
+                    WARNING  Invalid arguments for tool           server.py:1891
+                             'get_architecture_overview_tool':                  
+                             {'error_count': 1, 'error_types':                  
+                             ['string_type']}                                   
+                    WARNING  Invalid arguments for tool           server.py:1891
+                             'get_architecture_overview_tool':                  
+                             {'error_count': 1, 'error_types':                  
+                             ['string_type']}                                   
+                    WARNING  Invalid arguments for tool           server.py:1891
+                             'detect_changes_tool':                             
+                             {'error_count': 1, 'error_types':                  
+                             ['string_type']}                                   
+                    WARNING  Invalid arguments for tool           server.py:1891
+                             'detect_changes_tool':                             
+                             {'error_count': 1, 'error_types':                  
+                             ['list_type']}                                     
+                    WARNING  Invalid arguments for tool           server.py:1891
+                             'refactor_tool': {'error_count': 1,                
+                             'error_types': ['string_type']}                    
+                    WARNING  Invalid arguments for tool           server.py:1891
+                             'refactor_tool': {'error_count': 1,                
+                             'error_types': ['string_type']}                    
+apply_refactor: unknown or expired refactor_id nope
+                    WARNING  Invalid arguments for tool           server.py:1891
+                             'apply_refactor_tool':                             
+                             {'error_count': 1, 'error_types':                  
+                             ['missing_argument']}                              
+                    WARNING  Invalid arguments for tool           server.py:1891
+                             'apply_refactor_tool':                             
+                             {'error_count': 1, 'error_types':                  
+                             ['string_type']}                                   
+                    WARNING  Invalid arguments for tool           server.py:1891
+                             'generate_wiki_tool':                              
+                             {'error_count': 1, 'error_types':                  
+                             ['string_type']}                                   
+                    WARNING  Invalid arguments for tool           server.py:1891
+                             'generate_wiki_tool':                              
+                             {'error_count': 1, 'error_types':                  
+                             ['bool_parsing']}                                  
+                    WARNING  Invalid arguments for tool           server.py:1891
+                             'get_wiki_page_tool':                              
+                             {'error_count': 1, 'error_types':                  
+                             ['missing_argument']}                              
+                    WARNING  Invalid arguments for tool           server.py:1891
+                             'get_wiki_page_tool':                              
+                             {'error_count': 1, 'error_types':                  
+                             ['string_type']}                                   
+                    WARNING  Invalid arguments for tool           server.py:1891
+                             'get_hub_nodes_tool':                              
+                             {'error_count': 1, 'error_types':                  
+                             ['int_parsing']}                                   
+                    WARNING  Invalid arguments for tool           server.py:1891
+                             'get_hub_nodes_tool':                              
+                             {'error_count': 1, 'error_types':                  
+                             ['string_type']}                                   
+                    WARNING  Invalid arguments for tool           server.py:1891
+                             'get_bridge_nodes_tool':                           
+                             {'error_count': 1, 'error_types':                  
+                             ['int_parsing']}                                   
+                    WARNING  Invalid arguments for tool           server.py:1891
+                             'get_bridge_nodes_tool':                           
+                             {'error_count': 1, 'error_types':                  
+                             ['string_type']}                                   
+                    WARNING  Invalid arguments for tool           server.py:1891
+                             'get_knowledge_gaps_tool':                         
+                             {'error_count': 1, 'error_types':                  
+                             ['string_type']}                                   
+                    WARNING  Invalid arguments for tool           server.py:1891
+                             'get_knowledge_gaps_tool':                         
+                             {'error_count': 1, 'error_types':                  
+                             ['int_parsing']}                                   
+                    WARNING  Invalid arguments for tool           server.py:1891
+                             'get_surprising_connections_tool':                 
+                             {'error_count': 1, 'error_types':                  
+                             ['int_parsing']}                                   
+                    WARNING  Invalid arguments for tool           server.py:1891
+                             'get_surprising_connections_tool':                 
+                             {'error_count': 1, 'error_types':                  
+                             ['string_type']}                                   
+                    WARNING  Invalid arguments for tool           server.py:1891
+                             'get_suggested_questions_tool':                    
+                             {'error_count': 1, 'error_types':                  
+                             ['string_type']}                                   
+                    WARNING  Invalid arguments for tool           server.py:1891
+                             'get_suggested_questions_tool':                    
+                             {'error_count': 1, 'error_types':                  
+                             ['unexpected_keyword_argument']}                   
+                    WARNING  Invalid arguments for tool           server.py:1891
+                             'traverse_graph_tool':                             
+                             {'error_count': 1, 'error_types':                  
+                             ['missing_argument']}                              
+                    WARNING  Invalid arguments for tool           server.py:1891
+                             'traverse_graph_tool':                             
+                             {'error_count': 1, 'error_types':                  
+                             ['string_type']}                                   
+                    WARNING  Invalid arguments for tool           server.py:1891
+                             'list_repos_tool': {'error_count':                 
+                             1, 'error_types':                                  
+                             ['unexpected_keyword_argument']}                   
+                    WARNING  Invalid arguments for tool           server.py:1891
+                             'cross_repo_search_tool':                          
+                             {'error_count': 1, 'error_types':                  
+                             ['missing_argument']}                              
+                    WARNING  Invalid arguments for tool           server.py:1891
+                             'cross_repo_search_tool':                          
+                             {'error_count': 1, 'error_types':                  
+                             ['string_type']}                                   

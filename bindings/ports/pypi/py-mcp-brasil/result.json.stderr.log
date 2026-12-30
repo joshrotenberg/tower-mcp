@@ -1,0 +1,483 @@
+2026-01-03 00:00:00,000 [mcp_brasil._shared.auth] INFO: Auth disabled (MCP_BRASIL_AUTH_MODE=none)
+2026-01-03 00:00:00,000 [mcp_brasil._shared.feature] INFO: Registered feature 'ana' v0.1.0
+2026-01-03 00:00:00,000 [mcp_brasil._shared.feature] INFO: Registered feature 'aneel' v0.1.0
+2026-01-03 00:00:00,000 [mcp_brasil._shared.feature] INFO: Registered feature 'antt' v0.1.0
+2026-01-03 00:00:00,000 [mcp_brasil._shared.feature] WARNING: Feature 'anuncios_eleitorais' requires META_ACCESS_TOKEN (not set), skipping.
+2026-01-03 00:00:00,000 [mcp_brasil._shared.feature] INFO: Registered feature 'anvisa' v0.1.0
+2026-01-03 00:00:00,000 [mcp_brasil._shared.feature] INFO: Registered feature 'atlas_violencia' v0.1.0
+2026-01-03 00:00:00,000 [mcp_brasil._shared.feature] INFO: Registered feature 'b3' v0.1.0
+2026-01-03 00:00:00,000 [mcp_brasil._shared.feature] INFO: Registered feature 'bacen' v0.1.0
+2026-01-03 00:00:00,000 [mcp_brasil._shared.feature] INFO: Registered feature 'bcb_olinda' v0.1.0
+2026-01-03 00:00:00,000 [mcp_brasil._shared.feature] INFO: Registered feature 'bndes' v0.1.0
+2026-01-03 00:00:00,000 [mcp_brasil._shared.feature] INFO: Registered feature 'bps' v0.1.0
+2026-01-03 00:00:00,000 [mcp_brasil._shared.feature] INFO: Registered feature 'brasilapi' v0.1.0
+2026-01-03 00:00:00,000 [mcp_brasil._shared.feature] INFO: Registered feature 'camara' v0.1.0
+2026-01-03 00:00:00,000 [mcp_brasil._shared.feature] INFO: Registered feature 'compras' v0.3.0
+2026-01-03 00:00:00,000 [mcp_brasil._shared.feature] WARNING: Feature 'dados_gov_br' requires DADOS_GOV_BR_API_KEY (not set), skipping.
+2026-01-03 00:00:00,000 [mcp_brasil._shared.feature] WARNING: Feature 'datajud' requires DATAJUD_API_KEY (not set), skipping.
+2026-01-03 00:00:00,000 [mcp_brasil._shared.feature] INFO: Registered feature 'denasus' v0.1.0
+2026-01-03 00:00:00,000 [mcp_brasil._shared.feature] INFO: Registered feature 'diario_oficial' v0.2.0
+2026-01-03 00:00:00,000 [mcp_brasil._shared.feature] INFO: Registered feature 'encontracep' v0.1.0
+2026-01-03 00:00:00,000 [mcp_brasil._shared.feature] INFO: Registered feature 'farmacia_popular' v0.1.0
+2026-01-03 00:00:00,000 [mcp_brasil._shared.feature] INFO: Registered feature 'fnde' v0.1.0
+2026-01-03 00:00:00,000 [mcp_brasil._shared.feature] INFO: Registered feature 'forum_seguranca' v0.1.0
+2026-01-03 00:00:00,000 [mcp_brasil._shared.feature] INFO: Registered feature 'governadores' v0.1.0
+2026-01-03 00:00:00,000 [mcp_brasil._shared.feature] INFO: Feature 'ibama' is disabled, skipping.
+2026-01-03 00:00:00,000 [mcp_brasil._shared.feature] INFO: Registered feature 'ibge' v0.1.0
+2026-01-03 00:00:00,000 [mcp_brasil._shared.feature] INFO: Registered feature 'imunizacao' v0.1.0
+2026-01-03 00:00:00,000 [mcp_brasil._shared.feature] INFO: Registered feature 'inep' v0.1.0
+2026-01-03 00:00:00,000 [mcp_brasil._shared.feature] INFO: Registered feature 'inpe' v0.1.0
+2026-01-03 00:00:00,000 [mcp_brasil._shared.feature] INFO: Registered feature 'ipeadata' v0.1.0
+2026-01-03 00:00:00,000 [mcp_brasil._shared.feature] INFO: Registered feature 'jurisprudencia' v0.1.0
+2026-01-03 00:00:00,000 [mcp_brasil._shared.feature] INFO: Feature 'mj' is disabled, skipping.
+2026-01-03 00:00:00,000 [mcp_brasil._shared.feature] INFO: Registered feature 'noticias' v0.1.0
+2026-01-03 00:00:00,000 [mcp_brasil._shared.feature] INFO: Registered feature 'opendatasus' v0.1.0
+2026-01-03 00:00:00,000 [mcp_brasil._shared.feature] INFO: Registered feature 'opensky' v0.1.0
+2026-01-03 00:00:00,000 [mcp_brasil._shared.feature] INFO: Registered feature 'rename' v0.1.0
+2026-01-03 00:00:00,000 [mcp_brasil._shared.feature] INFO: Registered feature 'saude' v0.2.0
+2026-01-03 00:00:00,000 [mcp_brasil._shared.feature] INFO: Registered feature 'senado' v0.1.0
+2026-01-03 00:00:00,000 [mcp_brasil._shared.feature] INFO: Registered feature 'siconfi' v0.1.0
+2026-01-03 00:00:00,000 [mcp_brasil._shared.feature] INFO: Feature 'sinesp' is disabled, skipping.
+2026-01-03 00:00:00,000 [mcp_brasil._shared.feature] INFO: Feature 'spu_geo' is disabled, skipping.
+2026-01-03 00:00:00,000 [mcp_brasil._shared.feature] INFO: Registered feature 'spu_imoveis' v0.1.0
+2026-01-03 00:00:00,000 [mcp_brasil._shared.feature] INFO: Registered feature 'tabua_mares' v0.1.0
+2026-01-03 00:00:00,000 [mcp_brasil._shared.feature] INFO: Registered feature 'tce_ce' v0.2.0
+2026-01-03 00:00:00,000 [mcp_brasil._shared.feature] INFO: Registered feature 'tce_es' v0.1.0
+2026-01-03 00:00:00,000 [mcp_brasil._shared.feature] INFO: Registered feature 'tce_pa' v0.1.0
+2026-01-03 00:00:00,000 [mcp_brasil._shared.feature] INFO: Registered feature 'tce_pe' v0.1.0
+2026-01-03 00:00:00,000 [mcp_brasil._shared.feature] INFO: Registered feature 'tce_pi' v0.1.0
+2026-01-03 00:00:00,000 [mcp_brasil._shared.feature] INFO: Registered feature 'tce_rj' v0.1.0
+2026-01-03 00:00:00,000 [mcp_brasil._shared.feature] INFO: Registered feature 'tce_rn' v0.1.0
+2026-01-03 00:00:00,000 [mcp_brasil._shared.feature] INFO: Registered feature 'tce_rs' v0.1.0
+2026-01-03 00:00:00,000 [mcp_brasil._shared.feature] INFO: Registered feature 'tce_sc' v0.1.0
+2026-01-03 00:00:00,000 [mcp_brasil._shared.feature] INFO: Registered feature 'tce_sp' v0.1.0
+2026-01-03 00:00:00,000 [mcp_brasil._shared.feature] INFO: Registered feature 'tce_to' v0.1.0
+2026-01-03 00:00:00,000 [mcp_brasil._shared.feature] INFO: Registered feature 'tcu' v0.1.0
+2026-01-03 00:00:00,000 [mcp_brasil._shared.feature] INFO: Registered feature 'transferegov' v0.1.0
+2026-01-03 00:00:00,000 [mcp_brasil._shared.feature] WARNING: Feature 'transparencia' requires TRANSPARENCIA_API_KEY (not set), skipping.
+2026-01-03 00:00:00,000 [mcp_brasil._shared.feature] INFO: Registered feature 'tse' v0.1.0
+2026-01-03 00:00:00,000 [mcp_brasil._shared.feature] INFO: Registered feature 'redator' v0.1.0
+2026-01-03 00:00:00,000 [mcp_brasil._shared.feature] INFO: Feature 'anac_pontualidade' is disabled, skipping.
+2026-01-03 00:00:00,000 [mcp_brasil._shared.feature] INFO: Feature 'anac_rab' is disabled, skipping.
+2026-01-03 00:00:00,000 [mcp_brasil._shared.feature] INFO: Feature 'anac_tarifas' is disabled, skipping.
+2026-01-03 00:00:00,000 [mcp_brasil._shared.feature] INFO: Feature 'anac_vra' is disabled, skipping.
+2026-01-03 00:00:00,000 [mcp_brasil._shared.feature] INFO: Feature 'anp_precos' is disabled, skipping.
+2026-01-03 00:00:00,000 [mcp_brasil._shared.feature] INFO: Feature 'cvm_fundos' is disabled, skipping.
+2026-01-03 00:00:00,000 [mcp_brasil._shared.feature] INFO: Feature 'inep_censo_escolar' is disabled, skipping.
+2026-01-03 00:00:00,000 [mcp_brasil._shared.feature] INFO: Feature 'inep_enem' is disabled, skipping.
+2026-01-03 00:00:00,000 [mcp_brasil._shared.feature] INFO: Feature 'isp_rj' is disabled, skipping.
+2026-01-03 00:00:00,000 [mcp_brasil._shared.feature] INFO: Feature 'spu_siapa' is disabled, skipping.
+2026-01-03 00:00:00,000 [mcp_brasil._shared.feature] INFO: Feature 'tse_bens' is disabled, skipping.
+2026-01-03 00:00:00,000 [mcp_brasil._shared.feature] INFO: Feature 'tse_candidatos' is disabled, skipping.
+2026-01-03 00:00:00,000 [mcp_brasil._shared.feature] INFO: Feature 'tse_fefc' is disabled, skipping.
+2026-01-03 00:00:00,000 [mcp_brasil._shared.feature] INFO: Feature 'tse_redes_sociais' is disabled, skipping.
+2026-01-03 00:00:00,000 [mcp_brasil._shared.feature] INFO: Feature 'tse_votacao' is disabled, skipping.
+2026-01-03 00:00:00,000 [mcp_brasil._shared.feature] INFO: Mounted 'ana' — ANA — Agência Nacional de Águas: estações hidrológicas, telemetria fluviométrica e monitoramento de reservatórios.
+2026-01-03 00:00:00,000 [mcp_brasil._shared.feature] INFO: Mounted 'aneel' — ANEEL — setor elétrico: geração (SIGA), mini/micro geração distribuída, tarifas, bandeiras, autos de infração
+2026-01-03 00:00:00,000 [mcp_brasil._shared.feature] INFO: Mounted 'antt' — ANTT — rodovias concedidas, acidentes, transporte de cargas e passageiros, pedágios
+2026-01-03 00:00:00,000 [mcp_brasil._shared.feature] INFO: Mounted 'anvisa' — ANVISA: busca de medicamentos no Bulário Eletrônico, consulta de bulas, categorias (genérico, similar, referência), princípios ativos, preços CMED e registros de medicamentos.
+2026-01-03 00:00:00,000 [mcp_brasil._shared.feature] INFO: Mounted 'atlas_violencia' — Atlas da Violência (IPEA/FBSP): séries históricas de homicídios, violência por gênero/raça, suicídios, armas de fogo, mortes no trânsito e intervenção policial por município, UF e região.
+2026-01-03 00:00:00,000 [mcp_brasil._shared.feature] INFO: Mounted 'b3' — B3/bolsa brasileira — cotações real-time de ações, FIIs, BDRs, criptomoedas via brapi.dev
+2026-01-03 00:00:00,000 [mcp_brasil._shared.feature] INFO: Mounted 'bacen' — Séries temporais do BCB: juros, inflação, câmbio, PIB, emprego e +190 indicadores
+2026-01-03 00:00:00,000 [mcp_brasil._shared.feature] INFO: Mounted 'bcb_olinda' — BCB Olinda — PTAX (câmbio oficial), Expectativas Focus (Selic/IPCA/PIB), taxas de juros bancárias
+2026-01-03 00:00:00,000 [mcp_brasil._shared.feature] INFO: Mounted 'bndes' — BNDES dados abertos: operações de financiamento, exportação, desembolsos, instituições credenciadas e datasets via CKAN API.
+2026-01-03 00:00:00,000 [mcp_brasil._shared.feature] INFO: Mounted 'bps' — Banco de Preços em Saúde (BPS): preços de medicamentos e dispositivos médicos comprados pelo governo em todas as esferas.
+2026-01-03 00:00:00,000 [mcp_brasil._shared.feature] INFO: Mounted 'brasilapi' — BrasilAPI: CEP, CNPJ, DDD, bancos, câmbio, feriados, taxas, FIPE, ISBN, NCM, PIX e Registro.br — dados públicos unificados.
+2026-01-03 00:00:00,000 [mcp_brasil._shared.feature] INFO: Mounted 'camara' — Câmara dos Deputados: deputados, proposições, votações, despesas, comissões
+2026-01-03 00:00:00,000 [mcp_brasil._shared.feature] INFO: Mounted 'compras' — Compras públicas: PNCP, Dados Abertos Compras.gov.br, Contratos.gov.br (licitações, contratos, fornecedores, CATMAT, CATSER, pregões, empenhos).
+2026-01-03 00:00:00,000 [mcp_brasil._shared.feature] INFO: Mounted 'denasus' — DENASUS: Departamento Nacional de Auditoria do SUS. Atividades de auditoria, relatórios anuais e planos de auditoria interna do Sistema Nacional de Auditoria.
+2026-01-03 00:00:00,000 [mcp_brasil._shared.feature] INFO: Mounted 'diario_oficial' — Diários oficiais: busca em diários municipais (Querido Diário, 5.000+ cidades) e no Diário Oficial da União (DOU federal). Contratos, nomeações, licitações, decretos, portarias e atos administrativos.
+2026-01-03 00:00:00,000 [mcp_brasil._shared.feature] INFO: Mounted 'encontracep' — Encontra CEP: endereço do CEP com município e código IBGE, coordenadas (CNEFE/Censo 2022), contagem de endereços e escolas/unidades de saúde próximas.
+2026-01-03 00:00:00,000 [mcp_brasil._shared.feature] INFO: Mounted 'farmacia_popular' — Farmácia Popular do Brasil: consulta de medicamentos gratuitos, farmácias credenciadas por município/UF, busca por indicação terapêutica e informações de elegibilidade do programa.
+2026-01-03 00:00:00,000 [mcp_brasil._shared.feature] INFO: Mounted 'fnde' — Dados do FNDE: matrículas FUNDEB, alimentação escolar (PNAE), livro didático (PNLD) e transporte escolar (PNATE)
+2026-01-03 00:00:00,000 [mcp_brasil._shared.feature] INFO: Mounted 'forum_seguranca' — Fórum Brasileiro de Segurança Pública: publicações sobre segurança pública, violência, sistema prisional, Atlas da Violência e Anuário via DSpace API.
+2026-01-03 00:00:00,000 [mcp_brasil._shared.feature] INFO: Mounted 'governadores' — Governadores de todos os estados e DF em exercício — nome, partido, mandato, vice
+2026-01-03 00:00:00,000 [mcp_brasil._shared.feature] INFO: Mounted 'ibge' — Dados do IBGE: estados, municípios, regiões, nomes e agregados estatísticos
+2026-01-03 00:00:00,000 [mcp_brasil._shared.feature] INFO: Mounted 'imunizacao' — SI-PNI / Programa Nacional de Imunizações: registros de vacinação, calendário nacional, vacinas do SUS, metas de cobertura vacinal. Dados do OpenDataSUS (CKAN) e Elasticsearch público.
+2026-01-03 00:00:00,000 [mcp_brasil._shared.feature] INFO: Mounted 'inep' — Dados do INEP: IDEB por estado/região, catálogo de microdados (Censo Escolar, ENEM, SAEB, ENADE), indicadores educacionais
+2026-01-03 00:00:00,000 [mcp_brasil._shared.feature] INFO: Mounted 'inpe' — INPE — Instituto Nacional de Pesquisas Espaciais: focos de queimadas, alertas de desmatamento DETER, dados históricos PRODES e satélites.
+2026-01-03 00:00:00,000 [mcp_brasil._shared.feature] INFO: Mounted 'ipeadata' — IPEADATA — base macro, regional e social do Ipea com milhares de séries históricas
+2026-01-03 00:00:00,000 [mcp_brasil._shared.feature] INFO: Mounted 'jurisprudencia' — Jurisprudência: acórdãos, súmulas, repercussão geral e informativos do STF, acórdãos do STJ (dados abertos) e do TST
+2026-01-03 00:00:00,000 [mcp_brasil._shared.feature] INFO: Mounted 'noticias' — Notícias via RSS — Câmara, Senado, Agência Brasil, BCB (política, economia, governo)
+2026-01-03 00:00:00,000 [mcp_brasil._shared.feature] INFO: Mounted 'opendatasus' — OpenDataSUS: portal de dados abertos do SUS (CKAN API). Busca e consulta de datasets de saúde pública — hospitais, leitos, vacinação, SRAG, qualidade da água e agravos de notificação.
+2026-01-03 00:00:00,000 [mcp_brasil._shared.feature] INFO: Mounted 'opensky' — OpenSky Network — voos ao vivo sobre o Brasil via ADS-B (rede colaborativa)
+2026-01-03 00:00:00,000 [mcp_brasil._shared.feature] INFO: Mounted 'redator' — Redação oficial: ofício, despacho, portaria, parecer, nota técnica
+2026-01-03 00:00:00,000 [mcp_brasil._shared.feature] INFO: Mounted 'rename' — RENAME: Relação Nacional de Medicamentos Essenciais do SUS. Consulta de medicamentos disponíveis no SUS por nome, princípio ativo ou grupo terapêutico, com informações de apresentação e posologia.
+2026-01-03 00:00:00,000 [mcp_brasil._shared.feature] INFO: Mounted 'saude' — CNES/DataSUS: estabelecimentos de saúde, profissionais, leitos, urgências, resumo de rede municipal e comparação. Epidemiologia: alertas InfoDengue (dengue/chikungunya/zika), InfoGripe (SRAG), catálogo DATASUS, doenças SINAN e geocódigos de municípios.
+2026-01-03 00:00:00,000 [mcp_brasil._shared.feature] INFO: Mounted 'senado' — Senado Federal: senadores, matérias, votações, comissões, agenda plenária
+2026-01-03 00:00:00,000 [mcp_brasil._shared.feature] INFO: Mounted 'siconfi' — Finanças públicas subnacionais: RREO, RGF, DCA de municípios/estados via Tesouro Nacional
+2026-01-03 00:00:00,000 [mcp_brasil._shared.feature] INFO: Mounted 'spu_imoveis' — Imóveis da União (Raio-X APF / Gov360): consulta de imóveis federais por órgão, UF, município, regime de utilização (aforamento, ocupação, imóvel funcional, etc.) e tipo de destinação. Dados consolidados do SPUnet/SIAPA republicados mensalmente pelo MGI em repositorio.dados.gov.br.
+2026-01-03 00:00:00,000 [mcp_brasil._shared.feature] INFO: Mounted 'tabua_mares' — Tábua de marés — previsão de marés para portos do litoral brasileiro
+2026-01-03 00:00:00,000 [mcp_brasil._shared.feature] INFO: Mounted 'tce_ce' — TCE-CE: licitações, contratos (com o contratado) e empenhos dos municípios cearenses via API de Dados Abertos do SIM 2.0 (Sistema de Informações Municipais).
+2026-01-03 00:00:00,000 [mcp_brasil._shared.feature] INFO: Mounted 'tce_es' — TCE-ES: licitações, contratos, contratações municipais e obras públicas do Espírito Santo via API de Dados Abertos (dados.es.gov.br).
+2026-01-03 00:00:00,000 [mcp_brasil._shared.feature] INFO: Mounted 'tce_pa' — TCE-PA: Diário Oficial, sessões plenárias, jurisprudência (acórdãos, resoluções, portarias, prejulgados) e conteúdo informativo do Tribunal de Contas do Estado do Pará via API de Dados Abertos e Pesquisa Integrada.
+2026-01-03 00:00:00,000 [mcp_brasil._shared.feature] INFO: Mounted 'tce_pe' — TCE-PE: licitações, contratos, despesas e fornecedores dos municípios e órgãos estaduais de Pernambuco via API SAGRES/LICON.
+2026-01-03 00:00:00,000 [mcp_brasil._shared.feature] INFO: Mounted 'tce_pi' — TCE-PI: prefeituras, despesas, receitas e órgãos do Piauí via API do Portal da Cidadania do TCE-PI.
+2026-01-03 00:00:00,000 [mcp_brasil._shared.feature] INFO: Mounted 'tce_rj' — TCE-RJ: licitações, contratos, compras diretas, obras paralisadas, penalidades, prestação de contas e concessões públicas do Estado e municípios do Rio de Janeiro.
+2026-01-03 00:00:00,000 [mcp_brasil._shared.feature] INFO: Mounted 'tce_rn' — TCE-RN: jurisdicionados, licitações, contratos, despesas e receitas do Rio Grande do Norte via API SIAI do TCE-RN.
+2026-01-03 00:00:00,000 [mcp_brasil._shared.feature] INFO: Mounted 'tce_rs' — TCE-RS: índices de educação e saúde, gestão fiscal (LRF) e catálogo de datasets dos municípios do Rio Grande do Sul via portal CKAN do TCE-RS.
+2026-01-03 00:00:00,000 [mcp_brasil._shared.feature] INFO: Mounted 'tce_sc' — TCE-SC: municípios e unidades gestoras de Santa Catarina via Portal da Transparência do TCE-SC.
+2026-01-03 00:00:00,000 [mcp_brasil._shared.feature] INFO: Mounted 'tce_sp' — TCE-SP: despesas e receitas dos 645 municípios paulistas, com dados mensais desde 2014 até o exercício atual.
+2026-01-03 00:00:00,000 [mcp_brasil._shared.feature] INFO: Mounted 'tce_to' — TCE-TO: processos, pautas de sessões e busca de pessoas do Tribunal de Contas do Tocantins via API e-Contas.
+2026-01-03 00:00:00,000 [mcp_brasil._shared.feature] INFO: Mounted 'tcu' — Dados do TCU: acórdãos, inabilitados, inidôneos, certidões, débitos e contratos
+2026-01-03 00:00:00,000 [mcp_brasil._shared.feature] INFO: Mounted 'transferegov' — TransfereGov — emendas parlamentares pix (transferências especiais): busca por autor, município, ano e detalhamento.
+2026-01-03 00:00:00,000 [mcp_brasil._shared.feature] INFO: Mounted 'tse' — TSE: eleições, candidatos, prestação de contas, cargos eleitorais
+2026-01-03 00:00:00,000 [mcp-brasil] INFO: 
+mcp-brasil — 50 feature(s) active, 23 skipped
+
+Active:
+  /ana                  🔓 ANA — Agência Nacional de Águas: estações hidrológicas, telemetria fluviométrica e monitoramento de reservatórios.
+  /aneel                🔓 ANEEL — setor elétrico: geração (SIGA), mini/micro geração distribuída, tarifas, bandeiras, autos de infração
+  /antt                 🔓 ANTT — rodovias concedidas, acidentes, transporte de cargas e passageiros, pedágios
+  /anvisa               🔓 ANVISA: busca de medicamentos no Bulário Eletrônico, consulta de bulas, categorias (genérico, similar, referência), princípios ativos, preços CMED e registros de medicamentos.
+  /atlas_violencia      🔓 Atlas da Violência (IPEA/FBSP): séries históricas de homicídios, violência por gênero/raça, suicídios, armas de fogo, mortes no trânsito e intervenção policial por município, UF e região.
+  /b3                   🔓 B3/bolsa brasileira — cotações real-time de ações, FIIs, BDRs, criptomoedas via brapi.dev
+  /bacen                🔓 Séries temporais do BCB: juros, inflação, câmbio, PIB, emprego e +190 indicadores
+  /bcb_olinda           🔓 BCB Olinda — PTAX (câmbio oficial), Expectativas Focus (Selic/IPCA/PIB), taxas de juros bancárias
+  /bndes                🔓 BNDES dados abertos: operações de financiamento, exportação, desembolsos, instituições credenciadas e datasets via CKAN API.
+  /bps                  🔓 Banco de Preços em Saúde (BPS): preços de medicamentos e dispositivos médicos comprados pelo governo em todas as esferas.
+  /brasilapi            🔓 BrasilAPI: CEP, CNPJ, DDD, bancos, câmbio, feriados, taxas, FIPE, ISBN, NCM, PIX e Registro.br — dados públicos unificados.
+  /camara               🔓 Câmara dos Deputados: deputados, proposições, votações, despesas, comissões
+  /compras              🔓 Compras públicas: PNCP, Dados Abertos Compras.gov.br, Contratos.gov.br (licitações, contratos, fornecedores, CATMAT, CATSER, pregões, empenhos).
+  /denasus              🔓 DENASUS: Departamento Nacional de Auditoria do SUS. Atividades de auditoria, relatórios anuais e planos de auditoria interna do Sistema Nacional de Auditoria.
+  /diario_oficial       🔓 Diários oficiais: busca em diários municipais (Querido Diário, 5.000+ cidades) e no Diário Oficial da União (DOU federal). Contratos, nomeações, licitações, decretos, portarias e atos administrativos.
+  /encontracep          🔓 Encontra CEP: endereço do CEP com município e código IBGE, coordenadas (CNEFE/Censo 2022), contagem de endereços e escolas/unidades de saúde próximas.
+  /farmacia_popular     🔓 Farmácia Popular do Brasil: consulta de medicamentos gratuitos, farmácias credenciadas por município/UF, busca por indicação terapêutica e informações de elegibilidade do programa.
+  /fnde                 🔓 Dados do FNDE: matrículas FUNDEB, alimentação escolar (PNAE), livro didático (PNLD) e transporte escolar (PNATE)
+  /forum_seguranca      🔓 Fórum Brasileiro de Segurança Pública: publicações sobre segurança pública, violência, sistema prisional, Atlas da Violência e Anuário via DSpace API.
+  /governadores         🔓 Governadores de todos os estados e DF em exercício — nome, partido, mandato, vice
+  /ibge                 🔓 Dados do IBGE: estados, municípios, regiões, nomes e agregados estatísticos
+  /imunizacao           🔓 SI-PNI / Programa Nacional de Imunizações: registros de vacinação, calendário nacional, vacinas do SUS, metas de cobertura vacinal. Dados do OpenDataSUS (CKAN) e Elasticsearch público.
+  /inep                 🔓 Dados do INEP: IDEB por estado/região, catálogo de microdados (Censo Escolar, ENEM, SAEB, ENADE), indicadores educacionais
+  /inpe                 🔓 INPE — Instituto Nacional de Pesquisas Espaciais: focos de queimadas, alertas de desmatamento DETER, dados históricos PRODES e satélites.
+  /ipeadata             🔓 IPEADATA — base macro, regional e social do Ipea com milhares de séries históricas
+  /jurisprudencia       🔓 Jurisprudência: acórdãos, súmulas, repercussão geral e informativos do STF, acórdãos do STJ (dados abertos) e do TST
+  /noticias             🔓 Notícias via RSS — Câmara, Senado, Agência Brasil, BCB (política, economia, governo)
+  /opendatasus          🔓 OpenDataSUS: portal de dados abertos do SUS (CKAN API). Busca e consulta de datasets de saúde pública — hospitais, leitos, vacinação, SRAG, qualidade da água e agravos de notificação.
+  /opensky              🔓 OpenSky Network — voos ao vivo sobre o Brasil via ADS-B (rede colaborativa)
+  /redator              🔓 Redação oficial: ofício, despacho, portaria, parecer, nota técnica
+  /rename               🔓 RENAME: Relação Nacional de Medicamentos Essenciais do SUS. Consulta de medicamentos disponíveis no SUS por nome, princípio ativo ou grupo terapêutico, com informações de apresentação e posologia.
+  /saude                🔓 CNES/DataSUS: estabelecimentos de saúde, profissionais, leitos, urgências, resumo de rede municipal e comparação. Epidemiologia: alertas InfoDengue (dengue/chikungunya/zika), InfoGripe (SRAG), catálogo DATASUS, doenças SINAN e geocódigos de municípios.
+  /senado               🔓 Senado Federal: senadores, matérias, votações, comissões, agenda plenária
+  /siconfi              🔓 Finanças públicas subnacionais: RREO, RGF, DCA de municípios/estados via Tesouro Nacional
+  /spu_imoveis          🔓 Imóveis da União (Raio-X APF / Gov360): consulta de imóveis federais por órgão, UF, município, regime de utilização (aforamento, ocupação, imóvel funcional, etc.) e tipo de destinação. Dados consolidados do SPUnet/SIAPA republicados mensalmente pelo MGI em repositorio.dados.gov.br.
+  /tabua_mares          🔓 Tábua de marés — previsão de marés para portos do litoral brasileiro
+  /tce_ce               🔓 TCE-CE: licitações, contratos (com o contratado) e empenhos dos municípios cearenses via API de Dados Abertos do SIM 2.0 (Sistema de Informações Municipais).
+  /tce_es               🔓 TCE-ES: licitações, contratos, contratações municipais e obras públicas do Espírito Santo via API de Dados Abertos (dados.es.gov.br).
+  /tce_pa               🔓 TCE-PA: Diário Oficial, sessões plenárias, jurisprudência (acórdãos, resoluções, portarias, prejulgados) e conteúdo informativo do Tribunal de Contas do Estado do Pará via API de Dados Abertos e Pesquisa Integrada.
+  /tce_pe               🔓 TCE-PE: licitações, contratos, despesas e fornecedores dos municípios e órgãos estaduais de Pernambuco via API SAGRES/LICON.
+  /tce_pi               🔓 TCE-PI: prefeituras, despesas, receitas e órgãos do Piauí via API do Portal da Cidadania do TCE-PI.
+  /tce_rj               🔓 TCE-RJ: licitações, contratos, compras diretas, obras paralisadas, penalidades, prestação de contas e concessões públicas do Estado e municípios do Rio de Janeiro.
+  /tce_rn               🔓 TCE-RN: jurisdicionados, licitações, contratos, despesas e receitas do Rio Grande do Norte via API SIAI do TCE-RN.
+  /tce_rs               🔓 TCE-RS: índices de educação e saúde, gestão fiscal (LRF) e catálogo de datasets dos municípios do Rio Grande do Sul via portal CKAN do TCE-RS.
+  /tce_sc               🔓 TCE-SC: municípios e unidades gestoras de Santa Catarina via Portal da Transparência do TCE-SC.
+  /tce_sp               🔓 TCE-SP: despesas e receitas dos 645 municípios paulistas, com dados mensais desde 2014 até o exercício atual.
+  /tce_to               🔓 TCE-TO: processos, pautas de sessões e busca de pessoas do Tribunal de Contas do Tocantins via API e-Contas.
+  /tcu                  🔓 Dados do TCU: acórdãos, inabilitados, inidôneos, certidões, débitos e contratos
+  /transferegov         🔓 TransfereGov — emendas parlamentares pix (transferências especiais): busca por autor, município, ano e detalhamento.
+  /tse                  🔓 TSE: eleições, candidatos, prestação de contas, cargos eleitorais
+
+Skipped:
+  anac_pontualidade    ⏭️  disabled (enabled=False)
+  anac_rab             ⏭️  disabled (enabled=False)
+  anac_tarifas         ⏭️  disabled (enabled=False)
+  anac_vra             ⏭️  disabled (enabled=False)
+  anp_precos           ⏭️  disabled (enabled=False)
+  anuncios_eleitorais  ⏭️  missing env var META_ACCESS_TOKEN
+  cvm_fundos           ⏭️  disabled (enabled=False)
+  dados_gov_br         ⏭️  missing env var DADOS_GOV_BR_API_KEY
+  datajud              ⏭️  missing env var DATAJUD_API_KEY
+  ibama                ⏭️  disabled (enabled=False)
+  inep_censo_escolar   ⏭️  disabled (enabled=False)
+  inep_enem            ⏭️  disabled (enabled=False)
+  isp_rj               ⏭️  disabled (enabled=False)
+  mj                   ⏭️  disabled (enabled=False)
+  sinesp               ⏭️  disabled (enabled=False)
+  spu_geo              ⏭️  disabled (enabled=False)
+  spu_siapa            ⏭️  disabled (enabled=False)
+  transparencia        ⏭️  missing env var TRANSPARENCIA_API_KEY
+  tse_bens             ⏭️  disabled (enabled=False)
+  tse_candidatos       ⏭️  disabled (enabled=False)
+  tse_fefc             ⏭️  disabled (enabled=False)
+  tse_redes_sociais    ⏭️  disabled (enabled=False)
+  tse_votacao          ⏭️  disabled (enabled=False)
+2026-01-03 00:00:00,000 [mcp_brasil._shared.batch] INFO: Batch dispatch: 345 tools registered
+2026-01-03 00:00:00,000 [mcp-brasil] INFO: Tool search: BM25 (search_tools + call_tool)
+2026-01-03 00:00:00,000 [mcp_brasil._shared.lifespan] INFO: Starting shared HTTP client
+2026-01-03 00:00:00,000 [mcp-brasil] INFO: Tool call: listar_features
+2026-01-03 00:00:00,000 [mcp-brasil] INFO: Tool listar_features completed in 0.00s
+2026-01-03 00:00:00,000 [mcp-brasil] INFO: Tool call: listar_features
+2026-01-03 00:00:00,000 [mcp-brasil] INFO: Tool call: recomendar_tools
+2026-01-03 00:00:00,000 [mcp-brasil] INFO: Tool recomendar_tools completed in 0.71s
+2026-01-03 00:00:00,000 [mcp-brasil] INFO: Tool call: recomendar_tools
+2026-01-03 00:00:00,000 [mcp-brasil] INFO: Tool call: recomendar_tools
+2026-01-03 00:00:00,000 [mcp-brasil] INFO: Tool call: planejar_consulta
+2026-01-03 00:00:00,000 [mcp-brasil] INFO: Tool planejar_consulta completed in 0.00s
+2026-01-03 00:00:00,000 [mcp-brasil] INFO: Tool call: planejar_consulta
+2026-01-03 00:00:00,000 [mcp-brasil] INFO: Tool call: planejar_consulta
+2026-01-03 00:00:00,000 [mcp-brasil] INFO: Tool call: listar_datasets_disponiveis
+2026-01-03 00:00:00,000 [mcp_brasil._shared.datasets.registry] INFO: DatasetRegistry discovered 15 specs (enabled=[])
+2026-01-03 00:00:00,000 [mcp-brasil] INFO: Tool listar_datasets_disponiveis completed in 0.00s
+2026-01-03 00:00:00,000 [mcp-brasil] INFO: Tool call: listar_datasets_disponiveis
+2026-01-03 00:00:00,000 [mcp-brasil] INFO: Tool call: executar_lote
+2026-01-03 00:00:00,000 [mcp-brasil] INFO: Tool executar_lote completed in 0.00s
+2026-01-03 00:00:00,000 [mcp-brasil] INFO: Tool call: executar_lote
+2026-01-03 00:00:00,000 [mcp-brasil] INFO: Tool executar_lote completed in 0.00s
+2026-01-03 00:00:00,000 [mcp-brasil] INFO: Tool call: executar_lote
+2026-01-03 00:00:00,000 [mcp-brasil] INFO: Tool executar_lote completed in 0.00s
+2026-01-03 00:00:00,000 [mcp-brasil] INFO: Tool call: executar_lote
+2026-01-03 00:00:00,000 [mcp-brasil] INFO: Tool executar_lote completed in 0.00s
+2026-01-03 00:00:00,000 [mcp-brasil] INFO: Tool call: executar_lote
+2026-01-03 00:00:00,000 [mcp-brasil] INFO: Tool executar_lote completed in 0.00s
+2026-01-03 00:00:00,000 [mcp-brasil] INFO: Tool call: executar_lote
+2026-01-03 00:00:00,000 [mcp-brasil] INFO: Tool executar_lote completed in 0.00s
+2026-01-03 00:00:00,000 [mcp-brasil] INFO: Tool call: executar_lote
+2026-01-03 00:00:00,000 [mcp-brasil] INFO: Tool executar_lote completed in 0.02s
+2026-01-03 00:00:00,000 [mcp-brasil] INFO: Tool call: executar_lote
+2026-01-03 00:00:00,000 [mcp-brasil] INFO: Tool call: executar_lote
+2026-01-03 00:00:00,000 [mcp-brasil] INFO: Tool call: executar_lote
+2026-01-03 00:00:00,000 [mcp-brasil] INFO: Tool call: search_tools
+2026-01-03 00:00:00,000 [mcp-brasil] INFO: Tool search_tools completed in 0.01s
+2026-01-03 00:00:00,000 [mcp-brasil] INFO: Tool call: search_tools
+2026-01-03 00:00:00,000 [mcp-brasil] INFO: Tool search_tools completed in 0.01s
+2026-01-03 00:00:00,000 [mcp-brasil] INFO: Tool call: search_tools
+2026-01-03 00:00:00,000 [mcp-brasil] INFO: Tool search_tools completed in 0.01s
+2026-01-03 00:00:00,000 [mcp-brasil] INFO: Tool call: search_tools
+2026-01-03 00:00:00,000 [mcp-brasil] INFO: Tool search_tools completed in 0.01s
+2026-01-03 00:00:00,000 [mcp-brasil] INFO: Tool call: search_tools
+2026-01-03 00:00:00,000 [mcp-brasil] INFO: Tool search_tools completed in 0.01s
+2026-01-03 00:00:00,000 [mcp-brasil] INFO: Tool call: search_tools
+2026-01-03 00:00:00,000 [mcp-brasil] INFO: Tool search_tools completed in 0.01s
+2026-01-03 00:00:00,000 [mcp-brasil] INFO: Tool call: search_tools
+2026-01-03 00:00:00,000 [mcp-brasil] INFO: Tool search_tools completed in 0.01s
+2026-01-03 00:00:00,000 [mcp-brasil] INFO: Tool call: search_tools
+2026-01-03 00:00:00,000 [mcp-brasil] INFO: Tool call: search_tools
+2026-01-03 00:00:00,000 [mcp-brasil] INFO: Tool call: call_tool
+2026-01-03 00:00:00,000 [mcp-brasil] INFO: Tool call: redator_consultar_pronome_tratamento
+2026-01-03 00:00:00,000 [mcp-brasil] INFO: Tool redator_consultar_pronome_tratamento completed in 0.00s
+2026-01-03 00:00:00,000 [mcp-brasil] INFO: Tool call_tool completed in 0.00s
+2026-01-03 00:00:00,000 [mcp-brasil] INFO: Tool call: call_tool
+2026-01-03 00:00:00,000 [mcp-brasil] INFO: Tool call: redator_gerar_numeracao
+2026-01-03 00:00:00,000 [mcp-brasil] INFO: Tool redator_gerar_numeracao completed in 0.00s
+2026-01-03 00:00:00,000 [mcp-brasil] INFO: Tool call_tool completed in 0.00s
+2026-01-03 00:00:00,000 [mcp-brasil] INFO: Tool call: call_tool
+2026-01-03 00:00:00,000 [mcp-brasil] INFO: Tool call: redator_formatar_data_extenso
+2026-01-03 00:00:00,000 [mcp-brasil] INFO: Tool redator_formatar_data_extenso completed in 0.00s
+2026-01-03 00:00:00,000 [mcp-brasil] INFO: Tool call_tool completed in 0.00s
+2026-01-03 00:00:00,000 [mcp-brasil] INFO: Tool call: call_tool
+2026-01-03 00:00:00,000 [mcp-brasil] INFO: Tool call: redator_listar_tipos_documento
+2026-01-03 00:00:00,000 [mcp-brasil] INFO: Tool redator_listar_tipos_documento completed in 0.00s
+2026-01-03 00:00:00,000 [mcp-brasil] INFO: Tool call_tool completed in 0.00s
+2026-01-03 00:00:00,000 [mcp-brasil] INFO: Tool call: call_tool
+2026-01-03 00:00:00,000 [mcp-brasil] INFO: Tool call: redator_validar_documento
+2026-01-03 00:00:00,000 [mcp-brasil] INFO: Tool redator_validar_documento completed in 0.00s
+2026-01-03 00:00:00,000 [mcp-brasil] INFO: Tool call_tool completed in 0.00s
+2026-01-03 00:00:00,000 [mcp-brasil] INFO: Tool call: call_tool
+2026-01-03 00:00:00,000 [mcp-brasil] INFO: Tool call: redator_validar_documento
+2026-01-03 00:00:00,000 [mcp-brasil] INFO: Tool redator_validar_documento completed in 0.00s
+2026-01-03 00:00:00,000 [mcp-brasil] INFO: Tool call_tool completed in 0.00s
+2026-01-03 00:00:00,000 [mcp-brasil] INFO: Tool call: call_tool
+2026-01-03 00:00:00,000 [mcp-brasil] INFO: Tool call: redator_gerar_numeracao
+2026-01-03 00:00:00,000 [mcp-brasil] INFO: Tool call: call_tool
+2026-01-03 00:00:00,000 [mcp-brasil] INFO: Tool call: redator_gerar_numeracao
+2026-01-03 00:00:00,000 [mcp-brasil] INFO: Tool call: call_tool
+2026-01-03 00:00:00,000 [mcp-brasil] INFO: Tool call: call_tool
+2026-01-03 00:00:00,000 [mcp-brasil] INFO: Tool call: call_tool
+2026-01-03 00:00:00,000 [mcp-brasil] INFO: Tool call: listar_features
+2026-01-03 00:00:00,000 [mcp-brasil] INFO: Tool listar_features completed in 0.00s
+2026-01-03 00:00:00,000 [mcp-brasil] INFO: Tool call_tool completed in 0.00s
+2026-01-03 00:00:00,000 [mcp-brasil] INFO: Tool call: call_tool
+2026-01-03 00:00:00,000 [mcp-brasil] INFO: Tool call: brasilapi_consultar_cep
+2026-01-03 00:00:00,000 [mcp-brasil] INFO: Tool call: call_tool
+2026-01-03 00:00:00,000 [mcp-brasil] INFO: Tool call: ibge_listar_estados
+2026-01-03 00:00:00,000 [mcp-brasil] INFO: Tool call: call_tool
+2026-01-03 00:00:00,000 [mcp-brasil] INFO: Tool call: call_tool
+2026-01-03 00:00:00,000 [mcp-brasil] INFO: Resource read: data://ana/tipos-estacao
+2026-01-03 00:00:00,000 [mcp-brasil] INFO: Resource read: data://aneel/datasets-chave
+2026-01-03 00:00:00,000 [mcp-brasil] INFO: Resource read: data://antt/datasets-chave
+2026-01-03 00:00:00,000 [mcp-brasil] INFO: Resource read: data://anvisa/categorias-regulatorias
+2026-01-03 00:00:00,000 [mcp-brasil] INFO: Resource read: data://anvisa/tipos-bula
+2026-01-03 00:00:00,000 [mcp-brasil] INFO: Resource read: data://anvisa/secoes-bula
+2026-01-03 00:00:00,000 [mcp-brasil] INFO: Resource read: data://atlas_violencia/temas-atlas-violencia
+2026-01-03 00:00:00,000 [mcp-brasil] INFO: Resource read: data://atlas_violencia/abrangencias-atlas
+2026-01-03 00:00:00,000 [mcp-brasil] INFO: Resource read: data://b3/indices
+2026-01-03 00:00:00,000 [mcp-brasil] INFO: Resource read: data://b3/blue-chips
+2026-01-03 00:00:00,000 [mcp-brasil] INFO: Resource read: data://bacen/catalogo
+2026-01-03 00:00:00,000 [mcp-brasil] INFO: Resource read: data://bacen/categorias
+2026-01-03 00:00:00,000 [mcp-brasil] INFO: Resource read: data://bacen/indicadores-chave
+2026-01-03 00:00:00,000 [mcp-brasil] INFO: Resource read: data://bcb_olinda/indicadores-focus
+2026-01-03 00:00:00,000 [mcp-brasil] INFO: Resource read: data://brasilapi/taxas
+2026-01-03 00:00:00,000 [mcp-brasil] INFO: Resource read: data://brasilapi/tipos-veiculo-fipe
+2026-01-03 00:00:00,000 [mcp-brasil] INFO: Resource read: data://brasilapi/endpoints
+2026-01-03 00:00:00,000 [mcp-brasil] INFO: Resource read: data://camara/tipos-proposicao
+2026-01-03 00:00:00,000 [mcp-brasil] INFO: Resource read: data://camara/legislaturas
+2026-01-03 00:00:00,000 [mcp-brasil] INFO: Resource read: data://camara/info-api
+2026-01-03 00:00:00,000 [mcp-brasil] INFO: Resource read: data://compras/pncp/modalidades
+2026-01-03 00:00:00,000 [mcp-brasil] INFO: Resource read: data://denasus/sobre-denasus
+2026-01-03 00:00:00,000 [mcp-brasil] INFO: Resource read: data://denasus/tipos-atividade
+2026-01-03 00:00:00,000 [mcp-brasil] INFO: Resource read: data://diario_oficial/capitais-cobertas
+2026-01-03 00:00:00,000 [mcp-brasil] INFO: Resource read: data://diario_oficial/ufs-cobertas
+2026-01-03 00:00:00,000 [mcp-brasil] INFO: Resource read: data://diario_oficial/dicas-busca
+2026-01-03 00:00:00,000 [mcp-brasil] INFO: Resource read: data://diario_oficial/secoes-dou
+2026-01-03 00:00:00,000 [mcp-brasil] INFO: Resource read: data://diario_oficial/tipos-publicacao-dou
+2026-01-03 00:00:00,000 [mcp-brasil] INFO: Resource read: data://diario_oficial/orgaos-federais-dou
+2026-01-03 00:00:00,000 [mcp-brasil] INFO: Resource read: data://farmacia_popular/catalogo-medicamentos
+2026-01-03 00:00:00,000 [mcp-brasil] INFO: Resource read: data://farmacia_popular/indicacoes-terapeuticas
+2026-01-03 00:00:00,000 [mcp-brasil] INFO: Resource read: data://forum_seguranca/catalogo-comunidades
+2026-01-03 00:00:00,000 [mcp-brasil] INFO: Resource read: data://governadores/ufs
+2026-01-03 00:00:00,000 [mcp-brasil] INFO: Resource read: data://ibge/estados
+2026-01-03 00:00:00,000 [mcp-brasil] INFO: Resource read: data://ibge/regioes
+2026-01-03 00:00:00,000 [mcp-brasil] INFO: Resource read: data://ibge/niveis-territoriais
+2026-01-03 00:00:00,000 [mcp-brasil] INFO: Resource read: data://imunizacao/calendario-nacional
+2026-01-03 00:00:00,000 [mcp-brasil] INFO: Resource read: data://imunizacao/metas-cobertura
+2026-01-03 00:00:00,000 [mcp-brasil] INFO: Resource read: data://inpe/biomas
+2026-01-03 00:00:00,000 [mcp-brasil] INFO: Resource read: data://inpe/amazonia-legal
+2026-01-03 00:00:00,000 [mcp-brasil] INFO: Resource read: data://ipeadata/catalogo-populares
+2026-01-03 00:00:00,000 [mcp-brasil] INFO: Resource read: data://ipeadata/temas
+2026-01-03 00:00:00,000 [mcp-brasil] INFO: Resource read: data://jurisprudencia/tribunais-superiores
+2026-01-03 00:00:00,000 [mcp-brasil] INFO: Resource read: data://jurisprudencia/operadores-busca
+2026-01-03 00:00:00,000 [mcp-brasil] INFO: Resource read: data://jurisprudencia/info-api
+2026-01-03 00:00:00,000 [mcp-brasil] INFO: Resource read: data://noticias/fontes
+2026-01-03 00:00:00,000 [mcp-brasil] INFO: Resource read: data://opendatasus/datasets-conhecidos
+2026-01-03 00:00:00,000 [mcp-brasil] INFO: Resource read: data://opendatasus/tags-comuns
+2026-01-03 00:00:00,000 [mcp-brasil] INFO: Resource read: template://redator/oficio
+2026-01-03 00:00:00,000 [mcp-brasil] INFO: Resource read: template://redator/despacho
+2026-01-03 00:00:00,000 [mcp-brasil] INFO: Resource read: template://redator/portaria
+2026-01-03 00:00:00,000 [mcp-brasil] INFO: Resource read: template://redator/parecer
+2026-01-03 00:00:00,000 [mcp-brasil] INFO: Resource read: template://redator/nota_tecnica
+2026-01-03 00:00:00,000 [mcp-brasil] INFO: Resource read: template://redator/ata
+2026-01-03 00:00:00,000 [mcp-brasil] INFO: Resource read: normas://redator/manual_redacao
+2026-01-03 00:00:00,000 [mcp-brasil] INFO: Resource read: normas://redator/pronomes
+2026-01-03 00:00:00,000 [mcp-brasil] INFO: Resource read: normas://redator/fechos
+2026-01-03 00:00:00,000 [mcp-brasil] INFO: Resource read: data://rename/catalogo
+2026-01-03 00:00:00,000 [mcp-brasil] INFO: Resource read: data://rename/grupos-terapeuticos
+2026-01-03 00:00:00,000 [mcp-brasil] INFO: Resource read: data://saude/codigos-uf
+2026-01-03 00:00:00,000 [mcp-brasil] INFO: Resource read: data://saude/bases-datasus
+2026-01-03 00:00:00,000 [mcp-brasil] INFO: Resource read: data://saude/doencas-sinan
+2026-01-03 00:00:00,000 [mcp-brasil] INFO: Resource read: data://senado/tipos-materia
+2026-01-03 00:00:00,000 [mcp-brasil] INFO: Resource read: data://senado/info-api
+2026-01-03 00:00:00,000 [mcp-brasil] INFO: Resource read: data://senado/comissoes-permanentes
+2026-01-03 00:00:00,000 [mcp-brasil] INFO: Resource read: data://siconfi/catalogo-anexos
+2026-01-03 00:00:00,000 [mcp-brasil] INFO: Resource read: data://siconfi/referencia-codigos
+2026-01-03 00:00:00,000 [mcp-brasil] INFO: Resource read: data://spu_imoveis/schema
+2026-01-03 00:00:00,000 [mcp-brasil] INFO: Resource read: data://spu_imoveis/orgaos
+2026-01-03 00:00:00,000 [mcp-brasil] INFO: Resource read: data://spu_imoveis/info
+2026-01-03 00:00:00,000 [mcp-brasil] INFO: Resource read: data://tabua_mares/estados-costeiros
+2026-01-03 00:00:00,000 [mcp-brasil] INFO: Resource read: data://tce_ce/endpoints
+2026-01-03 00:00:00,000 [mcp-brasil] INFO: Resource read: data://tce_es/datasets
+2026-01-03 00:00:00,000 [mcp-brasil] INFO: Resource read: data://tce_pa/endpoints
+2026-01-03 00:00:00,000 [mcp-brasil] INFO: Resource read: data://tce_pe/endpoints
+2026-01-03 00:00:00,000 [mcp-brasil] INFO: Resource read: data://tce_pi/endpoints
+2026-01-03 00:00:00,000 [mcp-brasil] INFO: Resource read: data://tce_rj/endpoints-disponiveis
+2026-01-03 00:00:00,000 [mcp-brasil] INFO: Resource read: data://tce_rn/endpoints
+2026-01-03 00:00:00,000 [mcp-brasil] INFO: Resource read: data://tce_rs/endpoints
+2026-01-03 00:00:00,000 [mcp-brasil] INFO: Resource read: data://tce_sc/endpoints
+2026-01-03 00:00:00,000 [mcp-brasil] INFO: Resource read: data://tce_sp/endpoints
+2026-01-03 00:00:00,000 [mcp-brasil] INFO: Resource read: data://tce_to/endpoints
+2026-01-03 00:00:00,000 [mcp-brasil] INFO: Resource read: data://tcu/catalogo-endpoints
+2026-01-03 00:00:00,000 [mcp-brasil] INFO: Resource read: data://tcu/colegiados
+2026-01-03 00:00:00,000 [mcp-brasil] INFO: Resource read: data://tcu/situacoes-acordao
+2026-01-03 00:00:00,000 [mcp-brasil] INFO: Resource read: data://transferegov/info-api
+2026-01-03 00:00:00,000 [mcp-brasil] INFO: Resource read: data://tse/cargos-eleitorais
+2026-01-03 00:00:00,000 [mcp-brasil] INFO: Resource read: data://tse/info-api
+2026-01-03 00:00:00,000 [mcp-brasil] INFO: Prompt get: ana_analise_bacia
+2026-01-03 00:00:00,000 [mcp-brasil] INFO: Prompt get: aneel_analise_geracao_distribuida
+2026-01-03 00:00:00,000 [mcp-brasil] INFO: Prompt get: antt_analise_acidentes_rodovias
+2026-01-03 00:00:00,000 [mcp-brasil] INFO: Prompt get: anvisa_pesquisa_medicamento
+2026-01-03 00:00:00,000 [mcp-brasil] INFO: Prompt get: b3_panorama_bolsa
+2026-01-03 00:00:00,000 [mcp-brasil] INFO: Prompt get: bacen_analise_economica
+2026-01-03 00:00:00,000 [mcp-brasil] INFO: Prompt get: bacen_analise_economica
+2026-01-03 00:00:00,000 [mcp-brasil] INFO: Prompt get: bacen_comparar_indicadores
+2026-01-03 00:00:00,000 [mcp-brasil] INFO: Prompt get: bacen_comparar_indicadores
+2026-01-03 00:00:00,000 [mcp-brasil] INFO: Prompt get: bcb_olinda_panorama_focus
+2026-01-03 00:00:00,000 [mcp-brasil] INFO: Prompt get: brasilapi_analise_empresa
+2026-01-03 00:00:00,000 [mcp-brasil] INFO: Prompt get: brasilapi_panorama_economico
+2026-01-03 00:00:00,000 [mcp-brasil] INFO: Prompt get: camara_acompanhar_proposicao
+2026-01-03 00:00:00,000 [mcp-brasil] INFO: Prompt get: camara_acompanhar_proposicao
+2026-01-03 00:00:00,000 [mcp-brasil] INFO: Prompt get: camara_perfil_deputado
+2026-01-03 00:00:00,000 [mcp-brasil] INFO: Prompt get: camara_analise_votacao
+2026-01-03 00:00:00,000 [mcp-brasil] INFO: Prompt get: compras_pncp_investigar_fornecedor
+2026-01-03 00:00:00,000 [mcp-brasil] INFO: Prompt get: compras_pncp_alienacoes_imoveis_spu
+2026-01-03 00:00:00,000 [mcp-brasil] INFO: Prompt get: compras_pncp_alienacoes_imoveis_spu
+2026-01-03 00:00:00,000 [mcp-brasil] INFO: Prompt get: denasus_analise_auditoria_municipal
+2026-01-03 00:00:00,000 [mcp-brasil] INFO: Prompt get: diario_oficial_investigar_empresa
+2026-01-03 00:00:00,000 [mcp-brasil] INFO: Prompt get: diario_oficial_investigar_empresa
+2026-01-03 00:00:00,000 [mcp-brasil] INFO: Prompt get: diario_oficial_monitorar_licitacoes
+2026-01-03 00:00:00,000 [mcp-brasil] INFO: Prompt get: diario_oficial_monitorar_licitacoes
+2026-01-03 00:00:00,000 [mcp-brasil] INFO: Prompt get: diario_oficial_rastrear_nomeacoes
+2026-01-03 00:00:00,000 [mcp-brasil] INFO: Prompt get: diario_oficial_rastrear_nomeacoes
+2026-01-03 00:00:00,000 [mcp-brasil] INFO: Prompt get: diario_oficial_comparar_municipios
+2026-01-03 00:00:00,000 [mcp-brasil] INFO: Prompt get: diario_oficial_rastrear_cadeia_regulatoria
+2026-01-03 00:00:00,000 [mcp-brasil] INFO: Prompt get: diario_oficial_investigar_cnpj_diarios
+2026-01-03 00:00:00,000 [mcp-brasil] INFO: Prompt get: diario_oficial_monitorar_diario_completo
+2026-01-03 00:00:00,000 [mcp-brasil] INFO: Prompt get: diario_oficial_monitorar_diario_completo
+2026-01-03 00:00:00,000 [mcp-brasil] INFO: Prompt get: farmacia_popular_assistente_farmacia_popular
+2026-01-03 00:00:00,000 [mcp-brasil] INFO: Prompt get: governadores_panorama_executivo_estadual
+2026-01-03 00:00:00,000 [mcp-brasil] INFO: Prompt get: ibge_resumo_estado
+2026-01-03 00:00:00,000 [mcp-brasil] INFO: Prompt get: ibge_comparativo_regional
+2026-01-03 00:00:00,000 [mcp-brasil] INFO: Prompt get: imunizacao_analise_cobertura_vacinal
+2026-01-03 00:00:00,000 [mcp-brasil] INFO: Prompt get: inpe_monitoramento_ambiental
+2026-01-03 00:00:00,000 [mcp-brasil] INFO: Prompt get: inpe_monitoramento_ambiental
+2026-01-03 00:00:00,000 [mcp-brasil] INFO: Prompt get: ipeadata_analise_historica
+2026-01-03 00:00:00,000 [mcp-brasil] INFO: Prompt get: ipeadata_analise_historica
+2026-01-03 00:00:00,000 [mcp-brasil] INFO: Prompt get: jurisprudencia_pesquisa_jurisprudencial
+2026-01-03 00:00:00,000 [mcp-brasil] INFO: Prompt get: jurisprudencia_pesquisa_jurisprudencial
+2026-01-03 00:00:00,000 [mcp-brasil] INFO: Prompt get: jurisprudencia_analise_tema
+2026-01-03 00:00:00,000 [mcp-brasil] INFO: Prompt get: noticias_panorama_dia
+2026-01-03 00:00:00,000 [mcp-brasil] INFO: Prompt get: opendatasus_pesquisa_epidemiologica
+2026-01-03 00:00:00,000 [mcp-brasil] INFO: Prompt get: redator_redator_oficio
+2026-01-03 00:00:00,000 [mcp-brasil] INFO: Prompt get: redator_redator_oficio
+2026-01-03 00:00:00,000 [mcp-brasil] INFO: Prompt get: redator_redator_oficio
+2026-01-03 00:00:00,000 [mcp-brasil] INFO: Prompt get: redator_redator_despacho
+2026-01-03 00:00:00,000 [mcp-brasil] INFO: Prompt get: redator_redator_despacho
+2026-01-03 00:00:00,000 [mcp-brasil] INFO: Prompt get: redator_redator_portaria
+2026-01-03 00:00:00,000 [mcp-brasil] INFO: Prompt get: redator_redator_portaria
+2026-01-03 00:00:00,000 [mcp-brasil] INFO: Prompt get: redator_redator_parecer
+2026-01-03 00:00:00,000 [mcp-brasil] INFO: Prompt get: redator_redator_parecer
+2026-01-03 00:00:00,000 [mcp-brasil] INFO: Prompt get: redator_redator_nota_tecnica
+2026-01-03 00:00:00,000 [mcp-brasil] INFO: Prompt get: redator_redator_nota_tecnica
+2026-01-03 00:00:00,000 [mcp-brasil] INFO: Prompt get: rename_consulta_medicamento_sus
+2026-01-03 00:00:00,000 [mcp-brasil] INFO: Prompt get: saude_analise_rede_saude
+2026-01-03 00:00:00,000 [mcp-brasil] INFO: Prompt get: saude_analise_epidemiologica
+2026-01-03 00:00:00,000 [mcp-brasil] INFO: Prompt get: senado_acompanhar_materia
+2026-01-03 00:00:00,000 [mcp-brasil] INFO: Prompt get: senado_perfil_senador
+2026-01-03 00:00:00,000 [mcp-brasil] INFO: Prompt get: senado_analise_votacao_senado
+2026-01-03 00:00:00,000 [mcp-brasil] INFO: Prompt get: siconfi_analise_fiscal_municipio
+2026-01-03 00:00:00,000 [mcp-brasil] INFO: Prompt get: siconfi_analise_fiscal_municipio
+2026-01-03 00:00:00,000 [mcp-brasil] INFO: Prompt get: siconfi_comparar_entes
+2026-01-03 00:00:00,000 [mcp-brasil] INFO: Prompt get: siconfi_comparar_entes
+2026-01-03 00:00:00,000 [mcp-brasil] INFO: Prompt get: siconfi_comparar_entes
+2026-01-03 00:00:00,000 [mcp-brasil] INFO: Prompt get: spu_imoveis_patrimonio_orgao
+2026-01-03 00:00:00,000 [mcp-brasil] INFO: Prompt get: spu_imoveis_patrimonio_municipio
+2026-01-03 00:00:00,000 [mcp-brasil] INFO: Prompt get: tabua_mares_consulta_mares
+2026-01-03 00:00:00,000 [mcp-brasil] INFO: Prompt get: tabua_mares_analise_navegacao
+2026-01-03 00:00:00,000 [mcp-brasil] INFO: Prompt get: tabua_mares_analise_navegacao
+2026-01-03 00:00:00,000 [mcp-brasil] INFO: Prompt get: tce_ce_analisar_municipio_ce
+2026-01-03 00:00:00,000 [mcp-brasil] INFO: Prompt get: tce_es_analisar_gestao_es
+2026-01-03 00:00:00,000 [mcp-brasil] INFO: Prompt get: tce_pa_analisar_jurisprudencia_pa
+2026-01-03 00:00:00,000 [mcp-brasil] INFO: Prompt get: tce_pa_analisar_jurisprudencia_pa
+2026-01-03 00:00:00,000 [mcp-brasil] INFO: Prompt get: tce_pa_analisar_diario_oficial_pa
+2026-01-03 00:00:00,000 [mcp-brasil] INFO: Prompt get: tce_pa_analisar_diario_oficial_pa
+2026-01-03 00:00:00,000 [mcp-brasil] INFO: Prompt get: tce_pa_analisar_sessoes_plenarias_pa
+2026-01-03 00:00:00,000 [mcp-brasil] INFO: Prompt get: tce_pa_analisar_sessoes_plenarias_pa
+2026-01-03 00:00:00,000 [mcp-brasil] INFO: Prompt get: tce_pa_explorar_conteudo_pa
+2026-01-03 00:00:00,000 [mcp-brasil] INFO: Prompt get: tce_pa_explorar_conteudo_pa
+2026-01-03 00:00:00,000 [mcp-brasil] INFO: Prompt get: tce_pe_analisar_municipio_pe
+2026-01-03 00:00:00,000 [mcp-brasil] INFO: Prompt get: tce_pi_analisar_municipio_pi
+2026-01-03 00:00:00,000 [mcp-brasil] INFO: Prompt get: tce_pi_analisar_municipio_pi
+2026-01-03 00:00:00,000 [mcp-brasil] INFO: Prompt get: tce_rj_analisar_municipio_rj
+2026-01-03 00:00:00,000 [mcp-brasil] INFO: Prompt get: tce_rn_analisar_unidade_rn
+2026-01-03 00:00:00,000 [mcp-brasil] INFO: Prompt get: tce_rn_analisar_unidade_rn
+2026-01-03 00:00:00,000 [mcp-brasil] INFO: Prompt get: tce_rs_analisar_municipio_rs
+2026-01-03 00:00:00,000 [mcp-brasil] INFO: Prompt get: tce_rs_analisar_municipio_rs
+2026-01-03 00:00:00,000 [mcp-brasil] INFO: Prompt get: tce_sc_consultar_unidades_sc
+2026-01-03 00:00:00,000 [mcp-brasil] INFO: Prompt get: tce_sp_analisar_financas_municipio_sp
+2026-01-03 00:00:00,000 [mcp-brasil] INFO: Prompt get: tce_to_analisar_pessoa_to
+2026-01-03 00:00:00,000 [mcp-brasil] INFO: Prompt get: tcu_analise_acordaos
+2026-01-03 00:00:00,000 [mcp-brasil] INFO: Prompt get: tcu_verificar_empresa
+2026-01-03 00:00:00,000 [mcp-brasil] INFO: Prompt get: transferegov_analise_emendas_pix
+2026-01-03 00:00:00,000 [mcp-brasil] INFO: Prompt get: transferegov_analise_emendas_pix
+2026-01-03 00:00:00,000 [mcp-brasil] INFO: Prompt get: tse_analise_candidato
+2026-01-03 00:00:00,000 [mcp-brasil] INFO: Prompt get: tse_panorama_eleicao
+2026-01-03 00:00:00,000 [mcp-brasil] INFO: Prompt get: tse_panorama_eleicao
+2026-01-03 00:00:00,000 [mcp_brasil._shared.lifespan] INFO: Shared HTTP client closed

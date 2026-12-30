@@ -1,0 +1,4560 @@
+{
+ "formatVersion": 1,
+ "summary": {
+  "verdict": "pass",
+  "pass": true,
+  "requests": 226,
+  "passed": 226,
+  "failed": 0,
+  "skipped": 0,
+  "timeouts": 0,
+  "exact": 150,
+  "normalisers": {
+   "default-isError-false": 60,
+   "fixture-path": 6,
+   "framework-fingerprint": 61,
+   "server-info": 1,
+   "unstable-in-original": 24,
+   "validation-error-text": 4
+  },
+  "waivers": [],
+  "excludedTools": 0
+ },
+ "session": "/home/user/tower-mcp/bindings/ports/pypi/py-basic-memory/session.jsonl",
+ "recordedTwice": true,
+ "excludedTools": [],
+ "server": {
+  "command": "${ENTRY_DIR}/start.sh",
+  "args": [
+   "${ENTRY_DIR}/../../upstream/pypi/basic-memory/.venv/bin/python",
+   "-m",
+   "basic_memory.cli.main",
+   "mcp"
+  ],
+  "env": {
+   "HOME": "${TMPDIR}/home",
+   "HTTPS_PROXY": "http://127.0.0.1:9",
+   "HTTP_PROXY": "http://127.0.0.1:9",
+   "https_proxy": "http://127.0.0.1:9",
+   "http_proxy": "http://127.0.0.1:9",
+   "ALL_PROXY": "",
+   "NO_PROXY": "",
+   "BASIC_MEMORY_AUTO_UPDATE": "false",
+   "PYTHONPATH": "${ENTRY_DIR}/../../upstream/_work/py-basic-memory-port",
+   "FASTEMBED_CACHE_PATH": "${ENTRY_DIR}/../../upstream/_work/py-basic-memory-fastembed",
+   "HF_HUB_OFFLINE": "1",
+   "BASIC_MEMORY_INDEX_CHANGES": "false",
+   "BASIC_MEMORY_SQLITE_WAL_AUTOCHECKPOINT": "1",
+   "TOWER_MCP_SERVER_VERSION": "4.2.6"
+  },
+  "timeoutSec": 60,
+  "source": "../../upstream/_work/py-basic-memory-port/basic_memory"
+ },
+ "original": {
+  "command": "${ENTRY_DIR}/start.sh",
+  "args": [
+   "${ENTRY_DIR}/../../upstream/pypi/basic-memory/.venv/bin/python",
+   "-m",
+   "basic_memory.cli.main",
+   "mcp"
+  ],
+  "env": {
+   "HOME": "${TMPDIR}/home",
+   "FASTMCP_CHECK_FOR_UPDATES": "off",
+   "HTTPS_PROXY": "http://127.0.0.1:9",
+   "HTTP_PROXY": "http://127.0.0.1:9",
+   "https_proxy": "http://127.0.0.1:9",
+   "http_proxy": "http://127.0.0.1:9",
+   "ALL_PROXY": "",
+   "NO_PROXY": "",
+   "BASIC_MEMORY_AUTO_UPDATE": "false",
+   "FASTEMBED_CACHE_PATH": "${ENTRY_DIR}/../../upstream/_work/py-basic-memory-fastembed",
+   "HF_HUB_OFFLINE": "1",
+   "BASIC_MEMORY_INDEX_CHANGES": "false",
+   "BASIC_MEMORY_SQLITE_WAL_AUTOCHECKPOINT": "1"
+  },
+  "timeoutSec": 60,
+  "source": "../../upstream/pypi/basic-memory/.venv/lib/python3.13/site-packages/basic_memory"
+ },
+ "rules": {},
+ "stderr": "/home/user/tower-mcp/bindings/ports/pypi/py-basic-memory/result.json.stderr.log",
+ "requests": [
+  {
+   "seq": 1,
+   "label": "initialize:2025-11-25",
+   "method": "initialize",
+   "kind": "protocol",
+   "elapsedMs": {
+    "recorded": 2839.9,
+    "port": 2318.6
+   },
+   "verdict": "pass",
+   "exact": false,
+   "normalisers": [
+    {
+     "name": "framework-fingerprint",
+     "detail": "ignored: capabilities.extensions[io.modelcontextprotocol/ui] without any ui:// resource",
+     "differencesRemoved": 1
+    },
+    {
+     "name": "server-info",
+     "detail": "port advertises more: capabilities.resources.subscribe (false -> true)",
+     "differencesRemoved": 1
+    }
+   ],
+   "diffs": []
+  },
+  {
+   "seq": 3,
+   "label": "logging/setLevel",
+   "method": "logging/setLevel",
+   "kind": "protocol",
+   "elapsedMs": {
+    "recorded": 1.9,
+    "port": 0.3
+   },
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  },
+  {
+   "seq": 4,
+   "label": "ping:first",
+   "method": "ping",
+   "kind": "protocol",
+   "elapsedMs": {
+    "recorded": 1.5,
+    "port": 0.2
+   },
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  },
+  {
+   "seq": 5,
+   "label": "tools/list",
+   "method": "tools/list",
+   "kind": "list",
+   "elapsedMs": {
+    "recorded": 13.2,
+    "port": 1.1
+   },
+   "verdict": "pass",
+   "exact": false,
+   "normalisers": [
+    {
+     "name": "framework-fingerprint",
+     "detail": "ignored: _meta.fastmcp, x-fastmcp-wrap-result",
+     "differencesRemoved": 31
+    }
+   ],
+   "diffs": []
+  },
+  {
+   "seq": 6,
+   "label": "resources/list",
+   "method": "resources/list",
+   "kind": "list",
+   "elapsedMs": {
+    "recorded": 4.0,
+    "port": 0.7
+   },
+   "verdict": "pass",
+   "exact": false,
+   "normalisers": [
+    {
+     "name": "framework-fingerprint",
+     "detail": "ignored: _meta.fastmcp",
+     "differencesRemoved": 81
+    }
+   ],
+   "diffs": []
+  },
+  {
+   "seq": 7,
+   "label": "resources/templates/list",
+   "method": "resources/templates/list",
+   "kind": "list",
+   "elapsedMs": {
+    "recorded": 2.2,
+    "port": 0.3
+   },
+   "verdict": "pass",
+   "exact": false,
+   "normalisers": [
+    {
+     "name": "framework-fingerprint",
+     "detail": "ignored: _meta.fastmcp",
+     "differencesRemoved": 3
+    }
+   ],
+   "diffs": []
+  },
+  {
+   "seq": 8,
+   "label": "prompts/list",
+   "method": "prompts/list",
+   "kind": "list",
+   "elapsedMs": {
+    "recorded": 2.2,
+    "port": 0.3
+   },
+   "verdict": "pass",
+   "exact": false,
+   "normalisers": [
+    {
+     "name": "framework-fingerprint",
+     "detail": "ignored: _meta.fastmcp",
+     "differencesRemoved": 4
+    }
+   ],
+   "diffs": []
+  },
+  {
+   "seq": 9,
+   "label": "tools/call:bm_project_create:sequence:0",
+   "method": "tools/call",
+   "kind": "valid",
+   "elapsedMs": {
+    "recorded": 565.6,
+    "port": 325.3
+   },
+   "unstableInOriginal": [
+    "$.result.content[0].text",
+    "$.result.structuredContent.result"
+   ],
+   "verdict": "pass",
+   "exact": false,
+   "normalisers": [
+    {
+     "name": "fixture-path",
+     "detail": "fixture / temp directory paths written as ${FIXTURE} / ${TMPDIR}",
+     "differencesRemoved": 1
+    },
+    {
+     "name": "unstable-in-original",
+     "detail": "differs between two runs of the original: $.result.content[0].text, $.result.structuredContent.result",
+     "differencesRemoved": 2
+    },
+    {
+     "name": "default-isError-false",
+     "detail": "isError: false is the default; one side spells it out",
+     "differencesRemoved": 1
+    },
+    {
+     "name": "framework-fingerprint",
+     "detail": "ignored: _meta.fastmcp",
+     "differencesRemoved": 1
+    }
+   ],
+   "diffs": []
+  },
+  {
+   "seq": 10,
+   "label": "tools/call:bm_search:sequence:1",
+   "method": "tools/call",
+   "kind": "valid",
+   "elapsedMs": {
+    "recorded": 370.3,
+    "port": 365.2
+   },
+   "verdict": "pass",
+   "exact": false,
+   "normalisers": [
+    {
+     "name": "default-isError-false",
+     "detail": "isError: false is the default; one side spells it out",
+     "differencesRemoved": 1
+    },
+    {
+     "name": "framework-fingerprint",
+     "detail": "ignored: _meta.fastmcp",
+     "differencesRemoved": 1
+    }
+   ],
+   "diffs": []
+  },
+  {
+   "seq": 11,
+   "label": "tools/call:bm_write:sequence:2",
+   "method": "tools/call",
+   "kind": "valid",
+   "elapsedMs": {
+    "recorded": 171.0,
+    "port": 179.5
+   },
+   "verdict": "pass",
+   "exact": false,
+   "normalisers": [
+    {
+     "name": "default-isError-false",
+     "detail": "isError: false is the default; one side spells it out",
+     "differencesRemoved": 1
+    },
+    {
+     "name": "framework-fingerprint",
+     "detail": "ignored: _meta.fastmcp",
+     "differencesRemoved": 1
+    }
+   ],
+   "diffs": []
+  },
+  {
+   "seq": 12,
+   "label": "tools/call:bm_write:sequence:3",
+   "method": "tools/call",
+   "kind": "valid",
+   "elapsedMs": {
+    "recorded": 211.0,
+    "port": 216.4
+   },
+   "verdict": "pass",
+   "exact": false,
+   "normalisers": [
+    {
+     "name": "default-isError-false",
+     "detail": "isError: false is the default; one side spells it out",
+     "differencesRemoved": 1
+    },
+    {
+     "name": "framework-fingerprint",
+     "detail": "ignored: _meta.fastmcp",
+     "differencesRemoved": 1
+    }
+   ],
+   "diffs": []
+  },
+  {
+   "seq": 13,
+   "label": "tools/call:bm_write:sequence:4",
+   "method": "tools/call",
+   "kind": "valid",
+   "elapsedMs": {
+    "recorded": 213.4,
+    "port": 143.2
+   },
+   "verdict": "pass",
+   "exact": false,
+   "normalisers": [
+    {
+     "name": "default-isError-false",
+     "detail": "isError: false is the default; one side spells it out",
+     "differencesRemoved": 1
+    },
+    {
+     "name": "framework-fingerprint",
+     "detail": "ignored: _meta.fastmcp",
+     "differencesRemoved": 1
+    }
+   ],
+   "diffs": []
+  },
+  {
+   "seq": 14,
+   "label": "tools/call:bm_write:sequence:5",
+   "method": "tools/call",
+   "kind": "valid",
+   "elapsedMs": {
+    "recorded": 213.6,
+    "port": 292.2
+   },
+   "verdict": "pass",
+   "exact": false,
+   "normalisers": [
+    {
+     "name": "default-isError-false",
+     "detail": "isError: false is the default; one side spells it out",
+     "differencesRemoved": 1
+    },
+    {
+     "name": "framework-fingerprint",
+     "detail": "ignored: _meta.fastmcp",
+     "differencesRemoved": 1
+    }
+   ],
+   "diffs": []
+  },
+  {
+   "seq": 15,
+   "label": "tools/call:bm_write:sequence:6",
+   "method": "tools/call",
+   "kind": "valid",
+   "elapsedMs": {
+    "recorded": 175.3,
+    "port": 150.8
+   },
+   "verdict": "pass",
+   "exact": false,
+   "normalisers": [
+    {
+     "name": "default-isError-false",
+     "detail": "isError: false is the default; one side spells it out",
+     "differencesRemoved": 1
+    },
+    {
+     "name": "framework-fingerprint",
+     "detail": "ignored: _meta.fastmcp",
+     "differencesRemoved": 1
+    }
+   ],
+   "diffs": []
+  },
+  {
+   "seq": 16,
+   "label": "tools/call:bm_write:sequence:7",
+   "method": "tools/call",
+   "kind": "valid",
+   "elapsedMs": {
+    "recorded": 231.2,
+    "port": 244.2
+   },
+   "verdict": "pass",
+   "exact": false,
+   "normalisers": [
+    {
+     "name": "default-isError-false",
+     "detail": "isError: false is the default; one side spells it out",
+     "differencesRemoved": 1
+    },
+    {
+     "name": "framework-fingerprint",
+     "detail": "ignored: _meta.fastmcp",
+     "differencesRemoved": 1
+    }
+   ],
+   "diffs": []
+  },
+  {
+   "seq": 17,
+   "label": "tools/call:bm_write:sequence:8",
+   "method": "tools/call",
+   "kind": "valid",
+   "elapsedMs": {
+    "recorded": 170.1,
+    "port": 258.1
+   },
+   "verdict": "pass",
+   "exact": false,
+   "normalisers": [
+    {
+     "name": "default-isError-false",
+     "detail": "isError: false is the default; one side spells it out",
+     "differencesRemoved": 1
+    },
+    {
+     "name": "framework-fingerprint",
+     "detail": "ignored: _meta.fastmcp",
+     "differencesRemoved": 1
+    }
+   ],
+   "diffs": []
+  },
+  {
+   "seq": 18,
+   "label": "tools/call:bm_context:valid:0",
+   "method": "tools/call",
+   "kind": "valid",
+   "elapsedMs": {
+    "recorded": 140.6,
+    "port": 345.5
+   },
+   "unstableInOriginal": [
+    "$.result.content[0].text.$json.results[0].primary_result.external_id",
+    "$.result.content[0].text.$json.results[0].primary_result.created_at",
+    "$.result.content[0].text.$json.results[0].observations[0].entity_external_id",
+    "$.result.content[0].text.$json.results[0].observations[0].created_at",
+    "$.result.content[0].text.$json.results[0].observations[1].entity_external_id",
+    "$.result.content[0].text.$json.results[0].observations[1].created_at",
+    "$.result.content[0].text.$json.results[0].related_results[0].from_entity_external_id",
+    "$.result.content[0].text.$json.results[0].related_results[0].to_entity_external_id",
+    "$.result.content[0].text.$json.results[0].related_results[0].created_at",
+    "$.result.content[0].text.$json.results[0].related_results[1].from_entity_external_id",
+    "$.result.content[0].text.$json.results[0].related_results[1].to_entity_external_id",
+    "$.result.content[0].text.$json.results[0].related_results[1].created_at",
+    "$.result.content[0].text.$json.results[0].related_results[2].external_id",
+    "$.result.content[0].text.$json.results[0].related_results[2].created_at",
+    "$.result.content[0].text.$json.results[0].related_results[3].external_id",
+    "$.result.content[0].text.$json.results[0].related_results[3].created_at",
+    "$.result.content[0].text.$json.metadata.timeframe",
+    "$.result.content[0].text.$json.metadata.generated_at",
+    "$.result.structuredContent.result.results[0].primary_result.external_id",
+    "$.result.structuredContent.result.results[0].primary_result.created_at",
+    "$.result.structuredContent.result.results[0].observations[0].entity_external_id",
+    "$.result.structuredContent.result.results[0].observations[0].created_at",
+    "$.result.structuredContent.result.results[0].observations[1].entity_external_id",
+    "$.result.structuredContent.result.results[0].observations[1].created_at",
+    "$.result.structuredContent.result.results[0].related_results[0].from_entity_external_id",
+    "$.result.structuredContent.result.results[0].related_results[0].to_entity_external_id",
+    "$.result.structuredContent.result.results[0].related_results[0].created_at",
+    "$.result.structuredContent.result.results[0].related_results[1].from_entity_external_id",
+    "$.result.structuredContent.result.results[0].related_results[1].to_entity_external_id",
+    "$.result.structuredContent.result.results[0].related_results[1].created_at",
+    "$.result.structuredContent.result.results[0].related_results[2].external_id",
+    "$.result.structuredContent.result.results[0].related_results[2].created_at",
+    "$.result.structuredContent.result.results[0].related_results[3].external_id",
+    "$.result.structuredContent.result.results[0].related_results[3].created_at",
+    "$.result.structuredContent.result.metadata.timeframe",
+    "$.result.structuredContent.result.metadata.generated_at",
+    "$.result.content[0].text.$json.results[0].observations[0].observation_id",
+    "$.result.content[0].text.$json.results[0].observations[1].observation_id",
+    "$.result.structuredContent.result.results[0].observations[0].observation_id",
+    "$.result.structuredContent.result.results[0].observations[1].observation_id"
+   ],
+   "verdict": "pass",
+   "exact": false,
+   "normalisers": [
+    {
+     "name": "unstable-in-original",
+     "detail": "differs between two runs of the original: $.result.content[0].text.$json.results[0].primary_result.external_id, $.result.content[0].text.$json.results[0].primary_result.created_at, $.result.content[0].text.$json.results[0].observations[0].entity_external_id, $.result.content[0].text.$json.results[0].observations[0].created_at, $.result.content[0].text.$json.results[0].observations[1].entity_external_id, $.result.content[0].text.$json.results[0].observations[1].created_at, $.result.content[0].text.$json.results[0].related_results[0].from_entity_external_id, $.result.content[0].text.$json.results[0].related_results[0].to_entity_external_id, $.result.content[0].text.$json.results[0].related_results[0].created_at, $.result.content[0].text.$json.results[0].related_results[1].from_entity_external_id, $.result.content[0].text.$json.results[0].related_results[1].to_entity_external_id, $.result.content[0].text.$json.results[0].related_results[1].created_at, $.result.content[0].text.$json.results[0].related_results[2].external_id, $.result.content[0].text.$json.results[0].related_results[2].created_at, $.result.content[0].text.$json.results[0].related_results[3].external_id, $.result.content[0].text.$json.results[0].related_results[3].created_at, $.result.content[0].text.$json.metadata.timeframe, $.result.content[0].text.$json.metadata.generated_at, $.result.structuredContent.result.results[0].primary_result.external_id, $.result.structuredContent.result.results[0].primary_result.created_at, $.result.structuredContent.result.results[0].observations[0].entity_external_id, $.result.structuredContent.result.results[0].observations[0].created_at, $.result.structuredContent.result.results[0].observations[1].entity_external_id, $.result.structuredContent.result.results[0].observations[1].created_at, $.result.structuredContent.result.results[0].related_results[0].from_entity_external_id, $.result.structuredContent.result.results[0].related_results[0].to_entity_external_id, $.result.structuredContent.result.results[0].related_results[0].created_at, $.result.structuredContent.result.results[0].related_results[1].from_entity_external_id, $.result.structuredContent.result.results[0].related_results[1].to_entity_external_id, $.result.structuredContent.result.results[0].related_results[1].created_at, $.result.structuredContent.result.results[0].related_results[2].external_id, $.result.structuredContent.result.results[0].related_results[2].created_at, $.result.structuredContent.result.results[0].related_results[3].external_id, $.result.structuredContent.result.results[0].related_results[3].created_at, $.result.structuredContent.result.metadata.timeframe, $.result.structuredContent.result.metadata.generated_at, $.result.content[0].text.$json.results[0].observations[0].observation_id, $.result.content[0].text.$json.results[0].observations[1].observation_id, $.result.structuredContent.result.results[0].observations[0].observation_id, $.result.structuredContent.result.results[0].observations[1].observation_id",
+     "differencesRemoved": 21
+    },
+    {
+     "name": "default-isError-false",
+     "detail": "isError: false is the default; one side spells it out",
+     "differencesRemoved": 1
+    },
+    {
+     "name": "framework-fingerprint",
+     "detail": "ignored: _meta.fastmcp",
+     "differencesRemoved": 1
+    }
+   ],
+   "diffs": []
+  },
+  {
+   "seq": 19,
+   "label": "tools/call:bm_context:valid:1",
+   "method": "tools/call",
+   "kind": "valid",
+   "elapsedMs": {
+    "recorded": 34.4,
+    "port": 39.6
+   },
+   "verdict": "pass",
+   "exact": false,
+   "normalisers": [
+    {
+     "name": "default-isError-false",
+     "detail": "isError: false is the default; one side spells it out",
+     "differencesRemoved": 1
+    },
+    {
+     "name": "framework-fingerprint",
+     "detail": "ignored: _meta.fastmcp",
+     "differencesRemoved": 1
+    }
+   ],
+   "diffs": []
+  },
+  {
+   "seq": 20,
+   "label": "tools/call:bm_context:valid:2",
+   "method": "tools/call",
+   "kind": "valid",
+   "elapsedMs": {
+    "recorded": 21.5,
+    "port": 15.3
+   },
+   "unstableInOriginal": [
+    "$.result.content[0].text.$json.results[0].primary_result.external_id",
+    "$.result.content[0].text.$json.results[0].primary_result.created_at",
+    "$.result.content[0].text.$json.results[0].related_results[0].from_entity_external_id",
+    "$.result.content[0].text.$json.results[0].related_results[0].to_entity_external_id",
+    "$.result.content[0].text.$json.results[0].related_results[0].created_at",
+    "$.result.content[0].text.$json.results[1].primary_result.external_id",
+    "$.result.content[0].text.$json.results[1].primary_result.created_at",
+    "$.result.content[0].text.$json.results[1].related_results[0].from_entity_external_id",
+    "$.result.content[0].text.$json.results[1].related_results[0].to_entity_external_id",
+    "$.result.content[0].text.$json.results[1].related_results[0].created_at",
+    "$.result.content[0].text.$json.results[1].related_results[1].from_entity_external_id",
+    "$.result.content[0].text.$json.results[1].related_results[1].to_entity_external_id",
+    "$.result.content[0].text.$json.results[1].related_results[1].created_at",
+    "$.result.content[0].text.$json.results[1].related_results[2].external_id",
+    "$.result.content[0].text.$json.results[1].related_results[2].created_at",
+    "$.result.content[0].text.$json.results[1].related_results[3].external_id",
+    "$.result.content[0].text.$json.results[1].related_results[3].created_at",
+    "$.result.content[0].text.$json.metadata.timeframe",
+    "$.result.content[0].text.$json.metadata.generated_at",
+    "$.result.structuredContent.result.results[0].primary_result.external_id",
+    "$.result.structuredContent.result.results[0].primary_result.created_at",
+    "$.result.structuredContent.result.results[0].related_results[0].from_entity_external_id",
+    "$.result.structuredContent.result.results[0].related_results[0].to_entity_external_id",
+    "$.result.structuredContent.result.results[0].related_results[0].created_at",
+    "$.result.structuredContent.result.results[1].primary_result.external_id",
+    "$.result.structuredContent.result.results[1].primary_result.created_at",
+    "$.result.structuredContent.result.results[1].related_results[0].from_entity_external_id",
+    "$.result.structuredContent.result.results[1].related_results[0].to_entity_external_id",
+    "$.result.structuredContent.result.results[1].related_results[0].created_at",
+    "$.result.structuredContent.result.results[1].related_results[1].from_entity_external_id",
+    "$.result.structuredContent.result.results[1].related_results[1].to_entity_external_id",
+    "$.result.structuredContent.result.results[1].related_results[1].created_at",
+    "$.result.structuredContent.result.results[1].related_results[2].external_id",
+    "$.result.structuredContent.result.results[1].related_results[2].created_at",
+    "$.result.structuredContent.result.results[1].related_results[3].external_id",
+    "$.result.structuredContent.result.results[1].related_results[3].created_at",
+    "$.result.structuredContent.result.metadata.timeframe",
+    "$.result.structuredContent.result.metadata.generated_at"
+   ],
+   "verdict": "pass",
+   "exact": false,
+   "normalisers": [
+    {
+     "name": "unstable-in-original",
+     "detail": "differs between two runs of the original: $.result.content[0].text.$json.results[0].primary_result.external_id, $.result.content[0].text.$json.results[0].primary_result.created_at, $.result.content[0].text.$json.results[0].related_results[0].from_entity_external_id, $.result.content[0].text.$json.results[0].related_results[0].to_entity_external_id, $.result.content[0].text.$json.results[0].related_results[0].created_at, $.result.content[0].text.$json.results[1].primary_result.external_id, $.result.content[0].text.$json.results[1].primary_result.created_at, $.result.content[0].text.$json.results[1].related_results[0].from_entity_external_id, $.result.content[0].text.$json.results[1].related_results[0].to_entity_external_id, $.result.content[0].text.$json.results[1].related_results[0].created_at, $.result.content[0].text.$json.results[1].related_results[1].from_entity_external_id, $.result.content[0].text.$json.results[1].related_results[1].to_entity_external_id, $.result.content[0].text.$json.results[1].related_results[1].created_at, $.result.content[0].text.$json.results[1].related_results[2].external_id, $.result.content[0].text.$json.results[1].related_results[2].created_at, $.result.content[0].text.$json.results[1].related_results[3].external_id, $.result.content[0].text.$json.results[1].related_results[3].created_at, $.result.content[0].text.$json.metadata.timeframe, $.result.content[0].text.$json.metadata.generated_at, $.result.structuredContent.result.results[0].primary_result.external_id, $.result.structuredContent.result.results[0].primary_result.created_at, $.result.structuredContent.result.results[0].related_results[0].from_entity_external_id, $.result.structuredContent.result.results[0].related_results[0].to_entity_external_id, $.result.structuredContent.result.results[0].related_results[0].created_at, $.result.structuredContent.result.results[1].primary_result.external_id, $.result.structuredContent.result.results[1].primary_result.created_at, $.result.structuredContent.result.results[1].related_results[0].from_entity_external_id, $.result.structuredContent.result.results[1].related_results[0].to_entity_external_id, $.result.structuredContent.result.results[1].related_results[0].created_at, $.result.structuredContent.result.results[1].related_results[1].from_entity_external_id, $.result.structuredContent.result.results[1].related_results[1].to_entity_external_id, $.result.structuredContent.result.results[1].related_results[1].created_at, $.result.structuredContent.result.results[1].related_results[2].external_id, $.result.structuredContent.result.results[1].related_results[2].created_at, $.result.structuredContent.result.results[1].related_results[3].external_id, $.result.structuredContent.result.results[1].related_results[3].created_at, $.result.structuredContent.result.metadata.timeframe, $.result.structuredContent.result.metadata.generated_at",
+     "differencesRemoved": 20
+    },
+    {
+     "name": "default-isError-false",
+     "detail": "isError: false is the default; one side spells it out",
+     "differencesRemoved": 1
+    },
+    {
+     "name": "framework-fingerprint",
+     "detail": "ignored: _meta.fastmcp",
+     "differencesRemoved": 1
+    }
+   ],
+   "diffs": []
+  },
+  {
+   "seq": 21,
+   "label": "tools/call:bm_context:valid:3",
+   "method": "tools/call",
+   "kind": "valid",
+   "elapsedMs": {
+    "recorded": 38.2,
+    "port": 35.1
+   },
+   "unstableInOriginal": [
+    "$.result.content[0].text.$json.metadata.timeframe",
+    "$.result.content[0].text.$json.metadata.generated_at",
+    "$.result.structuredContent.result.metadata.timeframe",
+    "$.result.structuredContent.result.metadata.generated_at"
+   ],
+   "verdict": "pass",
+   "exact": false,
+   "normalisers": [
+    {
+     "name": "unstable-in-original",
+     "detail": "differs between two runs of the original: $.result.content[0].text.$json.metadata.timeframe, $.result.content[0].text.$json.metadata.generated_at, $.result.structuredContent.result.metadata.timeframe, $.result.structuredContent.result.metadata.generated_at",
+     "differencesRemoved": 3
+    },
+    {
+     "name": "default-isError-false",
+     "detail": "isError: false is the default; one side spells it out",
+     "differencesRemoved": 1
+    },
+    {
+     "name": "framework-fingerprint",
+     "detail": "ignored: _meta.fastmcp",
+     "differencesRemoved": 1
+    }
+   ],
+   "diffs": []
+  },
+  {
+   "seq": 22,
+   "label": "tools/call:bm_context:valid:4",
+   "method": "tools/call",
+   "kind": "valid",
+   "elapsedMs": {
+    "recorded": 13.0,
+    "port": 10.7
+   },
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  },
+  {
+   "seq": 23,
+   "label": "tools/call:bm_context:invalid-missing:0",
+   "method": "tools/call",
+   "kind": "invalid-missing",
+   "elapsedMs": {
+    "recorded": 3.3,
+    "port": 0.8
+   },
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  },
+  {
+   "seq": 24,
+   "label": "tools/call:bm_context:invalid-type:1",
+   "method": "tools/call",
+   "kind": "invalid-type",
+   "elapsedMs": {
+    "recorded": 3.5,
+    "port": 0.8
+   },
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  },
+  {
+   "seq": 25,
+   "label": "tools/call:bm_delete:valid:0",
+   "method": "tools/call",
+   "kind": "valid",
+   "elapsedMs": {
+    "recorded": 145.2,
+    "port": 143.9
+   },
+   "verdict": "pass",
+   "exact": false,
+   "normalisers": [
+    {
+     "name": "default-isError-false",
+     "detail": "isError: false is the default; one side spells it out",
+     "differencesRemoved": 1
+    },
+    {
+     "name": "framework-fingerprint",
+     "detail": "ignored: _meta.fastmcp",
+     "differencesRemoved": 1
+    }
+   ],
+   "diffs": []
+  },
+  {
+   "seq": 26,
+   "label": "tools/call:bm_delete:valid:1",
+   "method": "tools/call",
+   "kind": "valid",
+   "elapsedMs": {
+    "recorded": 28.0,
+    "port": 23.3
+   },
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  },
+  {
+   "seq": 27,
+   "label": "tools/call:bm_delete:valid:2",
+   "method": "tools/call",
+   "kind": "valid",
+   "elapsedMs": {
+    "recorded": 3.0,
+    "port": 0.7
+   },
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  },
+  {
+   "seq": 28,
+   "label": "tools/call:bm_delete:valid:3",
+   "method": "tools/call",
+   "kind": "valid",
+   "elapsedMs": {
+    "recorded": 16.6,
+    "port": 11.8
+   },
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  },
+  {
+   "seq": 29,
+   "label": "tools/call:bm_delete:invalid-missing:0",
+   "method": "tools/call",
+   "kind": "invalid-missing",
+   "elapsedMs": {
+    "recorded": 2.3,
+    "port": 0.8
+   },
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  },
+  {
+   "seq": 30,
+   "label": "tools/call:bm_delete:invalid-type:1",
+   "method": "tools/call",
+   "kind": "invalid-type",
+   "elapsedMs": {
+    "recorded": 2.2,
+    "port": 0.9
+   },
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  },
+  {
+   "seq": 31,
+   "label": "tools/call:bm_edit:valid:0",
+   "method": "tools/call",
+   "kind": "valid",
+   "elapsedMs": {
+    "recorded": 169.5,
+    "port": 153.4
+   },
+   "verdict": "pass",
+   "exact": false,
+   "normalisers": [
+    {
+     "name": "default-isError-false",
+     "detail": "isError: false is the default; one side spells it out",
+     "differencesRemoved": 1
+    },
+    {
+     "name": "framework-fingerprint",
+     "detail": "ignored: _meta.fastmcp",
+     "differencesRemoved": 1
+    }
+   ],
+   "diffs": []
+  },
+  {
+   "seq": 32,
+   "label": "tools/call:bm_edit:valid:1",
+   "method": "tools/call",
+   "kind": "valid",
+   "elapsedMs": {
+    "recorded": 263.2,
+    "port": 228.8
+   },
+   "verdict": "pass",
+   "exact": false,
+   "normalisers": [
+    {
+     "name": "default-isError-false",
+     "detail": "isError: false is the default; one side spells it out",
+     "differencesRemoved": 1
+    },
+    {
+     "name": "framework-fingerprint",
+     "detail": "ignored: _meta.fastmcp",
+     "differencesRemoved": 1
+    }
+   ],
+   "diffs": []
+  },
+  {
+   "seq": 33,
+   "label": "tools/call:bm_edit:valid:2",
+   "method": "tools/call",
+   "kind": "valid",
+   "elapsedMs": {
+    "recorded": 307.6,
+    "port": 245.1
+   },
+   "verdict": "pass",
+   "exact": false,
+   "normalisers": [
+    {
+     "name": "default-isError-false",
+     "detail": "isError: false is the default; one side spells it out",
+     "differencesRemoved": 1
+    },
+    {
+     "name": "framework-fingerprint",
+     "detail": "ignored: _meta.fastmcp",
+     "differencesRemoved": 1
+    }
+   ],
+   "diffs": []
+  },
+  {
+   "seq": 34,
+   "label": "tools/call:bm_edit:valid:3",
+   "method": "tools/call",
+   "kind": "valid",
+   "elapsedMs": {
+    "recorded": 273.0,
+    "port": 230.4
+   },
+   "verdict": "pass",
+   "exact": false,
+   "normalisers": [
+    {
+     "name": "default-isError-false",
+     "detail": "isError: false is the default; one side spells it out",
+     "differencesRemoved": 1
+    },
+    {
+     "name": "framework-fingerprint",
+     "detail": "ignored: _meta.fastmcp",
+     "differencesRemoved": 1
+    }
+   ],
+   "diffs": []
+  },
+  {
+   "seq": 35,
+   "label": "tools/call:bm_edit:valid:4",
+   "method": "tools/call",
+   "kind": "valid",
+   "elapsedMs": {
+    "recorded": 256.5,
+    "port": 206.7
+   },
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  },
+  {
+   "seq": 36,
+   "label": "tools/call:bm_edit:valid:5",
+   "method": "tools/call",
+   "kind": "valid",
+   "elapsedMs": {
+    "recorded": 130.0,
+    "port": 116.1
+   },
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  },
+  {
+   "seq": 37,
+   "label": "tools/call:bm_edit:valid:6",
+   "method": "tools/call",
+   "kind": "valid",
+   "elapsedMs": {
+    "recorded": 27.1,
+    "port": 22.9
+   },
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  },
+  {
+   "seq": 38,
+   "label": "tools/call:bm_edit:valid:7",
+   "method": "tools/call",
+   "kind": "valid",
+   "elapsedMs": {
+    "recorded": 2.9,
+    "port": 0.7
+   },
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  },
+  {
+   "seq": 39,
+   "label": "tools/call:bm_edit:invalid-missing:0",
+   "method": "tools/call",
+   "kind": "invalid-missing",
+   "elapsedMs": {
+    "recorded": 2.9,
+    "port": 0.6
+   },
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  },
+  {
+   "seq": 40,
+   "label": "tools/call:bm_edit:invalid-type:1",
+   "method": "tools/call",
+   "kind": "invalid-type",
+   "elapsedMs": {
+    "recorded": 2.9,
+    "port": 0.7
+   },
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  },
+  {
+   "seq": 41,
+   "label": "tools/call:bm_find:valid:0",
+   "method": "tools/call",
+   "kind": "valid",
+   "elapsedMs": {
+    "recorded": 19.0,
+    "port": 17.2
+   },
+   "unstableInOriginal": [
+    "$.result.content[0].text",
+    "$.result.structuredContent.result"
+   ],
+   "verdict": "pass",
+   "exact": false,
+   "normalisers": [
+    {
+     "name": "unstable-in-original",
+     "detail": "differs between two runs of the original: $.result.content[0].text, $.result.structuredContent.result",
+     "differencesRemoved": 2
+    },
+    {
+     "name": "default-isError-false",
+     "detail": "isError: false is the default; one side spells it out",
+     "differencesRemoved": 1
+    },
+    {
+     "name": "framework-fingerprint",
+     "detail": "ignored: _meta.fastmcp",
+     "differencesRemoved": 1
+    }
+   ],
+   "diffs": []
+  },
+  {
+   "seq": 42,
+   "label": "tools/call:bm_find:valid:1",
+   "method": "tools/call",
+   "kind": "valid",
+   "elapsedMs": {
+    "recorded": 11.5,
+    "port": 9.3
+   },
+   "unstableInOriginal": [
+    "$.result.content[0].text.$json.nodes[0].external_id",
+    "$.result.content[0].text.$json.nodes[1].external_id",
+    "$.result.structuredContent.result.nodes[0].external_id",
+    "$.result.structuredContent.result.nodes[1].external_id"
+   ],
+   "verdict": "pass",
+   "exact": false,
+   "normalisers": [
+    {
+     "name": "unstable-in-original",
+     "detail": "differs between two runs of the original: $.result.content[0].text.$json.nodes[0].external_id, $.result.content[0].text.$json.nodes[1].external_id, $.result.structuredContent.result.nodes[0].external_id, $.result.structuredContent.result.nodes[1].external_id",
+     "differencesRemoved": 3
+    },
+    {
+     "name": "default-isError-false",
+     "detail": "isError: false is the default; one side spells it out",
+     "differencesRemoved": 1
+    },
+    {
+     "name": "framework-fingerprint",
+     "detail": "ignored: _meta.fastmcp",
+     "differencesRemoved": 1
+    }
+   ],
+   "diffs": []
+  },
+  {
+   "seq": 43,
+   "label": "tools/call:bm_find:valid:2",
+   "method": "tools/call",
+   "kind": "valid",
+   "elapsedMs": {
+    "recorded": 30.5,
+    "port": 28.6
+   },
+   "verdict": "pass",
+   "exact": false,
+   "normalisers": [
+    {
+     "name": "default-isError-false",
+     "detail": "isError: false is the default; one side spells it out",
+     "differencesRemoved": 1
+    },
+    {
+     "name": "framework-fingerprint",
+     "detail": "ignored: _meta.fastmcp",
+     "differencesRemoved": 1
+    }
+   ],
+   "diffs": []
+  },
+  {
+   "seq": 44,
+   "label": "tools/call:bm_find:valid:3",
+   "method": "tools/call",
+   "kind": "valid",
+   "elapsedMs": {
+    "recorded": 15.8,
+    "port": 14.3
+   },
+   "verdict": "pass",
+   "exact": false,
+   "normalisers": [
+    {
+     "name": "default-isError-false",
+     "detail": "isError: false is the default; one side spells it out",
+     "differencesRemoved": 1
+    },
+    {
+     "name": "framework-fingerprint",
+     "detail": "ignored: _meta.fastmcp",
+     "differencesRemoved": 1
+    }
+   ],
+   "diffs": []
+  },
+  {
+   "seq": 45,
+   "label": "tools/call:bm_find:valid:4",
+   "method": "tools/call",
+   "kind": "valid",
+   "elapsedMs": {
+    "recorded": 3.1,
+    "port": 0.7
+   },
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  },
+  {
+   "seq": 46,
+   "label": "tools/call:bm_find:invalid-missing:0",
+   "method": "tools/call",
+   "kind": "invalid-missing",
+   "elapsedMs": {
+    "recorded": 2.2,
+    "port": 0.6
+   },
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  },
+  {
+   "seq": 47,
+   "label": "tools/call:bm_find:invalid-type:1",
+   "method": "tools/call",
+   "kind": "invalid-type",
+   "elapsedMs": {
+    "recorded": 1.9,
+    "port": 0.5
+   },
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  },
+  {
+   "seq": 48,
+   "label": "tools/call:bm_list:valid:0",
+   "method": "tools/call",
+   "kind": "valid",
+   "elapsedMs": {
+    "recorded": 17.2,
+    "port": 14.0
+   },
+   "verdict": "pass",
+   "exact": false,
+   "normalisers": [
+    {
+     "name": "default-isError-false",
+     "detail": "isError: false is the default; one side spells it out",
+     "differencesRemoved": 1
+    },
+    {
+     "name": "framework-fingerprint",
+     "detail": "ignored: _meta.fastmcp",
+     "differencesRemoved": 1
+    }
+   ],
+   "diffs": []
+  },
+  {
+   "seq": 49,
+   "label": "tools/call:bm_list:valid:1",
+   "method": "tools/call",
+   "kind": "valid",
+   "elapsedMs": {
+    "recorded": 10.2,
+    "port": 8.5
+   },
+   "unstableInOriginal": [
+    "$.result.content[0].text.$json.nodes[0].external_id",
+    "$.result.content[0].text.$json.nodes[1].external_id",
+    "$.result.structuredContent.result.nodes[0].external_id",
+    "$.result.structuredContent.result.nodes[1].external_id"
+   ],
+   "verdict": "pass",
+   "exact": false,
+   "normalisers": [
+    {
+     "name": "unstable-in-original",
+     "detail": "differs between two runs of the original: $.result.content[0].text.$json.nodes[0].external_id, $.result.content[0].text.$json.nodes[1].external_id, $.result.structuredContent.result.nodes[0].external_id, $.result.structuredContent.result.nodes[1].external_id",
+     "differencesRemoved": 3
+    },
+    {
+     "name": "default-isError-false",
+     "detail": "isError: false is the default; one side spells it out",
+     "differencesRemoved": 1
+    },
+    {
+     "name": "framework-fingerprint",
+     "detail": "ignored: _meta.fastmcp",
+     "differencesRemoved": 1
+    }
+   ],
+   "diffs": []
+  },
+  {
+   "seq": 50,
+   "label": "tools/call:bm_list:valid:2",
+   "method": "tools/call",
+   "kind": "valid",
+   "elapsedMs": {
+    "recorded": 11.4,
+    "port": 8.0
+   },
+   "unstableInOriginal": [
+    "$.result.content[0].text",
+    "$.result.structuredContent.result"
+   ],
+   "verdict": "pass",
+   "exact": false,
+   "normalisers": [
+    {
+     "name": "unstable-in-original",
+     "detail": "differs between two runs of the original: $.result.content[0].text, $.result.structuredContent.result",
+     "differencesRemoved": 2
+    },
+    {
+     "name": "default-isError-false",
+     "detail": "isError: false is the default; one side spells it out",
+     "differencesRemoved": 1
+    },
+    {
+     "name": "framework-fingerprint",
+     "detail": "ignored: _meta.fastmcp",
+     "differencesRemoved": 1
+    }
+   ],
+   "diffs": []
+  },
+  {
+   "seq": 51,
+   "label": "tools/call:bm_list:valid:3",
+   "method": "tools/call",
+   "kind": "valid",
+   "elapsedMs": {
+    "recorded": 11.1,
+    "port": 8.2
+   },
+   "verdict": "pass",
+   "exact": false,
+   "normalisers": [
+    {
+     "name": "default-isError-false",
+     "detail": "isError: false is the default; one side spells it out",
+     "differencesRemoved": 1
+    },
+    {
+     "name": "framework-fingerprint",
+     "detail": "ignored: _meta.fastmcp",
+     "differencesRemoved": 1
+    }
+   ],
+   "diffs": []
+  },
+  {
+   "seq": 52,
+   "label": "tools/call:bm_list:invalid-missing:0",
+   "method": "tools/call",
+   "kind": "invalid-missing",
+   "elapsedMs": {
+    "recorded": 2.1,
+    "port": 0.7
+   },
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  },
+  {
+   "seq": 53,
+   "label": "tools/call:bm_list:invalid-type:1",
+   "method": "tools/call",
+   "kind": "invalid-type",
+   "elapsedMs": {
+    "recorded": 2.1,
+    "port": 0.6
+   },
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  },
+  {
+   "seq": 54,
+   "label": "tools/call:bm_man:valid:0",
+   "method": "tools/call",
+   "kind": "valid",
+   "elapsedMs": {
+    "recorded": 4.4,
+    "port": 0.8
+   },
+   "verdict": "pass",
+   "exact": false,
+   "normalisers": [
+    {
+     "name": "default-isError-false",
+     "detail": "isError: false is the default; one side spells it out",
+     "differencesRemoved": 1
+    },
+    {
+     "name": "framework-fingerprint",
+     "detail": "ignored: _meta.fastmcp",
+     "differencesRemoved": 1
+    }
+   ],
+   "diffs": []
+  },
+  {
+   "seq": 55,
+   "label": "tools/call:bm_man:valid:1",
+   "method": "tools/call",
+   "kind": "valid",
+   "elapsedMs": {
+    "recorded": 3.0,
+    "port": 1.4
+   },
+   "verdict": "pass",
+   "exact": false,
+   "normalisers": [
+    {
+     "name": "default-isError-false",
+     "detail": "isError: false is the default; one side spells it out",
+     "differencesRemoved": 1
+    },
+    {
+     "name": "framework-fingerprint",
+     "detail": "ignored: _meta.fastmcp",
+     "differencesRemoved": 1
+    }
+   ],
+   "diffs": []
+  },
+  {
+   "seq": 56,
+   "label": "tools/call:bm_man:valid:2",
+   "method": "tools/call",
+   "kind": "valid",
+   "elapsedMs": {
+    "recorded": 2.8,
+    "port": 1.4
+   },
+   "verdict": "pass",
+   "exact": false,
+   "normalisers": [
+    {
+     "name": "default-isError-false",
+     "detail": "isError: false is the default; one side spells it out",
+     "differencesRemoved": 1
+    },
+    {
+     "name": "framework-fingerprint",
+     "detail": "ignored: _meta.fastmcp",
+     "differencesRemoved": 1
+    }
+   ],
+   "diffs": []
+  },
+  {
+   "seq": 57,
+   "label": "tools/call:bm_man:valid:3",
+   "method": "tools/call",
+   "kind": "valid",
+   "elapsedMs": {
+    "recorded": 15.0,
+    "port": 13.2
+   },
+   "verdict": "pass",
+   "exact": false,
+   "normalisers": [
+    {
+     "name": "default-isError-false",
+     "detail": "isError: false is the default; one side spells it out",
+     "differencesRemoved": 1
+    },
+    {
+     "name": "framework-fingerprint",
+     "detail": "ignored: _meta.fastmcp",
+     "differencesRemoved": 1
+    }
+   ],
+   "diffs": []
+  },
+  {
+   "seq": 58,
+   "label": "tools/call:bm_man:valid:4",
+   "method": "tools/call",
+   "kind": "valid",
+   "elapsedMs": {
+    "recorded": 3.2,
+    "port": 0.8
+   },
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  },
+  {
+   "seq": 59,
+   "label": "tools/call:bm_man:valid:5",
+   "method": "tools/call",
+   "kind": "valid",
+   "elapsedMs": {
+    "recorded": 2.7,
+    "port": 0.6
+   },
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  },
+  {
+   "seq": 60,
+   "label": "tools/call:bm_man:invalid-type:0",
+   "method": "tools/call",
+   "kind": "invalid-type",
+   "elapsedMs": {
+    "recorded": 3.2,
+    "port": 0.7
+   },
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  },
+  {
+   "seq": 61,
+   "label": "tools/call:bm_man:invalid-type:1",
+   "method": "tools/call",
+   "kind": "invalid-type",
+   "elapsedMs": {
+    "recorded": 3.6,
+    "port": 0.7
+   },
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  },
+  {
+   "seq": 62,
+   "label": "tools/call:bm_move:valid:0",
+   "method": "tools/call",
+   "kind": "valid",
+   "elapsedMs": {
+    "recorded": 145.3,
+    "port": 134.1
+   },
+   "verdict": "pass",
+   "exact": false,
+   "normalisers": [
+    {
+     "name": "default-isError-false",
+     "detail": "isError: false is the default; one side spells it out",
+     "differencesRemoved": 1
+    },
+    {
+     "name": "framework-fingerprint",
+     "detail": "ignored: _meta.fastmcp",
+     "differencesRemoved": 1
+    }
+   ],
+   "diffs": []
+  },
+  {
+   "seq": 63,
+   "label": "tools/call:bm_move:valid:1",
+   "method": "tools/call",
+   "kind": "valid",
+   "elapsedMs": {
+    "recorded": 220.7,
+    "port": 197.1
+   },
+   "verdict": "pass",
+   "exact": false,
+   "normalisers": [
+    {
+     "name": "default-isError-false",
+     "detail": "isError: false is the default; one side spells it out",
+     "differencesRemoved": 1
+    },
+    {
+     "name": "framework-fingerprint",
+     "detail": "ignored: _meta.fastmcp",
+     "differencesRemoved": 1
+    }
+   ],
+   "diffs": []
+  },
+  {
+   "seq": 64,
+   "label": "tools/call:bm_move:valid:2",
+   "method": "tools/call",
+   "kind": "valid",
+   "elapsedMs": {
+    "recorded": 212.0,
+    "port": 189.1
+   },
+   "unstableInOriginal": [
+    "$.result.content[0].text.$json.try_instead",
+    "$.result.structuredContent.result.$json.try_instead"
+   ],
+   "verdict": "pass",
+   "exact": false,
+   "normalisers": [
+    {
+     "name": "unstable-in-original",
+     "detail": "differs between two runs of the original: $.result.content[0].text.$json.try_instead, $.result.structuredContent.result.$json.try_instead",
+     "differencesRemoved": 2
+    }
+   ],
+   "diffs": []
+  },
+  {
+   "seq": 65,
+   "label": "tools/call:bm_move:valid:3",
+   "method": "tools/call",
+   "kind": "valid",
+   "elapsedMs": {
+    "recorded": 3.4,
+    "port": 0.9
+   },
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  },
+  {
+   "seq": 66,
+   "label": "tools/call:bm_move:invalid-missing:0",
+   "method": "tools/call",
+   "kind": "invalid-missing",
+   "elapsedMs": {
+    "recorded": 3.3,
+    "port": 1.5
+   },
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  },
+  {
+   "seq": 67,
+   "label": "tools/call:bm_move:invalid-type:1",
+   "method": "tools/call",
+   "kind": "invalid-type",
+   "elapsedMs": {
+    "recorded": 3.4,
+    "port": 0.7
+   },
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  },
+  {
+   "seq": 68,
+   "label": "tools/call:bm_schema_validate:valid:0",
+   "method": "tools/call",
+   "kind": "valid",
+   "elapsedMs": {
+    "recorded": 31.8,
+    "port": 27.3
+   },
+   "verdict": "pass",
+   "exact": false,
+   "normalisers": [
+    {
+     "name": "default-isError-false",
+     "detail": "isError: false is the default; one side spells it out",
+     "differencesRemoved": 1
+    },
+    {
+     "name": "framework-fingerprint",
+     "detail": "ignored: _meta.fastmcp",
+     "differencesRemoved": 1
+    }
+   ],
+   "diffs": []
+  },
+  {
+   "seq": 69,
+   "label": "tools/call:bm_schema_validate:valid:1",
+   "method": "tools/call",
+   "kind": "valid",
+   "elapsedMs": {
+    "recorded": 26.8,
+    "port": 21.2
+   },
+   "verdict": "pass",
+   "exact": false,
+   "normalisers": [
+    {
+     "name": "default-isError-false",
+     "detail": "isError: false is the default; one side spells it out",
+     "differencesRemoved": 1
+    },
+    {
+     "name": "framework-fingerprint",
+     "detail": "ignored: _meta.fastmcp",
+     "differencesRemoved": 1
+    }
+   ],
+   "diffs": []
+  },
+  {
+   "seq": 70,
+   "label": "tools/call:bm_schema_validate:valid:2",
+   "method": "tools/call",
+   "kind": "valid",
+   "elapsedMs": {
+    "recorded": 35.1,
+    "port": 29.2
+   },
+   "verdict": "pass",
+   "exact": false,
+   "normalisers": [
+    {
+     "name": "default-isError-false",
+     "detail": "isError: false is the default; one side spells it out",
+     "differencesRemoved": 1
+    },
+    {
+     "name": "framework-fingerprint",
+     "detail": "ignored: _meta.fastmcp",
+     "differencesRemoved": 1
+    }
+   ],
+   "diffs": []
+  },
+  {
+   "seq": 71,
+   "label": "tools/call:bm_schema_validate:valid:3",
+   "method": "tools/call",
+   "kind": "valid",
+   "elapsedMs": {
+    "recorded": 13.9,
+    "port": 8.6
+   },
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  },
+  {
+   "seq": 72,
+   "label": "tools/call:bm_schema_validate:invalid-missing:0",
+   "method": "tools/call",
+   "kind": "invalid-missing",
+   "elapsedMs": {
+    "recorded": 2.4,
+    "port": 0.7
+   },
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  },
+  {
+   "seq": 73,
+   "label": "tools/call:bm_schema_validate:invalid-type:1",
+   "method": "tools/call",
+   "kind": "invalid-type",
+   "elapsedMs": {
+    "recorded": 2.2,
+    "port": 0.7
+   },
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  },
+  {
+   "seq": 74,
+   "label": "tools/call:bm_schema_infer:valid:0",
+   "method": "tools/call",
+   "kind": "valid",
+   "elapsedMs": {
+    "recorded": 18.2,
+    "port": 13.5
+   },
+   "verdict": "pass",
+   "exact": false,
+   "normalisers": [
+    {
+     "name": "default-isError-false",
+     "detail": "isError: false is the default; one side spells it out",
+     "differencesRemoved": 1
+    },
+    {
+     "name": "framework-fingerprint",
+     "detail": "ignored: _meta.fastmcp",
+     "differencesRemoved": 1
+    }
+   ],
+   "diffs": []
+  },
+  {
+   "seq": 75,
+   "label": "tools/call:bm_schema_infer:valid:1",
+   "method": "tools/call",
+   "kind": "valid",
+   "elapsedMs": {
+    "recorded": 15.6,
+    "port": 12.7
+   },
+   "verdict": "pass",
+   "exact": false,
+   "normalisers": [
+    {
+     "name": "default-isError-false",
+     "detail": "isError: false is the default; one side spells it out",
+     "differencesRemoved": 1
+    },
+    {
+     "name": "framework-fingerprint",
+     "detail": "ignored: _meta.fastmcp",
+     "differencesRemoved": 1
+    }
+   ],
+   "diffs": []
+  },
+  {
+   "seq": 76,
+   "label": "tools/call:bm_schema_infer:valid:2",
+   "method": "tools/call",
+   "kind": "valid",
+   "elapsedMs": {
+    "recorded": 11.1,
+    "port": 6.5
+   },
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  },
+  {
+   "seq": 77,
+   "label": "tools/call:bm_schema_infer:invalid-missing:0",
+   "method": "tools/call",
+   "kind": "invalid-missing",
+   "elapsedMs": {
+    "recorded": 3.5,
+    "port": 0.6
+   },
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  },
+  {
+   "seq": 78,
+   "label": "tools/call:bm_schema_infer:invalid-type:1",
+   "method": "tools/call",
+   "kind": "invalid-type",
+   "elapsedMs": {
+    "recorded": 3.2,
+    "port": 0.5
+   },
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  },
+  {
+   "seq": 79,
+   "label": "tools/call:bm_schema_diff:valid:0",
+   "method": "tools/call",
+   "kind": "valid",
+   "elapsedMs": {
+    "recorded": 24.9,
+    "port": 20.4
+   },
+   "verdict": "pass",
+   "exact": false,
+   "normalisers": [
+    {
+     "name": "default-isError-false",
+     "detail": "isError: false is the default; one side spells it out",
+     "differencesRemoved": 1
+    },
+    {
+     "name": "framework-fingerprint",
+     "detail": "ignored: _meta.fastmcp",
+     "differencesRemoved": 1
+    }
+   ],
+   "diffs": []
+  },
+  {
+   "seq": 80,
+   "label": "tools/call:bm_schema_diff:valid:1",
+   "method": "tools/call",
+   "kind": "valid",
+   "elapsedMs": {
+    "recorded": 17.0,
+    "port": 10.6
+   },
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  },
+  {
+   "seq": 81,
+   "label": "tools/call:bm_schema_diff:invalid-missing:0",
+   "method": "tools/call",
+   "kind": "invalid-missing",
+   "elapsedMs": {
+    "recorded": 3.5,
+    "port": 0.7
+   },
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  },
+  {
+   "seq": 82,
+   "label": "tools/call:bm_schema_diff:invalid-type:1",
+   "method": "tools/call",
+   "kind": "invalid-type",
+   "elapsedMs": {
+    "recorded": 3.4,
+    "port": 0.6
+   },
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  },
+  {
+   "seq": 83,
+   "label": "tools/call:bm_project_list:valid:0",
+   "method": "tools/call",
+   "kind": "valid",
+   "elapsedMs": {
+    "recorded": 8.4,
+    "port": 4.8
+   },
+   "unstableInOriginal": [
+    "$.result.content[0].text",
+    "$.result.structuredContent.result"
+   ],
+   "verdict": "pass",
+   "exact": false,
+   "normalisers": [
+    {
+     "name": "unstable-in-original",
+     "detail": "differs between two runs of the original: $.result.content[0].text, $.result.structuredContent.result",
+     "differencesRemoved": 2
+    },
+    {
+     "name": "default-isError-false",
+     "detail": "isError: false is the default; one side spells it out",
+     "differencesRemoved": 1
+    },
+    {
+     "name": "framework-fingerprint",
+     "detail": "ignored: _meta.fastmcp",
+     "differencesRemoved": 1
+    }
+   ],
+   "diffs": []
+  },
+  {
+   "seq": 84,
+   "label": "tools/call:bm_project_list:valid:1",
+   "method": "tools/call",
+   "kind": "valid",
+   "elapsedMs": {
+    "recorded": 8.2,
+    "port": 4.1
+   },
+   "unstableInOriginal": [
+    "$.result.content[0].text.$json.projects[0].external_id",
+    "$.result.content[0].text.$json.projects[1].external_id",
+    "$.result.structuredContent.result.projects[0].external_id",
+    "$.result.structuredContent.result.projects[1].external_id"
+   ],
+   "verdict": "pass",
+   "exact": false,
+   "normalisers": [
+    {
+     "name": "fixture-path",
+     "detail": "fixture / temp directory paths written as ${FIXTURE} / ${TMPDIR}",
+     "differencesRemoved": 4
+    },
+    {
+     "name": "unstable-in-original",
+     "detail": "differs between two runs of the original: $.result.content[0].text.$json.projects[0].external_id, $.result.content[0].text.$json.projects[1].external_id, $.result.structuredContent.result.projects[0].external_id, $.result.structuredContent.result.projects[1].external_id",
+     "differencesRemoved": 3
+    },
+    {
+     "name": "default-isError-false",
+     "detail": "isError: false is the default; one side spells it out",
+     "differencesRemoved": 1
+    },
+    {
+     "name": "framework-fingerprint",
+     "detail": "ignored: _meta.fastmcp",
+     "differencesRemoved": 1
+    }
+   ],
+   "diffs": []
+  },
+  {
+   "seq": 85,
+   "label": "tools/call:bm_project_list:invalid-type:0",
+   "method": "tools/call",
+   "kind": "invalid-type",
+   "elapsedMs": {
+    "recorded": 3.4,
+    "port": 0.5
+   },
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  },
+  {
+   "seq": 86,
+   "label": "tools/call:bm_project_list:invalid-extra:1",
+   "method": "tools/call",
+   "kind": "invalid-extra",
+   "elapsedMs": {
+    "recorded": 3.8,
+    "port": 0.6
+   },
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  },
+  {
+   "seq": 87,
+   "label": "tools/call:bm_project_create:valid:0",
+   "method": "tools/call",
+   "kind": "valid",
+   "elapsedMs": {
+    "recorded": 48.0,
+    "port": 41.1
+   },
+   "unstableInOriginal": [
+    "$.result.content[0].text.$json.external_id",
+    "$.result.structuredContent.result.external_id"
+   ],
+   "verdict": "pass",
+   "exact": false,
+   "normalisers": [
+    {
+     "name": "fixture-path",
+     "detail": "fixture / temp directory paths written as ${FIXTURE} / ${TMPDIR}",
+     "differencesRemoved": 2
+    },
+    {
+     "name": "unstable-in-original",
+     "detail": "differs between two runs of the original: $.result.content[0].text.$json.external_id, $.result.structuredContent.result.external_id",
+     "differencesRemoved": 2
+    },
+    {
+     "name": "default-isError-false",
+     "detail": "isError: false is the default; one side spells it out",
+     "differencesRemoved": 1
+    },
+    {
+     "name": "framework-fingerprint",
+     "detail": "ignored: _meta.fastmcp",
+     "differencesRemoved": 1
+    }
+   ],
+   "diffs": []
+  },
+  {
+   "seq": 88,
+   "label": "tools/call:bm_project_create:valid:1",
+   "method": "tools/call",
+   "kind": "valid",
+   "elapsedMs": {
+    "recorded": 37.3,
+    "port": 31.4
+   },
+   "unstableInOriginal": [
+    "$.result.content[0].text",
+    "$.result.structuredContent.result"
+   ],
+   "verdict": "pass",
+   "exact": false,
+   "normalisers": [
+    {
+     "name": "fixture-path",
+     "detail": "fixture / temp directory paths written as ${FIXTURE} / ${TMPDIR}",
+     "differencesRemoved": 1
+    },
+    {
+     "name": "unstable-in-original",
+     "detail": "differs between two runs of the original: $.result.content[0].text, $.result.structuredContent.result",
+     "differencesRemoved": 2
+    },
+    {
+     "name": "default-isError-false",
+     "detail": "isError: false is the default; one side spells it out",
+     "differencesRemoved": 1
+    },
+    {
+     "name": "framework-fingerprint",
+     "detail": "ignored: _meta.fastmcp",
+     "differencesRemoved": 1
+    }
+   ],
+   "diffs": []
+  },
+  {
+   "seq": 89,
+   "label": "tools/call:bm_project_create:valid:2",
+   "method": "tools/call",
+   "kind": "valid",
+   "elapsedMs": {
+    "recorded": 335.1,
+    "port": 39.5
+   },
+   "unstableInOriginal": [
+    "$.result.content[0].text",
+    "$.result.structuredContent.result"
+   ],
+   "verdict": "pass",
+   "exact": false,
+   "normalisers": [
+    {
+     "name": "fixture-path",
+     "detail": "fixture / temp directory paths written as ${FIXTURE} / ${TMPDIR}",
+     "differencesRemoved": 0
+    },
+    {
+     "name": "unstable-in-original",
+     "detail": "differs between two runs of the original: $.result.content[0].text, $.result.structuredContent.result",
+     "differencesRemoved": 2
+    },
+    {
+     "name": "default-isError-false",
+     "detail": "isError: false is the default; one side spells it out",
+     "differencesRemoved": 1
+    },
+    {
+     "name": "framework-fingerprint",
+     "detail": "ignored: _meta.fastmcp",
+     "differencesRemoved": 1
+    }
+   ],
+   "diffs": []
+  },
+  {
+   "seq": 90,
+   "label": "tools/call:bm_project_create:invalid-missing:0",
+   "method": "tools/call",
+   "kind": "invalid-missing",
+   "elapsedMs": {
+    "recorded": 3.4,
+    "port": 0.6
+   },
+   "verdict": "pass",
+   "exact": false,
+   "normalisers": [
+    {
+     "name": "validation-error-text",
+     "detail": "both reject with isError: true; wording differs (invalid-missing)",
+     "differencesRemoved": 1
+    }
+   ],
+   "diffs": []
+  },
+  {
+   "seq": 91,
+   "label": "tools/call:bm_project_create:invalid-type:1",
+   "method": "tools/call",
+   "kind": "invalid-type",
+   "elapsedMs": {
+    "recorded": 3.5,
+    "port": 0.7
+   },
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  },
+  {
+   "seq": 92,
+   "label": "tools/call:bm_recent:valid:0",
+   "method": "tools/call",
+   "kind": "valid",
+   "elapsedMs": {
+    "recorded": 32.2,
+    "port": 27.4
+   },
+   "unstableInOriginal": [
+    "$.result.content[0].text",
+    "$.result.structuredContent.result"
+   ],
+   "verdict": "pass",
+   "exact": false,
+   "normalisers": [
+    {
+     "name": "unstable-in-original",
+     "detail": "differs between two runs of the original: $.result.content[0].text, $.result.structuredContent.result",
+     "differencesRemoved": 2
+    },
+    {
+     "name": "default-isError-false",
+     "detail": "isError: false is the default; one side spells it out",
+     "differencesRemoved": 1
+    },
+    {
+     "name": "framework-fingerprint",
+     "detail": "ignored: _meta.fastmcp",
+     "differencesRemoved": 1
+    }
+   ],
+   "diffs": []
+  },
+  {
+   "seq": 93,
+   "label": "tools/call:bm_recent:valid:1",
+   "method": "tools/call",
+   "kind": "valid",
+   "elapsedMs": {
+    "recorded": 24.0,
+    "port": 17.9
+   },
+   "unstableInOriginal": [
+    "$.result.content[0].text.$json.results[0].created_at",
+    "$.result.content[0].text.$json.results[1].created_at",
+    "$.result.structuredContent.result.results[0].created_at",
+    "$.result.structuredContent.result.results[1].created_at"
+   ],
+   "verdict": "pass",
+   "exact": false,
+   "normalisers": [
+    {
+     "name": "unstable-in-original",
+     "detail": "differs between two runs of the original: $.result.content[0].text.$json.results[0].created_at, $.result.content[0].text.$json.results[1].created_at, $.result.structuredContent.result.results[0].created_at, $.result.structuredContent.result.results[1].created_at",
+     "differencesRemoved": 3
+    },
+    {
+     "name": "default-isError-false",
+     "detail": "isError: false is the default; one side spells it out",
+     "differencesRemoved": 1
+    },
+    {
+     "name": "framework-fingerprint",
+     "detail": "ignored: _meta.fastmcp",
+     "differencesRemoved": 1
+    }
+   ],
+   "diffs": []
+  },
+  {
+   "seq": 94,
+   "label": "tools/call:bm_recent:valid:2",
+   "method": "tools/call",
+   "kind": "valid",
+   "elapsedMs": {
+    "recorded": 30.6,
+    "port": 23.6
+   },
+   "unstableInOriginal": [
+    "$.result.content[0].text",
+    "$.result.structuredContent.result"
+   ],
+   "verdict": "pass",
+   "exact": false,
+   "normalisers": [
+    {
+     "name": "unstable-in-original",
+     "detail": "differs between two runs of the original: $.result.content[0].text, $.result.structuredContent.result",
+     "differencesRemoved": 2
+    },
+    {
+     "name": "default-isError-false",
+     "detail": "isError: false is the default; one side spells it out",
+     "differencesRemoved": 1
+    },
+    {
+     "name": "framework-fingerprint",
+     "detail": "ignored: _meta.fastmcp",
+     "differencesRemoved": 1
+    }
+   ],
+   "diffs": []
+  },
+  {
+   "seq": 95,
+   "label": "tools/call:bm_recent:valid:3",
+   "method": "tools/call",
+   "kind": "valid",
+   "elapsedMs": {
+    "recorded": 945.9,
+    "port": 916.9
+   },
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  },
+  {
+   "seq": 96,
+   "label": "tools/call:bm_recent:invalid-missing:0",
+   "method": "tools/call",
+   "kind": "invalid-missing",
+   "elapsedMs": {
+    "recorded": 2.3,
+    "port": 0.9
+   },
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  },
+  {
+   "seq": 97,
+   "label": "tools/call:bm_recent:invalid-type:1",
+   "method": "tools/call",
+   "kind": "invalid-type",
+   "elapsedMs": {
+    "recorded": 2.2,
+    "port": 0.9
+   },
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  },
+  {
+   "seq": 98,
+   "label": "tools/call:bm_search:valid:0",
+   "method": "tools/call",
+   "kind": "valid",
+   "elapsedMs": {
+    "recorded": 50.2,
+    "port": 43.8
+   },
+   "verdict": "pass",
+   "exact": false,
+   "normalisers": [
+    {
+     "name": "default-isError-false",
+     "detail": "isError: false is the default; one side spells it out",
+     "differencesRemoved": 1
+    },
+    {
+     "name": "framework-fingerprint",
+     "detail": "ignored: _meta.fastmcp",
+     "differencesRemoved": 1
+    }
+   ],
+   "diffs": []
+  },
+  {
+   "seq": 99,
+   "label": "tools/call:bm_search:valid:1",
+   "method": "tools/call",
+   "kind": "valid",
+   "elapsedMs": {
+    "recorded": 21.9,
+    "port": 17.8
+   },
+   "unstableInOriginal": [
+    "$.result.content[0].text.$json.results[0].external_id",
+    "$.result.content[0].text.$json.results[0].project_external_id",
+    "$.result.structuredContent.result.results[0].external_id",
+    "$.result.structuredContent.result.results[0].project_external_id"
+   ],
+   "verdict": "pass",
+   "exact": false,
+   "normalisers": [
+    {
+     "name": "unstable-in-original",
+     "detail": "differs between two runs of the original: $.result.content[0].text.$json.results[0].external_id, $.result.content[0].text.$json.results[0].project_external_id, $.result.structuredContent.result.results[0].external_id, $.result.structuredContent.result.results[0].project_external_id",
+     "differencesRemoved": 3
+    },
+    {
+     "name": "default-isError-false",
+     "detail": "isError: false is the default; one side spells it out",
+     "differencesRemoved": 1
+    },
+    {
+     "name": "framework-fingerprint",
+     "detail": "ignored: _meta.fastmcp",
+     "differencesRemoved": 1
+    }
+   ],
+   "diffs": []
+  },
+  {
+   "seq": 100,
+   "label": "tools/call:bm_search:valid:2",
+   "method": "tools/call",
+   "kind": "valid",
+   "elapsedMs": {
+    "recorded": 37.8,
+    "port": 33.2
+   },
+   "verdict": "pass",
+   "exact": false,
+   "normalisers": [
+    {
+     "name": "default-isError-false",
+     "detail": "isError: false is the default; one side spells it out",
+     "differencesRemoved": 1
+    },
+    {
+     "name": "framework-fingerprint",
+     "detail": "ignored: _meta.fastmcp",
+     "differencesRemoved": 1
+    }
+   ],
+   "diffs": []
+  },
+  {
+   "seq": 101,
+   "label": "tools/call:bm_search:valid:3",
+   "method": "tools/call",
+   "kind": "valid",
+   "elapsedMs": {
+    "recorded": 21.9,
+    "port": 22.9
+   },
+   "verdict": "pass",
+   "exact": false,
+   "normalisers": [
+    {
+     "name": "default-isError-false",
+     "detail": "isError: false is the default; one side spells it out",
+     "differencesRemoved": 1
+    },
+    {
+     "name": "framework-fingerprint",
+     "detail": "ignored: _meta.fastmcp",
+     "differencesRemoved": 1
+    }
+   ],
+   "diffs": []
+  },
+  {
+   "seq": 102,
+   "label": "tools/call:bm_search:valid:4",
+   "method": "tools/call",
+   "kind": "valid",
+   "elapsedMs": {
+    "recorded": 36.2,
+    "port": 29.2
+   },
+   "verdict": "pass",
+   "exact": false,
+   "normalisers": [
+    {
+     "name": "default-isError-false",
+     "detail": "isError: false is the default; one side spells it out",
+     "differencesRemoved": 1
+    },
+    {
+     "name": "framework-fingerprint",
+     "detail": "ignored: _meta.fastmcp",
+     "differencesRemoved": 1
+    }
+   ],
+   "diffs": []
+  },
+  {
+   "seq": 103,
+   "label": "tools/call:bm_search:valid:5",
+   "method": "tools/call",
+   "kind": "valid",
+   "elapsedMs": {
+    "recorded": 40.2,
+    "port": 30.2
+   },
+   "verdict": "pass",
+   "exact": false,
+   "normalisers": [
+    {
+     "name": "default-isError-false",
+     "detail": "isError: false is the default; one side spells it out",
+     "differencesRemoved": 1
+    },
+    {
+     "name": "framework-fingerprint",
+     "detail": "ignored: _meta.fastmcp",
+     "differencesRemoved": 1
+    }
+   ],
+   "diffs": []
+  },
+  {
+   "seq": 104,
+   "label": "tools/call:bm_search:valid:6",
+   "method": "tools/call",
+   "kind": "valid",
+   "elapsedMs": {
+    "recorded": 26.8,
+    "port": 19.1
+   },
+   "verdict": "pass",
+   "exact": false,
+   "normalisers": [
+    {
+     "name": "default-isError-false",
+     "detail": "isError: false is the default; one side spells it out",
+     "differencesRemoved": 1
+    },
+    {
+     "name": "framework-fingerprint",
+     "detail": "ignored: _meta.fastmcp",
+     "differencesRemoved": 1
+    }
+   ],
+   "diffs": []
+  },
+  {
+   "seq": 105,
+   "label": "tools/call:bm_search:valid:7",
+   "method": "tools/call",
+   "kind": "valid",
+   "elapsedMs": {
+    "recorded": 42.0,
+    "port": 30.3
+   },
+   "verdict": "pass",
+   "exact": false,
+   "normalisers": [
+    {
+     "name": "default-isError-false",
+     "detail": "isError: false is the default; one side spells it out",
+     "differencesRemoved": 1
+    },
+    {
+     "name": "framework-fingerprint",
+     "detail": "ignored: _meta.fastmcp",
+     "differencesRemoved": 1
+    }
+   ],
+   "diffs": []
+  },
+  {
+   "seq": 106,
+   "label": "tools/call:bm_search:valid:8",
+   "method": "tools/call",
+   "kind": "valid",
+   "elapsedMs": {
+    "recorded": 3.7,
+    "port": 0.7
+   },
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  },
+  {
+   "seq": 107,
+   "label": "tools/call:bm_search:invalid-type:0",
+   "method": "tools/call",
+   "kind": "invalid-type",
+   "elapsedMs": {
+    "recorded": 3.6,
+    "port": 0.6
+   },
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  },
+  {
+   "seq": 108,
+   "label": "tools/call:bm_search:invalid-type:1",
+   "method": "tools/call",
+   "kind": "invalid-type",
+   "elapsedMs": {
+    "recorded": 3.3,
+    "port": 0.8
+   },
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  },
+  {
+   "seq": 109,
+   "label": "tools/call:bm_read:valid:0",
+   "method": "tools/call",
+   "kind": "valid",
+   "elapsedMs": {
+    "recorded": 47.0,
+    "port": 41.5
+   },
+   "verdict": "pass",
+   "exact": false,
+   "normalisers": [
+    {
+     "name": "default-isError-false",
+     "detail": "isError: false is the default; one side spells it out",
+     "differencesRemoved": 1
+    }
+   ],
+   "diffs": []
+  },
+  {
+   "seq": 110,
+   "label": "tools/call:bm_read:valid:1",
+   "method": "tools/call",
+   "kind": "valid",
+   "elapsedMs": {
+    "recorded": 38.3,
+    "port": 32.6
+   },
+   "verdict": "pass",
+   "exact": false,
+   "normalisers": [
+    {
+     "name": "default-isError-false",
+     "detail": "isError: false is the default; one side spells it out",
+     "differencesRemoved": 1
+    }
+   ],
+   "diffs": []
+  },
+  {
+   "seq": 111,
+   "label": "tools/call:bm_read:valid:2",
+   "method": "tools/call",
+   "kind": "valid",
+   "elapsedMs": {
+    "recorded": 44.7,
+    "port": 35.4
+   },
+   "verdict": "pass",
+   "exact": false,
+   "normalisers": [
+    {
+     "name": "default-isError-false",
+     "detail": "isError: false is the default; one side spells it out",
+     "differencesRemoved": 1
+    }
+   ],
+   "diffs": []
+  },
+  {
+   "seq": 112,
+   "label": "tools/call:bm_read:valid:3",
+   "method": "tools/call",
+   "kind": "valid",
+   "elapsedMs": {
+    "recorded": 39.5,
+    "port": 33.6
+   },
+   "verdict": "pass",
+   "exact": false,
+   "normalisers": [
+    {
+     "name": "default-isError-false",
+     "detail": "isError: false is the default; one side spells it out",
+     "differencesRemoved": 1
+    }
+   ],
+   "diffs": []
+  },
+  {
+   "seq": 113,
+   "label": "tools/call:bm_read:valid:4",
+   "method": "tools/call",
+   "kind": "valid",
+   "elapsedMs": {
+    "recorded": 28.4,
+    "port": 22.3
+   },
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  },
+  {
+   "seq": 114,
+   "label": "tools/call:bm_read:invalid-missing:0",
+   "method": "tools/call",
+   "kind": "invalid-missing",
+   "elapsedMs": {
+    "recorded": 3.4,
+    "port": 0.9
+   },
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  },
+  {
+   "seq": 115,
+   "label": "tools/call:bm_read:invalid-type:1",
+   "method": "tools/call",
+   "kind": "invalid-type",
+   "elapsedMs": {
+    "recorded": 3.2,
+    "port": 0.8
+   },
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  },
+  {
+   "seq": 116,
+   "label": "tools/call:bm_write:valid:0",
+   "method": "tools/call",
+   "kind": "valid",
+   "elapsedMs": {
+    "recorded": 100.2,
+    "port": 90.8
+   },
+   "verdict": "pass",
+   "exact": false,
+   "normalisers": [
+    {
+     "name": "default-isError-false",
+     "detail": "isError: false is the default; one side spells it out",
+     "differencesRemoved": 1
+    },
+    {
+     "name": "framework-fingerprint",
+     "detail": "ignored: _meta.fastmcp",
+     "differencesRemoved": 1
+    }
+   ],
+   "diffs": []
+  },
+  {
+   "seq": 117,
+   "label": "tools/call:bm_write:valid:1",
+   "method": "tools/call",
+   "kind": "valid",
+   "elapsedMs": {
+    "recorded": 28.8,
+    "port": 25.0
+   },
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  },
+  {
+   "seq": 118,
+   "label": "tools/call:bm_write:valid:2",
+   "method": "tools/call",
+   "kind": "valid",
+   "elapsedMs": {
+    "recorded": 159.3,
+    "port": 122.5
+   },
+   "verdict": "pass",
+   "exact": false,
+   "normalisers": [
+    {
+     "name": "default-isError-false",
+     "detail": "isError: false is the default; one side spells it out",
+     "differencesRemoved": 1
+    },
+    {
+     "name": "framework-fingerprint",
+     "detail": "ignored: _meta.fastmcp",
+     "differencesRemoved": 1
+    }
+   ],
+   "diffs": []
+  },
+  {
+   "seq": 119,
+   "label": "tools/call:bm_write:valid:3",
+   "method": "tools/call",
+   "kind": "valid",
+   "elapsedMs": {
+    "recorded": 4.6,
+    "port": 1.0
+   },
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  },
+  {
+   "seq": 120,
+   "label": "tools/call:bm_write:valid:4",
+   "method": "tools/call",
+   "kind": "valid",
+   "elapsedMs": {
+    "recorded": 19.9,
+    "port": 13.5
+   },
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  },
+  {
+   "seq": 121,
+   "label": "tools/call:bm_write:invalid-missing:0",
+   "method": "tools/call",
+   "kind": "invalid-missing",
+   "elapsedMs": {
+    "recorded": 3.8,
+    "port": 0.7
+   },
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  },
+  {
+   "seq": 122,
+   "label": "tools/call:bm_write:invalid-type:1",
+   "method": "tools/call",
+   "kind": "invalid-type",
+   "elapsedMs": {
+    "recorded": 3.4,
+    "port": 0.8
+   },
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  },
+  {
+   "seq": 123,
+   "label": "tools/call:unknown-tool",
+   "method": "tools/call",
+   "kind": "unknown-tool",
+   "elapsedMs": {
+    "recorded": 2.6,
+    "port": 0.2
+   },
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  },
+  {
+   "seq": 124,
+   "label": "resources/read:memory://man",
+   "method": "resources/read",
+   "kind": "valid",
+   "elapsedMs": {
+    "recorded": 2.7,
+    "port": 0.6
+   },
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  },
+  {
+   "seq": 125,
+   "label": "resources/read:memory://man/apropos(1)",
+   "method": "resources/read",
+   "kind": "valid",
+   "elapsedMs": {
+    "recorded": 2.5,
+    "port": 0.9
+   },
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  },
+  {
+   "seq": 126,
+   "label": "resources/read:memory://man/cat(1)",
+   "method": "resources/read",
+   "kind": "valid",
+   "elapsedMs": {
+    "recorded": 2.6,
+    "port": 0.8
+   },
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  },
+  {
+   "seq": 127,
+   "label": "resources/read:memory://man/find(1)",
+   "method": "resources/read",
+   "kind": "valid",
+   "elapsedMs": {
+    "recorded": 2.8,
+    "port": 0.8
+   },
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  },
+  {
+   "seq": 128,
+   "label": "resources/read:memory://man/grep(1)",
+   "method": "resources/read",
+   "kind": "valid",
+   "elapsedMs": {
+    "recorded": 2.8,
+    "port": 0.8
+   },
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  },
+  {
+   "seq": 129,
+   "label": "resources/read:memory://man/head(1)",
+   "method": "resources/read",
+   "kind": "valid",
+   "elapsedMs": {
+    "recorded": 2.7,
+    "port": 0.8
+   },
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  },
+  {
+   "seq": 130,
+   "label": "resources/read:memory://man/ls(1)",
+   "method": "resources/read",
+   "kind": "valid",
+   "elapsedMs": {
+    "recorded": 2.6,
+    "port": 0.7
+   },
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  },
+  {
+   "seq": 131,
+   "label": "resources/read:memory://man/okf-check(1)",
+   "method": "resources/read",
+   "kind": "valid",
+   "elapsedMs": {
+    "recorded": 2.7,
+    "port": 0.7
+   },
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  },
+  {
+   "seq": 132,
+   "label": "resources/read:memory://man/okf-export(1)",
+   "method": "resources/read",
+   "kind": "valid",
+   "elapsedMs": {
+    "recorded": 2.8,
+    "port": 0.7
+   },
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  },
+  {
+   "seq": 133,
+   "label": "resources/read:memory://man/tree(1)",
+   "method": "resources/read",
+   "kind": "valid",
+   "elapsedMs": {
+    "recorded": 2.7,
+    "port": 0.7
+   },
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  },
+  {
+   "seq": 134,
+   "label": "resources/read:memory://man/bm-agent-get(3)",
+   "method": "resources/read",
+   "kind": "valid",
+   "elapsedMs": {
+    "recorded": 2.8,
+    "port": 0.6
+   },
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  },
+  {
+   "seq": 135,
+   "label": "resources/read:memory://man/bm-agent-list(3)",
+   "method": "resources/read",
+   "kind": "valid",
+   "elapsedMs": {
+    "recorded": 2.9,
+    "port": 0.7
+   },
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  },
+  {
+   "seq": 136,
+   "label": "resources/read:memory://man/bm-agent-mark(3)",
+   "method": "resources/read",
+   "kind": "valid",
+   "elapsedMs": {
+    "recorded": 3.0,
+    "port": 0.8
+   },
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  },
+  {
+   "seq": 137,
+   "label": "resources/read:memory://man/bm-agent-run(3)",
+   "method": "resources/read",
+   "kind": "valid",
+   "elapsedMs": {
+    "recorded": 2.7,
+    "port": 0.6
+   },
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  },
+  {
+   "seq": 138,
+   "label": "resources/read:memory://man/bm-agent-runs(3)",
+   "method": "resources/read",
+   "kind": "valid",
+   "elapsedMs": {
+    "recorded": 2.6,
+    "port": 0.7
+   },
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  },
+  {
+   "seq": 139,
+   "label": "resources/read:memory://man/bm-context(3)",
+   "method": "resources/read",
+   "kind": "valid",
+   "elapsedMs": {
+    "recorded": 2.7,
+    "port": 0.8
+   },
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  },
+  {
+   "seq": 140,
+   "label": "resources/read:memory://man/bm-delete(3)",
+   "method": "resources/read",
+   "kind": "valid",
+   "elapsedMs": {
+    "recorded": 2.5,
+    "port": 0.7
+   },
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  },
+  {
+   "seq": 141,
+   "label": "resources/read:memory://man/bm-edit(3)",
+   "method": "resources/read",
+   "kind": "valid",
+   "elapsedMs": {
+    "recorded": 2.8,
+    "port": 0.9
+   },
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  },
+  {
+   "seq": 142,
+   "label": "resources/read:memory://man/bm-find(3)",
+   "method": "resources/read",
+   "kind": "valid",
+   "elapsedMs": {
+    "recorded": 2.8,
+    "port": 0.7
+   },
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  },
+  {
+   "seq": 143,
+   "label": "resources/read:memory://man/bm-list(3)",
+   "method": "resources/read",
+   "kind": "valid",
+   "elapsedMs": {
+    "recorded": 2.6,
+    "port": 0.8
+   },
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  },
+  {
+   "seq": 144,
+   "label": "resources/read:memory://man/bm-log(3)",
+   "method": "resources/read",
+   "kind": "valid",
+   "elapsedMs": {
+    "recorded": 2.8,
+    "port": 0.8
+   },
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  },
+  {
+   "seq": 145,
+   "label": "resources/read:memory://man/bm-man(3)",
+   "method": "resources/read",
+   "kind": "valid",
+   "elapsedMs": {
+    "recorded": 2.9,
+    "port": 0.8
+   },
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  },
+  {
+   "seq": 146,
+   "label": "resources/read:memory://man/bm-move(3)",
+   "method": "resources/read",
+   "kind": "valid",
+   "elapsedMs": {
+    "recorded": 2.5,
+    "port": 0.6
+   },
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  },
+  {
+   "seq": 147,
+   "label": "resources/read:memory://man/bm-open(3)",
+   "method": "resources/read",
+   "kind": "valid",
+   "elapsedMs": {
+    "recorded": 2.6,
+    "port": 0.8
+   },
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  },
+  {
+   "seq": 148,
+   "label": "resources/read:memory://man/bm-project-create(3)",
+   "method": "resources/read",
+   "kind": "valid",
+   "elapsedMs": {
+    "recorded": 2.7,
+    "port": 0.8
+   },
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  },
+  {
+   "seq": 149,
+   "label": "resources/read:memory://man/bm-project-delete(3)",
+   "method": "resources/read",
+   "kind": "valid",
+   "elapsedMs": {
+    "recorded": 2.8,
+    "port": 0.8
+   },
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  },
+  {
+   "seq": 150,
+   "label": "resources/read:memory://man/bm-project-list(3)",
+   "method": "resources/read",
+   "kind": "valid",
+   "elapsedMs": {
+    "recorded": 2.8,
+    "port": 0.8
+   },
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  },
+  {
+   "seq": 151,
+   "label": "resources/read:memory://man/bm-read(3)",
+   "method": "resources/read",
+   "kind": "valid",
+   "elapsedMs": {
+    "recorded": 2.7,
+    "port": 0.8
+   },
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  },
+  {
+   "seq": 152,
+   "label": "resources/read:memory://man/bm-recent(3)",
+   "method": "resources/read",
+   "kind": "valid",
+   "elapsedMs": {
+    "recorded": 2.6,
+    "port": 0.9
+   },
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  },
+  {
+   "seq": 153,
+   "label": "resources/read:memory://man/bm-review(3)",
+   "method": "resources/read",
+   "kind": "valid",
+   "elapsedMs": {
+    "recorded": 2.6,
+    "port": 0.9
+   },
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  },
+  {
+   "seq": 154,
+   "label": "resources/read:memory://man/bm-schema-diff(3)",
+   "method": "resources/read",
+   "kind": "valid",
+   "elapsedMs": {
+    "recorded": 2.5,
+    "port": 1.0
+   },
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  },
+  {
+   "seq": 155,
+   "label": "resources/read:memory://man/bm-schema-infer(3)",
+   "method": "resources/read",
+   "kind": "valid",
+   "elapsedMs": {
+    "recorded": 2.6,
+    "port": 1.1
+   },
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  },
+  {
+   "seq": 156,
+   "label": "resources/read:memory://man/bm-schema-validate(3)",
+   "method": "resources/read",
+   "kind": "valid",
+   "elapsedMs": {
+    "recorded": 2.6,
+    "port": 1.0
+   },
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  },
+  {
+   "seq": 157,
+   "label": "resources/read:memory://man/bm-search(3)",
+   "method": "resources/read",
+   "kind": "valid",
+   "elapsedMs": {
+    "recorded": 2.4,
+    "port": 1.1
+   },
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  },
+  {
+   "seq": 158,
+   "label": "resources/read:memory://man/bm-write(3)",
+   "method": "resources/read",
+   "kind": "valid",
+   "elapsedMs": {
+    "recorded": 2.7,
+    "port": 1.0
+   },
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  },
+  {
+   "seq": 159,
+   "label": "resources/read:memory://man/chatgpt-fetch(3)",
+   "method": "resources/read",
+   "kind": "valid",
+   "elapsedMs": {
+    "recorded": 2.7,
+    "port": 0.9
+   },
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  },
+  {
+   "seq": 160,
+   "label": "resources/read:memory://man/chatgpt-search(3)",
+   "method": "resources/read",
+   "kind": "valid",
+   "elapsedMs": {
+    "recorded": 2.5,
+    "port": 0.8
+   },
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  },
+  {
+   "seq": 161,
+   "label": "resources/read:memory://man/agents(7)",
+   "method": "resources/read",
+   "kind": "valid",
+   "elapsedMs": {
+    "recorded": 2.4,
+    "port": 0.8
+   },
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  },
+  {
+   "seq": 162,
+   "label": "resources/read:memory://man/comark(7)",
+   "method": "resources/read",
+   "kind": "valid",
+   "elapsedMs": {
+    "recorded": 2.2,
+    "port": 0.8
+   },
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  },
+  {
+   "seq": 163,
+   "label": "resources/read:memory://man/setup(7)",
+   "method": "resources/read",
+   "kind": "valid",
+   "elapsedMs": {
+    "recorded": 2.2,
+    "port": 0.8
+   },
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  },
+  {
+   "seq": 164,
+   "label": "resources/read:memory://man/skills(7)",
+   "method": "resources/read",
+   "kind": "valid",
+   "elapsedMs": {
+    "recorded": 2.2,
+    "port": 0.9
+   },
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  },
+  {
+   "seq": 165,
+   "label": "resources/read:memory://man/tools-migration(7)",
+   "method": "resources/read",
+   "kind": "valid",
+   "elapsedMs": {
+    "recorded": 2.2,
+    "port": 0.8
+   },
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  },
+  {
+   "seq": 166,
+   "label": "resources/read:skill://memory-agents/SKILL.md",
+   "method": "resources/read",
+   "kind": "valid",
+   "elapsedMs": {
+    "recorded": 2.3,
+    "port": 0.7
+   },
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  },
+  {
+   "seq": 167,
+   "label": "resources/read:skill://memory-agents/_manifest",
+   "method": "resources/read",
+   "kind": "valid",
+   "elapsedMs": {
+    "recorded": 2.4,
+    "port": 0.7
+   },
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  },
+  {
+   "seq": 168,
+   "label": "resources/read:skill://memory-capture/SKILL.md",
+   "method": "resources/read",
+   "kind": "valid",
+   "elapsedMs": {
+    "recorded": 2.4,
+    "port": 0.7
+   },
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  },
+  {
+   "seq": 169,
+   "label": "resources/read:skill://memory-capture/_manifest",
+   "method": "resources/read",
+   "kind": "valid",
+   "elapsedMs": {
+    "recorded": 2.5,
+    "port": 0.6
+   },
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  },
+  {
+   "seq": 170,
+   "label": "resources/read:skill://memory-comark/SKILL.md",
+   "method": "resources/read",
+   "kind": "valid",
+   "elapsedMs": {
+    "recorded": 2.2,
+    "port": 0.6
+   },
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  },
+  {
+   "seq": 171,
+   "label": "resources/read:skill://memory-comark/references/components.md",
+   "method": "resources/read",
+   "kind": "valid",
+   "elapsedMs": {
+    "recorded": 2.5,
+    "port": 0.8
+   },
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  },
+  {
+   "seq": 172,
+   "label": "resources/read:skill://memory-comark/_manifest",
+   "method": "resources/read",
+   "kind": "valid",
+   "elapsedMs": {
+    "recorded": 2.3,
+    "port": 0.6
+   },
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  },
+  {
+   "seq": 173,
+   "label": "resources/read:skill://memory-continue/SKILL.md",
+   "method": "resources/read",
+   "kind": "valid",
+   "elapsedMs": {
+    "recorded": 2.3,
+    "port": 0.6
+   },
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  },
+  {
+   "seq": 174,
+   "label": "resources/read:skill://memory-continue/_manifest",
+   "method": "resources/read",
+   "kind": "valid",
+   "elapsedMs": {
+    "recorded": 2.5,
+    "port": 0.7
+   },
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  },
+  {
+   "seq": 175,
+   "label": "resources/read:skill://memory-curate/SKILL.md",
+   "method": "resources/read",
+   "kind": "valid",
+   "elapsedMs": {
+    "recorded": 2.7,
+    "port": 0.8
+   },
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  },
+  {
+   "seq": 176,
+   "label": "resources/read:skill://memory-curate/_manifest",
+   "method": "resources/read",
+   "kind": "valid",
+   "elapsedMs": {
+    "recorded": 2.5,
+    "port": 0.7
+   },
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  },
+  {
+   "seq": 177,
+   "label": "resources/read:skill://memory-defrag/SKILL.md",
+   "method": "resources/read",
+   "kind": "valid",
+   "elapsedMs": {
+    "recorded": 2.6,
+    "port": 0.7
+   },
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  },
+  {
+   "seq": 178,
+   "label": "resources/read:skill://memory-defrag/_manifest",
+   "method": "resources/read",
+   "kind": "valid",
+   "elapsedMs": {
+    "recorded": 2.4,
+    "port": 0.7
+   },
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  },
+  {
+   "seq": 179,
+   "label": "resources/read:skill://memory-doctor/SKILL.md",
+   "method": "resources/read",
+   "kind": "valid",
+   "elapsedMs": {
+    "recorded": 2.5,
+    "port": 0.6
+   },
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  },
+  {
+   "seq": 180,
+   "label": "resources/read:skill://memory-doctor/_manifest",
+   "method": "resources/read",
+   "kind": "valid",
+   "elapsedMs": {
+    "recorded": 2.3,
+    "port": 0.6
+   },
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  },
+  {
+   "seq": 181,
+   "label": "resources/read:skill://memory-ingest/SKILL.md",
+   "method": "resources/read",
+   "kind": "valid",
+   "elapsedMs": {
+    "recorded": 2.6,
+    "port": 0.7
+   },
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  },
+  {
+   "seq": 182,
+   "label": "resources/read:skill://memory-ingest/_manifest",
+   "method": "resources/read",
+   "kind": "valid",
+   "elapsedMs": {
+    "recorded": 2.4,
+    "port": 0.6
+   },
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  },
+  {
+   "seq": 183,
+   "label": "resources/read:skill://memory-lifecycle/SKILL.md",
+   "method": "resources/read",
+   "kind": "valid",
+   "elapsedMs": {
+    "recorded": 2.4,
+    "port": 0.7
+   },
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  },
+  {
+   "seq": 184,
+   "label": "resources/read:skill://memory-lifecycle/_manifest",
+   "method": "resources/read",
+   "kind": "valid",
+   "elapsedMs": {
+    "recorded": 2.6,
+    "port": 0.6
+   },
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  },
+  {
+   "seq": 185,
+   "label": "resources/read:skill://memory-literary-analysis/SKILL.md",
+   "method": "resources/read",
+   "kind": "valid",
+   "elapsedMs": {
+    "recorded": 2.4,
+    "port": 0.9
+   },
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  },
+  {
+   "seq": 186,
+   "label": "resources/read:skill://memory-literary-analysis/_manifest",
+   "method": "resources/read",
+   "kind": "valid",
+   "elapsedMs": {
+    "recorded": 2.3,
+    "port": 0.7
+   },
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  },
+  {
+   "seq": 187,
+   "label": "resources/read:skill://memory-metadata-search/SKILL.md",
+   "method": "resources/read",
+   "kind": "valid",
+   "elapsedMs": {
+    "recorded": 2.2,
+    "port": 0.7
+   },
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  },
+  {
+   "seq": 188,
+   "label": "resources/read:skill://memory-metadata-search/_manifest",
+   "method": "resources/read",
+   "kind": "valid",
+   "elapsedMs": {
+    "recorded": 2.5,
+    "port": 0.7
+   },
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  },
+  {
+   "seq": 189,
+   "label": "resources/read:skill://memory-notes/SKILL.md",
+   "method": "resources/read",
+   "kind": "valid",
+   "elapsedMs": {
+    "recorded": 2.6,
+    "port": 0.8
+   },
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  },
+  {
+   "seq": 190,
+   "label": "resources/read:skill://memory-notes/_manifest",
+   "method": "resources/read",
+   "kind": "valid",
+   "elapsedMs": {
+    "recorded": 2.4,
+    "port": 0.9
+   },
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  },
+  {
+   "seq": 191,
+   "label": "resources/read:skill://memory-okf/SKILL.md",
+   "method": "resources/read",
+   "kind": "valid",
+   "elapsedMs": {
+    "recorded": 2.2,
+    "port": 0.7
+   },
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  },
+  {
+   "seq": 192,
+   "label": "resources/read:skill://memory-okf/_manifest",
+   "method": "resources/read",
+   "kind": "valid",
+   "elapsedMs": {
+    "recorded": 2.2,
+    "port": 0.7
+   },
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  },
+  {
+   "seq": 193,
+   "label": "resources/read:skill://memory-quest/SKILL.md",
+   "method": "resources/read",
+   "kind": "valid",
+   "elapsedMs": {
+    "recorded": 2.4,
+    "port": 0.8
+   },
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  },
+  {
+   "seq": 194,
+   "label": "resources/read:skill://memory-quest/_manifest",
+   "method": "resources/read",
+   "kind": "valid",
+   "elapsedMs": {
+    "recorded": 2.5,
+    "port": 0.7
+   },
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  },
+  {
+   "seq": 195,
+   "label": "resources/read:skill://memory-reflect/SKILL.md",
+   "method": "resources/read",
+   "kind": "valid",
+   "elapsedMs": {
+    "recorded": 2.5,
+    "port": 0.7
+   },
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  },
+  {
+   "seq": 196,
+   "label": "resources/read:skill://memory-reflect/_manifest",
+   "method": "resources/read",
+   "kind": "valid",
+   "elapsedMs": {
+    "recorded": 2.5,
+    "port": 0.9
+   },
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  },
+  {
+   "seq": 197,
+   "label": "resources/read:skill://memory-research/SKILL.md",
+   "method": "resources/read",
+   "kind": "valid",
+   "elapsedMs": {
+    "recorded": 2.2,
+    "port": 0.8
+   },
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  },
+  {
+   "seq": 198,
+   "label": "resources/read:skill://memory-research/_manifest",
+   "method": "resources/read",
+   "kind": "valid",
+   "elapsedMs": {
+    "recorded": 2.4,
+    "port": 0.7
+   },
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  },
+  {
+   "seq": 199,
+   "label": "resources/read:skill://memory-schema/SKILL.md",
+   "method": "resources/read",
+   "kind": "valid",
+   "elapsedMs": {
+    "recorded": 2.2,
+    "port": 0.8
+   },
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  },
+  {
+   "seq": 200,
+   "label": "resources/read:skill://memory-schema/_manifest",
+   "method": "resources/read",
+   "kind": "valid",
+   "elapsedMs": {
+    "recorded": 2.1,
+    "port": 0.8
+   },
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  },
+  {
+   "seq": 201,
+   "label": "resources/read:skill://memory-start/SKILL.md",
+   "method": "resources/read",
+   "kind": "valid",
+   "elapsedMs": {
+    "recorded": 2.2,
+    "port": 0.9
+   },
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  },
+  {
+   "seq": 202,
+   "label": "resources/read:skill://memory-start/_manifest",
+   "method": "resources/read",
+   "kind": "valid",
+   "elapsedMs": {
+    "recorded": 2.0,
+    "port": 0.8
+   },
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  },
+  {
+   "seq": 203,
+   "label": "resources/read:skill://memory-tasks/SKILL.md",
+   "method": "resources/read",
+   "kind": "valid",
+   "elapsedMs": {
+    "recorded": 2.4,
+    "port": 0.9
+   },
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  },
+  {
+   "seq": 204,
+   "label": "resources/read:skill://memory-tasks/_manifest",
+   "method": "resources/read",
+   "kind": "valid",
+   "elapsedMs": {
+    "recorded": 2.3,
+    "port": 1.0
+   },
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  },
+  {
+   "seq": 205,
+   "label": "resources/read:memory://man/bm-search(3)",
+   "method": "resources/read",
+   "kind": "valid",
+   "elapsedMs": {
+    "recorded": 2.4,
+    "port": 1.0
+   },
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  },
+  {
+   "seq": 206,
+   "label": "resources/read:memory://man/3/bm-read",
+   "method": "resources/read",
+   "kind": "valid",
+   "elapsedMs": {
+    "recorded": 3.1,
+    "port": 0.8
+   },
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  },
+  {
+   "seq": 207,
+   "label": "resources/read:memory://man/nope(9)",
+   "method": "resources/read",
+   "kind": "valid",
+   "elapsedMs": {
+    "recorded": 38.6,
+    "port": 0.7
+   },
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  },
+  {
+   "seq": 208,
+   "label": "resources/read:memory://local/nope/info",
+   "method": "resources/read",
+   "kind": "valid",
+   "elapsedMs": {
+    "recorded": 234.4,
+    "port": 71.1
+   },
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  },
+  {
+   "seq": 209,
+   "label": "resources/read:memory://nowhere/lab/info",
+   "method": "resources/read",
+   "kind": "valid",
+   "elapsedMs": {
+    "recorded": 34.3,
+    "port": 30.2
+   },
+   "unstableInOriginal": [
+    "$.result.contents[0].text.$json.activity.recently_created[0].created_at",
+    "$.result.contents[0].text.$json.activity.recently_created[1].created_at",
+    "$.result.contents[0].text.$json.activity.recently_created[2].created_at",
+    "$.result.contents[0].text.$json.activity.recently_created[3].created_at",
+    "$.result.contents[0].text.$json.activity.recently_created[4].created_at",
+    "$.result.contents[0].text.$json.activity.recently_created[5].created_at",
+    "$.result.contents[0].text.$json.activity.recently_created[6].created_at",
+    "$.result.contents[0].text.$json.system.timestamp",
+    "$.result.contents[0].text.$json.system.database_size"
+   ],
+   "verdict": "pass",
+   "exact": false,
+   "normalisers": [
+    {
+     "name": "fixture-path",
+     "detail": "fixture / temp directory paths written as ${FIXTURE} / ${TMPDIR}",
+     "differencesRemoved": 0
+    },
+    {
+     "name": "unstable-in-original",
+     "detail": "differs between two runs of the original: $.result.contents[0].text.$json.activity.recently_created[0].created_at, $.result.contents[0].text.$json.activity.recently_created[1].created_at, $.result.contents[0].text.$json.activity.recently_created[2].created_at, $.result.contents[0].text.$json.activity.recently_created[3].created_at, $.result.contents[0].text.$json.activity.recently_created[4].created_at, $.result.contents[0].text.$json.activity.recently_created[5].created_at, $.result.contents[0].text.$json.activity.recently_created[6].created_at, $.result.contents[0].text.$json.system.timestamp, $.result.contents[0].text.$json.system.database_size",
+     "differencesRemoved": 1
+    }
+   ],
+   "diffs": []
+  },
+  {
+   "seq": 210,
+   "label": "resources/read:memory://replay/replay",
+   "method": "resources/read",
+   "kind": "valid",
+   "elapsedMs": {
+    "recorded": 166.0,
+    "port": 36.7
+   },
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  },
+  {
+   "seq": 211,
+   "label": "resources/read:unknown-resource",
+   "method": "resources/read",
+   "kind": "unknown-resource",
+   "elapsedMs": {
+    "recorded": 2.7,
+    "port": 0.4
+   },
+   "verdict": "pass",
+   "exact": false,
+   "normalisers": [
+    {
+     "name": "validation-error-text",
+     "detail": "both reject with JSON-RPC error -32602; wording differs (unknown-resource)",
+     "differencesRemoved": 1
+    }
+   ],
+   "diffs": []
+  },
+  {
+   "seq": 212,
+   "label": "prompts/get:continue_conversation:valid:0",
+   "method": "prompts/get",
+   "kind": "valid",
+   "elapsedMs": {
+    "recorded": 39.7,
+    "port": 36.5
+   },
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  },
+  {
+   "seq": 213,
+   "label": "prompts/get:continue_conversation:valid:1",
+   "method": "prompts/get",
+   "kind": "valid",
+   "elapsedMs": {
+    "recorded": 39.8,
+    "port": 38.9
+   },
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  },
+  {
+   "seq": 214,
+   "label": "prompts/get:continue_conversation:valid:2",
+   "method": "prompts/get",
+   "kind": "valid",
+   "elapsedMs": {
+    "recorded": 23.0,
+    "port": 19.2
+   },
+   "unstableInOriginal": [
+    "$.result.messages[0].content.text"
+   ],
+   "verdict": "pass",
+   "exact": false,
+   "normalisers": [
+    {
+     "name": "unstable-in-original",
+     "detail": "differs between two runs of the original: $.result.messages[0].content.text",
+     "differencesRemoved": 1
+    }
+   ],
+   "diffs": []
+  },
+  {
+   "seq": 215,
+   "label": "prompts/get:continue_conversation:valid:3",
+   "method": "prompts/get",
+   "kind": "valid",
+   "elapsedMs": {
+    "recorded": 150.2,
+    "port": 9.6
+   },
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  },
+  {
+   "seq": 216,
+   "label": "prompts/get:getting_started:valid:0",
+   "method": "prompts/get",
+   "kind": "valid",
+   "elapsedMs": {
+    "recorded": 31.6,
+    "port": 28.1
+   },
+   "unstableInOriginal": [
+    "$.result.messages[0].content.text"
+   ],
+   "verdict": "pass",
+   "exact": false,
+   "normalisers": [
+    {
+     "name": "unstable-in-original",
+     "detail": "differs between two runs of the original: $.result.messages[0].content.text",
+     "differencesRemoved": 1
+    }
+   ],
+   "diffs": []
+  },
+  {
+   "seq": 217,
+   "label": "prompts/get:getting_started:valid:1",
+   "method": "prompts/get",
+   "kind": "valid",
+   "elapsedMs": {
+    "recorded": 6.9,
+    "port": 5.4
+   },
+   "unstableInOriginal": [
+    "$.result.messages[0].content.text"
+   ],
+   "verdict": "pass",
+   "exact": false,
+   "normalisers": [
+    {
+     "name": "unstable-in-original",
+     "detail": "differs between two runs of the original: $.result.messages[0].content.text",
+     "differencesRemoved": 1
+    }
+   ],
+   "diffs": []
+  },
+  {
+   "seq": 218,
+   "label": "prompts/get:recent_activity:valid:0",
+   "method": "prompts/get",
+   "kind": "valid",
+   "elapsedMs": {
+    "recorded": 22.6,
+    "port": 20.0
+   },
+   "unstableInOriginal": [
+    "$.result.messages[0].content.text"
+   ],
+   "verdict": "pass",
+   "exact": false,
+   "normalisers": [
+    {
+     "name": "unstable-in-original",
+     "detail": "differs between two runs of the original: $.result.messages[0].content.text",
+     "differencesRemoved": 1
+    }
+   ],
+   "diffs": []
+  },
+  {
+   "seq": 219,
+   "label": "prompts/get:recent_activity:valid:1",
+   "method": "prompts/get",
+   "kind": "valid",
+   "elapsedMs": {
+    "recorded": 94.0,
+    "port": 15.5
+   },
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  },
+  {
+   "seq": 220,
+   "label": "prompts/get:recent_activity:valid:2",
+   "method": "prompts/get",
+   "kind": "valid",
+   "elapsedMs": {
+    "recorded": 22.7,
+    "port": 20.3
+   },
+   "unstableInOriginal": [
+    "$.result.messages[0].content.text"
+   ],
+   "verdict": "pass",
+   "exact": false,
+   "normalisers": [
+    {
+     "name": "unstable-in-original",
+     "detail": "differs between two runs of the original: $.result.messages[0].content.text",
+     "differencesRemoved": 1
+    }
+   ],
+   "diffs": []
+  },
+  {
+   "seq": 221,
+   "label": "prompts/get:recent_activity:valid:3",
+   "method": "prompts/get",
+   "kind": "valid",
+   "elapsedMs": {
+    "recorded": 146.0,
+    "port": 9.7
+   },
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  },
+  {
+   "seq": 222,
+   "label": "prompts/get:search_knowledge_base:valid:0",
+   "method": "prompts/get",
+   "kind": "valid",
+   "elapsedMs": {
+    "recorded": 39.0,
+    "port": 36.7
+   },
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  },
+  {
+   "seq": 223,
+   "label": "prompts/get:search_knowledge_base:valid:1",
+   "method": "prompts/get",
+   "kind": "valid",
+   "elapsedMs": {
+    "recorded": 36.1,
+    "port": 35.4
+   },
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  },
+  {
+   "seq": 224,
+   "label": "prompts/get:search_knowledge_base:valid:2",
+   "method": "prompts/get",
+   "kind": "valid",
+   "elapsedMs": {
+    "recorded": 147.1,
+    "port": 9.5
+   },
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  },
+  {
+   "seq": 225,
+   "label": "prompts/get:search_knowledge_base:prompt-missing-arg",
+   "method": "prompts/get",
+   "kind": "prompt-missing-arg",
+   "elapsedMs": {
+    "recorded": 4.5,
+    "port": 0.3
+   },
+   "verdict": "pass",
+   "exact": false,
+   "normalisers": [
+    {
+     "name": "validation-error-text",
+     "detail": "both reject with JSON-RPC error -32602; wording differs (prompt-missing-arg)",
+     "differencesRemoved": 2
+    }
+   ],
+   "diffs": []
+  },
+  {
+   "seq": 226,
+   "label": "prompts/get:unknown-prompt",
+   "method": "prompts/get",
+   "kind": "unknown-prompt",
+   "elapsedMs": {
+    "recorded": 2.1,
+    "port": 0.2
+   },
+   "verdict": "pass",
+   "exact": false,
+   "normalisers": [
+    {
+     "name": "validation-error-text",
+     "detail": "both reject with JSON-RPC error -32602; wording differs (unknown-prompt)",
+     "differencesRemoved": 1
+    }
+   ],
+   "diffs": []
+  },
+  {
+   "seq": 227,
+   "label": "ping:last",
+   "method": "ping",
+   "kind": "protocol",
+   "elapsedMs": {
+    "recorded": 1.5,
+    "port": 0.2
+   },
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  }
+ ],
+ "loc": {
+  "added": 81,
+  "removed": 75,
+  "originalLines": 133791,
+  "portLines": 133797,
+  "files": [
+   {
+    "file": "cli/commands/command_utils.py",
+    "added": 3,
+    "removed": 3,
+    "status": "changed"
+   },
+   {
+    "file": "cli/commands/doctor.py",
+    "added": 1,
+    "removed": 1,
+    "status": "changed"
+   },
+   {
+    "file": "cli/commands/hook.py",
+    "added": 1,
+    "removed": 1,
+    "status": "changed"
+   },
+   {
+    "file": "cli/commands/inspect.py",
+    "added": 2,
+    "removed": 2,
+    "status": "changed"
+   },
+   {
+    "file": "cli/commands/mcp.py",
+    "added": 7,
+    "removed": 1,
+    "status": "changed"
+   },
+   {
+    "file": "cli/commands/orphans.py",
+    "added": 1,
+    "removed": 1,
+    "status": "changed"
+   },
+   {
+    "file": "cli/commands/status.py",
+    "added": 1,
+    "removed": 1,
+    "status": "changed"
+   },
+   {
+    "file": "cli/commands/tool.py",
+    "added": 1,
+    "removed": 1,
+    "status": "changed"
+   },
+   {
+    "file": "document_ingestion/local_runtime.py",
+    "added": 1,
+    "removed": 1,
+    "status": "changed"
+   },
+   {
+    "file": "mcp/api_calls.py",
+    "added": 1,
+    "removed": 1,
+    "status": "changed"
+   },
+   {
+    "file": "mcp/client_info.py",
+    "added": 3,
+    "removed": 3,
+    "status": "changed"
+   },
+   {
+    "file": "mcp/clients/knowledge.py",
+    "added": 1,
+    "removed": 1,
+    "status": "changed"
+   },
+   {
+    "file": "mcp/cross_project_move.py",
+    "added": 1,
+    "removed": 1,
+    "status": "changed"
+   },
+   {
+    "file": "mcp/empty_results.py",
+    "added": 4,
+    "removed": 4,
+    "status": "changed"
+   },
+   {
+    "file": "mcp/error_results.py",
+    "added": 5,
+    "removed": 5,
+    "status": "changed"
+   },
+   {
+    "file": "mcp/metadata_find.py",
+    "added": 1,
+    "removed": 1,
+    "status": "changed"
+   },
+   {
+    "file": "mcp/missing_project.py",
+    "added": 3,
+    "removed": 3,
+    "status": "changed"
+   },
+   {
+    "file": "mcp/note_targets.py",
+    "added": 2,
+    "removed": 2,
+    "status": "changed"
+   },
+   {
+    "file": "mcp/project_context.py",
+    "added": 4,
+    "removed": 4,
+    "status": "changed"
+   },
+   {
+    "file": "mcp/prompts/continue_conversation.py",
+    "added": 1,
+    "removed": 1,
+    "status": "changed"
+   },
+   {
+    "file": "mcp/prompts/recent_activity.py",
+    "added": 1,
+    "removed": 1,
+    "status": "changed"
+   },
+   {
+    "file": "mcp/prompts/search.py",
+    "added": 1,
+    "removed": 1,
+    "status": "changed"
+   },
+   {
+    "file": "mcp/refusals.py",
+    "added": 1,
+    "removed": 1,
+    "status": "changed"
+   },
+   {
+    "file": "mcp/resources/man.py",
+    "added": 2,
+    "removed": 2,
+    "status": "changed"
+   },
+   {
+    "file": "mcp/resources/note_skills.py",
+    "added": 2,
+    "removed": 2,
+    "status": "changed"
+   },
+   {
+    "file": "mcp/resources/notes.py",
+    "added": 2,
+    "removed": 2,
+    "status": "changed"
+   },
+   {
+    "file": "mcp/resources/project_info.py",
+    "added": 2,
+    "removed": 2,
+    "status": "changed"
+   },
+   {
+    "file": "mcp/resources/skills.py",
+    "added": 1,
+    "removed": 1,
+    "status": "changed"
+   },
+   {
+    "file": "mcp/server.py",
+    "added": 2,
+    "removed": 2,
+    "status": "changed"
+   },
+   {
+    "file": "mcp/tools/context.py",
+    "added": 1,
+    "removed": 1,
+    "status": "changed"
+   },
+   {
+    "file": "mcp/tools/delete.py",
+    "added": 2,
+    "removed": 2,
+    "status": "changed"
+   },
+   {
+    "file": "mcp/tools/edit.py",
+    "added": 2,
+    "removed": 2,
+    "status": "changed"
+   },
+   {
+    "file": "mcp/tools/find_files.py",
+    "added": 1,
+    "removed": 1,
+    "status": "changed"
+   },
+   {
+    "file": "mcp/tools/listing.py",
+    "added": 1,
+    "removed": 1,
+    "status": "changed"
+   },
+   {
+    "file": "mcp/tools/move.py",
+    "added": 2,
+    "removed": 2,
+    "status": "changed"
+   },
+   {
+    "file": "mcp/tools/note_schemas.py",
+    "added": 2,
+    "removed": 2,
+    "status": "changed"
+   },
+   {
+    "file": "mcp/tools/project_management.py",
+    "added": 1,
+    "removed": 1,
+    "status": "changed"
+   },
+   {
+    "file": "mcp/tools/projects.py",
+    "added": 1,
+    "removed": 1,
+    "status": "changed"
+   },
+   {
+    "file": "mcp/tools/ranked_search.py",
+    "added": 2,
+    "removed": 2,
+    "status": "changed"
+   },
+   {
+    "file": "mcp/tools/read.py",
+    "added": 3,
+    "removed": 3,
+    "status": "changed"
+   },
+   {
+    "file": "mcp/tools/recent_activity.py",
+    "added": 1,
+    "removed": 1,
+    "status": "changed"
+   },
+   {
+    "file": "mcp/tools/search.py",
+    "added": 1,
+    "removed": 1,
+    "status": "changed"
+   },
+   {
+    "file": "mcp/tools/write.py",
+    "added": 2,
+    "removed": 2,
+    "status": "changed"
+   },
+   {
+    "file": "mcp/workspace_project_index.py",
+    "added": 1,
+    "removed": 1,
+    "status": "changed"
+   }
+  ],
+  "total": 156
+ }
+}

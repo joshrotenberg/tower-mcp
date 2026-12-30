@@ -1,0 +1,767 @@
+{
+ "$sequence": [
+  {
+   "tool": "bm_project_create",
+   "args": {
+    "name": "lab",
+    "path": "${TMPDIR}/lab"
+   },
+   "note": "the project the later calls work in"
+  },
+  {
+   "tool": "bm_search",
+   "args": {
+    "project": "lab",
+    "query": "warm up",
+    "mode": "semantic"
+   },
+   "note": "loads the embedding model before the first note is written: upstream embeds a new note from two background paths, and while the model is still loading the two can collide and leave the note marked as not embedded, which every later search then reports"
+  },
+  {
+   "tool": "bm_write",
+   "args": {
+    "project": "lab",
+    "identifier": "people/ada.md",
+    "content": "---\ntitle: Ada\ntype: person\nrole: engineer\n---\n\n# Ada\n\nAda keeps the brewing notes.\n\n## Observations\n- [role] Engineer on the lab team\n",
+    "note_type": "person"
+   }
+  },
+  {
+   "tool": "bm_write",
+   "args": {
+    "project": "lab",
+    "identifier": "people/grace.md",
+    "content": "---\ntitle: Grace\ntype: person\nrole: scientist\n---\n\n# Grace\n\n## Observations\n- [role] Scientist\n",
+    "note_type": "person"
+   }
+  },
+  {
+   "tool": "bm_write",
+   "args": {
+    "project": "lab",
+    "title": "Tea",
+    "directory": "notes",
+    "content": "# Tea\n\nGreen tea steeps at 80 degrees.\n\n## Observations\n- [temperature] 80 degrees for green tea #tea\n"
+   }
+  },
+  {
+   "tool": "bm_write",
+   "args": {
+    "project": "lab",
+    "title": "Coffee Brewing",
+    "directory": "notes",
+    "content": "# Coffee Brewing\n\nNotes on pour-over.\n\n## Observations\n- [method] Pour-over takes four minutes #coffee\n- [ratio] Use 1:16 coffee to water\n\n## Relations\n- relates_to [[Tea]]\n- written_by [[Ada]]\n",
+    "tags": [
+     "coffee",
+     "brewing"
+    ]
+   },
+   "note": "written after the notes it links to: a link to a note that does not exist yet is resolved by a later background pass, which re-embeds this note while the next calls run"
+  },
+  {
+   "tool": "bm_write",
+   "args": {
+    "project": "lab",
+    "title": "Scratch",
+    "directory": "tmp",
+    "content": "# Scratch\n\nto be deleted\n"
+   }
+  },
+  {
+   "tool": "bm_write",
+   "args": {
+    "project": "lab",
+    "title": "Old Plan",
+    "directory": "plans",
+    "content": "# Old Plan\n\nMove me.\n"
+   }
+  },
+  {
+   "tool": "bm_write",
+   "args": {
+    "project": "lab",
+    "identifier": "schemas/person.md",
+    "content": "---\ntitle: Person\ntype: schema\nentity: person\nversion: 1\nschema:\n  role: string\n  team?: string\n---\n\n# Person\n\nWhat a person note carries.\n",
+    "note_type": "schema"
+   },
+   "note": "the schema bm_schema_validate and bm_schema_diff work against"
+  }
+ ],
+ "bm_context": {
+  "auto": false,
+  "cases": [
+   {
+    "args": {
+     "project": "lab",
+     "identifier": "notes/coffee-brewing"
+    }
+   },
+   {
+    "args": {
+     "project": "lab",
+     "identifier": "memory://lab/notes/tea",
+     "depth": 2,
+     "output_format": "text"
+    }
+   },
+   {
+    "args": {
+     "project": "lab",
+     "identifier": "notes/*",
+     "compact": true,
+     "max_related": 5,
+     "page_size": 5
+    }
+   },
+   {
+    "args": {
+     "project": "lab",
+     "identifier": "notes/none"
+    },
+    "note": "no such note"
+   },
+   {
+    "args": {
+     "project": "nope",
+     "identifier": "notes/tea"
+    },
+    "note": "no such project"
+   }
+  ]
+ },
+ "bm_delete": {
+  "auto": false,
+  "cases": [
+   {
+    "args": {
+     "project": "lab",
+     "identifier": "tmp/scratch"
+    }
+   },
+   {
+    "args": {
+     "project": "lab",
+     "identifier": "tmp/scratch",
+     "output_format": "json"
+    },
+    "note": "already gone"
+   },
+   {
+    "args": {
+     "project": "lab"
+    },
+    "note": "neither identifier nor path"
+   },
+   {
+    "args": {
+     "project": "lab",
+     "path": "tmp",
+     "recursive": true
+    }
+   }
+  ]
+ },
+ "bm_edit": {
+  "auto": false,
+  "cases": [
+   {
+    "args": {
+     "project": "lab",
+     "identifier": "notes/coffee-brewing",
+     "command": "replace_section",
+     "section": "## Observations",
+     "content": "- [method] Pour-over takes three minutes #coffee\n"
+    },
+    "note": "each edit goes to a different note: upstream's vector sync can fail when a note is edited again while its last edit is still being embedded, and search then reports a lag"
+   },
+   {
+    "args": {
+     "project": "lab",
+     "identifier": "people/grace",
+     "command": "prepend",
+     "content": "Edited note.\n",
+     "output_format": "json"
+    }
+   },
+   {
+    "args": {
+     "project": "lab",
+     "identifier": "people/ada",
+     "command": "find_replace",
+     "find_text": "Engineer",
+     "content": "Lead engineer",
+     "expected_replacements": 1
+    }
+   },
+   {
+    "args": {
+     "project": "lab",
+     "identifier": "notes/tea",
+     "command": "append",
+     "content": "\n- [origin] Sencha comes from Japan\n"
+    }
+   },
+   {
+    "args": {
+     "project": "lab",
+     "identifier": "notes/tea",
+     "command": "find_replace",
+     "find_text": "no such text",
+     "content": "x"
+    },
+    "note": "text not found"
+   },
+   {
+    "args": {
+     "project": "lab",
+     "identifier": "notes/tea",
+     "command": "append",
+     "content": "x",
+     "expected_checksum": "0000"
+    },
+    "note": "stale checksum"
+   },
+   {
+    "args": {
+     "project": "lab",
+     "identifier": "notes/missing",
+     "command": "append",
+     "content": "x"
+    },
+    "note": "never creates"
+   },
+   {
+    "args": {
+     "project": "lab",
+     "identifier": "notes/tea",
+     "command": "append"
+    },
+    "note": "append needs content"
+   }
+  ]
+ },
+ "bm_find": {
+  "auto": false,
+  "cases": [
+   {
+    "args": {
+     "project": "lab"
+    }
+   },
+   {
+    "args": {
+     "project": "lab",
+     "name": "*.md",
+     "path": "people",
+     "output_format": "json"
+    }
+   },
+   {
+    "args": {
+     "project": "lab",
+     "filters": {
+      "type": "person"
+     },
+     "fields": [
+      "role"
+     ]
+    }
+   },
+   {
+    "args": {
+     "project": "lab",
+     "name": "nothing-*"
+    },
+    "note": "no match"
+   },
+   {
+    "args": {
+     "project": "lab",
+     "filters": {}
+    },
+    "note": "empty filters"
+   }
+  ]
+ },
+ "bm_list": {
+  "auto": false,
+  "cases": [
+   {
+    "args": {
+     "project": "lab"
+    }
+   },
+   {
+    "args": {
+     "project": "lab",
+     "path": "notes",
+     "sort": "title_desc",
+     "output_format": "json"
+    }
+   },
+   {
+    "args": {
+     "project": "lab",
+     "path": "people",
+     "glob": "a*"
+    }
+   },
+   {
+    "args": {
+     "project": "lab",
+     "path": "no/such/folder"
+    }
+   }
+  ]
+ },
+ "bm_man": {
+  "auto": false,
+  "cases": [
+   {
+    "args": {}
+   },
+   {
+    "args": {
+     "page": "bm-search(3)"
+    }
+   },
+   {
+    "args": {
+     "page": "bm_write",
+     "output_format": "json"
+    }
+   },
+   {
+    "args": {
+     "query": "checksum"
+    }
+   },
+   {
+    "args": {
+     "page": "no-such-page(9)"
+    }
+   },
+   {
+    "args": {
+     "page": "bm-read(3)",
+     "query": "x"
+    },
+    "note": "both given"
+   }
+  ]
+ },
+ "bm_move": {
+  "auto": false,
+  "cases": [
+   {
+    "args": {
+     "project": "lab",
+     "identifier": "plans/old-plan",
+     "destination": "archive/old-plan.md"
+    }
+   },
+   {
+    "args": {
+     "project": "lab",
+     "identifier": "plans/old-plan",
+     "destination": "archive/again.md"
+    },
+    "note": "source gone"
+   },
+   {
+    "args": {
+     "project": "lab",
+     "identifier": "notes/tea",
+     "destination": "notes/coffee-brewing.md",
+     "output_format": "json"
+    },
+    "note": "destination exists"
+   },
+   {
+    "args": {
+     "project": "lab",
+     "destination": "x.md"
+    },
+    "note": "neither identifier nor path"
+   }
+  ]
+ },
+ "bm_schema_validate": {
+  "auto": false,
+  "cases": [
+   {
+    "args": {
+     "project": "lab",
+     "note_type": "person"
+    }
+   },
+   {
+    "args": {
+     "project": "lab",
+     "identifier": "people/ada",
+     "output_format": "json"
+    }
+   },
+   {
+    "args": {
+     "project": "lab"
+    }
+   },
+   {
+    "args": {
+     "project": "lab",
+     "note_type": "nothing"
+    },
+    "note": "a type with no schema: the not-found answer"
+   }
+  ]
+ },
+ "bm_schema_infer": {
+  "auto": false,
+  "cases": [
+   {
+    "args": {
+     "project": "lab",
+     "note_type": "person"
+    }
+   },
+   {
+    "args": {
+     "project": "lab",
+     "note_type": "person",
+     "threshold": 0.9,
+     "output_format": "json"
+    }
+   },
+   {
+    "args": {
+     "project": "lab",
+     "note_type": "nothing"
+    }
+   }
+  ]
+ },
+ "bm_schema_diff": {
+  "auto": false,
+  "cases": [
+   {
+    "args": {
+     "project": "lab",
+     "note_type": "person"
+    }
+   },
+   {
+    "args": {
+     "project": "lab",
+     "note_type": "nothing",
+     "output_format": "json"
+    }
+   }
+  ]
+ },
+ "bm_project_list": {
+  "auto": false,
+  "cases": [
+   {
+    "args": {}
+   },
+   {
+    "args": {
+     "output_format": "json"
+    }
+   }
+  ]
+ },
+ "bm_project_create": {
+  "auto": false,
+  "cases": [
+   {
+    "args": {
+     "name": "second",
+     "path": "${TMPDIR}/second",
+     "output_format": "json"
+    }
+   },
+   {
+    "args": {
+     "name": "lab",
+     "path": "${TMPDIR}/lab"
+    },
+    "note": "already exists"
+   },
+   {
+    "args": {
+     "name": "third",
+     "path": "relative/path"
+    },
+    "note": "relative path"
+   }
+  ]
+ },
+ "bm_recent": {
+  "auto": false,
+  "cases": [
+   {
+    "args": {
+     "project": "lab"
+    }
+   },
+   {
+    "args": {
+     "project": "lab",
+     "since": "1d",
+     "items": [
+      "entity"
+     ],
+     "page_size": 2,
+     "output_format": "json"
+    }
+   },
+   {
+    "args": {
+     "project": "second"
+    },
+    "note": "empty project"
+   },
+   {
+    "args": {
+     "project": "lab",
+     "since": "not a time"
+    }
+   }
+  ]
+ },
+ "bm_search": {
+  "auto": false,
+  "cases": [
+   {
+    "args": {
+     "project": "lab",
+     "query": "coffee"
+    }
+   },
+   {
+    "args": {
+     "project": "lab",
+     "query": "tea temperature",
+     "mode": "text",
+     "output_format": "json"
+    }
+   },
+   {
+    "args": {
+     "project": "lab",
+     "query": "how long does pour-over take",
+     "mode": "semantic"
+    }
+   },
+   {
+    "args": {
+     "project": "lab",
+     "query": "Ada",
+     "mode": "title",
+     "compact": true
+    }
+   },
+   {
+    "args": {
+     "all_projects": true,
+     "query": "engineer",
+     "page_size": 3
+    }
+   },
+   {
+    "args": {
+     "projects": [
+      "lab",
+      "second"
+     ],
+     "query": "degrees",
+     "lines": 1
+    }
+   },
+   {
+    "args": {
+     "project": "lab",
+     "note_types": [
+      "person"
+     ],
+     "filters": {
+      "role": "engineer"
+     }
+    }
+   },
+   {
+    "args": {
+     "project": "lab",
+     "query": "zzzqqq"
+    },
+    "note": "no result"
+   },
+   {
+    "args": {
+     "query": "coffee"
+    },
+    "note": "no project scope"
+   }
+  ]
+ },
+ "bm_read": {
+  "auto": false,
+  "cases": [
+   {
+    "args": {
+     "project": "lab",
+     "identifier": "notes/coffee-brewing"
+    }
+   },
+   {
+    "args": {
+     "project": "lab",
+     "identifier": "Tea",
+     "output_format": "json"
+    }
+   },
+   {
+    "args": {
+     "project": "lab",
+     "identifier": "people/ada.md",
+     "include_frontmatter": false,
+     "start_line": 1,
+     "end_line": 3
+    }
+   },
+   {
+    "args": {
+     "project": "lab",
+     "identifier": "notes/coffee-brewing",
+     "section": "Relations",
+     "max_tokens": 50
+    }
+   },
+   {
+    "args": {
+     "project": "lab",
+     "identifier": "notes/none"
+    },
+    "note": "no such note"
+   }
+  ]
+ },
+ "bm_write": {
+  "auto": false,
+  "cases": [
+   {
+    "args": {
+     "project": "lab",
+     "title": "Kettle",
+     "directory": "gear",
+     "content": "# Kettle\n\nGooseneck kettle.\n",
+     "tags": "gear, kettle",
+     "metadata": {
+      "status": "draft"
+     }
+    }
+   },
+   {
+    "args": {
+     "project": "lab",
+     "title": "Kettle",
+     "directory": "gear",
+     "content": "# Kettle\n\nSecond try.\n"
+    },
+    "note": "exists, no overwrite"
+   },
+   {
+    "args": {
+     "project": "lab",
+     "identifier": "archive/again.md",
+     "content": "# Old Plan\n\nReplaced.\n",
+     "overwrite": true,
+     "output_format": "json"
+    },
+    "note": "overwrite of a note that has not been written for a while (see bm_edit)"
+   },
+   {
+    "args": {
+     "project": "lab",
+     "identifier": "gear/scale.md",
+     "title": "Scale",
+     "directory": "gear",
+     "content": "x"
+    },
+    "note": "identifier and title together"
+   },
+   {
+    "args": {
+     "project": "nope",
+     "title": "X",
+     "directory": "x",
+     "content": "x"
+    },
+    "note": "no such project"
+   }
+  ]
+ },
+ "$resources": {
+  "memory://man/{ref*}": [
+   "memory://man/bm-search(3)",
+   "memory://man/3/bm-read",
+   "memory://man/nope(9)"
+  ],
+  "memory://{workspace}/{project}/info": [
+   "memory://local/nope/info",
+   "memory://nowhere/lab/info"
+  ],
+  "memory://{project}/{identifier*}": [
+   "memory://lab/notes/coffee-brewing",
+   "memory://lab/people/ada",
+   "memory://lab/notes/none",
+   "memory://nope/x"
+  ]
+ },
+ "$prompts": {
+  "continue_conversation": [
+   {
+    "args": {
+     "topic": "coffee",
+     "project": "lab"
+    }
+   },
+   {
+    "args": {
+     "topic": "coffee",
+     "timeframe": "2d",
+     "project": "lab"
+    }
+   }
+  ],
+  "recent_activity": [
+   {
+    "args": {
+     "timeframe": "3d",
+     "project": "lab"
+    }
+   },
+   {
+    "args": {
+     "timeframe": "bogus",
+     "project": "lab"
+    }
+   }
+  ],
+  "search_knowledge_base": [
+   {
+    "args": {
+     "query": "tea",
+     "project": "lab"
+    }
+   }
+  ],
+  "getting_started": [
+   {
+    "args": {}
+   }
+  ]
+ }
+}
