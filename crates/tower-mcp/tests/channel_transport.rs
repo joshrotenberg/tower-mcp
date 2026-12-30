@@ -493,8 +493,9 @@ mod bidirectional {
     use tower_mcp::error::JsonRpcError;
     use tower_mcp::extract::Context;
     use tower_mcp::protocol::{
-        ContentRole, CreateMessageParams, CreateMessageResult, ElicitAction, ElicitFormParams,
-        ElicitFormSchema, ElicitResult, SamplingContent, SamplingContentOrArray,
+        ClientCapabilities, ContentRole, CreateMessageParams, CreateMessageResult, ElicitAction,
+        ElicitFormParams, ElicitFormSchema, ElicitResult, ElicitUrlParams, ElicitationCapability,
+        SamplingContent, SamplingContentOrArray,
     };
 
     struct AnsweringHandler;
@@ -561,10 +562,11 @@ mod bidirectional {
         let router = McpRouter::new()
             .server_info("bidi-channel", "1.0.0")
             .tool(ask);
-        let client =
-            McpClient::connect_with_handler(ChannelTransport::new(router), AnsweringHandler)
-                .await
-                .expect("connect");
+        let client = McpClient::builder()
+            .with_elicitation()
+            .connect(ChannelTransport::new(router), AnsweringHandler)
+            .await
+            .expect("connect");
         client
             .initialize("test", "1.0.0")
             .await
@@ -575,6 +577,71 @@ mod bidirectional {
             .await
             .expect("the elicitation must round trip to the client handler");
         assert_eq!(result.all_text(), "Accept");
+    }
+
+    /// Connect a client that declares only the given elicitation modes to a
+    /// server whose tool sends a URL elicitation without naming its mode.
+    async fn ask_for_a_url(elicitation: ElicitationCapability) -> String {
+        let ask = ToolBuilder::new("ask")
+            .description("Send the client to a URL")
+            .extractor_handler((), |ctx: Context, RawArgs(_): RawArgs| async move {
+                let result = ctx
+                    .elicit_url(ElicitUrlParams {
+                        mode: None,
+                        elicitation_id: "sign-in".to_string(),
+                        message: "Sign in".to_string(),
+                        url: "https://example.com/start".to_string(),
+                        meta: None,
+                    })
+                    .await;
+                Ok(CallToolResult::text(match result {
+                    Ok(result) => format!("{:?}", result.action),
+                    Err(error) => error.to_string(),
+                }))
+            })
+            .build();
+
+        let router = McpRouter::new()
+            .server_info("bidi-channel", "1.0.0")
+            .tool(ask);
+        let client = McpClient::builder()
+            .with_capabilities(ClientCapabilities {
+                elicitation: Some(elicitation),
+                ..ClientCapabilities::default()
+            })
+            .connect(ChannelTransport::new(router), AnsweringHandler)
+            .await
+            .expect("connect");
+        client
+            .initialize("test", "1.0.0")
+            .await
+            .expect("initialize");
+        client
+            .call_tool("ask", serde_json::json!({}))
+            .await
+            .expect("the tool reports the outcome")
+            .all_text()
+    }
+
+    /// A request without `mode` is a form request, so the server has to name
+    /// the mode for a client that declares URL mode only (#1753).
+    #[tokio::test]
+    async fn url_elicitation_reaches_only_a_client_that_declares_url_mode() {
+        let url_only = ElicitationCapability {
+            url: Some(Default::default()),
+            ..Default::default()
+        };
+        let form_only = ElicitationCapability {
+            form: Some(Default::default()),
+            ..Default::default()
+        };
+        assert_eq!(ask_for_a_url(url_only).await, "Accept");
+        for declared in [form_only, ElicitationCapability::default()] {
+            // The server wraps the client's error reply in its own.
+            let error = ask_for_a_url(declared).await;
+            assert!(error.contains("-32602"), "{error}");
+            assert!(error.contains("elicitation mode 'url'"), "{error}");
+        }
     }
 
     #[tokio::test]

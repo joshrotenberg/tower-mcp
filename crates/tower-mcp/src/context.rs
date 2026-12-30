@@ -1768,6 +1768,36 @@ mod tests {
         assert_eq!(result.action, ElicitAction::Accept);
     }
 
+    /// A request without `mode` is a form request, so a URL elicitation has to
+    /// name its mode even when the handler left it out.
+    #[tokio::test]
+    async fn a_url_elicitation_is_sent_with_its_mode() {
+        use crate::protocol::ElicitUrlParams;
+
+        let (request_tx, mut request_rx) = outgoing_request_channel(10);
+        let requester: ClientRequesterHandle = Arc::new(ChannelClientRequester::new(request_tx));
+        let ctx = RequestContext::new(RequestId::Number(1)).with_client_requester(requester);
+
+        let sent = tokio::spawn(async move {
+            let outgoing = request_rx.recv().await.unwrap();
+            outgoing
+                .response_tx
+                .send(Ok(serde_json::json!({"action": "accept"})))
+                .unwrap();
+            outgoing.params
+        });
+        ctx.elicit_url(ElicitUrlParams {
+            mode: None,
+            elicitation_id: "e-1".to_string(),
+            message: "authorize".to_string(),
+            url: "https://example.com/auth".to_string(),
+            meta: None,
+        })
+        .await
+        .unwrap();
+        assert_eq!(sent.await.unwrap()["mode"], "url");
+    }
+
     #[test]
     fn test_builder_with_client_requester() {
         let (request_tx, _rx) = outgoing_request_channel(10);
