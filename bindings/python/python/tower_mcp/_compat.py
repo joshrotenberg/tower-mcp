@@ -124,11 +124,12 @@ def is_object_schema(schema):
     return schema.get("type") == "object" or "properties" in schema
 
 
-def tidy(schema, inline=True):
-    """Drop generated titles and, where nothing is recursive, inline ``$defs``."""
+def tidy(schema, inline=True, titles=True):
+    """Drop generated titles (unless `titles` is False) and, where nothing is
+    recursive, inline ``$defs``."""
     defs = schema.get("$defs") or {}
 
-    def walk(node, stack, prop=None):
+    def walk(node, stack):
         if isinstance(node, list):
             return [walk(n, stack) for n in node]
         if not isinstance(node, dict):
@@ -148,18 +149,17 @@ def tidy(schema, inline=True):
         for key, value in node.items():
             if key == "$defs":
                 continue
-            if key == "title" and isinstance(value, str) and prop is not None and \
-                    value == prop.replace("_", " ").title():
+            if key == "title" and isinstance(value, str) and titles:
                 continue
-            if key in ("properties", "$defs") and isinstance(value, dict):
-                out[key] = {k: walk(v, stack, prop=k) for k, v in value.items()}
+            if key in ("properties", "$defs", "patternProperties") and isinstance(value, dict):
+                # Keys here are names, not keywords: a property called "title" stays.
+                out[key] = {k: walk(v, stack) for k, v in value.items()}
             else:
                 out[key] = walk(value, stack)
         return out
 
     recursive = set()
     out = walk(schema, ())
-    out.pop("title", None)
     if defs and (recursive or not inline):
         keep = recursive if inline else set(defs)
         out["$defs"] = {name: walk(defs[name], (name,)) for name in defs if name in keep}
@@ -554,8 +554,9 @@ class Arguments:
         call.__signature__ = inspect.Signature(parameters)
         call.__annotations__ = {p.name: p.annotation for p in parameters
                                 if p.annotation is not inspect.Parameter.empty}
-        adapter = pyd.TypeAdapter(call, config=pyd.ConfigDict(arbitrary_types_allowed=True))
-        self.schema = tidy(adapter.json_schema(), inline=conv.inline_definitions)
+        adapter = pyd.TypeAdapter(call, config=pyd.ConfigDict(
+            arbitrary_types_allowed=True, hide_input_in_errors=conv.hide_input_in_errors))
+        self.schema = tidy(adapter.json_schema(), conv.inline_definitions, conv.strip_titles)
         self.schema.setdefault("properties", {})
         validate = adapter.validate_python
         if conv.forbid_extra_arguments:
@@ -592,9 +593,11 @@ class Arguments:
         self.schema = {"type": "object", "properties": props}
         if required:
             self.schema["required"] = required
+        if conv.forbid_extra_arguments:
+            self.schema["additionalProperties"] = False
         if defs:
             self.schema["$defs"] = defs
-            self.schema = tidy(self.schema, inline=conv.inline_definitions)
+            self.schema = tidy(self.schema, conv.inline_definitions, conv.strip_titles)
         forbid = conv.forbid_extra_arguments
         count = len(plan)
         self.fast = not any(c for _, c, _ in plan)
@@ -774,12 +777,16 @@ class Conventions:
     forbid_extra_arguments = True
     parse_json_strings = False
     inline_definitions = True
+    strip_titles = True
+    hide_input_in_errors = False
     unannotated_schema = None
     string_metadata_is_description = True
     auto_title = False
     empty_description = None
     resource_mime = None
-    unknown_tool = None
+    # Spec fields for the engine (see `tower-mcp-host`'s `compat` module).
+    engine = {}
+    decode_uri_variables = False
     default_transport = "http"
     json_resources = True
     structured_dicts = False
@@ -802,8 +809,8 @@ class Conventions:
         if base is None:
             return None, 0
         if is_object_schema(base):
-            return tidy(base, self.inline_definitions), 1
-        return tidy(wrap_schema(base), self.inline_definitions), 2
+            return tidy(base, self.inline_definitions, self.strip_titles), 1
+        return tidy(wrap_schema(base), self.inline_definitions, self.strip_titles), 2
 
     # -- tools/call -----------------------------------------------------------
     def result(self, value, mode):
@@ -823,7 +830,9 @@ class Conventions:
             return {"content": content}
         plain = to_plain(value)
         if content is None:
-            content = [] if plain is None else [self._text_block(plain)]
+            # An empty list has no items to show, as None has no value.
+            content = [] if plain is None or plain == [] and isinstance(value, (list, tuple)) \
+                else [self._text_block(plain)]
         out = {"content": content}
         if mode == 2:
             out["structuredContent"] = {"result": plain}
@@ -863,7 +872,9 @@ class FastMCPConventions(Conventions):
     name = "fastmcp"
     auto_title = True
     resource_mime = "text/plain"
-    unknown_tool = "Unknown tool: '{name}'"
+    engine = {"unknownToolResult": "Unknown tool: '{name}'", "registrationOrder": True,
+              "invalidArgumentsError": "Invalid request parameters"}
+    decode_uri_variables = True
     default_transport = "stdio"
     structured_dicts = True
     mask_errors = False
@@ -935,11 +946,16 @@ class SDKConventions(Conventions):
     forbid_extra_arguments = False
     parse_json_strings = True
     inline_definitions = False
+    strip_titles = False
+    hide_input_in_errors = True
     unannotated_schema = {"type": "string"}
     string_metadata_is_description = False
     empty_description = ""
     resource_mime = "text/plain"
-    unknown_tool = "Unknown tool: {name}"
+    engine = {"unknownToolResult": "Unknown tool: {name}", "registrationOrder": True,
+              "invalidArgumentsError": "Invalid request parameters"}
+    decode_uri_variables = True
+    validate_with_pydantic = True
     default_transport = "stdio"
     mask_errors = True
     error_code = None
@@ -983,8 +999,8 @@ class SDKConventions(Conventions):
         if base is None:
             return None, 0
         if not wrap:
-            return tidy(base, self.inline_definitions), 1
-        return tidy(wrap_schema(base), self.inline_definitions), 2
+            return tidy(base, self.inline_definitions, self.strip_titles), 1
+        return tidy(wrap_schema(base), self.inline_definitions, self.strip_titles), 2
 
     def result(self, value, mode):
         whole = _whole_result(value)
@@ -1013,7 +1029,9 @@ class SDKConventions(Conventions):
             out.append({"type": "text", "text": json_text(to_plain(value))})
 
     def invalid_arguments(self, name, exc):
-        return f"Error executing tool {name}: {exc}"
+        # The SDK validates with a model named after the tool.
+        text = str(exc).replace(f" for call[{name}]\n", f" for {name}Arguments\n", 1)
+        return f"Error executing tool {name}: {text}"
 
     def tool_error(self, name, exc):
         if self.mask_errors and not isinstance(exc, ToolError):
@@ -1045,6 +1063,10 @@ class SDK1Conventions(SDKConventions):
     name = "mcp1"
     mask_errors = False
     error_code = 0
+    # 1.x answers every failed resources/read and prompts/get with code 0.
+    engine = {**SDKConventions.engine, "readErrorCode": 0, "experimentalCapabilities": {}}
+    decode_uri_variables = False
+    hide_input_in_errors = False
 
     def resource_error(self, uri, exc, template=False):
         if isinstance(exc, McpError):
@@ -1128,8 +1150,6 @@ def register_tool(server, fn, *, name=None, title=None, description=None, input_
                 raise ToolError(failed(name, e)) from e
 
         def call(args, ctx=None):
-            if type(args) is not dict:
-                raise McpError(-32602, "Invalid request parameters", "")
             try:
                 kwargs = validate(args)
             except Exception as e:
@@ -1139,8 +1159,6 @@ def register_tool(server, fn, *, name=None, title=None, description=None, input_
             return run(kwargs)
     else:
         def call(args, ctx=None):
-            if type(args) is not dict:
-                raise McpError(-32602, "Invalid request parameters", "")
             try:
                 kwargs = validate(args)
             except Exception as e:
@@ -1165,6 +1183,8 @@ def register_tool(server, fn, *, name=None, title=None, description=None, input_
         "meta": meta,
         # Arguments are validated above, where they are also converted; the
         # result is built from the declared type.
+        # An McpError raised by the handler is the JSON-RPC error, as in the frameworks.
+        "rpcErrors": True if conv.engine else None,
         "skipInputValidation": True if conv.coerce_arguments else None,
         "skipOutputValidation": True if output_schema is not None else None,
     }
@@ -1210,9 +1230,13 @@ def register_resource(server, uri, fn, *, name=None, title=None, description=Non
     is_async = _is_async(fn)
     template = "{" in uri
     plan = _template_arguments(fn, uri, ctx_name, conv) if template else {}
+    whole = None
+    if template and getattr(conv, "validate_with_pydantic", False) and _pydantic() is not None:
+        # The SDK validates the variables against the function as a whole.
+        whole, plan = _whole_validator(fn, ctx_name, conv), {}
     error = conv.resource_error
     names = _signature(fn)[0]
-    wildcard = [n for n in names if ("{" + n + "*}") in uri]
+    decode = conv.decode_uri_variables
 
     def kwargs_for(args, ctx):
         kwargs = {}
@@ -1221,14 +1245,20 @@ def register_resource(server, uri, fn, *, name=None, title=None, description=Non
                 key = key.rstrip("*")
                 if key not in names:
                     continue
+                if decode and "%" in value:
+                    value = _unquote(value)
                 if key in plan:
                     convert, kind = plan[key]
                     try:
                         value = convert(value)
                     except Invalid:
-                        raise McpError(-32602 if conv.name == "fastmcp" else -32603,
-                                       f"Invalid {kind} value for {key}: {value!r}") from None
+                        if conv.name != "fastmcp":
+                            raise error(args.get("uri") or uri, ValueError(
+                                f"Invalid {kind} value for {key}: {value!r}"), True) from None
+                        raise McpError(-32602, f"Invalid {kind} value for {key}: {value!r}") from None
                 kwargs[key] = value
+            if whole is not None:
+                kwargs = whole(kwargs)
         if ctx_name:
             kwargs[ctx_name] = ctx
         return kwargs
@@ -1254,6 +1284,23 @@ def register_resource(server, uri, fn, *, name=None, title=None, description=Non
 
     spec = {"uriTemplate": uri, **common} if template else {"uri": uri, "annotations": annotations, **common}
     return template, spec, (call, is_async, True, None, False)
+
+
+def _whole_validator(fn, ctx_name, conv):
+    shape = Arguments(fn, (ctx_name,), _PromptShape(conv), None, fn.__name__)
+    marker, plain = f" for call[{fn.__name__}]\n", f" for {fn.__name__}\n"
+
+    def validate(kwargs):
+        try:
+            return shape.validate(kwargs)
+        except Exception as e:
+            raise ValueError(str(e).replace(marker, plain, 1)) from None
+    return validate
+
+
+def _unquote(text):
+    from urllib.parse import unquote
+    return unquote(text)
 
 
 def resource_result(conv, value, uri, mime):
@@ -1304,8 +1351,8 @@ def register_prompt(server, fn, *, name=None, title=None, description=None, argu
                             + ". Encode non-string values as JSON.")
                     text = f"{text}\n\n{note}" if text else note
                 converters[n] = _json_argument(n, tp, pyd)
-            else:
-                convert = coercer(tp) if pyd is None else _lax_argument(tp, pyd)
+            elif pyd is None:
+                convert = coercer(tp)
                 if convert is not None:
                     converters[n] = convert
         if text:
@@ -1313,6 +1360,9 @@ def register_prompt(server, fn, *, name=None, title=None, description=None, argu
         entry["required"] = n not in defaults or _is_required_field(defaults[n])
         listed.append(entry)
     field_defaults = {n: _field_default(d) for n, d in defaults.items() if _is_field(d)}
+    whole = None
+    if conv.name != "fastmcp" and pyd is not None and names:
+        whole = _whole_validator(fn, ctx_name, conv)
     is_async = _is_async(fn)
     error = conv.prompt_error
     required = [e["name"] for e in listed if e["required"]]
@@ -1323,11 +1373,12 @@ def register_prompt(server, fn, *, name=None, title=None, description=None, argu
         if missing:
             raise McpError(conv.error_code if getattr(conv, "error_code", None) is not None else -32602,
                            "Missing required arguments: " + repr(set(missing)))
-        for key, value in args.items():
-            if key not in names:
-                continue
-            convert = converters.get(key)
-            kwargs[key] = value if convert is None else convert(value)
+        for key in names:  # in declaration order: the first bad argument is the one reported
+            if key in args:
+                convert = converters.get(key)
+                kwargs[key] = args[key] if convert is None else convert(args[key])
+        if whole is not None:
+            kwargs = whole(kwargs)
         for key, value in field_defaults.items():
             kwargs.setdefault(key, value)
         if ctx_name:
@@ -1375,6 +1426,8 @@ class _PromptShape:
         self.parse_json_strings = False
         self.forbid_extra_arguments = False
         self.inline_definitions = True
+        self.strip_titles = True
+        self.hide_input_in_errors = False
 
 
 def _is_field(default):
@@ -1420,11 +1473,6 @@ def _json_argument(name, tp, pyd):
 
 def _type_name(tp):
     return repr(tp)
-
-
-def _lax_argument(tp, pyd):
-    adapter = pyd.TypeAdapter(tp)
-    return adapter.validate_python
 
 
 def _message(conv, item):

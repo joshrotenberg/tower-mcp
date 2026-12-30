@@ -567,7 +567,7 @@ class ShapeTest(unittest.TestCase):
 
         self.assertEqual(elicit_request("m", Form)["params"]["requestedSchema"], {
             "type": "object",
-            "properties": {"name": {"type": "string"}, "newsletter": {"type": "boolean"}},
+            "properties": {"name": {"type": "string"}, "newsletter": {"type": "boolean", "default": False}},
             "required": ["name"]})
         raw = {"mode": "url", "message": "go", "url": "https://example.com"}
         self.assertIs(elicit_request(raw)["params"], raw)

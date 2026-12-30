@@ -24,6 +24,26 @@
       "import": "./index.mjs",
       "require": "./index.js"
     },
+    "./sdk": {
+      "types": "./sdk.d.ts",
+      "import": "./sdk-v1.mjs",
+      "require": "./sdk-v1.js"
+    },
+    "./sdk/*": {
+      "types": "./sdk.d.ts",
+      "import": "./sdk-v1.mjs",
+      "require": "./sdk-v1.js"
+    },
+    "./v2": {
+      "types": "./sdk.d.ts",
+      "import": "./sdk-v2.mjs",
+      "require": "./sdk-v2.js"
+    },
+    "./v2/*": {
+      "types": "./sdk.d.ts",
+      "import": "./sdk-v2.mjs",
+      "require": "./sdk-v2.js"
+    },
     "./package.json": "./package.json"
   },
   "files": [
@@ -32,6 +52,12 @@
     "index.d.ts",
     "native.js",
     "zod.js",
+    "sdk.js",
+    "sdk-v1.js",
+    "sdk-v1.mjs",
+    "sdk-v2.js",
+    "sdk-v2.mjs",
+    "sdk.d.ts",
     "README.md"
   ],
   "engines": {
@@ -52,7 +78,7 @@
   "scripts": {
     "build": "node scripts/build.mjs",
     "build:debug": "node scripts/build.mjs --debug",
-    "test": "node --test test/api.test.mjs test/http.test.mjs test/stdio.test.mjs",
+    "test": "node --test test/api.test.mjs test/http.test.mjs test/stdio.test.mjs test/sdk.test.mjs",
     "pack:check": "node scripts/pack-check.mjs"
   },
   "peerDependencies": {

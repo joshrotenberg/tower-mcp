@@ -134,3 +134,38 @@ calling `into_oauth_router_at`.
   scope="..."` so a client can step up; the transport would have to map this
   error to that response.
 
+
+## Conventions of other frameworks that need the engine (from `py-compat`)
+
+Servers ported from FastMCP and from the official Python SDK are compared with
+their originals request by request. Four differences come from the engine, not
+from the handlers. Three are worked around in `bindings/core/src/compat.rs`
+(a tower layer around the router, off unless the spec asks); one cannot be.
+
+- **`prompts/list` drops an empty `arguments`.** `PromptDefinition.arguments`
+  is `skip_serializing_if = "Vec::is_empty"`, so a prompt without arguments is
+  listed without the key. FastMCP and the SDK list `"arguments": []`, and a
+  strict comparison of a ported server with its original fails on it (one
+  request of 61 in the notes server used to prove the Python compatibility
+  classes). A layer cannot fix it: the response is typed until the transport
+  serialises it. Proposal: make the field `Option<Vec<PromptArgument>>`, or
+  add a `PromptBuilder::list_empty_arguments()` opt-in. Not worked around.
+- **Lists are sorted by name.** `tools/list`, `resources/list`,
+  `resources/templates/list` and `prompts/list` sort (`router.rs`, the four
+  `sort_by` calls); both frameworks list in registration order, and clients
+  show tools in the order given. Proposal: a router option
+  `.list_order(ListOrder::Registration)`. Worked around: `registrationOrder`
+  re-sorts the typed result in the layer.
+- **An unknown tool is `-32602`.** FastMCP and the SDK answer with a result
+  marked `isError` (`Unknown tool: name`). Proposal: a router option for the
+  answer to an unknown tool. Worked around: `unknownToolResult` rewrites the
+  error by matching its code and message text, which breaks if the engine
+  changes that text.
+- **`capabilities.experimental` cannot be declared**, and the code of a
+  handler's failure on `resources/read` / `prompts/get` cannot be chosen
+  (mcp 1.x answers code `0`). Worked around in the same layer
+  (`experimentalCapabilities`, `readErrorCode`); a builder method for the
+  capability would remove the first.
+- **`roots/list` is sent with `"params": {}`** through `request_raw`; the SDK
+  sends no `params`. Harmless for clients, visible in a strict comparison of
+  server-to-client requests. Proposal: omit `params` when the value is null.

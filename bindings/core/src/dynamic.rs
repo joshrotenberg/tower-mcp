@@ -19,10 +19,19 @@ use crate::{BuildError, HostRef, bad, build_prompt, build_resource, build_templa
 #[derive(Clone)]
 pub struct Dynamic {
     host: HostRef,
-    tools: DynamicToolRegistry,
-    prompts: DynamicPromptRegistry,
-    resources: DynamicResourceRegistry,
-    templates: DynamicResourceTemplateRegistry,
+    tools: Option<DynamicToolRegistry>,
+    prompts: Option<DynamicPromptRegistry>,
+    // Resources and templates share one capability, so they come together.
+    resources: Option<(DynamicResourceRegistry, DynamicResourceTemplateRegistry)>,
+}
+
+fn attached<'a, T>(registry: &'a Option<T>, kind: &str) -> Result<&'a T, BuildError> {
+    registry.as_ref().ok_or_else(|| {
+        bad(format!(
+            "this server started without {kind}, so it does not advertise them and none can be \
+             added while it runs; register one before it starts"
+        ))
+    })
 }
 
 fn spec<T: serde::de::DeserializeOwned>(what: &str, args: Value) -> Result<T, BuildError> {
@@ -35,11 +44,31 @@ fn key<'a>(what: &str, args: &'a Value) -> Result<&'a str, BuildError> {
 }
 
 impl Dynamic {
-    pub(crate) fn attach(router: McpRouter, host: HostRef) -> (McpRouter, Self) {
-        let (router, tools) = router.with_dynamic_tools();
-        let (router, prompts) = router.with_dynamic_prompts();
-        let (router, resources) = router.with_dynamic_resources();
-        let (router, templates) = router.with_dynamic_resource_templates();
+    /// Attach the registries for `kinds` (`"tools"`, `"resources"`,
+    /// `"prompts"`), or all of them for `None`.
+    pub(crate) fn attach(
+        mut router: McpRouter,
+        host: HostRef,
+        kinds: Option<&[String]>,
+    ) -> (McpRouter, Self) {
+        let wants = |kind: &str| kinds.is_none_or(|kinds| kinds.iter().any(|k| k == kind));
+        let (mut tools, mut prompts, mut resources) = (None, None, None);
+        if wants("tools") {
+            let (with, registry) = router.with_dynamic_tools();
+            router = with;
+            tools = Some(registry);
+        }
+        if wants("prompts") {
+            let (with, registry) = router.with_dynamic_prompts();
+            router = with;
+            prompts = Some(registry);
+        }
+        if wants("resources") {
+            let (with, fixed) = router.with_dynamic_resources();
+            let (with, templates) = with.with_dynamic_resource_templates();
+            router = with;
+            resources = Some((fixed, templates));
+        }
         (
             router,
             Self {
@@ -47,7 +76,6 @@ impl Dynamic {
                 tools,
                 prompts,
                 resources,
-                templates,
             },
         )
     }
@@ -60,31 +88,34 @@ impl Dynamic {
     /// and `remove_prompt` take a name, `remove_resource` a URI and
     /// `remove_template` a URI template; they return whether it existed.
     pub fn apply(&self, op: &str, args: Value) -> Result<Value, BuildError> {
+        let tools = || attached(&self.tools, "tools");
+        let prompts = || attached(&self.prompts, "prompts");
+        let resources = || attached(&self.resources, "resources");
         Ok(match op {
             "add_tool" => {
-                self.tools
-                    .register(build_tool(&spec(op, args)?, &self.host)?);
+                tools()?.register(build_tool(&spec(op, args)?, &self.host)?);
                 Value::Null
             }
-            "remove_tool" => json!(self.tools.unregister(key(op, &args)?)),
+            "remove_tool" => json!(tools()?.unregister(key(op, &args)?)),
             "add_prompt" => {
-                self.prompts
-                    .register(build_prompt(&spec(op, args)?, &self.host)?);
+                prompts()?.register(build_prompt(&spec(op, args)?, &self.host)?);
                 Value::Null
             }
-            "remove_prompt" => json!(self.prompts.unregister(key(op, &args)?)),
+            "remove_prompt" => json!(prompts()?.unregister(key(op, &args)?)),
             "add_resource" => {
-                self.resources
+                resources()?
+                    .0
                     .register(build_resource(&spec(op, args)?, &self.host)?);
                 Value::Null
             }
-            "remove_resource" => json!(self.resources.unregister(key(op, &args)?)),
+            "remove_resource" => json!(resources()?.0.unregister(key(op, &args)?)),
             "add_template" => {
-                self.templates
+                resources()?
+                    .1
                     .register(build_template(&spec(op, args)?, &self.host)?);
                 Value::Null
             }
-            "remove_template" => json!(self.templates.unregister(key(op, &args)?)),
+            "remove_template" => json!(resources()?.1.unregister(key(op, &args)?)),
             other => return Err(bad(format!("unknown registry operation {other}"))),
         })
     }

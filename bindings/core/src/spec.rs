@@ -114,6 +114,87 @@ pub struct ServerSpec {
     /// that answer this way.
     #[serde(default)]
     pub unknown_tool_result: Option<String>,
+    /// List tools, resources, templates and prompts in the order the spec
+    /// gives them instead of the engine's order by name. For servers ported
+    /// from frameworks that list in registration order.
+    #[serde(default)]
+    pub registration_order: bool,
+    /// Answer `tools/call` whose `arguments` is neither an object nor absent
+    /// with JSON-RPC `-32602` and this message, before any handler runs.
+    #[serde(default)]
+    pub invalid_arguments_error: Option<String>,
+    /// Give every JSON-RPC error that answers `resources/read` or
+    /// `prompts/get` this code, and no `data`.
+    #[serde(default)]
+    pub read_error_code: Option<i32>,
+    /// Advertise `capabilities.experimental` with these entries.
+    #[serde(default)]
+    pub experimental_capabilities: Option<std::collections::HashMap<String, serde_json::Value>>,
+    /// With `registrationOrder`: the order itself, for a binding that hands
+    /// its registrations over through the dynamic registries and so leaves
+    /// the lists of the spec empty. Absent kinds use the spec's own lists.
+    #[serde(default)]
+    pub list_order: Option<ListOrderSpec>,
+    /// With `dynamic`: which registries to attach (`"tools"`, `"resources"`,
+    /// `"prompts"`). An attached registry advertises its capability even
+    /// while it is empty, so a server that only ever has tools names only
+    /// `"tools"`. Absent attaches all of them.
+    #[serde(default)]
+    pub dynamic_kinds: Option<Vec<String>>,
+    /// With `stdioClientRequests`: hold input that follows an `initialize`
+    /// request until that request has been answered, as the one-way stdio
+    /// transport does, so a client that writes its requests in one go is
+    /// served in order. Stdin is then read through tokio's blocking handle.
+    #[serde(default)]
+    pub stdio_handshake_barrier: bool,
+    /// Hand whole requests to one tool handler instead of the engine's own
+    /// tables (see [`RawMethodsSpec`]). For a binding that offers another
+    /// framework's low-level "one handler per method" API.
+    #[serde(default)]
+    pub raw_methods: Option<RawMethodsSpec>,
+    /// Some tool sets `rpcErrors`. Needed only by a binding that registers
+    /// its tools through the dynamic registries, where the spec's own list
+    /// does not show it.
+    #[serde(default)]
+    pub tool_rpc_errors: bool,
+}
+
+/// Requests answered by the language side as a whole.
+///
+/// A request whose method is in `methods` is passed to the tool named `tool`
+/// (which the spec must also register, with `rpcErrors`) as the arguments
+/// `{"method": ..., "params": ...}`. That handler returns a tool result whose
+/// `structuredContent` is the result object of the request, or fails with a
+/// JSON-RPC error, which then is the request's error. Progress, logging,
+/// cancellation and client requests work as in any tool handler.
+#[derive(Debug, Clone, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct RawMethodsSpec {
+    /// Name of the tool that receives the requests. Never listed or callable
+    /// by a client when `tools/list` and `tools/call` are among `methods`.
+    pub tool: String,
+    /// Any of `tools/list`, `tools/call`, `resources/list`,
+    /// `resources/templates/list`, `resources/read`, `prompts/list`,
+    /// `prompts/get`, `completion/complete`.
+    pub methods: Vec<String>,
+}
+
+/// Keys in listing order, per kind (see [`ServerSpec::list_order`]).
+#[derive(Debug, Clone, Default, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct ListOrderSpec {
+    /// Tool names.
+    #[serde(default)]
+    pub tools: Option<Vec<String>>,
+    /// Resource URIs.
+    #[serde(default)]
+    pub resources: Option<Vec<String>>,
+    /// URI templates.
+    #[serde(default)]
+    pub templates: Option<Vec<String>>,
+    /// Prompt names.
+    #[serde(default)]
+    pub prompts: Option<Vec<String>>,
 }
 
 /// One skill: a `SKILL.md` and its supporting files.
@@ -195,6 +276,11 @@ pub struct ToolSpec {
     /// `ClientCapabilities` the caller must declare for this tool to run.
     #[serde(default)]
     pub required_client_capabilities: Option<Value>,
+    /// Answer with the JSON-RPC error itself when the handler fails with one,
+    /// instead of the tool result marked `isError` that the engine makes of
+    /// every tool failure.
+    #[serde(default)]
+    pub rpc_errors: bool,
 }
 
 /// One fixed-URI resource.

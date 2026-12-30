@@ -22,6 +22,11 @@ def default_value(value):
         return default_value(value.value)
     if value is None or isinstance(value, (str, int, float, bool)):
         return value
+    if isinstance(value, bytes):
+        try:
+            return value.decode("utf-8")
+        except UnicodeDecodeError:
+            return NO_DEFAULT
     if isinstance(value, (list, tuple, set, frozenset)):
         items = [default_value(v) for v in value]
         return NO_DEFAULT if any(i is NO_DEFAULT for i in items) else items

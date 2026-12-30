@@ -10,7 +10,7 @@ import * as z3 from 'zod/v3'
 import {
   Server, McpServer, McpError, ErrorCode, ToolError, ResourceTemplate, StdioServerTransport, InputRequired
 } from '@tower-mcp/server'
-import { HttpClient, StdioClient, root } from './helpers.mjs'
+import { HttpClient, StdioClient, messages, root } from './helpers.mjs'
 
 const text = reply => reply.result.content[0].text
 const DRAFT7 = 'http://json-schema.org/draft-07/schema#'
@@ -287,9 +287,8 @@ describe('Server in process', () => {
     })
     assert.equal(text(await call('v3', { q: 'x' })), 'x:5:undefined')
     const invalid = await call('v3', { q: '', limit: 99 })
-    assert.equal(invalid.result.isError, true)
-    assert.match(text(invalid), /-32602/)
-    assert.match(text(invalid), /Invalid arguments for tool v3/)
+    assert.equal(invalid.error.code, -32602)
+    assert.match(invalid.error.message, /Invalid arguments for tool v3/)
   })
 
   it('accepts a zod 4 object schema and hands the handler coerced values', async () => {
@@ -403,6 +402,167 @@ describe('multi-round-trip tools (2026-07-28)', () => {
     } finally {
       await handle.close()
     }
+  })
+})
+
+describe('what the binding adds to the engine\'s defaults', () => {
+  const up = async (server, options = {}) => {
+    const handle = await server.listen({ port: 0, ...options })
+    return { handle, client: new HttpClient(handle.url) }
+  }
+
+  it('gives a handler the caller\'s identity when the transport authenticates (ctx.auth, ctx.authInfo)', async () => {
+    const server = new Server({ name: 'auth' })
+    server.tool('who', { description: 'w' }, (args, ctx) => ({ auth: ctx.auth, info: ctx.authInfo }))
+    const { handle } = await up(server, { auth: { type: 'bearer', tokens: [{ token: 'tok-1', subject: 'ada', scopes: ['read'] }] } })
+    try {
+      const post = async (token, body) => fetch(handle.url, {
+        method: 'POST',
+        headers: {
+          'content-type': 'application/json',
+          accept: 'application/json, text/event-stream',
+          ...(token ? { authorization: `Bearer ${token}` } : {})
+        },
+        body: JSON.stringify(body)
+      })
+      const init = { jsonrpc: '2.0', id: 1, method: 'initialize', params: { protocolVersion: '2025-06-18', capabilities: {}, clientInfo: { name: 'c', version: '1' } } }
+      assert.equal((await post(undefined, init)).status, 401)
+      assert.equal((await post('wrong', init)).status, 401)
+      const opened = await post('tok-1', init)
+      assert.equal(opened.status, 200)
+      await opened.text()
+      const session = opened.headers.get('mcp-session-id')
+      const response = await fetch(handle.url, {
+        method: 'POST',
+        headers: { 'content-type': 'application/json', accept: 'application/json, text/event-stream', authorization: 'Bearer tok-1', 'mcp-session-id': session },
+        body: JSON.stringify({ jsonrpc: '2.0', id: 2, method: 'tools/call', params: { name: 'who', arguments: {} } })
+      })
+      const [reply] = messages(response.headers.get('content-type'), await response.text())
+      const seen = reply.result.structuredContent
+      assert.equal(seen.auth.subject, 'ada')
+      assert.deepEqual(seen.auth.scopes, ['read'])
+      assert.equal(seen.info.clientId, 'ada')
+      assert.deepEqual(seen.info.scopes, ['read'])
+    } finally {
+      await handle.close()
+    }
+  })
+
+  it('has no identity without auth, and knows the client\'s capabilities and the session', async () => {
+    const server = new Server({ name: 'ctx' })
+    server.tool('ctx', { description: 'c' }, (args, ctx) => ({
+      auth: ctx.auth, info: ctx.authInfo === undefined, capabilities: ctx.clientCapabilities, session: ctx.sessionId
+    }))
+    const { handle, client } = await up(server)
+    try {
+      await client.request('initialize', { protocolVersion: '2025-06-18', capabilities: { roots: { listChanged: true } }, clientInfo: { name: 'c', version: '1' } })
+      await client.notify('notifications/initialized')
+      const seen = (await client.request('tools/call', { name: 'ctx', arguments: {} })).result.structuredContent
+      assert.equal(seen.auth, null)
+      assert.equal(seen.info, true)
+      assert.deepEqual(seen.capabilities, { roots: { listChanged: true } })
+      assert.equal(seen.session, client.session)
+    } finally {
+      await handle.close()
+    }
+  })
+
+  it('lists in name order by default and in registration order with registrationOrder', async () => {
+    for (const [registrationOrder, expected] of [[undefined, ['alpha', 'mid', 'zeta']], [true, ['zeta', 'alpha', 'mid']]]) {
+      const server = new Server({ name: 'order', registrationOrder })
+      for (const name of ['zeta', 'alpha', 'mid']) {
+        server.tool(name, { description: name }, () => name)
+        server.prompt(name, { description: name }, () => name)
+        server.resource(name, `x://${name}`, { description: name }, () => name)
+      }
+      const { handle, client } = await up(server)
+      try {
+        await client.initialize()
+        assert.deepEqual((await client.request('tools/list')).result.tools.map(t => t.name), expected)
+        assert.deepEqual((await client.request('prompts/list')).result.prompts.map(t => t.name), expected)
+        assert.deepEqual((await client.request('resources/list')).result.resources.map(t => t.name), expected)
+      } finally {
+        await handle.close()
+      }
+    }
+  })
+
+  it('McpServer with dynamic: true advertises only the kinds that have something registered', async () => {
+    const server = new McpServer({ name: 'dyn', version: '1', dynamic: true })
+    server.tool('zeta', () => ({ content: [] }))
+    server.tool('alpha', () => ({ content: [] }))
+    const { handle, client } = await up(server)
+    try {
+      const init = await client.initialize()
+      assert.deepEqual(Object.keys(init.result.capabilities), ['tools'])
+      assert.deepEqual((await client.request('tools/list')).result.tools.map(t => t.name), ['zeta', 'alpha'])
+      const unknown = await client.request('tools/call', { name: 'nope', arguments: {} })
+      assert.deepEqual(unknown.result, { content: [{ type: 'text', text: 'MCP error -32602: Tool nope not found' }], isError: true })
+      // A kind that was not there at listen() cannot be added later: say so instead of losing it.
+      assert.throws(() => server.prompt('late', () => ({ messages: [] })), /started without prompts/)
+    } finally {
+      await handle.close()
+    }
+  })
+
+  it('answers with the JSON-RPC error a tool threw with a code, and isError otherwise', async () => {
+    const server = new Server({ name: 'errors' })
+    server.tool('coded', { description: 'c' }, () => { throw new McpError(-32001, 'denied', { why: 'x' }) })
+    server.tool('plain', { description: 'p' }, () => { throw new Error('plain') })
+    const { handle, client } = await up(server)
+    try {
+      await client.initialize()
+      assert.deepEqual((await client.request('tools/call', { name: 'coded', arguments: {} })).error,
+        { code: -32001, message: 'MCP error -32001: denied', data: { why: 'x' } })
+      assert.deepEqual((await client.request('tools/call', { name: 'plain', arguments: {} })).result,
+        { content: [{ type: 'text', text: 'plain' }], isError: true })
+    } finally {
+      await handle.close()
+    }
+  })
+
+  it('serves skills registered with skill()', async () => {
+    const server = new Server({ name: 'skills' })
+    server.skill('greeting', '---\nname: greeting\ndescription: Say hello.\n---\n# Greeting\n', { 'notes.txt': 'note' })
+    const { handle, client } = await up(server)
+    try {
+      await client.initialize()
+      const { resources } = (await client.request('resources/list')).result
+      const skill = resources.find(r => r.uri.endsWith('greeting/SKILL.md'))
+      assert.ok(skill, JSON.stringify(resources))
+      const read = await client.request('resources/read', { uri: skill.uri })
+      assert.match(read.result.contents[0].text, /# Greeting/)
+    } finally {
+      await handle.close()
+    }
+  })
+})
+
+describe('stdio without the source scan', () => {
+  // The whole input arrives at once, as from `printf ... | server`: every
+  // request after `initialize` must still be answered as initialized.
+  it('answers requests that were piped in behind initialize, and asks the client from any handler', () => {
+    const script = `
+      const { Server } = require(${JSON.stringify(root)})
+      const server = new Server({ name: 'piped' })
+      // Nothing in this source names the request it sends.
+      const how = ['roots', 'request'].reverse()
+      server.tool('ask', { description: 'a' }, async (args, ctx) => JSON.stringify(await ctx[how[0]](how[1] + '/list')))
+      server.listen({ transport: 'stdio' })`
+    const input = [
+      { jsonrpc: '2.0', id: 1, method: 'initialize', params: { protocolVersion: '2025-06-18', capabilities: { roots: {} }, clientInfo: { name: 'c', version: '1' } } },
+      { jsonrpc: '2.0', method: 'notifications/initialized' },
+      { jsonrpc: '2.0', id: 2, method: 'tools/list' },
+      { jsonrpc: '2.0', id: 3, method: 'tools/call', params: { name: 'ask', arguments: {} } }
+    ].map(m => JSON.stringify(m)).join('\n') + '\n'
+    // The answer to the server's own request is in the input too; its id is the engine's first.
+    const run = spawnSync(process.execPath, ['-e', script], { input, encoding: 'utf8', timeout: 10_000 })
+    const out = run.stdout.trim().split('\n').map(line => JSON.parse(line))
+    assert.equal(out[0].id, 1, run.stdout + run.stderr)
+    assert.ok(out[0].result.serverInfo)
+    assert.deepEqual(out.find(m => m.id === 2).result.tools.map(t => t.name), ['ask'])
+    const asked = out.find(m => m.method === 'roots/list')
+    assert.ok(asked, 'the server did not send roots/list over stdio: ' + run.stdout)
   })
 })
 

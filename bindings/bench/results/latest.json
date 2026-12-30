@@ -1,0 +1,628 @@
+{
+ "machine": {
+  "cpu": "Intel(R) Xeon(R) Processor",
+  "cores": 4,
+  "memory_mb": 16087,
+  "kernel": "6.18.44-fc-v5796",
+  "python": "Python 3.13.18",
+  "node": "v22.24.0",
+  "rustc": "rustc 1.100.1 (20ddd0171 2026-11-25)",
+  "date_utc": "2026-12-29 23:38:07",
+  "git_commit": "479d47b",
+  "git_dirty": true
+ },
+ "versions": {
+  "fastmcp": {
+   "fastmcp": "4.2.12",
+   "mcp": "2.4.1",
+   "pydantic": "2.14.4",
+   "starlette": "1.11.2",
+   "uvicorn": "0.58.0"
+  },
+  "mcp": {
+   "mcp": "2.4.1",
+   "pydantic": "2.14.4",
+   "starlette": "1.11.2",
+   "uvicorn": "0.58.0"
+  },
+  "tower": {
+   "tower-mcp": null
+  },
+  "node-sdk": {
+   "@modelcontextprotocol/sdk": "1.32.3",
+   "express": "5.3.0",
+   "zod": "4.6.7"
+  },
+  "engine": "0.31.1",
+  "wheel": {
+   "tower_mcp-0.1.0-cp310-abi3-manylinux_2_38_x86_64.whl": 7775160
+  }
+ },
+ "config": {
+  "quick": true,
+  "runs": 1,
+  "duration": 5.0,
+  "warmup": 1.0,
+  "stdio_calls": 3000
+ },
+ "stacks": {
+  "tower-mcp-python": {
+   "label": "tower-mcp (Python)",
+   "ready": {
+    "runs": 5,
+    "ready_ms_median": 20.29,
+    "ready_ms": [
+     20.29,
+     20.27,
+     20.37,
+     20.25,
+     20.31
+    ],
+    "accept_ms_median": 19.73,
+    "accept_ms": [
+     19.69,
+     19.73,
+     19.81,
+     19.68,
+     19.77
+    ]
+   },
+   "bare_start": {
+    "median_ms": 13.1,
+    "runs_ms": [
+     13.5,
+     13.1,
+     13.0,
+     12.6,
+     13.4
+    ]
+   },
+   "import": {
+    "median_ms": 14.6,
+    "runs_ms": [
+     14.4,
+     14.6,
+     14.5,
+     14.8,
+     14.8
+    ]
+   },
+   "http": {
+    "idle_rss_kb": 26824,
+    "idle_threads": 5,
+    "cells": {
+     "1": {
+      "runs": [
+       {
+        "requests": 35014,
+        "req_per_s": 7002.8,
+        "mean_ms": 0.142,
+        "p50_ms": 0.138,
+        "p90_ms": 0.156,
+        "p99_ms": 0.221,
+        "max_ms": 4.175,
+        "profile": "echo",
+        "concurrency": 1,
+        "duration_s": 5.0,
+        "warmup_s": 1.0,
+        "protocol": "2025-11-25",
+        "errors": 0,
+        "error_samples": [],
+        "server_cpu_cores": 0.92,
+        "client_cpu_cores": 0.16
+       }
+      ],
+      "req_per_s": {
+       "median": 7002.8,
+       "min": 7002.8,
+       "max": 7002.8
+      },
+      "p50_ms": {
+       "median": 0.138,
+       "min": 0.138,
+       "max": 0.138
+      },
+      "p99_ms": {
+       "median": 0.221,
+       "min": 0.221,
+       "max": 0.221
+      },
+      "errors": 0,
+      "server_cpu_cores": 0.92,
+      "client_cpu_cores": 0.16
+     },
+     "32": {
+      "runs": [
+       {
+        "requests": 101958,
+        "req_per_s": 20391.6,
+        "mean_ms": 1.569,
+        "p50_ms": 1.566,
+        "p90_ms": 2.005,
+        "p99_ms": 2.936,
+        "max_ms": 7.188,
+        "profile": "echo",
+        "concurrency": 32,
+        "duration_s": 5.0,
+        "warmup_s": 1.0,
+        "protocol": "2025-11-25",
+        "errors": 0,
+        "error_samples": [],
+        "server_cpu_cores": 2.68,
+        "client_cpu_cores": 0.34
+       }
+      ],
+      "req_per_s": {
+       "median": 20391.6,
+       "min": 20391.6,
+       "max": 20391.6
+      },
+      "p50_ms": {
+       "median": 1.566,
+       "min": 1.566,
+       "max": 1.566
+      },
+      "p99_ms": {
+       "median": 2.936,
+       "min": 2.936,
+       "max": 2.936
+      },
+      "errors": 0,
+      "server_cpu_cores": 2.68,
+      "client_cpu_cores": 0.34
+     }
+    },
+    "after_load_rss_kb": 33236,
+    "after_load_threads": 48
+   },
+   "install_bytes": 19117972,
+   "stdio": {
+    "requests": 3000,
+    "req_per_s": 9511.2,
+    "mean_ms": 0.104,
+    "p50_ms": 0.099,
+    "p90_ms": 0.117,
+    "p99_ms": 0.154,
+    "max_ms": 1.28,
+    "calls": 3000,
+    "errors": 0,
+    "error_samples": [],
+    "protocol": "2025-11-25",
+    "spawn_to_initialized_ms": 17.47
+   }
+  },
+  "fastmcp": {
+   "label": "FastMCP",
+   "ready": {
+    "runs": 5,
+    "ready_ms_median": 753.5,
+    "ready_ms": [
+     750.67,
+     753.5,
+     802.35,
+     763.99,
+     748.4
+    ],
+    "accept_ms_median": 750.43,
+    "accept_ms": [
+     747.5,
+     750.43,
+     799.11,
+     760.85,
+     745.23
+    ]
+   },
+   "bare_start": {
+    "median_ms": 13.4,
+    "runs_ms": [
+     13.4,
+     12.7,
+     13.5,
+     13.2,
+     13.7
+    ]
+   },
+   "import": {
+    "median_ms": 730.5,
+    "runs_ms": [
+     751.4,
+     834.1,
+     724.7,
+     723.2,
+     730.5
+    ]
+   },
+   "http": {
+    "idle_rss_kb": 100704,
+    "idle_threads": 1,
+    "cells": {
+     "1": {
+      "runs": [
+       {
+        "requests": 3230,
+        "req_per_s": 646.0,
+        "mean_ms": 1.547,
+        "p50_ms": 1.514,
+        "p90_ms": 1.635,
+        "p99_ms": 2.077,
+        "max_ms": 3.023,
+        "profile": "echo",
+        "concurrency": 1,
+        "duration_s": 5.0,
+        "warmup_s": 1.0,
+        "protocol": "2025-11-25",
+        "errors": 0,
+        "error_samples": [],
+        "server_cpu_cores": 1.0,
+        "client_cpu_cores": 0.03
+       }
+      ],
+      "req_per_s": {
+       "median": 646.0,
+       "min": 646.0,
+       "max": 646.0
+      },
+      "p50_ms": {
+       "median": 1.514,
+       "min": 1.514,
+       "max": 1.514
+      },
+      "p99_ms": {
+       "median": 2.077,
+       "min": 2.077,
+       "max": 2.077
+      },
+      "errors": 0,
+      "server_cpu_cores": 1.0,
+      "client_cpu_cores": 0.03
+     },
+     "32": {
+      "runs": [
+       {
+        "requests": 3956,
+        "req_per_s": 791.2,
+        "mean_ms": 40.531,
+        "p50_ms": 38.58,
+        "p90_ms": 41.744,
+        "p99_ms": 101.985,
+        "max_ms": 112.415,
+        "profile": "echo",
+        "concurrency": 32,
+        "duration_s": 5.0,
+        "warmup_s": 1.0,
+        "protocol": "2025-11-25",
+        "errors": 0,
+        "error_samples": [],
+        "server_cpu_cores": 1.03,
+        "client_cpu_cores": 0.03
+       }
+      ],
+      "req_per_s": {
+       "median": 791.2,
+       "min": 791.2,
+       "max": 791.2
+      },
+      "p50_ms": {
+       "median": 38.58,
+       "min": 38.58,
+       "max": 38.58
+      },
+      "p99_ms": {
+       "median": 101.985,
+       "min": 101.985,
+       "max": 101.985
+      },
+      "errors": 0,
+      "server_cpu_cores": 1.03,
+      "client_cpu_cores": 0.03
+     }
+    },
+    "after_load_rss_kb": 107460,
+    "after_load_threads": 26
+   },
+   "install_bytes": 73303918,
+   "stdio": {
+    "requests": 3000,
+    "req_per_s": 909.9,
+    "mean_ms": 1.098,
+    "p50_ms": 1.082,
+    "p90_ms": 1.197,
+    "p99_ms": 1.413,
+    "max_ms": 3.28,
+    "calls": 3000,
+    "errors": 0,
+    "error_samples": [],
+    "protocol": "2025-11-25",
+    "spawn_to_initialized_ms": 764.4
+   }
+  },
+  "mcp": {
+   "label": "mcp (official Python SDK, MCPServer)",
+   "ready": {
+    "runs": 5,
+    "ready_ms_median": 487.39,
+    "ready_ms": [
+     491.58,
+     487.39,
+     494.37,
+     482.01,
+     475.06
+    ],
+    "accept_ms_median": 484.38,
+    "accept_ms": [
+     488.47,
+     484.38,
+     491.49,
+     479.02,
+     472.05
+    ]
+   },
+   "bare_start": {
+    "median_ms": 13.4,
+    "runs_ms": [
+     13.4,
+     14.2,
+     17.5,
+     12.7,
+     13.4
+    ]
+   },
+   "import": {
+    "median_ms": 605.0,
+    "runs_ms": [
+     609.2,
+     568.1,
+     562.6,
+     611.3,
+     605.0
+    ]
+   },
+   "http": {
+    "idle_rss_kb": 75928,
+    "idle_threads": 1,
+    "cells": {
+     "1": {
+      "runs": [
+       {
+        "requests": 4198,
+        "req_per_s": 839.6,
+        "mean_ms": 1.191,
+        "p50_ms": 1.15,
+        "p90_ms": 1.272,
+        "p99_ms": 1.728,
+        "max_ms": 2.604,
+        "profile": "echo",
+        "concurrency": 1,
+        "duration_s": 5.0,
+        "warmup_s": 1.0,
+        "protocol": "2025-11-25",
+        "errors": 0,
+        "error_samples": [],
+        "server_cpu_cores": 1.0,
+        "client_cpu_cores": 0.04
+       }
+      ],
+      "req_per_s": {
+       "median": 839.6,
+       "min": 839.6,
+       "max": 839.6
+      },
+      "p50_ms": {
+       "median": 1.15,
+       "min": 1.15,
+       "max": 1.15
+      },
+      "p99_ms": {
+       "median": 1.728,
+       "min": 1.728,
+       "max": 1.728
+      },
+      "errors": 0,
+      "server_cpu_cores": 1.0,
+      "client_cpu_cores": 0.04
+     },
+     "32": {
+      "runs": [
+       {
+        "requests": 4471,
+        "req_per_s": 894.2,
+        "mean_ms": 35.692,
+        "p50_ms": 34.429,
+        "p90_ms": 38.033,
+        "p99_ms": 83.559,
+        "max_ms": 97.079,
+        "profile": "echo",
+        "concurrency": 32,
+        "duration_s": 5.0,
+        "warmup_s": 1.0,
+        "protocol": "2025-11-25",
+        "errors": 0,
+        "error_samples": [],
+        "server_cpu_cores": 1.03,
+        "client_cpu_cores": 0.04
+       }
+      ],
+      "req_per_s": {
+       "median": 894.2,
+       "min": 894.2,
+       "max": 894.2
+      },
+      "p50_ms": {
+       "median": 34.429,
+       "min": 34.429,
+       "max": 34.429
+      },
+      "p99_ms": {
+       "median": 83.559,
+       "min": 83.559,
+       "max": 83.559
+      },
+      "errors": 0,
+      "server_cpu_cores": 1.03,
+      "client_cpu_cores": 0.04
+     }
+    },
+    "after_load_rss_kb": 82708,
+    "after_load_threads": 31
+   },
+   "install_bytes": 36769851,
+   "stdio": {
+    "requests": 3000,
+    "req_per_s": 1306.7,
+    "mean_ms": 0.764,
+    "p50_ms": 0.75,
+    "p90_ms": 0.846,
+    "p99_ms": 1.078,
+    "max_ms": 1.895,
+    "calls": 3000,
+    "errors": 0,
+    "error_samples": [],
+    "protocol": "2025-11-25",
+    "spawn_to_initialized_ms": 491.18
+   }
+  },
+  "tower-mcp-node": {
+   "label": "tower-mcp (Node)",
+   "ready": {
+    "runs": 5,
+    "ready_ms_median": 26.38,
+    "ready_ms": [
+     26.38,
+     25.96,
+     29.51,
+     25.36,
+     27.29
+    ],
+    "accept_ms_median": 25.67,
+    "accept_ms": [
+     25.67,
+     25.37,
+     28.93,
+     24.77,
+     26.63
+    ]
+   },
+   "http": {
+    "idle_rss_kb": 51728,
+    "idle_threads": 11,
+    "cells": {
+     "1": {
+      "runs": [
+       {
+        "requests": 47051,
+        "req_per_s": 9410.2,
+        "mean_ms": 0.106,
+        "p50_ms": 0.099,
+        "p90_ms": 0.134,
+        "p99_ms": 0.172,
+        "max_ms": 2.882,
+        "profile": "echo",
+        "concurrency": 1,
+        "duration_s": 5.0,
+        "warmup_s": 1.0,
+        "protocol": "2025-11-25",
+        "errors": 0,
+        "error_samples": [],
+        "server_cpu_cores": 0.89,
+        "client_cpu_cores": 0.21
+       }
+      ],
+      "req_per_s": {
+       "median": 9410.2,
+       "min": 9410.2,
+       "max": 9410.2
+      },
+      "p50_ms": {
+       "median": 0.099,
+       "min": 0.099,
+       "max": 0.099
+      },
+      "p99_ms": {
+       "median": 0.172,
+       "min": 0.172,
+       "max": 0.172
+      },
+      "errors": 0,
+      "server_cpu_cores": 0.89,
+      "client_cpu_cores": 0.21
+     },
+     "32": {
+      "runs": [
+       {
+        "requests": 118513,
+        "req_per_s": 23702.6,
+        "mean_ms": 1.35,
+        "p50_ms": 1.35,
+        "p90_ms": 1.631,
+        "p99_ms": 2.145,
+        "max_ms": 6.745,
+        "profile": "echo",
+        "concurrency": 32,
+        "duration_s": 5.0,
+        "warmup_s": 1.0,
+        "protocol": "2025-11-25",
+        "errors": 0,
+        "error_samples": [],
+        "server_cpu_cores": 2.44,
+        "client_cpu_cores": 0.41
+       }
+      ],
+      "req_per_s": {
+       "median": 23702.6,
+       "min": 23702.6,
+       "max": 23702.6
+      },
+      "p50_ms": {
+       "median": 1.35,
+       "min": 1.35,
+       "max": 1.35
+      },
+      "p99_ms": {
+       "median": 2.145,
+       "min": 2.145,
+       "max": 2.145
+      },
+      "errors": 0,
+      "server_cpu_cores": 2.44,
+      "client_cpu_cores": 0.41
+     }
+    },
+    "after_load_rss_kb": 66648,
+    "after_load_threads": 11
+   },
+   "install_bytes": null,
+   "stdio": {
+    "requests": 3000,
+    "req_per_s": 5532.1,
+    "mean_ms": 0.18,
+    "p50_ms": 0.178,
+    "p90_ms": 0.207,
+    "p99_ms": 0.25,
+    "max_ms": 0.547,
+    "calls": 3000,
+    "errors": 0,
+    "error_samples": [],
+    "protocol": "2025-11-25",
+    "spawn_to_initialized_ms": 25.62
+   }
+  }
+ },
+ "mixed": {},
+ "goals": {
+  "http_c32_vs_fastmcp": {
+   "target": ">= 10x",
+   "measured": 25.77,
+   "met": true
+  },
+  "import_to_ready_ms": {
+   "target": "< 100",
+   "measured": 20.29,
+   "met": true
+  },
+  "idle_rss_mb": {
+   "target": "< 35",
+   "measured": 26.2,
+   "met": true
+  }
+ }
+}

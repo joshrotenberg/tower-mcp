@@ -11,7 +11,7 @@
 
 use std::collections::HashMap;
 use std::sync::atomic::{AtomicU32, Ordering};
-use std::sync::{Arc, Mutex};
+use std::sync::{Arc, Mutex, RwLock};
 use std::time::Duration;
 
 use napi::bindgen_prelude::{FnArgs, Function};
@@ -57,11 +57,25 @@ struct Call {
     tx: oneshot::Sender<(u32, String)>,
     /// Set by `watch`: wakes the cancellation watcher when the call ends.
     done: Option<Arc<Notify>>,
+    /// The handler sent a notification (progress, log, list changed).
+    notified: bool,
 }
+
+/// How long the answer of a call that sent notifications is held back. The
+/// engine writes notifications from its transport loop and the answer from
+/// the request's own task, so an answer given right after a notification can
+/// overtake it (see `bindings/ENGINE_PROPOSALS.md`). A client that stops
+/// listening at the answer would then never see the last progress report.
+const NOTIFICATION_HEAD_START: Duration = Duration::from_millis(2);
 
 struct Shared {
     calls: Mutex<HashMap<u32, Call>>,
     next: AtomicU32,
+    /// The context of the latest request, kept when the spec asks for it
+    /// (`keepLastContext`). Call id 0 names it: code that runs outside any
+    /// request (a timer, a watcher) reaches the client through it, which is
+    /// the only way over stdio, where the engine has no other channel.
+    last: Option<Mutex<Option<RequestContext>>>,
     dispatch: Dispatch,
     runtime: tokio::runtime::Handle,
 }
@@ -79,7 +93,25 @@ impl Shared {
             == Status::Ok
     }
 
+    /// The context of call `id`, noting that the handler sends a notification.
+    fn notifying(&self, id: u32) -> Result<RequestContext> {
+        if id != 0
+            && let Some(call) = self.calls.lock().unwrap().get_mut(&id)
+        {
+            call.notified = true;
+            return Ok(call.ctx.clone());
+        }
+        self.ctx(id)
+    }
+
     fn ctx(&self, id: u32) -> Result<RequestContext> {
+        if id == 0 {
+            return self
+                .last
+                .as_ref()
+                .and_then(|last| last.lock().unwrap().clone())
+                .ok_or_else(|| Error::from_reason("no request has been received yet"));
+        }
         self.calls
             .lock()
             .unwrap()
@@ -168,12 +200,16 @@ impl Host for NodeHost {
             let (tx, rx) = oneshot::channel();
             let id = shared.next.fetch_add(1, Ordering::Relaxed);
             let payload = args.to_string();
+            if let Some(last) = &shared.last {
+                *last.lock().unwrap() = Some(ctx.clone());
+            }
             shared.calls.lock().unwrap().insert(
                 id,
                 Call {
                     ctx,
                     tx,
                     done: None,
+                    notified: false,
                 },
             );
             let mut guard = Guard {
@@ -205,9 +241,13 @@ impl Host for NodeHost {
     }
 }
 
-/// A running server. Its methods are what the JavaScript shim calls.
-#[napi]
-pub struct Native {
+/// A running server.
+///
+/// JavaScript never holds one: `start` puts it in [`SERVERS`] and returns its
+/// number, and every other function of this module takes that number. No
+/// native object is wrapped in a JavaScript object, so there is no instance
+/// pointer to unwrap on each call.
+struct Native {
     shared: Arc<Shared>,
     runtime: Mutex<Option<tokio::runtime::Runtime>>,
     shutdown: Arc<Notify>,
@@ -224,30 +264,121 @@ fn json_arg(args: Option<String>) -> Result<Value> {
     }
 }
 
-#[napi]
-impl Native {
-    /// The bound port (HTTP), or 0.
-    #[napi(getter)]
-    pub fn port(&self) -> u32 {
-        u32::from(self.port)
-    }
+static SERVERS: RwLock<Option<HashMap<u32, Arc<Native>>>> = RwLock::new(None);
+static NEXT_SERVER: AtomicU32 = AtomicU32::new(1);
 
+/// The server `handle` names; an error once it has been stopped.
+fn server(handle: u32) -> Result<Arc<Native>> {
+    SERVERS
+        .read()
+        .unwrap()
+        .as_ref()
+        .and_then(|servers| servers.get(&handle).cloned())
+        .ok_or_else(|| Error::from_reason("the server is closed"))
+}
+
+/// The bound port (HTTP), or 0.
+#[napi]
+pub fn port(handle: u32) -> Result<u32> {
+    Ok(u32::from(server(handle)?.port))
+}
+
+/// Answer handler call `id`. A no-op once the server is stopped.
+#[napi]
+pub fn resolve(handle: u32, id: u32, tag: u32, payload: String) {
+    if let Ok(server) = server(handle) {
+        server.resolve(id, tag, payload);
+    }
+}
+
+/// Report progress without building an arguments object.
+#[napi]
+pub fn progress(handle: u32, id: u32, progress: f64, total: Option<f64>, message: Option<String>) {
+    if let Ok(server) = server(handle) {
+        server.progress(id, progress, total, message);
+    }
+}
+
+/// A context operation that never waits. Returns JSON, or nothing for null;
+/// a failure comes back as `"!" + JSON` so the shim can rebuild the error
+/// with its code.
+#[napi]
+pub fn op(handle: u32, id: u32, name: String, args: Option<String>) -> Result<Option<String>> {
+    server(handle)?.op(id, name, args)
+}
+
+/// A context operation that may wait for the client. The answer arrives
+/// through `dispatch` as `MSG_OP_OK` / `MSG_OP_ERR` carrying `op_id`.
+#[napi]
+pub fn op_async(
+    handle: u32,
+    id: u32,
+    op_id: u32,
+    name: String,
+    args: Option<String>,
+) -> Result<()> {
+    server(handle)?.op_async(id, op_id, name, args)
+}
+
+/// Ask for a `MSG_CANCEL` if the client cancels call `id` while the handler
+/// is still running. False when the call has already been answered.
+#[napi]
+pub fn watch(handle: u32, id: u32) -> bool {
+    server(handle).is_ok_and(|server| server.watch(id))
+}
+
+/// Add or remove a tool, prompt or resource while serving (see
+/// `tower_mcp_host::Dynamic::apply`).
+#[napi]
+pub fn dynamic(handle: u32, op: String, args: Option<String>) -> Result<Option<String>> {
+    server(handle)?.dynamic(op, args)
+}
+
+/// Send a notification that no request caused. Returns whether a transport
+/// took it.
+#[napi]
+pub fn notify(handle: u32, op: String, args: Option<String>) -> Result<bool> {
+    server(handle)?.notify(op, args)
+}
+
+/// Stop serving, forget the handle and release the engine's threads. Returns
+/// at once; `MSG_STOPPED` follows when the listener is closed and the threads
+/// are gone. Stopping twice, or an unknown handle, is a no-op.
+#[napi]
+pub fn stop(handle: u32) {
+    let server = SERVERS
+        .write()
+        .unwrap()
+        .as_mut()
+        .and_then(|servers| servers.remove(&handle));
+    if let Some(server) = server {
+        server.stop();
+    }
+}
+
+impl Native {
     /// Answer handler call `id`.
-    #[napi]
-    pub fn resolve(&self, id: u32, tag: u32, payload: String) {
+    fn resolve(&self, id: u32, tag: u32, payload: String) {
         let call = self.shared.calls.lock().unwrap().remove(&id);
         if let Some(call) = call {
             if let Some(done) = call.done {
                 done.notify_one();
             }
-            let _ = call.tx.send((tag, payload));
+            if call.notified {
+                let tx = call.tx;
+                self.shared.runtime.spawn(async move {
+                    tokio::time::sleep(NOTIFICATION_HEAD_START).await;
+                    let _ = tx.send((tag, payload));
+                });
+            } else {
+                let _ = call.tx.send((tag, payload));
+            }
         }
     }
 
     /// Report progress without building an arguments object.
-    #[napi]
-    pub fn progress(&self, id: u32, progress: f64, total: Option<f64>, message: Option<String>) {
-        if let Ok(ctx) = self.shared.ctx(id) {
+    fn progress(&self, id: u32, progress: f64, total: Option<f64>, message: Option<String>) {
+        if let Ok(ctx) = self.shared.notifying(id) {
             ctx.report_progress_sync(progress, total, message.as_deref());
         }
     }
@@ -255,11 +386,16 @@ impl Native {
     /// A context operation that never waits. Returns JSON, or nothing for
     /// null; a failure comes back as `"!" + JSON` so the shim can rebuild
     /// the error with its code.
-    #[napi]
-    pub fn op(&self, id: u32, name: String, args: Option<String>) -> Result<Option<String>> {
+    fn op(&self, id: u32, name: String, args: Option<String>) -> Result<Option<String>> {
         // A handler may still log or report progress after it has answered;
         // that is a no-op, not an exception in the user's background work.
-        let Ok(ctx) = self.shared.ctx(id) else {
+        let sends = name == "log" || name == "progress" || name.starts_with("notify_");
+        let ctx = if sends {
+            self.shared.notifying(id)
+        } else {
+            self.shared.ctx(id)
+        };
+        let Ok(ctx) = ctx else {
             return Ok(None);
         };
         let args = json_arg(args)?;
@@ -275,8 +411,7 @@ impl Native {
 
     /// A context operation that may wait for the client. The answer arrives
     /// through `dispatch` as `MSG_OP_OK` / `MSG_OP_ERR` carrying `op_id`.
-    #[napi]
-    pub fn op_async(&self, id: u32, op_id: u32, name: String, args: Option<String>) -> Result<()> {
+    fn op_async(&self, id: u32, op_id: u32, name: String, args: Option<String>) -> Result<()> {
         let ctx = self.shared.ctx(id)?;
         let args = json_arg(args)?;
         let shared = Arc::clone(&self.shared);
@@ -292,8 +427,7 @@ impl Native {
     /// Ask for a `MSG_CANCEL` if the client cancels call `id` while the
     /// handler is still running. Used once `ctx.signal` is read. False when
     /// the call has already been answered.
-    #[napi]
-    pub fn watch(&self, id: u32) -> bool {
+    fn watch(&self, id: u32) -> bool {
         let (ctx, done) = {
             let mut calls = self.shared.calls.lock().unwrap();
             let Some(call) = calls.get_mut(&id) else {
@@ -321,8 +455,7 @@ impl Native {
     /// Add or remove a tool, prompt or resource while serving (see
     /// `tower_mcp_host::Dynamic::apply`). The handler number in an added
     /// spec is one the JavaScript side has already put in its tables.
-    #[napi]
-    pub fn dynamic(&self, op: String, args: Option<String>) -> Result<Option<String>> {
+    fn dynamic(&self, op: String, args: Option<String>) -> Result<Option<String>> {
         let dynamic = self.dynamic.as_ref().ok_or_else(|| {
             Error::from_reason(
                 "this server was not created with `dynamic: true`, so nothing can be \
@@ -337,8 +470,7 @@ impl Native {
 
     /// Send a notification that no request caused. Returns whether a
     /// transport took it.
-    #[napi]
-    pub fn notify(&self, op: String, args: Option<String>) -> Result<bool> {
+    fn notify(&self, op: String, args: Option<String>) -> Result<bool> {
         match self.notifier.notify(&op, &json_arg(args)?) {
             Ok(sent) => Ok(sent.as_bool().unwrap_or(false)),
             Err(failure) => Err(Error::from_reason(failure_to_json(failure))),
@@ -348,8 +480,7 @@ impl Native {
     /// Stop serving and release the engine's threads. Returns at once;
     /// `MSG_STOPPED` follows when the listener is closed and the threads are
     /// gone, so `close()` can promise that the port is free.
-    #[napi]
-    pub fn stop(&self) {
+    fn stop(&self) {
         self.shutdown.notify_one();
         let Some(runtime) = self.runtime.lock().unwrap().take() else {
             return;
@@ -365,15 +496,16 @@ impl Native {
     }
 }
 
-/// Start serving. Returns once the listener is bound; the engine runs on its
-/// own threads and calls `dispatch` on the Node main thread.
+/// Start serving and return the server's handle. Returns once the listener is
+/// bound; the engine runs on its own threads and calls `dispatch` on the Node
+/// main thread. The server runs until `stop(handle)` or the end of the process.
 #[napi]
 pub fn start(
     spec: String,
     transport: String,
     workers: Option<u32>,
     dispatch: Function<'_, JsArgs, ()>,
-) -> Result<Native> {
+) -> Result<u32> {
     let bad_spec = |e: serde_json::Error| Error::from_reason(format!("bad spec: {e}"));
     let mut spec: Value = serde_json::from_str(&spec).map_err(bad_spec)?;
     // The engine keeps what the spec lists in fixed tables that the dynamic
@@ -381,13 +513,29 @@ pub fn start(
     // everything through the registries, before the transport starts, so
     // that any of it can be replaced or removed later.
     let mut late = Vec::new();
+    // Out-of-request notifications and client requests over stdio go through
+    // the context of the latest request (see `Shared::last`).
+    let keep_last = spec
+        .as_object_mut()
+        .and_then(|o| o.remove("keepLastContext"))
+        == Some(Value::Bool(true));
     if spec["dynamic"] == Value::Bool(true) {
-        for (key, op) in [
-            ("tools", "add_tool"),
-            ("resources", "add_resource"),
-            ("templates", "add_template"),
-            ("prompts", "add_prompt"),
+        // Only kinds whose registry will be attached can go through it.
+        let kinds = spec["dynamicKinds"].as_array().cloned();
+        let attached = |kind: &str| {
+            kinds
+                .as_ref()
+                .is_none_or(|kinds| kinds.iter().any(|k| k == kind))
+        };
+        for (key, kind, op) in [
+            ("tools", "tools", "add_tool"),
+            ("resources", "resources", "add_resource"),
+            ("templates", "resources", "add_template"),
+            ("prompts", "prompts", "add_prompt"),
         ] {
+            if !attached(kind) {
+                continue;
+            }
             if let Some(Value::Array(items)) = spec.as_object_mut().and_then(|o| o.remove(key)) {
                 late.extend(items.into_iter().map(|item| (op, item)));
             }
@@ -427,6 +575,7 @@ pub fn start(
     let shared = Arc::new(Shared {
         calls: Mutex::new(HashMap::new()),
         next: AtomicU32::new(1),
+        last: keep_last.then(|| Mutex::new(None)),
         dispatch,
         runtime: runtime.handle().clone(),
     });
@@ -488,14 +637,23 @@ pub fn start(
         }
     };
 
-    Ok(Native {
-        shared,
-        runtime: Mutex::new(Some(runtime)),
-        shutdown,
-        port,
-        dynamic,
-        notifier,
-    })
+    let handle = NEXT_SERVER.fetch_add(1, Ordering::Relaxed);
+    SERVERS
+        .write()
+        .unwrap()
+        .get_or_insert_with(HashMap::new)
+        .insert(
+            handle,
+            Arc::new(Native {
+                shared,
+                runtime: Mutex::new(Some(runtime)),
+                shutdown,
+                port,
+                dynamic,
+                notifier,
+            }),
+        );
+    Ok(handle)
 }
 
 /// Version of the tower-mcp engine this addon was built with.

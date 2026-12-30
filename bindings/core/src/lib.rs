@@ -37,6 +37,7 @@ pub mod ctx;
 pub mod dynamic;
 pub mod notify;
 pub mod spec;
+mod stdio_gate;
 
 pub use dynamic::Dynamic;
 pub use notify::Notifier;
@@ -208,6 +209,7 @@ pub(crate) fn build_tool(spec: &ToolSpec, host: &HostRef) -> Result<tower_mcp::T
         );
     }
     let handler = spec.handler;
+    let rpc_errors = spec.rpc_errors;
     let tool = if spec.mrtr {
         let host = Arc::clone(host);
         b.mrtr_handler::<Value, _, _>(move |ctx: RequestContext, args: Value| {
@@ -224,6 +226,15 @@ pub(crate) fn build_tool(spec: &ToolSpec, host: &HostRef) -> Result<tower_mcp::T
                     Err(Failure::Raised(message)) => {
                         Ok(RequestOutcome::Complete(CallToolResult::error(message)))
                     }
+                    Err(Failure::Rpc {
+                        code,
+                        message,
+                        data,
+                    }) if rpc_errors => Ok(RequestOutcome::Complete(compat::rpc_error_result(
+                        code,
+                        &message,
+                        data.as_ref(),
+                    ))),
                     Err(failure) => Err(failure.into_error()),
                 }
             }
@@ -251,6 +262,11 @@ pub(crate) fn build_tool(spec: &ToolSpec, host: &HostRef) -> Result<tower_mcp::T
                         "this tool returned inputRequired but was not registered with mrtr=True",
                     )),
                     Err(Failure::Raised(message)) => Ok(CallToolResult::error(message)),
+                    Err(Failure::Rpc {
+                        code,
+                        message,
+                        data,
+                    }) if rpc_errors => Ok(compat::rpc_error_result(code, &message, data.as_ref())),
                     Err(failure) => Err(failure.into_error()),
                 }
             },
@@ -628,7 +644,8 @@ impl Server {
             router = router.skills(skills);
         }
         let dynamic = if spec.dynamic {
-            let (with, dynamic) = Dynamic::attach(router, Arc::clone(&host));
+            let (with, dynamic) =
+                Dynamic::attach(router, Arc::clone(&host), spec.dynamic_kinds.as_deref());
             router = with;
             Some(dynamic)
         } else {
@@ -656,15 +673,24 @@ impl Server {
 
     /// Serve over stdio until stdin closes.
     pub async fn serve_stdio(self) -> Result<(), BuildError> {
-        let unknown_tool = self
-            .spec
-            .unknown_tool_result
-            .as_deref()
-            .map(compat::UnknownToolLayer::new);
+        let unknown_tool = compat::CompatLayer::from_spec(&self.spec);
         if self.spec.stdio_client_requests == Some(true) {
             // The two-way transport lets a handler send sampling, elicitation
             // and roots requests to the client over the pipe.
             let mut transport = tower_mcp::BidirectionalStdioTransport::new(self.router);
+            if self.spec.stdio_handshake_barrier {
+                let (reader, writer) = stdio_gate::streams();
+                return match unknown_tool {
+                    Some(layer) => {
+                        transport
+                            .layer(layer)
+                            .run_with_streams(reader, writer)
+                            .await
+                    }
+                    None => transport.run_with_streams(reader, writer).await,
+                }
+                .map_err(bad);
+            }
             return match unknown_tool {
                 Some(layer) => transport.layer(layer).run().await,
                 None => transport.run().await,
@@ -731,11 +757,7 @@ impl Server {
         }
         // `HttpTransport::layer` keeps only the layer of its last call, so the
         // layers the spec asks for are installed together, in one call.
-        let unknown_tool = self
-            .spec
-            .unknown_tool_result
-            .as_deref()
-            .map(compat::UnknownToolLayer::new);
+        let unknown_tool = compat::CompatLayer::from_spec(&self.spec);
         let mut app = auth::into_router(transport, &http, &listener, unknown_tool).await?;
         if !http.response_headers.is_empty() {
             let mut headers = Vec::with_capacity(http.response_headers.len());

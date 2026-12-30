@@ -126,6 +126,13 @@ class Context:
         return self._n.op("client_info")
 
     @property
+    def auth(self):
+        """Who is calling, when the server checks credentials: a dict with
+        ``subject``, ``client_id``, ``scopes``, ``claims`` and ``token_type``;
+        None when the request carried none (or over stdio)."""
+        return self._n.op("auth")
+
+    @property
     def request_meta(self):
         return self._n.op("request_meta")
 
@@ -656,8 +663,9 @@ class Server:
         tables.append(completions)
         for key, value in self._options.items():
             spec[_camel(key)] = value
-        if self._conv is not None and self._conv.unknown_tool:
-            spec.setdefault("unknownToolResult", self._conv.unknown_tool)
+        if self._conv is not None:
+            for key, value in self._conv.engine.items():
+                spec.setdefault(key, value)
         if stdio and "stdioClientRequests" not in spec:
             spec["stdioClientRequests"] = self._asks_client()
         return json.dumps({k: v for k, v in spec.items() if v is not None}), tuple(tables)

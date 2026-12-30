@@ -334,4 +334,4 @@ function compile (input, what, io) {
   }
 }
 
-module.exports = { compile, convert3 }
+module.exports = { compile, convert3, z4: mini }

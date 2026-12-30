@@ -79,15 +79,15 @@ describe('examples/demo.mjs over HTTP', () => {
     assert.deepEqual(reply.result.content, [{ type: 'text', text: 'because' }])
   })
 
-  // The engine turns every failure of a tool into an `isError` result, so the
-  // code a tool throws reaches the client in the text, not as a JSON-RPC
-  // error (see bindings/ENGINE_PROPOSALS.md). Resources and prompts do get
-  // the JSON-RPC error: test/api.test.mjs covers them.
-  it('reports an error with a numeric code thrown by a tool, with its code', async () => {
+  // The engine itself turns every failure of a tool into an `isError`
+  // result; the binding passes a coded error through as the JSON-RPC error
+  // (see bindings/ENGINE_PROPOSALS.md).
+  it('reports an error with a numeric code thrown by a tool as that JSON-RPC error', async () => {
     const reply = await client.request('tools/call', { name: 'forbidden', arguments: {} })
-    assert.equal(reply.result.isError, true)
-    assert.match(reply.result.content[0].text, /MCP error -32600: not allowed/)
-    assert.match(reply.result.content[0].text, /"why":"demo"/)
+    assert.equal(reply.result, undefined)
+    assert.equal(reply.error.code, -32600)
+    assert.match(reply.error.message, /not allowed/)
+    assert.deepEqual(reply.error.data, { why: 'demo' })
   })
 
   it('rejects arguments that do not match the schema, without calling the handler', async () => {

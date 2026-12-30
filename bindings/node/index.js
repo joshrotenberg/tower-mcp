@@ -202,6 +202,27 @@ function promptResult (value, description) {
 const noop = () => {}
 
 /**
+ * The addon's functions for one running server. The addon keeps the server in
+ * a table and gives out its number; nothing native is held by a JavaScript
+ * object. A listening server is not garbage: the engine holds its `dispatch`
+ * function, so it runs until `close()` or the end of the process, and
+ * `close()` is what removes it from the table.
+ */
+function bind (handle) {
+  return {
+    port: native.port(handle),
+    resolve: (id, tag, payload) => native.resolve(handle, id, tag, payload),
+    progress: (id, progress, total, message) => native.progress(handle, id, progress, total, message),
+    op: (id, name, args) => native.op(handle, id, name, args),
+    opAsync: (id, op, name, args) => native.opAsync(handle, id, op, name, args),
+    watch: id => native.watch(handle, id),
+    dynamic: (op, args) => native.dynamic(handle, op, args),
+    notify: (op, args) => native.notify(handle, op, args),
+    stop: () => native.stop(handle)
+  }
+}
+
+/**
  * The request context: the second argument of every handler. It also answers
  * to the names the official SDK's `extra` uses (`signal`, `requestId`,
  * `_meta`, `sendNotification`, `sendRequest`).
@@ -252,6 +273,12 @@ class Context {
   get clientCapabilities () { return this._op('client_capabilities') }
   /** Who the engine authenticated (`http.auth`), or null. */
   get auth () { return this._op('auth') }
+  /** The same in the official SDK's `AuthInfo` shape, or undefined. */
+  get authInfo () {
+    const auth = this._op('auth')
+    if (!auth) return undefined
+    return { token: '', clientId: auth.client_id || auth.subject || '', scopes: auth.scopes || [], extra: auth }
+  }
   /** A stable identifier for this request's session; undefined when the transport has none. */
   get sessionId () { return this._op('session_key') || undefined }
 
@@ -606,7 +633,8 @@ class Server {
           outputSchema = compile(output, `tool ${name} output`, 'output').json
         }
         return {
-          spec: defined({ ...rest, name, handler, inputSchema, outputSchema, meta: meta(config), skipInputValidation }),
+          // A coded error thrown by the handler is the JSON-RPC error of the call.
+          spec: defined({ rpcErrors: true, ...rest, name, handler, inputSchema, outputSchema, meta: meta(config), skipInputValidation }),
           slot: { run, tool: true }
         }
       }
@@ -650,7 +678,7 @@ class Server {
   }
 
   _build (http) {
-    const spec = { name: this.name, version: this.version, ...this._options, http }
+    const spec = { name: this.name, version: this.version, toolRpcErrors: true, ...this._options, http }
     const tables = [[], [], [], [], []]
     const keys = ['tools', 'resources', 'templates', 'prompts']
     for (let kind = 0; kind < 4; kind++) {
@@ -660,6 +688,20 @@ class Server {
         entry.wire = compiled.spec.uriTemplate || compiled.spec.uri || compiled.spec.name
         return compiled.spec
       })
+    }
+    if (spec.registrationOrder) {
+      // By key, so an entry keeps its place when it is disabled and enabled
+      // again. One first registered after listen() comes after these.
+      const keysOf = kind => this._lists[kind].map(e => e.kind === TEMPLATE ? e.template.uriTemplate : e.key)
+      spec.listOrder = { tools: keysOf(TOOL), resources: keysOf(RESOURCE), templates: keysOf(TEMPLATE), prompts: keysOf(PROMPT) }
+    }
+    if (spec.dynamic && this._sdkErrors && spec.dynamicKinds === undefined) {
+      // The official SDK advertises a capability once something of that kind
+      // is registered; an attached registry advertises it even when empty.
+      spec.dynamicKinds = []
+      if (this._lists[TOOL].length) spec.dynamicKinds.push('tools')
+      if (this._lists[RESOURCE].length || this._lists[TEMPLATE].length) spec.dynamicKinds.push('resources')
+      if (this._lists[PROMPT].length) spec.dynamicKinds.push('prompts')
     }
     const complete = this._completion || this._completer()
     if (complete) {
@@ -680,18 +722,6 @@ class Server {
     return { spec, tables }
   }
 
-  /**
-   * Whether any handler's own source asks the client for something. The
-   * engine's two-way stdio transport is needed for that, but it does not hold
-   * back input that is piped in ahead of the `initialize` answer, so it is
-   * used only when a handler needs it. A handler that asks through a helper
-   * function is not seen: set `stdioClientRequests: true` for those.
-   */
-  _asksClient () {
-    const asks = /\b(elicit|sample|listRoots|sendRequest|request)\s*\(/
-    return this._lists.some(list => list.some(entry => asks.test(Function.prototype.toString.call(entry.fn))))
-  }
-
   /** Completion from `completable()` prompt arguments and `ResourceTemplate` callbacks. */
   _completer () {
     const templates = () => this._lists[TEMPLATE].filter(t => t.enabled && t.template._callbacks.complete)
@@ -708,7 +738,11 @@ class Server {
         const template = templates().find(t => t.template.uriTemplate === ref.uri)
         callback = template && template.template.completeCallback(argument.name)
       }
-      return callback ? await callback(argument.value, context) : []
+      if (!this._sdkErrors) return callback ? await callback(argument.value, context) : []
+      // The exact result shapes of the official SDK's McpServer.
+      if (!callback) return { completion: { values: [], hasMore: false } }
+      const values = await callback(argument.value, context)
+      return { completion: { values: values.slice(0, 100), total: values.length, hasMore: values.length > 100 } }
     }
   }
 
@@ -809,14 +843,20 @@ class Server {
     if (transport === 'streamable-http' || transport === 'streamableHttp') transport = 'http'
     // Everything else in `options` is an HTTP option of the engine.
     const { transport: _t, workers, onError, ...http } = options
+    // As in the official SDK, a handler can ask the client over HTTP as well.
+    if (this._sdkErrors && http.sampling === undefined) http.sampling = true
     const { spec, tables } = this._build(http)
-    if (transport === 'stdio' && spec.stdioClientRequests === undefined) {
-      spec.stdioClientRequests = this._asksClient()
+    if (transport === 'stdio') {
+      // Handlers may always ask the client (sampling, elicitation, roots).
+      // The engine's two-way transport does not hold requests back behind
+      // `initialize`; the barrier does, so piped-in input is served in order.
+      if (spec.stdioClientRequests === undefined) spec.stdioClientRequests = true
+      if (spec.stdioHandshakeBarrier === undefined) spec.stdioHandshakeBarrier = spec.stdioClientRequests
     }
     this._tables = tables
     const hooks = {}
-    const n = native.start(JSON.stringify(spec), transport,
-      workers || Number(process.env.TOWER_MCP_WORKERS) || undefined, this._dispatcher(hooks))
+    const n = bind(native.start(JSON.stringify(spec), transport,
+      workers || Number(process.env.TOWER_MCP_WORKERS) || undefined, this._dispatcher(hooks)))
     this._n = n
     // The engine's thread-safe function does not hold the loop open; this
     // does, until the engine reports that it has stopped.
@@ -929,6 +969,12 @@ class McpServer extends Server {
     if (this._options.logging === undefined) this._options.logging = capabilities.logging !== undefined
     if (this._options.resourceSubscriptions === undefined) {
       this._options.resourceSubscriptions = !!(capabilities.resources && capabilities.resources.subscribe)
+    }
+    // The SDK lists in registration order and answers a call of an unknown
+    // tool with an `isError` result.
+    if (this._options.registrationOrder === undefined) this._options.registrationOrder = true
+    if (this._options.unknownToolResult === undefined) {
+      this._options.unknownToolResult = `MCP error ${ErrorCode.InvalidParams}: Tool {name} not found`
     }
   }
 }
