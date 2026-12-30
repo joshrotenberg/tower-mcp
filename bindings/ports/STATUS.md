@@ -1,6 +1,6 @@
 # Port replay status
 
-Generated 2026-12-30T06:51:51+00:00 by `bindings/ports/replay/report.py` (every replay re-run).
+Generated 2026-12-30T15:48:54+00:00 by `bindings/ports/replay/report.py` (every replay re-run).
 
 **40 of 40 ports pass their recorded replay with no waiver.** 0 more pass only with hand-written waivers, 0 fail, 0 have no result. 40 pass with every required file present.
 
@@ -76,10 +76,10 @@ The build each port loaded, read from the running server (`/proc/<pid>/maps`) by
 
 | Binding | Current native | Current package | Ports on it | Other builds | Problems |
 |---|---|---|---|---|---|
-| node (npm) | `bbdc016c4de7c883f71322a33e143321aab355b82c5e58e2114d88575ef965cd` | `1d1232c4b82c5f40f863d7c66943cd58ff0daaf5d9e5cc84d4d664f85f3213e1` | 20 of 20 | none |  |
-| python (pypi) | `3ccd7d330c359a33d491530e2a77c5bcec0c5bac3baafc1b9a463b06a29f988e` | `1c0f1671f37fb62a5fb2f4feac5e98796e723afd73879166365761089517644a` | 20 of 20 | none |  |
+| node (npm) | `96fc03d1e1e1c6886b35e01e80dfc1064b08248a423aaa8116976c99dce12c91` | `1d1232c4b82c5f40f863d7c66943cd58ff0daaf5d9e5cc84d4d664f85f3213e1` | 20 of 20 | none |  |
+| python (pypi) | `e1c7a0de0f54c037cc2a887acd02ecaa7e32f31476cf7a1ac40b2ab24d546e7c` | `f25f3128ed385ed715c7ea89903a16a629e2bbe619b2aef599ff486f1318c6f9` | 20 of 20 | none |  |
 
-Wheel: `tower_mcp-0.1.0-cp310-abi3-manylinux_2_38_x86_64.whl`, sha256 `67eed944ee376a8d8a8cce3cb32fac858d9f6927c37f0faa25243d16ef57ff47`.
+Wheel: `tower_mcp-0.1.0-cp310-abi3-manylinux_2_38_x86_64.whl`, sha256 `74f161750cc128218d9e6b7146736a4fd5a44bc575acd8382b7cc89b39180b6f`.
 
 <!-- report.py writes everything above this line; what follows is kept as it is -->
 

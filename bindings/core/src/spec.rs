@@ -212,11 +212,11 @@ pub struct ServerSpec {
     /// served in order. Stdin is then read through tokio's blocking handle.
     #[serde(default)]
     pub stdio_handshake_barrier: bool,
-    /// With `stdioClientRequests`: pass a request on to the transport only
+    /// Over stdio (either transport): pass a request on to the transport only
     /// once the request read before it has been handed to the host
     /// (`stdio_dispatched`) or answered, so that handlers start in the order
-    /// their requests arrived, as they do in the official SDKs. The two-way
-    /// transport runs every request on a task of its own, and two requests
+    /// their requests arrived, as they do in the official SDKs. The stdio
+    /// transports run every request on a task of its own, and two requests
     /// written back to back can otherwise reach the host either way round.
     /// For a host that reports each call with `stdio_dispatched`; without
     /// those reports every request would wait for the bound.

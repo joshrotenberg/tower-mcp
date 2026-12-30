@@ -349,13 +349,24 @@ fn output(
 }
 
 /// Call the handler. For an async handler the return value is its coroutine.
+///
+/// `starts`: the call is the start of the handler (a sync one), so the stdio
+/// gate is told right before it, with the arguments already converted: the
+/// next request is passed on while this thread is inside the handler and
+/// holds the interpreter lock (`stdioOrderedDispatch`).
 fn call<'py>(
     py: Python<'py>,
     inner: &Arc<Inner>,
     handler: &Handler,
     args: &Value,
     ctx: &RequestContext,
+    starts: bool,
 ) -> PyResult<Bound<'py, PyAny>> {
+    let started = || {
+        if starts {
+            tower_mcp_host::stdio_dispatched(ctx.request_id());
+        }
+    };
     let make_ctx = || -> PyResult<Bound<'py, PyAny>> {
         let native = Py::new(
             py,
@@ -368,10 +379,14 @@ fn call<'py>(
     };
     let func = handler.func.bind(py);
     if handler.wrapped {
+        let args = to_py(py, args)?;
         if handler.flags & FLAG_NO_CTX != 0 {
-            return func.call1((to_py(py, args)?,));
+            started();
+            return func.call1((args,));
         }
-        return func.call1((to_py(py, args)?, make_ctx()?));
+        let ctx = make_ctx()?;
+        started();
+        return func.call1((args, ctx));
     }
     let kwargs = match args {
         Value::Object(map) => object_to_py(py, map)?,
@@ -380,6 +395,7 @@ fn call<'py>(
     if let Some(name) = &handler.ctx_name {
         kwargs.set_item(name.bind(py), make_ctx()?)?;
     }
+    started();
     func.call((), Some(&kwargs))
 }
 
@@ -403,7 +419,7 @@ impl Host for PyHost {
                 let guard = Python::attach(|py| -> Result<CancelGuard, Failure> {
                     let shim = &inner.shim;
                     let fail = |e: PyErr| failure(py, shim, e);
-                    let coro = call(py, &inner, &handler, &args, &ctx).map_err(fail)?;
+                    let coro = call(py, &inner, &handler, &args, &ctx, false).map_err(fail)?;
                     let done = Py::new(
                         py,
                         Done {
@@ -423,6 +439,11 @@ impl Host for PyHost {
                         .bind(py)
                         .call1((shim.start.bind(py), coro, done.clone_ref(py)))
                         .map_err(fail)?;
+                    // The coroutine is in the loop's queue, behind those of
+                    // every request read before this one, and the loop
+                    // starts them in that order: over stdio the next request
+                    // may now be read (`stdioOrderedDispatch`).
+                    tower_mcp_host::stdio_dispatched(ctx.request_id());
                     Ok(CancelGuard {
                         done: Some(done),
                         inner: Arc::clone(&inner),
@@ -438,7 +459,7 @@ impl Host for PyHost {
         let inline = handler.inline;
         let run = move || {
             Python::attach(|py| {
-                let value = call(py, &inner, &handler, &args, &ctx)
+                let value = call(py, &inner, &handler, &args, &ctx, true)
                     .map_err(|e| failure(py, &inner.shim, e))?;
                 output(py, &inner, kind, index, handler.flags, value)
             })

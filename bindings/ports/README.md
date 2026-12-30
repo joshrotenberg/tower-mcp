@@ -57,8 +57,8 @@ up to date with `bindings/node` (the files it publishes, and the addon). `apply.
 
     python3 bindings/ports/replay/replay.py check-port bindings/ports/pypi/py-mcp-server-git
 
-Exit code 0 is a pass; `result.json` has the detail. Never run two replays of the same server at once,
-nor the two postgres ports together. All of them, with the summary files:
+Exit code 0 is a pass; `result.json` has the detail. Never run two replays of the same server at once.
+All of them, with the summary files:
 
     python3 bindings/ports/replay/report.py --verify   # writes STATUS.json and STATUS.md, about 6 minutes
 
@@ -69,21 +69,18 @@ build (`bindings/node` as it is; the newest wheel in `bindings/target/wheels`), 
 ecosystem ran on different builds, or if the wheel or addon is older than its sources. So a stale copy
 or a venv that missed a reinstall cannot go unnoticed; the hashes are in the `Binding` section of `STATUS.md`.
 
-## Recordings that do not keep
+## Recordings
 
-`session.jsonl` is the original's recorded answer. Three of them hold only for a while, and the check
-then fails for the original and the port alike. Show that with the original, then record again:
+`session.jsonl` is the original's recorded answer. If a check fails, first replay the original against its
+own recording; record again (`check-port <dir> --rerecord`) only if that fails too:
 
-    d=bindings/ports/pypi/py-mcp-server-time
+    d=bindings/ports/npm/js-shopify-dev-mcp
     python3 bindings/ports/replay/replay.py replay --server-json $d/original.json --session $d/session.jsonl \
         --out /tmp/original-vs-recording.json --rules $d/rules.json      # add --fixture $d/fixture if it has one
-    python3 bindings/ports/replay/replay.py check-port $d --rerecord
 
-- `py-mcp-server-time`: the clock is not frozen; the recording holds for part of the day it was made.
-- `py-postgres-mcp`: one answer carries table OIDs, which change every time `pg_setup.sh` rebuilds the
-  database. On a fresh checkout this port therefore needs `--rerecord`.
-- `py-awslabs-aws-documentation-mcp-server`: live AWS search results; stale within hours.
-- `js-shopify-dev-mcp`, `js-ui5-mcp-server` and three requests of `py-dbt-mcp` also read the live network.
+- `js-shopify-dev-mcp`, `js-ui5-mcp-server` and three requests of `py-dbt-mcp` read the live network and
+  can go stale.
+- `py-postgres-mcp` must be recorded with `--runs 120`, not `--rerecord` (see its PORT.md).
 
 ## Tests of the bindings themselves
 

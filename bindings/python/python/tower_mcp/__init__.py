@@ -673,6 +673,11 @@ class Server:
                 spec.setdefault(key, value)
         if stdio and "stdioClientRequests" not in spec:
             spec["stdioClientRequests"] = self._asks_client()
+        # The engine runs each request on a task of its own. Handlers start in
+        # the order the requests were read all the same, as in FastMCP and the
+        # official SDK; ``Server(stdio_ordered_dispatch=False)`` switches it off.
+        if stdio and "stdioOrderedDispatch" not in spec:
+            spec["stdioOrderedDispatch"] = True
         return json.dumps({k: v for k, v in spec.items() if v is not None}), tuple(tables)
 
     def _asks_client(self):

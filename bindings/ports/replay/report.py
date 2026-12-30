@@ -128,6 +128,11 @@ def inspect(ecosystem, port_id, port_dir, verify=False, current=None):
         else:
             if result and result.get("summary", {}).get("verdict") != fresh["summary"]["verdict"]:
                 row["problems"].append("result.json disagrees with a fresh replay; fresh verdict used")
+                # The difference may not come back on the next run: keep what was seen.
+                kept = os.path.join(tempfile.gettempdir(), f"replay-failed-{port_id}.json")
+                with open(kept, "w", encoding="utf-8") as out:
+                    json.dump(fresh, out, indent=2, ensure_ascii=False)
+                print(f"{port_id}: fresh replay kept in {kept}", file=sys.stderr)
             result = fresh
         row["verified"] = True
     if isinstance(result, dict) and isinstance(result.get("summary"), dict):

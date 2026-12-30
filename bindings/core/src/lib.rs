@@ -730,6 +730,23 @@ impl Server {
             .map_err(bad);
         }
         let mut transport = StdioTransport::new(self.router);
+        if self.spec.stdio_ordered_dispatch {
+            // This transport, too, runs each request on a task of its own:
+            // the same pipe keeps the start of the handlers in order.
+            let (reader, writer) = stdio_gate::streams(false, true);
+            let writer = annotations_extra::Writer::new(writer, extras && unknown_tool.is_some());
+            let writer = annotations_extra::Writer::with(writer, numbers);
+            return match unknown_tool {
+                Some(layer) => {
+                    transport
+                        .layer(layer)
+                        .run_with_streams(reader, writer)
+                        .await
+                }
+                None => transport.run_with_streams(reader, writer).await,
+            }
+            .map_err(bad);
+        }
         if extras && let Some(layer) = unknown_tool.clone() {
             let (reader, writer) = stdio_gate::streams(false, false);
             let writer = annotations_extra::Writer::new(writer, true);

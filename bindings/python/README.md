@@ -44,6 +44,10 @@ Also on the context: `auth` (who the engine authenticated, or `None`), `client_i
 `notify_tools_list_changed()`. Over HTTP pass `sampling=True` to `run()` to let handlers send requests to the
 client; over stdio it is switched on when a handler uses one of these calls.
 
+Over stdio, handlers start in the order their requests arrived, as in FastMCP and the official SDK, also when a
+client writes several requests at once. `Server(stdio_ordered_dispatch=False)` switches that off; on `echo` it is
+worth about 9,850 instead of 7,750 calls per second for a client that sends one call at a time.
+
 ## Asking for input on the 2026-07-28 protocol
 
 That protocol has no server-to-client requests. A handler returns `InputRequired` instead, the client answers and

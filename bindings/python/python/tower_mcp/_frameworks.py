@@ -1000,7 +1000,8 @@ class CompatServer(Server):
     _context = CompatContext
     middleware = ()
     _engine_options = ("request_state_key", "list_ttl_ms", "read_ttl_ms", "page_size", "dynamic",
-                       "extensions", "description", "website_url", "stdio_client_requests", "logging")
+                       "extensions", "description", "website_url", "stdio_client_requests", "logging",
+                       "stdio_ordered_dispatch")
 
     def _setup(self, name, version, instructions, title, lifespan, options, **http):
         engine = {k: options.pop(k) for k in self._engine_options if options.get(k) is not None}
