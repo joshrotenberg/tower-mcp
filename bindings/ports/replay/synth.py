@@ -9,6 +9,11 @@ import json
 import math
 import re
 
+# A URL argument must not make a server under test contact anyone: port 9 (discard) on the
+# loopback interface is refused at once and never leaves the machine. Cases that need a page to
+# fetch are written by hand against a local fixture.
+LOCAL_URL = "http://127.0.0.1:9/replay"
+
 _FORMATS = {
     "date-time": "2024-01-15T10:30:00Z",
     "date": "2024-01-15",
@@ -16,13 +21,13 @@ _FORMATS = {
     "duration": "PT1H",
     "email": "replay@example.com",
     "idn-email": "replay@example.com",
-    "hostname": "example.com",
+    "hostname": "localhost",
     "ipv4": "192.0.2.1",
     "ipv6": "2001:db8::1",
-    "uri": "https://example.com/replay",
-    "uri-reference": "https://example.com/replay",
-    "url": "https://example.com/replay",
-    "iri": "https://example.com/replay",
+    "uri": LOCAL_URL,
+    "uri-reference": LOCAL_URL,
+    "url": LOCAL_URL,
+    "iri": LOCAL_URL,
     "uuid": "00000000-0000-4000-8000-000000000001",
     "regex": "replay.*",
     "json-pointer": "/replay",
@@ -129,7 +134,7 @@ def _string(schema, name):
     low = (name or "").lower()
     # Property names are the only hint a schema gives about what a bare string means.
     if low in ("url", "uri", "link", "href") or low.endswith(("_url", "_uri", "url")):
-        value = "https://example.com/replay"
+        value = LOCAL_URL
     elif low in ("email", "mail") or low.endswith("email"):
         value = "replay@example.com"
     elif low in ("path", "file", "filepath", "file_path", "filename", "dir", "directory", "folder") \

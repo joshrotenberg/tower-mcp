@@ -138,13 +138,14 @@ def outcome_kind(side):
     return "result"
 
 
-def map_strings(value, fn):
+def map_strings(value, fn, keys=False):
+    """Apply `fn` to every string value; with `keys`, to every object key as well."""
     if isinstance(value, str):
         return fn(value)
     if isinstance(value, list):
-        return [map_strings(v, fn) for v in value]
+        return [map_strings(v, fn, keys) for v in value]
     if isinstance(value, dict):
-        return {k: map_strings(v, fn) for k, v in value.items()}
+        return {(fn(k) if keys else k): map_strings(v, fn, keys) for k, v in value.items()}
     return value
 
 
@@ -222,7 +223,7 @@ def n_fixture_path(ctx, a, b):
             for real, token in ctx.get("pathTokens", []):
                 text = text.replace(real, token)
             return text
-        return map_strings(side, fix)
+        return map_strings(side, fix, keys=True)  # a path may be an object key (a map of files)
     a2, b2 = scrub(a), scrub(b)
     a.clear(), a.update(a2), b.clear(), b.update(b2)
     return "fixture / temp directory paths written as ${FIXTURE} / ${TMPDIR}"

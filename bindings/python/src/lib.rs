@@ -577,7 +577,9 @@ impl Ctx {
     /// Report progress without building an arguments object.
     #[pyo3(signature = (progress, total=None, message=None))]
     fn progress(&self, progress: f64, total: Option<f64>, message: Option<&str>) {
-        self.ctx.report_progress_sync(progress, total, message);
+        // FastMCP and the `mcp` SDK type both as `float`: an int is sent as `1.0`.
+        let number = |value: f64| serde_json::Number::from_f64(value).unwrap_or(0.into());
+        ctx::progress(&self.ctx, number(progress), total.map(number), message);
     }
 
     /// An operation that may wait, from a thread that is not the loop's:

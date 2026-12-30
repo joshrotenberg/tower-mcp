@@ -31,11 +31,13 @@ use tower_mcp::{
 
 pub use tower_mcp;
 
+mod annotations_extra;
 pub mod auth;
 pub mod compat;
 pub mod ctx;
 pub mod dynamic;
 pub mod notify;
+mod post_stream;
 pub mod spec;
 mod stdio_gate;
 
@@ -386,6 +388,12 @@ pub(crate) fn build_template(
     if let Some(mime) = &spec.mime_type {
         b = b.mime_type(mime);
     }
+    if let Some(annotations) = &spec.annotations {
+        b = b.annotations(
+            serde_json::from_value(annotations.clone())
+                .map_err(|e| bad(format!("template {}: annotations: {e}", spec.uri_template)))?,
+        );
+    }
     let (host, handler, mime) = (Arc::clone(host), spec.handler, spec.mime_type.clone());
     let template = b.mrtr_handler(
         move |ctx: RequestContext, uri: String, params: HashMap<String, String>| {
@@ -559,6 +567,14 @@ impl Server {
         if let Some(url) = &spec.website_url {
             router = router.server_website_url(url);
         }
+        if let Some(icons) = &spec.icons {
+            let icons = icons
+                .iter()
+                .map(|icon| serde_json::from_value(icon.clone()))
+                .collect::<Result<Vec<tower_mcp::protocol::ToolIcon>, _>>()
+                .map_err(|e| bad(format!("icons: {e}")))?;
+            router = router.server_icons(icons);
+        }
         if let Some(info) = &spec.logging_deprecated {
             router = router.logging_deprecated(
                 serde_json::from_value(info.clone())
@@ -674,12 +690,19 @@ impl Server {
     /// Serve over stdio until stdin closes.
     pub async fn serve_stdio(self) -> Result<(), BuildError> {
         let unknown_tool = compat::CompatLayer::from_spec(&self.spec);
+        // Annotation members the engine cannot carry are put back in what is
+        // written, which needs streams of our own (see `annotations_extra`).
+        let extras = annotations_extra::wanted(&self.spec);
         if self.spec.stdio_client_requests == Some(true) {
             // The two-way transport lets a handler send sampling, elicitation
             // and roots requests to the client over the pipe.
             let mut transport = tower_mcp::BidirectionalStdioTransport::new(self.router);
-            if self.spec.stdio_handshake_barrier {
-                let (reader, writer) = stdio_gate::streams();
+            if self.spec.stdio_handshake_barrier || extras {
+                let announce = self.spec.raw_methods.as_ref().is_some_and(|raw| {
+                    raw.methods.iter().any(|m| m == "notifications/initialized")
+                });
+                let (reader, writer) = stdio_gate::streams(announce);
+                let writer = annotations_extra::Writer::new(writer, extras);
                 return match unknown_tool {
                     Some(layer) => {
                         transport
@@ -698,6 +721,15 @@ impl Server {
             .map_err(bad);
         }
         let mut transport = StdioTransport::new(self.router);
+        if extras && let Some(layer) = unknown_tool.clone() {
+            let (reader, writer) = stdio_gate::streams(false);
+            let writer = annotations_extra::Writer::new(writer, true);
+            return transport
+                .layer(layer)
+                .run_with_streams(reader, writer)
+                .await
+                .map_err(bad);
+        }
         match unknown_tool {
             Some(layer) => transport.layer(layer).run().await,
             None => transport.run().await,
@@ -721,8 +753,12 @@ impl Server {
         shutdown: impl Future<Output = ()> + Send + 'static,
     ) -> Result<(), BuildError> {
         let http = self.spec.http.clone();
+        let post_notifications = http.post_notifications != Some(false);
         let mut transport =
             HttpTransport::new(self.router).external_notifications(self.notifier.connect());
+        if post_notifications {
+            transport = transport.bridge_extension::<post_stream::PostStream>();
+        }
         if !http.protocol_versions.is_empty() {
             transport = transport
                 .protocol_versions(http.protocol_versions.iter().cloned())
@@ -759,6 +795,14 @@ impl Server {
         // layers the spec asks for are installed together, in one call.
         let unknown_tool = compat::CompatLayer::from_spec(&self.spec);
         let mut app = auth::into_router(transport, &http, &listener, unknown_tool).await?;
+        if annotations_extra::wanted(&self.spec) {
+            // Next to the transport: it rewrites the engine's own answer.
+            app = app.layer(axum::middleware::from_fn(annotations_extra::middleware));
+        }
+        if post_notifications {
+            // Progress and log messages of a call go on its own POST response.
+            app = app.layer(post_stream::PostStreamLayer);
+        }
         if !http.response_headers.is_empty() {
             let mut headers = Vec::with_capacity(http.response_headers.len());
             for (name, value) in &http.response_headers {
@@ -782,6 +826,13 @@ impl Server {
                 },
             ));
         }
+        // A call that reports progress writes several small events to one
+        // response. Without this each waits for the client's delayed ACK of
+        // the one before: about 40 ms per call on Linux.
+        use axum::serve::ListenerExt;
+        let listener = listener.tap_io(|tcp| {
+            let _ = tcp.set_nodelay(true);
+        });
         axum::serve(listener, app)
             .with_graceful_shutdown(shutdown)
             .await

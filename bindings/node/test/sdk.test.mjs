@@ -27,6 +27,7 @@ const CLIENT = {
 describe('the low-level Server with setRequestHandler (test/fixtures/sdk-low.mjs)', () => {
   let client
   let init
+  const rootsRequests = []
   before(async () => {
     client = new StdioClient(fixture('sdk-low.mjs'))
     client.lines.on('line', line => {
@@ -34,6 +35,7 @@ describe('the low-level Server with setRequestHandler (test/fixtures/sdk-low.mjs
       if (message.method === 'elicitation/create') {
         client.send({ jsonrpc: '2.0', id: message.id, result: { action: 'accept', content: { ok: true } } })
       } else if (message.method === 'roots/list') {
+        rootsRequests.push(message)
         client.send({ jsonrpc: '2.0', id: message.id, result: { roots: [{ uri: 'file:///work' }] } })
       }
     })
@@ -94,6 +96,8 @@ describe('the low-level Server with setRequestHandler (test/fixtures/sdk-low.mjs
   it('sends server requests over stdio from server.listRoots() and server.elicitInput()', async () => {
     const seen = JSON.parse(text(await client.request('tools/call', { name: 'ask', arguments: {} })))
     assert.deepEqual(seen, { roots: [{ uri: 'file:///work' }], answer: { action: 'accept', content: { ok: true } } })
+    // listRoots() has no params: the request has no `params` member, as the SDK writes it.
+    assert.deepEqual(rootsRequests.map(request => Object.keys(request).sort()), [['id', 'jsonrpc', 'method']])
   })
 
   it('sends notifications after the request that caused them has been answered', async () => {
@@ -117,6 +121,28 @@ describe('the low-level Server with setRequestHandler (test/fixtures/sdk-low.mjs
     await new Promise(resolve => setTimeout(resolve, 100))
     assert.equal(answered, false)
     client.waiting.delete(id)
+  })
+})
+
+describe('a low-level Server with its own handshake (test/fixtures/sdk-handshake.mjs)', () => {
+  it('answers initialize from the server\'s handler and runs oninitialized before the next request is served', async () => {
+    const client = new StdioClient(fixture('sdk-handshake.mjs'))
+    try {
+      const init = await client.request('initialize', CLIENT)
+      assert.equal(init.result.instructions, 'hello raw-test-client')
+      assert.equal(init.result.protocolVersion, '2025-06-18')
+      assert.deepEqual(init.result.serverInfo, { name: 'handshake', version: '1.0.0' })
+      client.notify('notifications/initialized')
+      // The notification alone runs the callback: no request has to follow.
+      for (let i = 0; i < 200 && client.notifications.length < 1; i++) await new Promise(resolve => setTimeout(resolve, 10))
+      assert.equal(client.notifications.length, 1)
+      await client.request('ping')
+      assert.deepEqual(client.notifications.map(n => n.params), [{ level: 'info', data: 'ready for raw-test-client' }])
+      assert.deepEqual((await client.request('tools/list')).result, { tools: [] })
+      assert.equal(client.notifications.length, 1)
+    } finally {
+      client.end()
+    }
   })
 })
 
@@ -290,12 +316,26 @@ describe('the SDK names', () => {
     }
     for (const name of ['McpServer', 'ResourceTemplate', 'Server', 'ProtocolError', 'ProtocolErrorCode', 'ResourceNotFoundError',
       'WebStandardStreamableHTTPServerTransport', 'NodeStreamableHTTPServerTransport', 'StdioServerTransport', 'serveStdio',
-      'isInitializeRequest', 'LATEST_PROTOCOL_VERSION', 'completable']) {
+      'isInitializeRequest', 'LATEST_PROTOCOL_VERSION', 'completable', 'createMcpHandler', 'toNodeHandler']) {
       assert.notEqual(v2[name], undefined, name)
     }
+    assert.equal(v2.CLIENT_INFO_META_KEY, 'io.modelcontextprotocol/clientInfo')
+    assert.throws(() => v2.createMcpHandler(() => {}), /the tower-mcp engine listens itself/)
     assert.equal(v1.CallToolRequestSchema.shape.method.value, 'tools/call')
     assert.equal(new v1.McpError(v1.ErrorCode.InvalidParams, 'x').message, 'MCP error -32602: x')
     assert.equal(new v2.ProtocolError(-32602, 'x').message, 'x')
+  })
+
+  it('projects a hand-made tool result as SDK 2.x does (Server.projectCallToolResult)', () => {
+    const server = new v2.Server({ name: 's', version: '1' }, { capabilities: { tools: {} } })
+    const plain = { content: [{ type: 'text', text: 'hi' }] }
+    assert.equal(server.projectCallToolResult(plain, undefined), plain)
+    const object = { content: [], structuredContent: { a: 1 } }
+    assert.equal(server.projectCallToolResult(object, undefined), object)
+    assert.deepEqual(server.projectCallToolResult({ content: [], structuredContent: [1, 2] }, undefined),
+      { content: [{ type: 'text', text: '[1,2]' }], structuredContent: { result: [1, 2] } })
+    assert.deepEqual(server.projectCallToolResult(object, { type: 'array' }), { content: [], structuredContent: { result: { a: 1 } } })
+    assert.equal(typeof new v2.McpServer({ name: 's', version: '1' }).server.projectCallToolResult, 'function')
   })
 
   it('refuses a handler for a capability that was not declared, and a second McpServer handler', () => {
@@ -304,6 +344,18 @@ describe('the SDK names', () => {
     const mcp = new McpServer({ name: 's', version: '1' })
     mcp.tool('a', () => ({ content: [] }))
     assert.throws(() => mcp.tool('a', () => ({ content: [] })), /Tool a is already registered/)
+  })
+
+  it('converts a zod schema with toJsonSchemaCompat (server/zod-json-schema-compat.js)', async () => {
+    const { toJsonSchemaCompat } = await import('@tower-mcp/server/sdk/server/zod-json-schema-compat.js')
+    const { z } = await import('zod')
+    const port = z.union([z.string(), z.number()]).transform(String)
+    assert.deepEqual(toJsonSchemaCompat(z.object({ port, q: z.string().optional() }), { pipeStrategy: 'input' }), {
+      $schema: 'http://json-schema.org/draft-07/schema#',
+      type: 'object',
+      properties: { port: { type: ['string', 'number'] }, q: { type: 'string' } },
+      required: ['port']
+    })
   })
 
   it('matches and expands URI templates like the SDK', () => {
@@ -340,6 +392,167 @@ describe('an SDK server over streamable HTTP', () => {
       await server.close()
     }
     assert.equal(server.isConnected(), false)
+  })
+
+  it('answers initialize from supportedProtocolVersions, as an older SDK does', async () => {
+    // SDK 1.0.1 knows these two: the requested one if listed, else its latest.
+    const server = new Server({ name: 'old', version: '1.0.0' },
+      { capabilities: { tools: {} }, supportedProtocolVersions: ['2024-11-05', '2024-10-07'] })
+    const transport = new StreamableHTTPServerTransport({ port: 0 })
+    await server.connect(transport)
+    try {
+      const ask = async protocolVersion => (await new HttpClient(transport.url)
+        .request('initialize', { ...CLIENT, protocolVersion })).result.protocolVersion
+      assert.equal(await ask('2025-11-25'), '2024-11-05')
+      assert.equal(await ask('2024-10-07'), '2024-10-07')
+    } finally {
+      await server.close()
+    }
+  })
+})
+
+describe('annotation members the protocol does not name (test/fixtures/annotations-extra.mjs)', () => {
+  const start = async mode => {
+    const client = new StdioClient(fixture('annotations-extra.mjs'), [mode])
+    await client.request('initialize', CLIENT)
+    client.notify('notifications/initialized')
+    return client
+  }
+
+  it('are listed by an SDK server over stdio, and nothing else changes', async () => {
+    const client = await start('sdk')
+    try {
+      const listed = (await client.request('tools/list')).result
+      assert.deepEqual(listed.tools.slice(0, 3), [
+        { name: 'click', description: 'Click.', inputSchema: { type: 'object', properties: {} }, annotations: { readOnlyHint: false, category: 'input' } },
+        { name: 'plain', inputSchema: { type: 'object', properties: {} }, annotations: { readOnlyHint: true } },
+        { name: 'trace', inputSchema: { type: 'object', properties: {} }, annotations: { category: 'performance', conditions: ['a', 'b'] }, _meta: { mine: true } }
+      ])
+      assert.equal(JSON.stringify(listed).includes('io.tower-mcp'), false)
+      const big = await client.request('tools/call', { name: 'big', arguments: {} })
+      assert.equal(text(big).length, 1 << 20)
+      assert.equal(text(await client.request('tools/call', { name: 'click', arguments: {} })), 'done')
+    } finally {
+      await client.end()
+    }
+  })
+
+  for (const mode of ['native', 'native-plain']) {
+    it(`are listed for tools registered with annotationsExtra, page by page (${mode})`, async () => {
+      const client = await start(mode)
+      try {
+        const first = (await client.request('tools/list')).result
+        assert.deepEqual(first.tools.map(t => [t.name, t.annotations, t._meta]), [
+          ['click', { readOnlyHint: false, category: 'input' }, undefined],
+          ['plain', { readOnlyHint: true }, undefined]
+        ])
+        const second = (await client.request('tools/list', { cursor: first.nextCursor })).result
+        assert.deepEqual(second.tools.map(t => [t.name, t.annotations, t._meta]), [
+          ['trace', { category: 'performance', conditions: ['a', 'b'] }, { mine: true }]
+        ])
+        assert.equal(text(await client.request('tools/call', { name: 'trace', arguments: {} })), 'done')
+      } finally {
+        await client.end()
+      }
+    })
+  }
+
+  it('are listed by an SDK server over streamable HTTP', async () => {
+    const server = new McpServer({ name: 'http-extras', version: '1.0.0' })
+    server.registerTool('click', { annotations: { category: 'input', destructiveHint: true } }, () => ({ content: [] }))
+    const transport = new StreamableHTTPServerTransport({ port: 0, sessionIdGenerator: undefined })
+    await server.connect(transport)
+    try {
+      const client = new HttpClient(transport.url)
+      await client.initialize()
+      const { tools } = (await client.request('tools/list')).result
+      assert.deepEqual(tools.map(t => t.annotations), [{ destructiveHint: true, category: 'input' }])
+      assert.equal(tools[0]._meta, undefined)
+    } finally {
+      await server.close()
+    }
+  })
+})
+
+describe('serveStdio and server-kept subscriptions of SDK 2.x (test/fixtures/sdk-v2-serve.mjs)', () => {
+  it('hands the factory its era, returns the handle at once, and sends updates for the URIs the server keeps', async () => {
+    const client = new StdioClient(fixture('sdk-v2-serve.mjs'))
+    const init = await client.request('initialize', CLIENT)
+    assert.equal(init.result.capabilities.resources.subscribe, true)
+    client.notify('notifications/initialized')
+    assert.equal((await client.request('resources/read', { uri: 'doc://one' })).result.contents[0].text, 'legacy')
+    const updates = () => client.notifications.filter(m => m.method === 'notifications/resources/updated').map(m => m.params.uri)
+    assert.equal(text(await client.request('tools/call', { name: 'touch', arguments: {} })), 'function:0')
+    assert.deepEqual(updates(), [])
+    // The second URI is no resource of the server: the SDK does not check, the handler decides.
+    assert.deepEqual((await client.request('resources/subscribe', { uri: 'doc://one' })).result, {})
+    assert.deepEqual((await client.request('resources/subscribe', { uri: 'other://two' })).result, {})
+    assert.equal(text(await client.request('tools/call', { name: 'touch', arguments: {} })), 'function:2')
+    assert.deepEqual(updates(), ['doc://one', 'other://two'])
+    assert.deepEqual((await client.request('resources/unsubscribe', { uri: 'doc://one' })).result, {})
+    assert.equal(text(await client.request('tools/call', { name: 'touch', arguments: {} })), 'function:1')
+    assert.deepEqual(updates(), ['doc://one', 'other://two', 'other://two'])
+    assert.equal(await client.end(), 0)
+  })
+})
+
+describe('multi-round-trip tools of SDK 2.x for a 2025 client (test/fixtures/sdk-v2-mrtr.mjs)', () => {
+  // Answers the server's next request of `method`; resolves to that request.
+  const answer = async (client, method, result) => {
+    for (let i = 0; i < 200; i++) {
+      const at = client.notifications.findIndex(m => m.method === method && m.id !== undefined)
+      if (at >= 0) {
+        const [request] = client.notifications.splice(at, 1)
+        client.send({ jsonrpc: '2.0', id: request.id, result })
+        return request
+      }
+      await new Promise(resolve => setTimeout(resolve, 10))
+    }
+    throw new Error(`the server did not send ${method}`)
+  }
+
+  it('asks the client itself, as the SDK does, and calls the handler again with the answer', async () => {
+    const client = new StdioClient(fixture('sdk-v2-mrtr.mjs'))
+    await client.request('initialize', CLIENT)
+    client.notify('notifications/initialized')
+    // The SDK's first request (id 0) carries no params at all.
+    const roots = await answer(client, 'roots/list', { roots: [] })
+    assert.equal('params' in roots, false)
+
+    const accepted = client.request('tools/call', { name: 'remove', arguments: { what: 'a.txt' } })
+    const asked = await answer(client, 'elicitation/create', { action: 'accept', content: { confirm: true } })
+    // The second request of the server: the SDK gives it its id as progress token.
+    assert.deepEqual(asked.params, {
+      message: 'Remove a.txt?',
+      mode: 'form',
+      requestedSchema: {
+        $schema: 'https://json-schema.org/draft/2020-12/schema',
+        type: 'object',
+        properties: { confirm: { type: 'boolean', description: 'Really?' } },
+        required: ['confirm']
+      },
+      _meta: { progressToken: 1 }
+    })
+    assert.deepEqual((await accepted).result, { content: [{ type: 'text', text: 'removed a.txt' }], structuredContent: { removed: 'a.txt' } })
+
+    const declined = client.request('tools/call', { name: 'remove', arguments: { what: 'b.txt' } })
+    await answer(client, 'elicitation/create', { action: 'decline' })
+    assert.deepEqual((await declined).result, { content: [{ type: 'text', text: 'kept b.txt: decline' }], isError: true })
+
+    const endless = await client.request('tools/call', { name: 'forever', arguments: {} })
+    assert.equal(endless.result.isError, true)
+    assert.equal(text(endless), "Multi-round-trip request 'tools/call' still required input after 8 rounds (inputRequired.maxRounds)")
+    assert.equal(await client.end(), 0)
+  })
+
+  it('does not ask a client that declared no elicitation', async () => {
+    const client = new StdioClient(fixture('sdk-v2-mrtr.mjs'))
+    await client.request('initialize', { ...CLIENT, capabilities: {} })
+    client.notify('notifications/initialized')
+    const reply = await client.request('tools/call', { name: 'remove', arguments: { what: 'a.txt' } })
+    assert.equal(reply.result.isError, true)
+    assert.equal(text(reply), "Cannot request input 'ok' (elicitation/create): the client on this 2025-era connection did not declare the required capability")
+    assert.equal(await client.end(), 0)
   })
 })
 

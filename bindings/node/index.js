@@ -336,7 +336,8 @@ class Context {
   elicit (params) { return this._wait('elicit', params) }
   listRoots () { return this._wait('list_roots', {}) }
   /** Any server-to-client request. */
-  request (method, params) { return this._wait('request', { method, params: params || {} }) }
+  // `params: null` sends the request without params (over stdio; HTTP writes the null).
+  request (method, params) { return this._wait('request', { method, params: params === null ? null : params || {} }) }
 
   // -- the official SDK's `extra` -------------------------------------------
   sendRequest (request) { return this.request(request.method, request.params) }

@@ -4,11 +4,13 @@
 //! function, so `ctx.progress(...)`, `ctx.sample(...)` and the rest behave the
 //! same in Python and in Node. Arguments and results are JSON in wire shape.
 
-use serde_json::{Value, json};
+use serde_json::{Number, Value, json};
 use tower_mcp::RequestContext;
+use tower_mcp::context::{ServerNotification, notification_channel};
 use tower_mcp::protocol::{LogLevel, LoggingMessageParams};
 
 use crate::Failure;
+use crate::post_stream::PostStream;
 
 #[derive(Clone)]
 struct SessionKey(String);
@@ -31,6 +33,76 @@ fn invalid(what: impl std::fmt::Display) -> Failure {
         code: -32602,
         message: what.to_string(),
         data: None,
+    }
+}
+
+/// The POST response this request can still write notifications to, if the
+/// bindings relate them to it (see [`crate::post_stream`]). A 2026-07-28
+/// request has none: there the engine streams on the POST itself.
+fn post_stream(ctx: &RequestContext) -> Option<&PostStream> {
+    if ctx.per_request_meta().is_some_and(|meta| {
+        meta.protocol_version.as_deref() == Some(tower_mcp::protocol::PROTOCOL_VERSION_2026_07_28)
+    }) {
+        return None;
+    }
+    ctx.extension::<PostStream>()
+}
+
+/// Send `notifications/progress` for this request; a no-op when the client
+/// sent no progress token.
+///
+/// `progress` and `total` are written as given when the notification goes on
+/// the POST response, so a binding decides whether `1` or `1.0` is sent. On
+/// the engine's own paths (stdio, the GET stream, 2026-07-28) they are `f64`.
+pub fn progress(
+    ctx: &RequestContext,
+    progress: Number,
+    total: Option<Number>,
+    message: Option<&str>,
+) {
+    if let (Some(token), Some(stream)) = (ctx.progress_token(), post_stream(ctx)) {
+        let mut params = serde_json::Map::new();
+        params.insert(
+            "progressToken".into(),
+            serde_json::to_value(token).unwrap_or(Value::Null),
+        );
+        params.insert("progress".into(), Value::Number(progress.clone()));
+        if let Some(total) = &total {
+            params.insert("total".into(), Value::Number(total.clone()));
+        }
+        if let Some(message) = message {
+            params.insert("message".into(), message.into());
+        }
+        if stream
+            .send("notifications/progress", Value::Object(params))
+            .is_ok()
+        {
+            return;
+        }
+    }
+    ctx.report_progress_sync(
+        progress.as_f64().unwrap_or(0.0),
+        total.as_ref().and_then(Number::as_f64),
+        message,
+    );
+}
+
+/// Send `notifications/message` for this request, subject to the level the
+/// client set with `logging/setLevel`.
+pub fn log(ctx: &RequestContext, params: LoggingMessageParams) {
+    let Some(stream) = post_stream(ctx) else {
+        return ctx.send_log(params);
+    };
+    // The level filter is the engine's: the message goes through a copy of
+    // the context that hands it back instead of to the session.
+    let (tx, mut rx) = notification_channel(1);
+    ctx.clone().with_notification_sender(tx).send_log(params);
+    if let Ok(ServerNotification::LogMessage(params)) = rx.try_recv() {
+        let wire = serde_json::to_value(&params).unwrap_or(Value::Null);
+        if stream.send("notifications/message", wire).is_err() {
+            // The POST is answered already (a handler's background work).
+            ctx.send_log(params);
+        }
     }
 }
 
@@ -103,9 +175,10 @@ pub fn ctx_op_sync(ctx: &RequestContext, op: &str, args: &Value) -> Option<Resul
             }
         }
         "progress" => {
-            ctx.report_progress_sync(
-                args["progress"].as_f64().unwrap_or(0.0),
-                args["total"].as_f64(),
+            progress(
+                ctx,
+                args["progress"].as_number().cloned().unwrap_or(0.into()),
+                args["total"].as_number().cloned(),
                 args["message"].as_str(),
             );
             Value::Null
@@ -119,7 +192,7 @@ pub fn ctx_op_sync(ctx: &RequestContext, op: &str, args: &Value) -> Option<Resul
             if let Some(logger) = args["logger"].as_str() {
                 params.logger = Some(logger.to_string());
             }
-            ctx.send_log(params);
+            log(ctx, params);
             Value::Null
         }
         "notify_tools_list_changed" => json!(ctx.notify_tools_list_changed()),
@@ -128,6 +201,11 @@ pub fn ctx_op_sync(ctx: &RequestContext, op: &str, args: &Value) -> Option<Resul
         "notify_resource_updated" => {
             json!(ctx.notify_resource_updated(args.as_str().unwrap_or_default()))
         }
+        // `{method, params}`, unfiltered, over stdio only: see `stdio_gate::notify`.
+        "notify_raw" => json!(crate::stdio_gate::notify(
+            args["method"].as_str().unwrap_or_default(),
+            &args["params"]
+        )),
         _ => return None,
     }))
 }

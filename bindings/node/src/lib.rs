@@ -291,6 +291,17 @@ pub fn resolve(handle: u32, id: u32, tag: u32, payload: String) {
     }
 }
 
+/// A number as `JSON.stringify` writes it: a whole value has no fraction
+/// (`5`, not `5.0`), which is what the TypeScript SDK sends for progress.
+fn js_number(value: f64) -> serde_json::Number {
+    const SAFE: f64 = 9_007_199_254_740_992.0;
+    if value.fract() == 0.0 && value.abs() < SAFE {
+        (value as i64).into()
+    } else {
+        serde_json::Number::from_f64(value).unwrap_or(0.into())
+    }
+}
+
 /// Report progress without building an arguments object.
 #[napi]
 pub fn progress(handle: u32, id: u32, progress: f64, total: Option<f64>, message: Option<String>) {
@@ -379,7 +390,12 @@ impl Native {
     /// Report progress without building an arguments object.
     fn progress(&self, id: u32, progress: f64, total: Option<f64>, message: Option<String>) {
         if let Ok(ctx) = self.shared.notifying(id) {
-            ctx.report_progress_sync(progress, total, message.as_deref());
+            ctx::progress(
+                &ctx,
+                js_number(progress),
+                total.map(js_number),
+                message.as_deref(),
+            );
         }
     }
 

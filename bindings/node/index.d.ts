@@ -241,6 +241,8 @@ export interface ToolConfig<Input = unknown, Output = unknown> {
   /** A JSON Schema object, a zod object schema, or a zod raw shape. */
   outputSchema?: Output
   annotations?: ToolAnnotations
+  /** Members of `annotations` beyond the ones the protocol names, listed with the tool (tools registered before `listen()`). */
+  annotationsExtra?: { [key: string]: unknown }
   _meta?: { [key: string]: unknown }
   /** The handler may return `InputRequired` (2026-07-28). */
   mrtr?: boolean
@@ -347,6 +349,11 @@ export interface ListenOptions {
   auth?: { type: string, [key: string]: unknown }
   /** Answer POSTs with SSE (`true`) or plain JSON where possible (`false`, the default). */
   sseResponses?: boolean
+  /**
+   * Write a call's progress and log notifications on its own POST response
+   * (SSE). On unless `false`, which leaves them to the session's GET stream.
+   */
+  postNotifications?: boolean
   disableOriginValidation?: boolean
   disableHostValidation?: boolean
   allowedOrigins?: string[]

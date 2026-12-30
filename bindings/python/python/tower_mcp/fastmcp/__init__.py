@@ -8,7 +8,7 @@ defaults), so clients see what they saw before. The module paths below
 `tower_mcp.fastmcp` mirror the ones commonly imported from `fastmcp`.
 """
 
-from .._frameworks import FastMCP, FastMCPContext as Context, CompatImage as Image, CompatAudio as Audio, File
+from .._frameworks import FastMCP, FastMCPContext as Context, CompatImage as Image, CompatAudio as Audio, File, settings
 from .. import ToolError
 
-__all__ = ["FastMCP", "Context", "Image", "Audio", "File", "ToolError"]
+__all__ = ["FastMCP", "Context", "Image", "Audio", "File", "ToolError", "settings"]

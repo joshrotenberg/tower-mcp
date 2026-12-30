@@ -169,6 +169,96 @@ class ToolResult:
         return out
 
 
+class _Registered:
+    """What `Tool.from_function` / `Prompt.from_function` return: the function
+    and its options, for `add_tool` / `add_prompt`."""
+
+    def __init__(self, fn, name=None, **options):
+        self.fn, self.name = fn, name or getattr(fn, "__name__", None)
+        self._options = {k: v for k, v in options.items() if v is not None}
+
+    @classmethod
+    def from_function(cls, fn, name=None, **options):
+        return cls(fn, name, **options)
+
+
+class Tool(_Registered):
+    """`fastmcp.tools.Tool`, as far as `Tool.from_function(fn, ...)` and
+    `Tool.from_tool(remote_tool, ...)` for a tool of a remote server."""
+
+    _remote = None
+
+    @classmethod
+    def from_tool(cls, tool, name=None, description=None, title=None, annotations=None, meta=None,
+                  transform_fn=None, **unsupported):
+        if not hasattr(tool, "run") or not hasattr(tool, "parameters"):
+            raise TypeError("Tool.from_tool() takes a tool of a remote server (see FastMCP.as_proxy)")
+        if transform_fn is not None or any(v is not None for v in unsupported.values()):
+            raise NotImplementedError("Tool.from_tool() takes name, description, title, annotations and meta")
+        made = cls(tool.run, name or tool.name)
+        made._remote = tool
+        made.description = description if description is not None else tool.description
+        made.title = title if title is not None else tool.title
+        made.annotations = annotations if annotations is not None else tool.annotations
+        made.meta = meta if meta is not None else tool.meta
+        made.parameters, made.output_schema = tool.parameters, tool.output_schema
+        return made
+
+    def _proxy_registration(self, conv):
+        """Spec and handler of a tool that forwards to the remote server and
+        answers with what it answered."""
+        name, remote = self.name, self._remote
+        schema = remote.parameters
+        known = frozenset(schema.get("properties") or {})
+        schema = {**schema, "type": "object", "properties": schema.get("properties") or {},
+                  "required": schema.get("required") or [], "additionalProperties": False}
+
+        async def run(args):
+            try:
+                result = await remote.run(args)
+            except Exception as e:
+                raise ToolError(conv.tool_error(name, e)) from e
+            if result.get("isError"):
+                first = (result.get("content") or [{}])[0]
+                raise ToolError(first.get("text") if isinstance(first, dict) and first.get("type") == "text"
+                                else "Tool call failed")
+            return _compat._Raw({k: v for k, v in result.items()
+                                 if k in ("content", "structuredContent", "_meta")})
+
+        def call(args, ctx=None):
+            extra = [k for k in args if k not in known]
+            if extra:
+                raise ToolError(conv.tool_error(
+                    name, TypeError("Got unexpected keyword argument(s): " + ", ".join(extra))))
+            return run(args)
+
+        spec = {"name": name, "title": conv.title(name, self.title, self.annotations),
+                "description": self.description, "inputSchema": schema, "outputSchema": self.output_schema,
+                "annotations": self.annotations, "meta": self.meta, "rpcErrors": True,
+                "skipInputValidation": True, "skipOutputValidation": True if self.output_schema else None}
+        return spec, (call, True, True, None, False, _compat.FLAG_NO_CTX)
+
+
+class Prompt(_Registered):
+    """`fastmcp.prompts.Prompt`, as far as `Prompt.from_function(fn, ...)`."""
+
+
+class _Settings:
+    """`fastmcp.settings`: the values servers read; anything else is None and
+    anything may be set."""
+
+    sse_path, message_path, streamable_http_path, debug = "/sse", "/messages/", "/mcp", False
+    host, port, log_level = "127.0.0.1", 8000, "INFO"
+
+    def __getattr__(self, name):
+        if name.startswith("__"):
+            raise AttributeError(name)
+        return None
+
+
+settings = _Settings()
+
+
 def _text(value):
     plain = _compat.to_plain(value)
     return {"type": "text", "text": plain if isinstance(plain, str) else _compat.json_text(plain)}
@@ -190,6 +280,9 @@ def _block_class(name, kind, fields):
         kwargs.pop("type", None)
         for key, value in zip(fields, args):
             kwargs[key] = value
+        if "mime_type" in kwargs:
+            # mcp 2.x spells the fields in snake_case.
+            kwargs.setdefault("mimeType", kwargs.pop("mime_type"))
         self.type = kind
         for key in fields:
             setattr(self, key, kwargs.get(key))
@@ -208,7 +301,17 @@ def _block_class(name, kind, fields):
             out["_meta"] = self.meta
         return out
 
-    return type(name, (), {"__init__": __init__, "_content": _content})
+    def model_dump(self, *, by_alias=True, **_):
+        """The block as a dict, as code written for the `mcp.types` models asks for it."""
+        out = _content(self)
+        if not by_alias:
+            out = {("mime_type" if k == "mimeType" else "meta" if k == "_meta" else k): v for k, v in out.items()}
+        return out
+
+    members = {"__init__": __init__, "_content": _content, "model_dump": model_dump}
+    if "mimeType" in fields:
+        members["mime_type"] = property(lambda self: self.mimeType)
+    return type(name, (), members)
 
 
 TextContent = _block_class("TextContent", "text", ("text",))
@@ -218,14 +321,154 @@ EmbeddedResource = _block_class("EmbeddedResource", "resource", ("resource",))
 ResourceLink = _block_class("ResourceLink", "resource_link", ("uri", "name", "description", "mimeType", "title"))
 
 
+class Implementation:
+    """`mcp.types.Implementation`: a client's or server's name and version."""
+
+    def __init__(self, name, version="", title=None, **extra):
+        self.name, self.version, self.title = name, version, title
+        self.__dict__.update(extra)
+
+
 class ToolAnnotations(dict):
     """Tool annotations by keyword (``readOnlyHint=True``...)."""
 
     def __init__(self, **kwargs):
-        super().__init__({k: v for k, v in kwargs.items() if v is not None})
+        # mcp 2.x spells the fields in snake_case (``read_only_hint=True``).
+        from . import _camel
+        super().__init__({_camel(k): v for k, v in kwargs.items() if v is not None})
 
     def __getattr__(self, name):
-        return self.get(name)
+        from . import _camel
+        return self.get(_camel(name))
+
+
+class _ResourceContents(dict):
+    """`mcp.types.TextResourceContents` / `BlobResourceContents` by keyword, in either spelling."""
+
+    def __init__(self, **kwargs):
+        from . import _camel
+        super().__init__({("_meta" if k == "meta" else _camel(k)): v for k, v in kwargs.items() if v is not None})
+
+    def __getattr__(self, name):
+        if name.startswith("__"):
+            raise AttributeError(name)
+        from . import _camel
+        return self.get(_camel(name))
+
+
+class TextResourceContents(_ResourceContents):
+    pass
+
+
+class BlobResourceContents(_ResourceContents):
+    pass
+
+
+class _ArgMetadata:
+    """`Tool.fn_metadata` of mcp 2.x, as far as `arg_model`: read it for the
+    pydantic model of the tool's arguments, assign one to validate calls with it."""
+
+    def __init__(self, call, name, spec):
+        self._call, self._name, self._spec, self._model = call, name, spec, None
+
+    @property
+    def arg_model(self):
+        if self._model is None:
+            self._model = _compat.argument_model(self._call.arguments, self._name, _sdk2_release() > (2, 2))
+        return self._model
+
+    @arg_model.setter
+    def arg_model(self, model):
+        self._model = model
+        self._call.revalidate(_compat.model_validator(model, self._call.arguments))
+
+    @property
+    def output_schema(self):
+        return self._spec.get("outputSchema")
+
+
+class _ManagedTool:
+    """`mcp.server.mcpserver.tools.Tool`, as far as servers reach into it.
+    `parameters` and `output_schema` are the listed schemas themselves, so a
+    change made before the server starts is what clients see."""
+
+    def __init__(self, entry):
+        spec, handler, fn = entry
+        self._entry, self._spec, self.fn, self.name = entry, spec, fn, spec["name"]
+        self.fn_metadata = _ArgMetadata(handler[0], self.name, spec)
+        self.is_async = _compat._is_async(fn)
+
+    title = property(lambda self: self._spec.get("title"))
+    description = property(lambda self: self._spec.get("description"))
+    parameters = property(lambda self: self._spec.get("inputSchema"))
+    output_schema = property(lambda self: self._spec.get("outputSchema"))
+    annotations = property(lambda self: self._spec.get("annotations"))
+    meta = property(lambda self: self._spec.get("meta"))
+
+    def run(self, arguments, context, convert_result=False):
+        from . import _sdk
+        return _sdk.run_registered(self, self._entry[1][0], arguments, context)
+
+
+class _ToolManager:
+    """`MCPServer._tool_manager`: the tools by name in `_tools`, as in the SDK.
+    A server may read them, take some out, or put in `Tool` objects it built
+    itself, until the server starts."""
+
+    def __init__(self, server):
+        self._server, self._dict, self._seen = server, {}, set()
+
+    def _merge(self):
+        # Tools registered since the last look join the dict once; one the
+        # server took out of the dict stays out.
+        for entry in self._server._tools:
+            if id(entry[0]) not in self._seen and hasattr(entry[1][0], "revalidate"):
+                self._seen.add(id(entry[0]))
+                self._dict[entry[0]["name"]] = _ManagedTool(entry)
+        return self._dict
+
+    @property
+    def _tools(self):
+        return self._merge()
+
+    @_tools.setter
+    def _tools(self, tools):
+        self._merge()
+        self._dict = tools
+
+    def list_tools(self):
+        return list(self._merge().values())
+
+    def get_tool(self, name):
+        return self._merge().get(name)
+
+    def _hooked(self):
+        return _overrides(self._server, "call_tool") or any(
+            "intercept_tool_call" in vars(cls) for e in self._server._extensions
+            for cls in type(e).__mro__ if not cls.__module__.startswith("tower_mcp."))
+
+    def _sync(self):
+        """Before the server starts: make the engine's table what `_tools`
+        holds, and send calls through `call_tool` if a subclass overrides it."""
+        server, hooked = self._server, self._hooked()
+        tools = self._merge()
+        table = {id(entry[0]): entry for entry in server._tools}
+        managed = {id(t._spec) for t in tools.values() if isinstance(t, _ManagedTool)}
+        if not hooked and len(managed) == len(tools) == len(table) and managed == set(table):
+            return
+        from . import _sdk
+        entries = []
+        for tool in tools.values():
+            if not isinstance(tool, _ManagedTool):
+                entries.append(_sdk.tool_entry(server, tool))
+            elif id(tool._spec) in table:
+                spec, handler, fn = tool._entry
+                if hooked:
+                    handler = _sdk.through_call_tool(server, tool.name, handler[5])
+                entries.append((spec, handler, fn))
+        # Tools the manager never held (mounted ones) are kept as they are.
+        entries.extend(entry for entry in server._tools if not hasattr(entry[1][0], "revalidate"))
+        server._tools[:] = entries
 
 
 class Message:
@@ -340,6 +583,15 @@ class FastMCPError(Exception):
 
 class ResourceError(FastMCPError):
     pass
+
+
+class ResourceNotFoundError(ResourceError):
+    """mcp 2.x: the resource does not exist (answered with `-32602`)."""
+
+
+class UnexpectedToolError(ToolError):
+    """mcp 2.x: a tool failed with something it did not raise on purpose. The
+    text is only `Error executing tool <name>`; `__cause__` is what was raised."""
 
 
 class PromptError(FastMCPError):
@@ -598,6 +850,10 @@ class SDKContext(CompatContext):
 
     __slots__ = ()
 
+    def __class_getitem__(cls, item):
+        # `Context[LifespanContextT, RequestT]` in an annotation.
+        return cls
+
     def log(self, level, message, *, logger_name=None, extra=None):
         return self._log(level, message, logger_name, extra)
 
@@ -615,6 +871,104 @@ class SDKContext(CompatContext):
 
     async def elicit(self, message, schema=None):
         return await self._elicit(message, schema)
+
+
+# ---------------------------------------------------------------------------
+# Middleware of the SDK's `MCPServer` (mcp 2.x)
+# ---------------------------------------------------------------------------
+
+class _Subscriptable(type):
+    def __getitem__(cls, item):
+        return cls
+
+
+class ServerRequestContext(metaclass=_Subscriptable):
+    """What a middleware is given: the method and the raw params of one request."""
+
+    __slots__ = ("method", "params", "_ctx")
+
+    def __init__(self, method, params, ctx=None):
+        self.method, self.params, self._ctx = method, params, ctx
+
+    @property
+    def request_id(self):
+        return None if self._ctx is None else self._ctx.request_id
+
+    @property
+    def session(self):
+        return None if self._ctx is None else self._ctx.session
+
+
+class ServerMiddleware(metaclass=_Subscriptable):
+    """Annotation only: ``async def middleware(ctx, call_next)``."""
+
+
+CallNext = HandlerResult = object
+
+
+def _chain(server, last):
+    step = last
+    for middleware in reversed(server.middleware):
+        step = (lambda middleware, following: lambda request: middleware(request, following))(middleware, step)
+    return step
+
+
+def _through_middleware(server, method, params, handler):
+    """The handler tuple that runs `handler` inside the server's middleware."""
+    call, is_async = handler[0], handler[1]
+
+    async def wrapped(args, ctx=None):
+        async def last(request):
+            if is_async:
+                return await call(args, ctx)
+            # The SDK runs a plain function on a worker thread, too.
+            import asyncio
+            return await asyncio.get_running_loop().run_in_executor(None, call, args, ctx)
+        return await _chain(server, last)(ServerRequestContext(method, params(args), ctx))
+
+    return (wrapped, True, handler[2], handler[3], False, *handler[5:])
+
+
+def _install_middleware(server):
+    """Run every tool, prompt and resource registered so far inside `server.middleware`.
+
+    The engine answers a request for a name it does not know without calling
+    Python, so the middleware is asked once, here, what it does with a tool
+    name no tool has: if it raises a JSON-RPC error with code -32602, the
+    engine's own -32602 answer is kept for unknown tools (see
+    `unknownToolResult`). Other methods (the lists, `ping`...) do not pass
+    through the middleware.
+    """
+    for table, method, params in (
+            (server._tools, "tools/call", None),
+            (server._prompts, "prompts/get", None),
+            (server._resources, "resources/read", lambda args: {"uri": args.get("uri")}),
+            (server._templates, "resources/read", lambda args: {"uri": args.get("uri")})):
+        for i, (spec, handler, fn) in enumerate(table):
+            if getattr(handler[0], "_tm_middleware", False):
+                continue
+            named = params or (lambda args, name=spec["name"]: {"name": name, "arguments": args})
+            wrapped = _through_middleware(server, method, named, handler)
+            wrapped[0]._tm_middleware = True
+            table[i] = (spec, wrapped, fn)
+
+    reached = []
+
+    async def last(request):
+        reached.append(request)
+
+    probe = _chain(server, last)(ServerRequestContext("tools/call", {"name": "\0no such tool", "arguments": {}}))
+    try:
+        probe.send(None)
+    except StopIteration:
+        return
+    except McpError as e:
+        if e.code == -32602 and not reached:
+            server._options["unknown_tool_result"] = None
+        return
+    except Exception:
+        return
+    probe.close()
 
 
 # ---------------------------------------------------------------------------
@@ -637,6 +991,7 @@ class CompatServer(Server):
 
     _conv_class = _compat.Conventions
     _context = CompatContext
+    middleware = ()
     _engine_options = ("request_state_key", "list_ttl_ms", "read_ttl_ms", "page_size", "dynamic",
                        "extensions", "description", "website_url", "stdio_client_requests", "logging")
 
@@ -662,6 +1017,12 @@ class CompatServer(Server):
 
     def add_tool(self, fn, name=None, **options):
         target = getattr(fn, "fn", fn)
+        if getattr(fn, "_remote", None) is not None:
+            spec, handler = fn._proxy_registration(self._conv)
+            self._add(0, self._tools, spec, handler, target)
+            return fn
+        if isinstance(fn, _Registered):
+            name, options = name or fn.name, {**fn._options, **options}
         self._tool(target, name=name, **_tool_options(options))
         return fn
 
@@ -692,6 +1053,8 @@ class CompatServer(Server):
         return fn
 
     def add_prompt(self, fn, name=None, **options):
+        if isinstance(fn, _Registered):
+            name, options = name or fn.name, {**fn._options, **options}
         return self._prompt(getattr(fn, "fn", fn), name=name, **_prompt_options(options))
 
     def custom_route(self, path, methods=None, **_):
@@ -717,7 +1080,14 @@ class CompatServer(Server):
             child._collect_mounted()
             for spec, handler, fn in child._tools:
                 name = f"{namespace}_{spec['name']}" if namespace else spec["name"]
-                self._add(0, self._tools, {**spec, "name": name}, handler, fn)
+                moved = {**spec, "name": name}
+                if spec.get("title") and spec["title"] == self._conv.title(spec["name"], None, None):
+                    # A title made from the name follows the namespaced name.
+                    moved["title"] = self._conv.title(name, None, None)
+                tags = getattr(child, "_tags", {}).get(spec["name"])
+                if tags is not None and hasattr(self, "_tags"):
+                    self._tags[name] = tags
+                self._add(0, self._tools, moved, handler, fn)
             for spec, handler, fn in child._prompts:
                 name = f"{namespace}_{spec['name']}" if namespace else spec["name"]
                 self._add(3, self._prompts, {**spec, "name": name}, handler, fn)
@@ -779,7 +1149,7 @@ class CompatServer(Server):
 
     # -- running ----------------------------------------------------------------
     def _needs_loop(self):
-        return self._lifespan is not None or Server._needs_loop(self)
+        return self._lifespan is not None or bool(self.middleware) or Server._needs_loop(self)
 
     def _options_for(self, transport, options):
         http = dict(self._http)
@@ -788,6 +1158,12 @@ class CompatServer(Server):
                 http[key] = options[key]
         if options.get("streamable_http_path"):
             http["path"] = options["streamable_http_path"]
+        # The engine's own HTTP options, as `Server.run()` takes them: `run(auth=...)` must not be dropped.
+        for key in ("auth", "sampling", "protocol_versions", "response_headers", "allowed_hosts",
+                    "allowed_origins", "session_ttl_secs", "max_sessions", "max_body_size",
+                    "disable_host_validation", "disable_origin_validation"):
+            if options.get(key) is not None:
+                http[key] = options[key]
         if transport != "stdio":
             http.setdefault("sampling", True)
         return http
@@ -802,6 +1178,8 @@ class CompatServer(Server):
 
     def start(self, transport=None, **options):
         self._collect_mounted()
+        if self.middleware:
+            _install_middleware(self)
         return Server.start(self, self._transport(transport), **options)
 
     def run(self, transport=None, **options):
@@ -894,6 +1272,13 @@ class FastMCP(CompatServer):
                     instructions, title, lifespan, options, host=host, port=port)
         if mask_error_details:
             self._conv.mask_errors = True
+        # Middleware, transforms and tags are applied to the handler tables
+        # when the server starts (`fastmcp._ext.prepare`).
+        self._middleware, self._transforms, self._tags = list(options.pop("middleware", None) or ()), [], {}
+        self._prepared, self._runners, self._providers = False, None, []
+        if options.get("icons"):
+            self._options["icons"] = [{k: v for k, v in _compat.to_plain(i).items() if v is not None}
+                                      if not isinstance(i, dict) else i for i in options.pop("icons")]
         for fn in tools or ():
             self.add_tool(fn)
 
@@ -902,10 +1287,45 @@ class FastMCP(CompatServer):
         """`@mcp.tool`, `@mcp.tool()`, `@mcp.tool("name")`, `mcp.tool(fn, name=...)`."""
         options = dict(title=title, description=description, annotations=annotations,
                        meta=meta, output_schema=output_schema)
+
+        def register(fn, name):
+            if tags:
+                self._tags[name or getattr(fn, "__name__", None) or type(fn).__name__] = set(tags)
+            return self._tool(fn, name=name, **options)
         if callable(name_or_fn):
-            return self._tool(name_or_fn, name=name, **options)
+            return register(name_or_fn, name)
         name = name_or_fn if isinstance(name_or_fn, str) else name
-        return lambda fn: self._tool(fn, name=name, **options)
+        return lambda fn: register(fn, name)
+
+    def add_middleware(self, middleware):
+        self._middleware.append(middleware)
+
+    def add_transform(self, transform):
+        self._transforms.append(transform)
+
+    def add_provider(self, provider):
+        """A source of skills (`fastmcp.skills.provider`), served as `skill://` resources."""
+        self._providers.append(provider)
+
+    @property
+    def local_provider(self):
+        """The server itself: its own tools, resources and prompts live on it."""
+        return self
+
+    async def call_tool(self, name, arguments=None, **_):
+        from .fastmcp import _ext
+        return await _ext.call_tool_by_name(self, name, arguments)
+
+    async def get_tool(self, name, **_):
+        """The tool as FastMCP describes it: `parameters` and `output_schema` are plain dicts."""
+        from .fastmcp import _ext
+        return _ext.tool_info(self, name)
+
+    def start(self, transport=None, **options):
+        self._collect_mounted()
+        from .fastmcp import _ext
+        _ext.prepare(self)
+        return CompatServer.start(self, transport, **options)
 
     def prompt(self, name_or_fn=None, *, name=None, title=None, description=None, tags=None, meta=None, **_):
         options = dict(title=title, description=description, meta=meta)
@@ -915,16 +1335,32 @@ class FastMCP(CompatServer):
         return lambda fn: self._prompt(fn, name=name, **options)
 
     def add_resource(self, resource, fn=None, **options):
+        if fn is None and hasattr(resource, "_register"):
+            return resource._register(self)
         return CompatServer.add_resource(self, resource, fn, **options)
 
     def _read_result(self, contents):
         return ResourceResult([ResourceContent(c.content, c.mime_type) for c in contents])
+
+    @classmethod
+    def as_proxy(cls, backend, name=None, **_):
+        """The tools of a remote server (`backend`: a `ProxyClient`, a `Client`
+        or a URL), to pick from with `get_tool` and register with
+        `Tool.from_tool` + `add_tool`. Not a server to run or mount."""
+        from .fastmcp.server.proxy import Proxy, ProxyClient
+        return Proxy(ProxyClient(backend) if isinstance(backend, str) else backend, name)
 
     def run(self, transport=None, show_banner=None, **options):
         CompatServer.run(self, transport, **options)
 
     async def run_async(self, transport=None, show_banner=None, **options):
         await CompatServer.run_async(self, transport, **options)
+
+
+class FastMCP3(FastMCP):
+    """`FastMCP` with the conventions of FastMCP 3.x (`tower_mcp.fastmcp.v3`)."""
+
+    _conv_class = _compat.FastMCP3Conventions
 
 
 class MCPServer(CompatServer):
@@ -938,11 +1374,32 @@ class MCPServer(CompatServer):
     def __init__(self, name=None, title=None, description=None, instructions=None, website_url=None,
                  icons=None, version=None, *, lifespan=None, host=None, port=None,
                  streamable_http_path=None, tools=None, **options):
+        # `async def middleware(ctx, call_next)`, as in mcp 2.x; `server.middleware.append(...)` works too.
+        self.middleware = list(options.pop("middleware", None) or [])
         options.update(description=description, website_url=website_url)
+        extensions = options.get("extensions")
+        self._extensions = ()
+        if extensions is not None and not isinstance(extensions, dict):
+            # `Extension` objects, as mcp 2.x takes them; the engine is given their settings.
+            self._extensions, options["extensions"] = list(extensions), None
+        if self._conv_class is _compat.SDKConventions and _sdk2_release() <= (2, 2):
+            self._conv_class = _compat.SDK22Conventions
         self._setup(name, version if version is not None else _default_version(self._default_version),
                     instructions, title, lifespan, options, host=host, port=port, path=streamable_http_path)
         for fn in tools or ():
             self.add_tool(fn)
+        self._tool_manager = _ToolManager(self)
+        if self._extensions:
+            from . import _sdk
+            self._options["extensions"] = _sdk.install_extensions(self, self._extensions)
+
+    @property
+    def _lowlevel_server(self):
+        low = self.__dict__.get("_low")
+        if low is None:
+            from . import _sdk
+            low = self.__dict__["_low"] = _sdk.LowLevelServer(self)
+        return low
 
     def tool(self, name=None, title=None, description=None, annotations=None, icons=None, meta=None,
              structured_output=None):
@@ -962,6 +1419,132 @@ class MCPServer(CompatServer):
     def run(self, transport="stdio", mount_path=None, **options):
         CompatServer.run(self, transport, **options)
 
+    async def call_tool(self, name, arguments, context=None):
+        """Call a tool by name, as `tools/call` does. A subclass that overrides
+        this sees every call."""
+        tool = self._tool_manager.get_tool(name)
+        if tool is None:
+            raise ToolError(f"Unknown tool: {name}")
+        return await tool.run(arguments, context, convert_result=True)
+
+    async def read_resource(self, uri, context=None):
+        """Read a resource, as `resources/read` does. A subclass that overrides
+        this sees every read."""
+        pending = _PENDING.get()
+        if pending is not None and pending[0] == ("read", str(uri)):
+            _PENDING.set(None)
+            return await pending[1]()
+        return await self._read_resource(str(uri), context)
+
+    async def get_prompt(self, name, arguments=None, context=None):
+        """Render a prompt, as `prompts/get` does. A subclass that overrides
+        this sees every request."""
+        pending = _PENDING.get()
+        if pending is not None and pending[0] == ("prompt", name):
+            _PENDING.set(None)
+            return await pending[1]()
+        for spec, handler, _ in self._prompts:
+            if spec["name"] == name:
+                result = handler[0](dict(arguments or {}), context)
+                if hasattr(result, "__await__"):
+                    result = await result
+                return _View(result.value) if isinstance(result, _compat._Raw) else result
+        raise ValueError(f"Unknown prompt: {name}")
+
+    def _needs_loop(self):
+        return (self._tool_manager._hooked() or _overrides(self, "read_resource", "get_prompt")
+                or CompatServer._needs_loop(self))
+
+    def start(self, transport=None, **options):
+        self._tool_manager._sync()
+        if _overrides(self, "list_tools"):
+            _listed_order(self)
+        if _overrides(self, "read_resource"):
+            for table in (self._resources, self._templates):
+                table[:] = [(spec, _through_method(self, handler, "read"), fn) for spec, handler, fn in table]
+        if _overrides(self, "get_prompt"):
+            self._prompts[:] = [(spec, _through_method(self, handler, "prompt", spec["name"]), fn)
+                                for spec, handler, fn in self._prompts]
+        return CompatServer.start(self, transport, **options)
+
+
+def _overrides(server, *names):
+    """Whether the server's own class (not one of this package) defines one of the methods."""
+    return any(not (getattr(getattr(type(server), name), "__module__", None) or "").startswith("tower_mcp.")
+               for name in names)
+
+
+class _Pending:
+    """The engine's own handler for the request being served, for the base
+    `read_resource` / `get_prompt` to run when a subclass calls `super()`."""
+
+    def __init__(self):
+        self._var = None
+
+    def _get_var(self):
+        if self._var is None:
+            import contextvars
+            self._var = contextvars.ContextVar("tower_mcp_pending", default=None)
+        return self._var
+
+    def get(self):
+        return self._get_var().get()
+
+    def set(self, value):
+        self._get_var().set(value)
+
+
+_PENDING = _Pending()
+
+
+def _through_method(server, handler, kind, name=None):
+    """The handler that answers `resources/read` or `prompts/get` with the
+    server's own (overridden) method; the registered handler runs when that
+    method reaches the base class."""
+    if getattr(handler[0], "_tm_method", False):
+        return handler
+    call, is_async = handler[0], handler[1]
+
+    async def wrapped(args, ctx=None):
+        async def base():
+            if is_async:
+                return await call(args, ctx)
+            import asyncio
+            return await asyncio.get_running_loop().run_in_executor(None, call, args, ctx)
+        key = args.get("uri") if kind == "read" else name
+        _PENDING.set(((kind, key), base))
+        try:
+            if kind == "read":
+                return await server.read_resource(key, ctx)
+            return await server.get_prompt(name, args, ctx)
+        except (McpError, ToolError):
+            raise
+        except Exception as exc:
+            if kind == "read":
+                raise server._conv.resource_error(key, exc) from exc
+            raise server._conv.prompt_error(name, exc) from exc
+        finally:
+            _PENDING.set(None)
+
+    wrapped._tm_method = True
+    return (wrapped, True, handler[2], handler[3], False, *handler[5:])
+
+
+def _listed_order(server):
+    """Put the tools in the order the server's own `list_tools` gives them
+    (a subclass that sorts them, say), which is the order the engine lists."""
+    listing = server.list_tools()
+    try:
+        listing.send(None)
+    except StopIteration as done:
+        names = [getattr(tool, "name", None) for tool in done.value or ()]
+    else:
+        # It waits for something: the registration order stays.
+        listing.close()
+        return
+    position = {name: i for i, name in enumerate(names)}
+    server._tools.sort(key=lambda entry: position.get(entry[0]["name"], len(position)))
+
 
 class SDK1FastMCP(MCPServer):
     """`mcp.server.fastmcp.FastMCP` of the SDK's 1.x line: `MCPServer` with the
@@ -972,6 +1555,112 @@ class SDK1FastMCP(MCPServer):
 
     def __init__(self, name=None, instructions=None, website_url=None, icons=None, *, version=None,
                  lifespan=None, host=None, port=None, streamable_http_path=None, tools=None, **options):
+        # 1.x reports the SDK's own version, so the version a port states says
+        # which release's conventions its clients saw.
+        release = _sdk1_release(version if version is not None else _default_version(None))
+        if release < (1, 10):
+            self._conv_class = _compat.SDK1LegacyConventions
         MCPServer.__init__(self, name, None, None, instructions, website_url, icons, version,
                            lifespan=lifespan, host=host, port=port,
                            streamable_http_path=streamable_http_path, tools=tools, **options)
+        if release < (1, 7):
+            # Those releases answer `initialize` with 2024-11-05 whatever is asked.
+            self._conv.engine = {**self._conv.engine, "handshakeVersions": ["2024-11-05"]}
+        self.settings = _SDK1Settings(self._http)
+        from . import _sdk1
+        self._tool_manager = _sdk1.ToolManager1(self)
+
+    def __class_getitem__(cls, item):
+        return cls  # `FastMCP[LifespanResultT]` in annotations
+
+    def get_context(self):
+        from . import _sdk1
+        return _sdk1.get_context()
+
+    async def list_tools(self, **_):
+        from . import _sdk1
+        return [tool for tool in await MCPServer.list_tools(self) if tool.name != _sdk1.RAW_TOOL]
+
+    def add_tool(self, fn, name=None, **options):
+        entry = getattr(fn, "_entry", None)
+        if entry is not None and name is None and not options:
+            # A `Tool` another server registered (`FastMCP(tools=other._tool_manager.list_tools())`).
+            self._add(0, self._tools, *entry)
+            return fn
+        return MCPServer.add_tool(self, fn, name, **options)
+
+    def _needs_loop(self):
+        from . import _sdk1
+        return _sdk1.overrides(self, SDK1FastMCP) or MCPServer._needs_loop(self)
+
+    def start(self, transport=None, **options):
+        from . import _sdk1
+        if _sdk1.overrides(self, SDK1FastMCP) and not any(s["name"] == _sdk1.RAW_TOOL for s, _, _ in self._tools):
+            # A subclass that overrides `list_tools` or `call_tool` answers those requests itself.
+            spec, handler = _sdk1.raw_handler(self, SDK1FastMCP)
+            self._add(0, self._tools, spec, handler, None)
+            self._options["raw_methods"] = {"tool": _sdk1.RAW_TOOL, "methods": ["tools/list", "tools/call"]}
+        return MCPServer.start(self, transport, **options)
+
+    def _options_for(self, transport, options):
+        http = MCPServer._options_for(self, transport, options)
+        # `mcp.settings.host = ...` before `run()`, as 1.x servers configure HTTP.
+        for key, name in (("host", "host"), ("port", "port"), ("path", "streamable_http_path")):
+            value = self.settings.__dict__.get(name)
+            if value is not None and options.get(key) is None:
+                http[key] = value
+        security = self.settings.__dict__.get("transport_security")
+        if security is not None and getattr(security, "enable_dns_rebinding_protection", True):
+            # The SDK writes "name:*" for any port; the engine takes the bare name
+            # for that and always accepts the loopback names.
+            hosts = [h[:-2] if h.endswith(":*") else h for h in getattr(security, "allowed_hosts", None) or ()]
+            if hosts:
+                http.setdefault("allowed_hosts", hosts)
+        return http
+
+    async def run_sse_async(self, mount_path=None):
+        self._transport("sse")
+
+
+class _SDK1Settings:
+    """`FastMCP.settings` of mcp 1.x: host, port and paths are read by `run()`;
+    anything else can be set and reads as None until it is."""
+
+    def __init__(self, http):
+        self.host, self.port = http.get("host", "127.0.0.1"), http.get("port", 8000)
+        self.streamable_http_path = http.get("path", "/mcp")
+        self.sse_path, self.message_path, self.mount_path = "/sse", "/messages/", "/"
+        self.debug, self.log_level, self.transport_security = False, "INFO", None
+
+    def __getattr__(self, name):
+        if name.startswith("__"):
+            raise AttributeError(name)
+        return None
+
+
+class TransportSecuritySettings:
+    """`mcp.server.transport_security.TransportSecuritySettings`: the Host and
+    Origin allowlists of the HTTP transport."""
+
+    def __init__(self, enable_dns_rebinding_protection=True, allowed_hosts=None, allowed_origins=None):
+        self.enable_dns_rebinding_protection = enable_dns_rebinding_protection
+        self.allowed_hosts, self.allowed_origins = list(allowed_hosts or []), list(allowed_origins or [])
+
+
+def _sdk2_release():
+    """(2, minor) of the mcp 2.x release whose conventions `MCPServer` keeps: the
+    newest known, unless `TOWER_MCP_SDK_VERSION` names an earlier one (a port
+    states the release its original ran on without editing the source)."""
+    os = sys.modules.get("os")
+    parts = ((os.environ.get("TOWER_MCP_SDK_VERSION") if os is not None else None) or "").split(".")
+    if len(parts) >= 2 and parts[0] == "2" and parts[1].isdigit():
+        return 2, int(parts[1])
+    return 2, 999
+
+
+def _sdk1_release(version):
+    """(1, minor) of an mcp 1.x version string; anything else counts as the last 1.x."""
+    parts = str(version or "").split(".")
+    if len(parts) >= 2 and parts[0] == "1" and parts[1].isdigit():
+        return 1, int(parts[1])
+    return 1, 999

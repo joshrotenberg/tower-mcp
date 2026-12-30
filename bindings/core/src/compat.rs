@@ -38,7 +38,18 @@ struct Settings {
     order: Option<Order>,
     raw: Option<Raw>,
     read_error_code: Option<i32>,
+    unknown_resource_code: Option<i32>,
+    unknown_prompt_code: Option<i32>,
     experimental: Option<HashMap<String, Value>>,
+    unlisted_tools: Option<std::collections::HashSet<String>>,
+    listed_templates: Option<HashMap<String, String>>,
+    handshake_versions: Option<Vec<String>>,
+    /// Set when annotation members the engine drops are carried through it
+    /// (see `annotations_extra`): the ones each registered tool declared.
+    annotation_extras: Option<HashMap<String, serde_json::Map<String, Value>>>,
+    /// An `initialize` was answered and the language side has not been told
+    /// yet that the handshake is over (see `call`).
+    handshaken: std::sync::atomic::AtomicBool,
 }
 
 /// See [`RawMethodsSpec`](crate::spec::RawMethodsSpec).
@@ -91,6 +102,11 @@ fn raw_parts(request: &McpRequest) -> Option<(&'static str, Value)> {
         McpRequest::ListPrompts(p) => ("prompts/list", serde_json::to_value(p)),
         McpRequest::GetPrompt(p) => ("prompts/get", serde_json::to_value(p)),
         McpRequest::Complete(p) => ("completion/complete", serde_json::to_value(p)),
+        // These two params types are not `Serialize`.
+        McpRequest::SubscribeResource(p) => ("resources/subscribe", Ok(json!({ "uri": p.uri }))),
+        McpRequest::UnsubscribeResource(p) => {
+            ("resources/unsubscribe", Ok(json!({ "uri": p.uri })))
+        }
         _ => return None,
     };
     Some((method, params.unwrap_or(Value::Null)))
@@ -116,6 +132,8 @@ fn raw_response(method: &str, result: Value) -> Result<McpResponse, JsonRpcError
         "resources/read" => McpResponse::ReadResource(typed(method, result)?),
         "prompts/list" => McpResponse::ListPrompts(typed(method, result)?),
         "completion/complete" => McpResponse::Complete(typed(method, result)?),
+        "resources/subscribe" => McpResponse::SubscribeResource(typed(method, result)?),
+        "resources/unsubscribe" => McpResponse::UnsubscribeResource(typed(method, result)?),
         _ => McpResponse::GetPrompt(typed(method, result)?),
     })
 }
@@ -166,7 +184,13 @@ impl CompatLayer {
             && spec.invalid_arguments_error.is_none()
             && !spec.registration_order
             && spec.read_error_code.is_none()
+            && spec.unknown_resource_code.is_none()
+            && spec.unknown_prompt_code.is_none()
             && spec.experimental_capabilities.is_none()
+            && spec.unlisted_tools.is_none()
+            && spec.listed_templates.is_none()
+            && spec.handshake_versions.is_none()
+            && !crate::annotations_extra::wanted(spec)
             && !rpc_errors
         {
             return None;
@@ -199,7 +223,23 @@ impl CompatLayer {
                 invalid_arguments: spec.invalid_arguments_error.clone(),
                 order,
                 read_error_code: spec.read_error_code,
+                unknown_resource_code: spec.unknown_resource_code,
+                unknown_prompt_code: spec.unknown_prompt_code,
                 experimental: spec.experimental_capabilities.clone(),
+                unlisted_tools: spec
+                    .unlisted_tools
+                    .as_ref()
+                    .map(|names| names.iter().cloned().collect()),
+                listed_templates: spec.listed_templates.clone(),
+                handshake_versions: spec.handshake_versions.clone().filter(|v| !v.is_empty()),
+                handshaken: Default::default(),
+                annotation_extras: crate::annotations_extra::wanted(spec).then(|| {
+                    let named = spec.tools.iter().filter_map(|tool| {
+                        let members = tool.annotations_extra.as_ref()?;
+                        (!members.is_empty()).then(|| (tool.name.clone(), members.clone()))
+                    });
+                    named.collect()
+                }),
                 raw: spec.raw_methods.as_ref().map(|raw| Raw {
                     tool: raw.tool.clone(),
                     methods: raw.methods.iter().cloned().collect(),
@@ -245,6 +285,77 @@ where
     }
 
     fn call(&mut self, mut request: RouterRequest) -> Self::Future {
+        if let Some(raw) = &self.settings.raw
+            && raw.methods.contains("notifications/initialized")
+        {
+            use std::sync::atomic::Ordering;
+            // Client notifications do not pass through this service. The
+            // first request behind the handshake stands in for
+            // `notifications/initialized`: the language side hears of it
+            // before that request is served, whoever answers the request.
+            if matches!(request.inner, McpRequest::Initialize(_)) {
+                self.settings.handshaken.store(true, Ordering::Release);
+            } else if self.settings.handshaken.swap(false, Ordering::AcqRel) {
+                let call = json!({ "name": raw.tool, "arguments": { "method": "notifications/initialized", "params": {} } });
+                if let Ok(params) = serde_json::from_value(call) {
+                    let mut hook = request.clone();
+                    hook.id =
+                        tower_mcp::protocol::RequestId::String("tower-mcp.initialized".to_owned());
+                    hook.inner = McpRequest::CallTool(params);
+                    let hook = self.inner.call(hook);
+                    let rest = self.call(request);
+                    return Box::pin(async move {
+                        // What the hook answers is of no interest to the client.
+                        let _ = hook.await;
+                        rest.await
+                    });
+                }
+            }
+        }
+        if let (Some(raw), McpRequest::Initialize(params)) = (&self.settings.raw, &request.inner)
+            && raw.methods.contains("initialize")
+        {
+            // The engine answers the handshake first, so the session is set
+            // up as always; then the language side's own `initialize` handler
+            // runs, and what it returns is the answer the client gets.
+            let params = serde_json::to_value(params).unwrap_or(Value::Null);
+            let call = json!({ "name": raw.tool, "arguments": { "method": "initialize", "params": params } });
+            let mut handler = request.clone();
+            let engine = self.dispatch(request);
+            let handler = match serde_json::from_value(call) {
+                Ok(params) => {
+                    handler.inner = McpRequest::CallTool(params);
+                    self.inner.call(handler)
+                }
+                Err(_) => return engine,
+            };
+            return Box::pin(async move {
+                let mut response = engine.await?;
+                if response.inner.is_err() {
+                    return Ok(response);
+                }
+                match handler.await?.inner {
+                    Ok(McpResponse::CallTool(mut result)) => {
+                        response.inner = match take_rpc_error(&result) {
+                            Some(error) => Err(error),
+                            None if result.is_error => Err(internal(result.all_text())),
+                            None => serde_json::from_value(
+                                result.structured_content.take().unwrap_or(Value::Null),
+                            )
+                            .map(McpResponse::Initialize)
+                            .map_err(|e| {
+                                internal(format!(
+                                    "the initialize handler returned a malformed result: {e}"
+                                ))
+                            }),
+                        };
+                    }
+                    Ok(_) => {}
+                    Err(error) => response.inner = Err(error),
+                }
+                Ok(response)
+            });
+        }
         let raw = self.settings.raw.as_ref().and_then(|raw| {
             let (method, params) = raw_parts(&request.inner)?;
             raw.methods
@@ -268,6 +379,7 @@ where
                     return Box::pin(async move { Ok(RouterResponse { id, inner }) });
                 }
             }
+            let extras = method == "tools/list" && self.settings.annotation_extras.is_some();
             let future = self.inner.call(request);
             return Box::pin(async move {
                 let mut response = future.await?;
@@ -275,10 +387,14 @@ where
                     response.inner = match take_rpc_error(result) {
                         Some(error) => Err(error),
                         None if result.is_error => Err(internal(result.all_text())),
-                        None => raw_response(
-                            method,
-                            result.structured_content.take().unwrap_or(Value::Null),
-                        ),
+                        None => {
+                            let mut listed =
+                                result.structured_content.take().unwrap_or(Value::Null);
+                            if extras {
+                                crate::annotations_extra::stash(&mut listed);
+                            }
+                            raw_response(method, listed)
+                        }
                     };
                 }
                 Ok(response)
@@ -349,12 +465,32 @@ where
             | McpRequest::ListResources(_)
             | McpRequest::ListResourceTemplates(_)
             | McpRequest::ListPrompts(_)
-                if settings.order.is_some() =>
+                if settings.order.is_some()
+                    || settings.unlisted_tools.is_some()
+                    || settings.listed_templates.is_some()
+                    || settings
+                        .annotation_extras
+                        .as_ref()
+                        .is_some_and(|extras| !extras.is_empty()) =>
             {
                 let settings = Arc::clone(settings);
                 let future = self.inner.call(request);
                 Box::pin(async move {
                     let mut response = future.await?;
+                    if let (Some(unlisted), Ok(McpResponse::ListTools(r))) =
+                        (&settings.unlisted_tools, &mut response.inner)
+                    {
+                        r.tools.retain(|tool| !unlisted.contains(&tool.name));
+                    }
+                    if let (Some(extras), Ok(McpResponse::ListTools(r))) =
+                        (&settings.annotation_extras, &mut response.inner)
+                    {
+                        for tool in &mut r.tools {
+                            if let Some(members) = extras.get(&tool.name) {
+                                crate::annotations_extra::mark(tool, members);
+                            }
+                        }
+                    }
                     if let (Some(order), Ok(result)) = (&settings.order, &mut response.inner) {
                         match result {
                             McpResponse::ListTools(r) => {
@@ -374,30 +510,70 @@ where
                             _ => {}
                         }
                     }
-                    Ok(response)
-                })
-            }
-            McpRequest::ReadResource(_) | McpRequest::GetPrompt(_)
-                if settings.read_error_code.is_some() =>
-            {
-                let code = settings.read_error_code;
-                let future = self.inner.call(request);
-                Box::pin(async move {
-                    let mut response = future.await?;
-                    if let (Some(code), Err(error)) = (code, &mut response.inner) {
-                        error.code = code;
-                        error.data = None;
+                    // After the sort, which goes by the registered templates.
+                    if let (Some(listed), Ok(McpResponse::ListResourceTemplates(r))) =
+                        (&settings.listed_templates, &mut response.inner)
+                    {
+                        for template in &mut r.resource_templates {
+                            if let Some(shown) = listed.get(&template.uri_template) {
+                                template.uri_template = shown.clone();
+                            }
+                        }
                     }
                     Ok(response)
                 })
             }
-            McpRequest::Initialize(_) if settings.experimental.is_some() => {
+            McpRequest::ReadResource(_) | McpRequest::GetPrompt(_)
+                if settings.read_error_code.is_some()
+                    || settings.unknown_resource_code.is_some()
+                    || settings.unknown_prompt_code.is_some() =>
+            {
+                let code = settings.read_error_code;
+                // The engine's own answer for a URI or a prompt name nothing serves, and its code here.
+                let unknown = match &request.inner {
+                    McpRequest::ReadResource(params) => settings
+                        .unknown_resource_code
+                        .map(|code| (format!("Resource not found: {}", params.uri), code)),
+                    McpRequest::GetPrompt(params) => settings
+                        .unknown_prompt_code
+                        .map(|code| (format!("Prompt not found: {}", params.name), code)),
+                    _ => None,
+                };
+                let future = self.inner.call(request);
+                Box::pin(async move {
+                    let mut response = future.await?;
+                    if let Err(error) = &mut response.inner {
+                        let code = match &unknown {
+                            Some((message, code)) if error.message == *message => Some(*code),
+                            _ => code,
+                        };
+                        if let Some(code) = code {
+                            error.code = code;
+                            error.data = None;
+                        }
+                    }
+                    Ok(response)
+                })
+            }
+            McpRequest::Initialize(params)
+                if settings.experimental.is_some() || settings.handshake_versions.is_some() =>
+            {
                 let settings = Arc::clone(settings);
+                let requested = params.protocol_version.clone();
                 let future = self.inner.call(request);
                 Box::pin(async move {
                     let mut response = future.await?;
                     if let Ok(McpResponse::Initialize(result)) = &mut response.inner {
-                        result.capabilities.experimental = settings.experimental.clone();
+                        if settings.experimental.is_some() {
+                            result.capabilities.experimental = settings.experimental.clone();
+                        }
+                        if let Some(versions) = &settings.handshake_versions {
+                            result.protocol_version = if versions.contains(&requested) {
+                                requested
+                            } else {
+                                versions[0].clone()
+                            };
+                        }
                     }
                     Ok(response)
                 })

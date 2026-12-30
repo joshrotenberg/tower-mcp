@@ -58,6 +58,9 @@ def _own_plain(value):
         return {(k if type(k) is str else str(_own_plain(k))): _own_plain(v) for k, v in value.items()}
     if isinstance(value, (list, tuple)):
         return [_own_plain(v) for v in value]
+    if isinstance(value, (str, int, float)) and type(value).__mro__[-2].__name__ != "Enum":
+        # A subclass that is not an enum (python-pptx's lengths are ints) is its base value.
+        return str.__str__(value) if isinstance(value, str) else (int if isinstance(value, int) else float)(value)
     return _own_plain(_own_jsonable(value))
 
 
@@ -492,6 +495,26 @@ def _takes_text(tp):
     return getattr(getattr(tp, "__origin__", None), "_name", None) == "Literal"
 
 
+def _accepts_null(schema, defs, seen=()):
+    """Whether a property schema admits null. One that says nothing either
+    way does."""
+    ref = schema.get("$ref")
+    if isinstance(ref, str) and ref.startswith("#/$defs/"):
+        name = ref[8:]
+        return name in seen or name not in defs or _accepts_null(defs[name], defs, seen + (name,))
+    for key in ("anyOf", "oneOf"):
+        if key in schema:
+            return any(_accepts_null(s, defs, seen) for s in schema[key] if isinstance(s, dict))
+    if "enum" in schema:
+        return None in schema["enum"]
+    if "const" in schema:
+        return schema["const"] is None
+    kind = schema.get("type")
+    if kind is None:
+        return "properties" not in schema
+    return kind == "null" or isinstance(kind, list) and "null" in kind
+
+
 class Arguments:
     """A function's parameters: their schema and a validator for a call."""
 
@@ -517,6 +540,11 @@ class Arguments:
                 if n not in hints and n in props:
                     props[n] = {**conv.unannotated_schema,
                                 **({"default": props[n]["default"]} if "default" in props[n] else {})}
+        if getattr(conv, "drop_null_defaults", False):
+            defs = self.schema.get("$defs") or {}
+            for n, prop in props.items():
+                if "default" in prop and prop["default"] is None and not _accepts_null(prop, defs):
+                    props[n] = {k: v for k, v in prop.items() if k != "default"}
         for n, text in (docs or {}).items():
             if n in props and "description" not in props[n]:
                 props[n] = {**props[n], "description": text}
@@ -539,11 +567,26 @@ class Arguments:
 
     def _pydantic(self, pyd, fn, conv, name):
         import inspect
-        parameters = []
+        # Parameters keep the kind the function gives them, so pydantic words a
+        # missing one the way it does for the function itself.
+        try:
+            kinds = {n: p.kind for n, p in inspect.signature(fn, follow_wrapped=False).parameters.items()}
+        except (TypeError, ValueError):
+            kinds = {}
+        keyword_only, optional_seen, parameters = False, False, []
         for n in self.names:
             tp = self._annotation(n, conv)
+            if kinds.get(n) is not inspect.Parameter.POSITIONAL_OR_KEYWORD:
+                keyword_only = True
+            # `a: str = Field(default=None), b: str = Field(description=...)`: Python accepts a
+            # required parameter after an optional one when both have a `Field` as default;
+            # a positional parameter list cannot say that, a keyword-only one can.
+            if n not in self.defaults or _is_required_field(self.defaults[n]):
+                keyword_only = keyword_only or optional_seen
+            else:
+                optional_seen = True
             parameters.append(inspect.Parameter(
-                n, inspect.Parameter.KEYWORD_ONLY,
+                n, inspect.Parameter.KEYWORD_ONLY if keyword_only else inspect.Parameter.POSITIONAL_OR_KEYWORD,
                 default=self.defaults.get(n, inspect.Parameter.empty),
                 annotation=inspect.Parameter.empty if tp is _MISSING else tp))
 
@@ -716,8 +759,10 @@ def parse_doc(fn):
                 body.append(lines[i])
                 i += 1
             if not any(b.strip() for b in body) and not numpy:
-                # "Heading:" with nothing under it is prose.
-                description.append(line)
+                # "Heading:" with nothing under it is prose (and, like all
+                # prose, left out once a section has been read).
+                if not structured:
+                    description.append(line)
                 continue
             structured = True
             if section in _PARAM_SECTIONS:
@@ -754,7 +799,10 @@ def _section_params(body, params, numpy):
                     continue
                 name, text = head.split("(")[0].strip().lstrip("*"), [rest.strip()]
         elif name:
-            text.append(line.strip())
+            # As griffe (FastMCP's parser): a continuation line loses twice the
+            # item indent and keeps the rest; a shallower one loses all of it.
+            text.append(raw[indent * 2:].rstrip() if not numpy and indent and raw.startswith(" " * (indent * 2))
+                        else line.strip())
     if name:
         params[name] = "\n".join(text).strip()
 
@@ -790,6 +838,9 @@ class Conventions:
     default_transport = "http"
     json_resources = True
     structured_dicts = False
+    # A plain `def` tool that returns an awaitable (it called an `async def`
+    # without awaiting): FastMCP awaits it and answers with its result.
+    await_results = False
 
     # -- tools/list -----------------------------------------------------------
     def describe(self, fn):
@@ -832,7 +883,7 @@ class Conventions:
         if content is None:
             # An empty list has no items to show, as None has no value.
             content = [] if plain is None or plain == [] and isinstance(value, (list, tuple)) \
-                else [self._text_block(plain)]
+                else [self._value_block(value, plain)]
         out = {"content": content}
         if mode == 2:
             out["structuredContent"] = {"result": plain}
@@ -843,6 +894,10 @@ class Conventions:
     @staticmethod
     def _text_block(plain):
         return {"type": "text", "text": plain if type(plain) is str else json_text(plain)}
+
+    def _value_block(self, value, plain):
+        """The text block of a returned `value` whose JSON form is `plain`."""
+        return self._text_block(plain)
 
     def invalid_arguments(self, name, exc):
         return str(exc)
@@ -872,12 +927,18 @@ class FastMCPConventions(Conventions):
     name = "fastmcp"
     auto_title = True
     resource_mime = "text/plain"
+    # FastMCP advertises resources and prompts and lists them (empty) when the
+    # server has none; attaching the dynamic registries does that here.
     engine = {"unknownToolResult": "Unknown tool: '{name}'", "registrationOrder": True,
-              "invalidArgumentsError": "Invalid request parameters"}
+              "invalidArgumentsError": "Invalid request parameters", "dynamic": True}
     decode_uri_variables = True
     default_transport = "stdio"
     structured_dicts = True
     mask_errors = False
+    await_results = True
+    # 4.x leaves `"default": null` out of a parameter whose type rejects null
+    # (`title: str = None`); 3.x writes it.
+    drop_null_defaults = True
 
     def describe(self, fn):
         return parse_doc(fn)
@@ -920,10 +981,17 @@ class FastMCPConventions(Conventions):
             return json.dumps(to_plain(value), ensure_ascii=False)
         raise TypeError(f"contents must be str, bytes, or list[ResourceContent], got {type(value).__name__}")
 
+    def _own_error(self, exc):
+        """FastMCP 4 passes the message of any of its own errors (`FastMCPError`,
+        which there includes `ToolError`) through as it is, subclasses too."""
+        if getattr(self, "major", None) == 3:
+            return False
+        return isinstance(exc, ToolError) or any(c.__name__ == "FastMCPError" for c in type(exc).__mro__)
+
     def resource_error(self, uri, exc, template=False):
         if isinstance(exc, McpError):
             return exc
-        if type(exc).__name__ in ("ResourceError", "NotFoundError"):
+        if type(exc).__name__ in ("ResourceError", "NotFoundError") or self._own_error(exc):
             return McpError(-32603, str(exc))
         if self.mask_errors:
             return McpError(-32603, f"Error reading resource {uri!r}")
@@ -932,11 +1000,47 @@ class FastMCPConventions(Conventions):
     def prompt_error(self, name, exc):
         if isinstance(exc, McpError):
             return exc
-        if type(exc).__name__ == "PromptError":
+        if type(exc).__name__ == "PromptError" or self._own_error(exc):
             return McpError(-32603, str(exc))
         if self.mask_errors:
             return McpError(-32603, f"Error rendering prompt {name!r}")
         return McpError(-32603, f"Error rendering prompt {name!r}: {exc}")
+
+    def json_argument_note(self, schema):
+        """What the description of a prompt argument that is not a str says."""
+        return f"Provide a value matching the following JSON schema: {schema}. Encode non-string values as JSON."
+
+
+class FastMCP3Conventions(FastMCPConventions):
+    """FastMCP 3.x where it differs from 4.x on the wire, as observed with 3.4.18."""
+
+    major = 3
+    auto_title = False
+    drop_null_defaults = False
+    # 3.x advertises `experimental`, answers every failed resources/read and
+    # prompts/get with code 0, and a URI nothing serves with -32002.
+    engine = {**FastMCPConventions.engine, "experimentalCapabilities": {}, "readErrorCode": 0,
+              "unknownResourceCode": -32002}
+
+    def title(self, name, title, annotations):
+        # The title given, or the one in the annotations; none is made from the name.
+        return title or (annotations.get("title") if annotations else None) or None
+
+    def _value_block(self, value, plain):
+        # Anything but a str is written as JSON, so a date is in quotes.
+        return {"type": "text", "text": plain if isinstance(value, str) else json_text(plain)}
+
+    def json_argument_note(self, schema):
+        return f"Provide as a JSON string matching the following schema: {schema}"
+
+    def variable_error(self, key, value, kind):
+        """The error 3.x raises for a URI variable that does not convert: Python's own."""
+        try:
+            {"int": int, "float": float}.get(kind, str)(value)
+        except ValueError as e:
+            return e
+        return ValueError(f"Invalid boolean value for {key}: {value!r}" if kind == "bool"
+                          else f"Invalid {kind} value for {key}: {value!r}")
 
 
 class SDKConventions(Conventions):
@@ -952,12 +1056,16 @@ class SDKConventions(Conventions):
     string_metadata_is_description = False
     empty_description = ""
     resource_mime = "text/plain"
+    # mcp 2.x advertises resources and prompts and lists them (empty) when the
+    # server has none; attaching the dynamic registries does that here.
     engine = {"unknownToolResult": "Unknown tool: {name}", "registrationOrder": True,
-              "invalidArgumentsError": "Invalid request parameters"}
+              "invalidArgumentsError": "Invalid request parameters", "dynamic": True}
     decode_uri_variables = True
     validate_with_pydantic = True
     default_transport = "stdio"
     mask_errors = True
+    # What `resources/read` returns carries the `_meta` of the resource (mcp 2.x).
+    contents_meta = True
     error_code = None
 
     def describe(self, fn):
@@ -1028,9 +1136,10 @@ class SDKConventions(Conventions):
         else:
             out.append({"type": "text", "text": json_text(to_plain(value))})
 
-    def invalid_arguments(self, name, exc):
-        # The SDK validates with a model named after the tool.
-        text = str(exc).replace(f" for call[{name}]\n", f" for {name}Arguments\n", 1)
+    def invalid_arguments(self, name, exc, function=None):
+        # The SDK validates with a model named after the function (which
+        # `@tool(name=...)` can make differ from the tool's name).
+        text = str(exc).replace(f" for call[{name}]\n", f" for {function or name}Arguments\n", 1)
         return f"Error executing tool {name}: {text}"
 
     def tool_error(self, name, exc):
@@ -1057,16 +1166,58 @@ class SDKConventions(Conventions):
         return McpError(-32603, "Internal server error")
 
 
+class SDK22Conventions(SDKConventions):
+    """mcp 2.0 to 2.2 (observed with 2.2.0): `capabilities.experimental` is
+    advertised, a failed `prompts/get` is answered with code 0 and the
+    exception's text, and validation errors show the rejected input."""
+
+    hide_input_in_errors = False
+    engine = {**SDKConventions.engine, "experimentalCapabilities": {}, "unknownPromptCode": 0}
+
+    def prompt_error(self, name, exc):
+        if isinstance(exc, McpError):
+            return exc
+        return McpError(0, str(exc))
+
+
 class SDK1Conventions(SDKConventions):
     """`mcp.server.fastmcp.FastMCP` of the official SDK's 1.x line."""
 
     name = "mcp1"
     mask_errors = False
+    contents_meta = False
     error_code = 0
     # 1.x answers every failed resources/read and prompts/get with code 0.
-    engine = {**SDKConventions.engine, "readErrorCode": 0, "experimentalCapabilities": {}}
+    # It also advertises resources and prompts and lists them (empty) when the
+    # server has none; attaching the dynamic registries does that here.
+    engine = {**SDKConventions.engine, "readErrorCode": 0, "experimentalCapabilities": {}, "dynamic": True}
     decode_uri_variables = False
     hide_input_in_errors = False
+
+    def output(self, annotation, structured_output=None):
+        # 1.x treats the `mcp.types` content models as any other pydantic model.
+        if structured_output is not False and annotation is not _MISSING:
+            bare = _strip_annotated(annotation)
+            if _has(bare, _content_type):
+                return _content_models_output(bare)
+        schema, mode = SDKConventions.output(self, annotation, structured_output)
+        bare = _strip_annotated(annotation)
+        if mode == 1 and hasattr(bare, "__dataclass_fields__") and isinstance(schema.get("properties"), dict):
+            # 1.x builds its model from the class's annotations: a field is optional only when
+            # the class itself holds a value for it, so one with a default_factory is required.
+            required = [name for name in schema["properties"] if not hasattr(bare, name)]
+            schema = {k: v for k, v in schema.items() if k != "required"}
+            if required:
+                schema["required"] = required
+        return schema, mode
+
+    def result(self, value, mode):
+        out = SDKConventions.result(self, value, mode)
+        if mode and "structuredContent" in out and _whole_result(value) is None and (
+                is_content(value) or isinstance(value, (list, tuple)) and any(is_content(v) for v in value)):
+            dumped = _content_models_dump(value)
+            out["structuredContent"] = {"result": dumped} if mode == 2 else dumped
+        return out
 
     def resource_error(self, uri, exc, template=False):
         if isinstance(exc, McpError):
@@ -1082,6 +1233,73 @@ class SDK1Conventions(SDKConventions):
         return McpError(0, f"Error rendering prompt {name}: {exc}")
 
 
+def _content_models_output(tp):
+    """(outputSchema, mode) for an annotation made of `mcp.types` content
+    models, lists of them and unions of them; (None, 0) for any other shape."""
+    from . import _mcp_schema
+    names = []
+
+    def schema(tp):
+        if isinstance(tp, type):
+            if tp is _NoneType:
+                return {"type": "null"}
+            if tp.__name__ in _mcp_schema.DEFS and (hasattr(tp, "_content") or hasattr(tp, "model_dump")):
+                names.append(tp.__name__)
+                return {"$ref": "#/$defs/" + tp.__name__}
+            return None
+        origin, args = getattr(tp, "__origin__", None), getattr(tp, "__args__", None) or ()
+        if origin is list or getattr(origin, "__name__", "") == "Sequence":
+            items = schema(args[0]) if len(args) == 1 else None
+            return None if items is None else {"items": items, "type": "array"}
+        if type(tp).__name__ in ("UnionType", "_UnionGenericAlias"):
+            branches = [schema(arg) for arg in args]
+            return None if None in branches else {"anyOf": branches}
+        return None
+
+    body = schema(tp)
+    if body is None:
+        return None, 0
+    if "$ref" in body:
+        name = names[0]
+        defs = _mcp_schema.closure(names)
+        defs.pop(name)
+        return ({"$defs": defs, **_mcp_schema.DEFS[name]} if defs else dict(_mcp_schema.DEFS[name])), 1
+    return {"$defs": _mcp_schema.closure(names), "properties": {"result": {**body, "title": "Result"}},
+            "required": ["result"], "type": "object"}, 2
+
+
+def _content_models_dump(value):
+    if isinstance(value, (list, tuple)):
+        return [_content_models_dump(v) for v in value]
+    if is_content(value):
+        from . import _mcp_schema
+        name = type(value).__name__
+        if name in _mcp_schema.DEFS:
+            return _mcp_schema.dump(name, block(value))
+    return to_plain(value)
+
+
+class SDK1LegacyConventions(SDK1Conventions):
+    """mcp 1.x before 1.10 (observed with 1.6.0): no output schemas, no
+    structured content, and results written with `json.dumps`."""
+
+    name = "mcp1-legacy"
+
+    def output(self, annotation, structured_output=None):
+        return None, 0
+
+    def _content(self, value, out):
+        if value is None or isinstance(value, (str, list, tuple)) or is_content(value):
+            return SDK1Conventions._content(self, value, out)
+        try:
+            import json
+            core = sys.modules.get("pydantic_core")
+            text = json.dumps(core.to_jsonable_python(value) if core is not None else to_plain(value))
+        except Exception:
+            text = str(value)
+        out.append({"type": "text", "text": text})
+
+
 # ---------------------------------------------------------------------------
 # Registration
 # ---------------------------------------------------------------------------
@@ -1090,6 +1308,10 @@ def context_parameter(fn):
     names, _, hints = _signature(fn)
     for name in names:
         hint = hints.get(name)
+        args = getattr(hint, "__args__", None)
+        if args and len(args) == 2 and _NoneType in args and not isinstance(hint, type):
+            # `Context | None = None`: the context all the same.
+            hint = args[0] if args[1] is _NoneType else args[1]
         if isinstance(hint, type) and issubclass(hint, Context):
             return name
         if isinstance(hint, str) and hint.split(".")[-1] == "Context":
@@ -1138,6 +1360,11 @@ def register_tool(server, fn, *, name=None, title=None, description=None, input_
         return _Raw(convert(value, mode))
 
     invalid, failed = conv.invalid_arguments, conv.tool_error
+    function_name = getattr(target, "__name__", name)
+    if function_name != name and isinstance(conv, SDKConventions):
+        def invalid(name, exc, shown=invalid):
+            return shown(name, exc, function_name)
+    settle = conv.await_results
     if validate is None:
         validate = _as_given
     if is_async:
@@ -1166,11 +1393,21 @@ def register_tool(server, fn, *, name=None, title=None, description=None, input_
             if ctx_name is not None:
                 kwargs[ctx_name] = ctx
             try:
-                return finish(fn(**kwargs))
+                value = fn(**kwargs)
+                if settle and hasattr(value, "__await__"):
+                    value = _settle(server, value)
+                return finish(value)
             except (ToolError, McpError) as e:
                 raise _tool_failure(conv, name, e) from None
             except Exception as e:
                 raise ToolError(failed(name, e)) from e
+
+    def revalidate(new):
+        # `server._tool_manager.get_tool(name).fn_metadata.arg_model = Model` (mcp 2.x).
+        nonlocal validate
+        validate = new
+    call.revalidate, call.arguments = revalidate, arguments
+    call.wraps_result = mode == 2
 
     flags = (FLAG_WRAP_TEXT if wrap_text else 0) | (FLAG_NO_CTX if ctx_name is None else 0)
     spec = {
@@ -1194,6 +1431,62 @@ def register_tool(server, fn, *, name=None, title=None, description=None, input_
 
 def _as_given(args):
     return args
+
+
+def argument_model(arguments, name, hide_input=True):
+    """The pydantic model the SDK keeps as `Tool.fn_metadata.arg_model`: one
+    field per parameter, `model_dump_one_level()` for the call's keywords."""
+    import typing
+    pyd = _pydantic()
+
+    class ArgModelBase(pyd.BaseModel):
+        model_config = pyd.ConfigDict(arbitrary_types_allowed=True, hide_input_in_errors=hide_input)
+
+        def model_dump_one_level(self):
+            return {field: getattr(self, field) for field in type(self).model_fields}
+
+    fields = {}
+    for n in arguments.names:
+        tp = typing.Annotated[arguments.hints.get(n, typing.Any), pyd.Field()]
+        fields[n] = (tp, arguments.defaults[n]) if n in arguments.defaults else tp
+    return pyd.create_model(f"{name}Arguments", __base__=ArgModelBase, **fields)
+
+
+def model_validator(model, arguments):
+    """Validate a call with `model` the way the SDK does: JSON in a string is
+    decoded for parameters that are not text, then `model_validate`."""
+    # The SDK's own rule (`field_info.annotation is not str`): only a parameter
+    # declared exactly `str` keeps a string that holds a JSON list, object,
+    # true, false or null; `str | None` does not.
+    targets = frozenset(n for n in arguments.names
+                        if _strip_annotated(arguments.hints.get(n, object)) is not str)
+
+    def validate(args):
+        for n in targets:
+            v = args.get(n)
+            if type(v) is str:
+                import json
+                try:
+                    parsed = json.loads(v)
+                except (ValueError, RecursionError):
+                    continue
+                if not isinstance(parsed, (str, int, float)):
+                    args[n] = parsed
+        return model.model_validate(args).model_dump_one_level()
+    return validate
+
+
+def _settle(server, value):
+    """The result of an awaitable that a plain `def` tool returned (FastMCP
+    awaits it). Runs on the server's event loop when it has one."""
+    import asyncio
+
+    async def wait():
+        return await value
+    loop = getattr(server, "_loop", None)
+    if loop is not None and loop.is_running():
+        return asyncio.run_coroutine_threadsafe(wait(), loop).result()
+    return asyncio.run(wait())
 
 
 def _tool_failure(conv, name, exc):
@@ -1252,6 +1545,9 @@ def register_resource(server, uri, fn, *, name=None, title=None, description=Non
                     try:
                         value = convert(value)
                     except Invalid:
+                        if getattr(conv, "major", None) == 3:
+                            raise error(args.get("uri") or uri, conv.variable_error(key, value, kind),
+                                        True) from None
                         if conv.name != "fastmcp":
                             raise error(args.get("uri") or uri, ValueError(
                                 f"Invalid {kind} value for {key}: {value!r}"), True) from None
@@ -1263,8 +1559,15 @@ def register_resource(server, uri, fn, *, name=None, title=None, description=Non
             kwargs[ctx_name] = ctx
         return kwargs
 
+    stamp = meta if getattr(conv, "contents_meta", False) else None
+
     def finish(value, args):
-        return resource_result(conv, value, args.get("uri") or uri, mime)
+        result = resource_result(conv, value, args.get("uri") or uri, mime)
+        if stamp:
+            # mcp 2.x: what is read carries the `_meta` of the resource it came from.
+            for entry in result.value["contents"]:
+                entry.setdefault("_meta", stamp)
+        return result
 
     if is_async:
         async def run(args, kwargs):
@@ -1282,7 +1585,7 @@ def register_resource(server, uri, fn, *, name=None, title=None, description=Non
             except Exception as e:
                 raise error(args.get("uri") or uri, e, template) from None
 
-    spec = {"uriTemplate": uri, **common} if template else {"uri": uri, "annotations": annotations, **common}
+    spec = {"uriTemplate" if template else "uri": uri, "annotations": annotations, **common}
     return template, spec, (call, is_async, True, None, False)
 
 
@@ -1341,16 +1644,17 @@ def register_prompt(server, fn, *, name=None, title=None, description=None, argu
         entry = {"name": n}
         text = props.get(n, {}).get("description")
         tp = hints.get(n, _MISSING)
-        if tp is not _MISSING and _strip_annotated(tp) is not str:
+        # FastMCP 4 tests the annotation as written: `Annotated[str, Field(...)]` is not `str`.
+        bare = tp if conv.name == "fastmcp" and getattr(conv, "major", None) != 3 else _strip_annotated(tp)
+        if tp is not _MISSING and bare is not str:
             if conv.name == "fastmcp":
                 schema = type_schema(tp)
                 if schema is not None:
                     import json
-                    note = ("Provide a value matching the following JSON schema: "
-                            + json.dumps(schema, separators=(",", ":"))
-                            + ". Encode non-string values as JSON.")
+                    note = conv.json_argument_note(json.dumps(schema, separators=(",", ":")))
                     text = f"{text}\n\n{note}" if text else note
-                converters[n] = _json_argument(n, tp, pyd)
+                converters[n] = _json_argument(n, tp, pyd, getattr(fn, "__annotations__", {}).get(n, tp),
+                                               getattr(conv, "major", None) == 3)
             elif pyd is None:
                 convert = coercer(tp)
                 if convert is not None:
@@ -1442,8 +1746,11 @@ def _field_default(field):
     return field.get_default(call_default_factory=True)
 
 
-def _json_argument(name, tp, pyd):
-    """FastMCP: a prompt argument that is not a str arrives as JSON text."""
+def _json_argument(name, tp, pyd, written=None, report_last=False):
+    """FastMCP: a prompt argument that is not a str arrives as JSON text.
+    `written` is the annotation as the source has it (a str under
+    `from __future__ import annotations`), which is what the error names."""
+    shown = written if isinstance(written, str) else _type_name(tp)
     def convert(value):
         if not isinstance(value, str):
             return value
@@ -1454,9 +1761,11 @@ def _json_argument(name, tp, pyd):
             except Exception as first:
                 try:
                     return adapter.validate_python(value)
-                except Exception:
+                except Exception as last:
+                    # 4.x reports why the value is not JSON; 3.x why it is not the type.
                     raise McpError(-32602, f"Could not convert argument {name!r} with value {value!r} "
-                                           f"to expected type {_type_name(tp)}. Error: {first}") from None
+                                           f"to expected type {shown}. Error: {last if report_last else first}"
+                                   ) from None
         import json
         convert_ = coercer(tp)
         try:
@@ -1467,7 +1776,7 @@ def _json_argument(name, tp, pyd):
             return parsed if convert_ is None else convert_(parsed)
         except Invalid as e:
             raise McpError(-32602, f"Could not convert argument {name!r} with value {value!r} "
-                                   f"to expected type {_type_name(tp)}. Error: {e}") from None
+                                   f"to expected type {shown}. Error: {e}") from None
     return convert
 
 

@@ -2436,6 +2436,8 @@ dependencies = [
  "base64 0.22.1",
  "futures",
  "jsonwebtoken",
+ "libc",
+ "memchr",
  "reqwest",
  "serde",
  "serde_json",

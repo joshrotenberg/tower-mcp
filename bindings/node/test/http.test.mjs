@@ -1,7 +1,7 @@
 // The examples, driven over streamable HTTP with raw JSON-RPC.
 import assert from 'node:assert/strict'
 import { after, before, describe, it } from 'node:test'
-import { example, HttpClient, messages, spawnHttp } from './helpers.mjs'
+import { example, follow, HttpClient, spawnHttp } from './helpers.mjs'
 
 describe('examples/echo.mjs over HTTP', () => {
   let server
@@ -150,29 +150,63 @@ describe('examples/demo.mjs over HTTP', () => {
     ])
   })
 
-  it('streams progress notifications over SSE while the tool runs', async () => {
+  it('streams progress notifications on the POST response while the tool runs', async () => {
     const own = new HttpClient(server.url)
     await own.initialize()
+    // A GET stream is open too: what a call reports still goes to the call's own response.
     const stream = await own.listen()
     try {
-      const pending = own.request('tools/call', {
-        name: 'slow_count',
-        arguments: { n: 3, delayMs: 40 },
-        _meta: { progressToken: 'tok-1' }
+      const id = 'count-3'
+      const response = await own.post({
+        jsonrpc: '2.0',
+        id,
+        method: 'tools/call',
+        params: { name: 'slow_count', arguments: { n: 3, delayMs: 40 }, _meta: { progressToken: 'tok-1' } }
       })
+      assert.match(response.headers.get('content-type'), /^text\/event-stream/)
+      const answer = follow(response)
       // The first notification arrives while the call is still running.
-      let settled = false
-      pending.then(() => { settled = true })
-      await stream.until(m => m.method === 'notifications/progress')
-      assert.equal(settled, false, 'progress is streamed, not held until the result')
-      const reply = await pending
-      assert.equal(reply.result.content[0].text, 'counted to 3')
-      await stream.until(m => m.method === 'notifications/progress' && m.params.progress === 3)
-      assert.deepEqual(stream.seen.filter(m => m.method === 'notifications/progress').map(m => m.params), [
-        { progressToken: 'tok-1', progress: 1, total: 3, message: 'step 1' },
-        { progressToken: 'tok-1', progress: 2, total: 3, message: 'step 2' },
-        { progressToken: 'tok-1', progress: 3, total: 3, message: 'step 3' }
+      await answer.until(m => m.method === 'notifications/progress')
+      assert.equal(answer.seen.some(m => m.id === id), false, 'progress is streamed, not held until the result')
+      await answer.done
+      // As the SDK writes them: whole numbers without a fraction, then the result, last.
+      assert.deepEqual(answer.seen.map(m => JSON.stringify(m.params || m.result.content[0].text)), [
+        '{"progressToken":"tok-1","progress":1,"total":3,"message":"step 1"}',
+        '{"progressToken":"tok-1","progress":2,"total":3,"message":"step 2"}',
+        '{"progressToken":"tok-1","progress":3,"total":3,"message":"step 3"}',
+        '"counted to 3"'
       ])
+      assert.equal(answer.seen[3].id, id)
+      assert.deepEqual(stream.seen.filter(m => m.method === 'notifications/progress'), [],
+        'nothing is repeated on the GET stream')
+    } finally {
+      await stream.close()
+    }
+  })
+
+  it('answers with JSON when the call reports nothing, or the client does not accept SSE', async () => {
+    const own = new HttpClient(server.url)
+    await own.initialize()
+    const quiet = await own.post({ jsonrpc: '2.0', id: 1, method: 'tools/call', params: { name: 'add', arguments: { a: 1 } } })
+    assert.match(quiet.headers.get('content-type'), /^application\/json/)
+    assert.equal((await quiet.json()).result.content[0].text, '2')
+    // No token: nothing to report against, so nothing is sent.
+    const untracked = await own.post({ jsonrpc: '2.0', id: 2, method: 'tools/call', params: { name: 'slow_count', arguments: { n: 2, delayMs: 1 } } })
+    assert.match(untracked.headers.get('content-type'), /^application\/json/)
+    await untracked.arrayBuffer()
+    const jsonOnly = new HttpClient(server.url, { accept: 'application/json', 'mcp-session-id': own.session })
+    const stream = await own.listen()
+    try {
+      const response = await jsonOnly.post({
+        jsonrpc: '2.0',
+        id: 3,
+        method: 'tools/call',
+        params: { name: 'slow_count', arguments: { n: 2, delayMs: 1 }, _meta: { progressToken: 'tok-j' } }
+      })
+      assert.match(response.headers.get('content-type'), /^application\/json/)
+      assert.equal((await response.json()).result.content[0].text, 'counted to 2')
+      // Such a client still gets them where the engine sends them: the GET stream.
+      await stream.until(m => m.method === 'notifications/progress' && m.params.progress === 2)
     } finally {
       await stream.close()
     }
@@ -191,23 +225,23 @@ describe('examples/demo.mjs over HTTP', () => {
         id,
         method: 'tools/call',
         params: { name: 'slow_count', arguments: { n: 200, delayMs: 50 }, _meta: { progressToken: 'tok-2' } }
-      }).then(async response => ({
-        status: response.status,
-        all: messages(response.headers.get('content-type') || '', await response.text())
-      }))
-      await stream.until(m => m.method === 'notifications/progress' && m.params.progress >= 2)
+      }).then(response => follow(response))
+      const answer = await pending
+      await answer.until(m => m.method === 'notifications/progress' && m.params.progress >= 2)
       assert.equal(await own.notify('notifications/cancelled', { requestId: id, reason: 'test' }), 202)
-      const { all } = await pending
+      await answer.done
+      const all = answer.seen
       const elapsed = Date.now() - started
       assert.ok(elapsed < 3000, `the call ended after ${elapsed} ms`)
       assert.ok(!all.some(m => m.result && !m.result.isError),
         `no successful result after a cancel: ${JSON.stringify(all)}`)
       // The handler itself stopped: no more progress after the cancel settles.
       await new Promise(resolve => setTimeout(resolve, 250))
-      const steps = stream.seen.filter(m => m.method === 'notifications/progress').length
+      // After the answer its reports have nowhere to go but the session's GET stream.
+      const reports = () => answer.seen.concat(stream.seen).filter(m => m.method === 'notifications/progress').length
+      const steps = reports()
       await new Promise(resolve => setTimeout(resolve, 250))
-      assert.equal(stream.seen.filter(m => m.method === 'notifications/progress').length, steps,
-        'the handler kept reporting progress after the cancel')
+      assert.equal(reports(), steps, 'the handler kept reporting progress after the cancel')
       assert.ok(steps < 20, `${steps} progress notifications`)
       // The server is still healthy.
       const next = await own.request('tools/call', { name: 'add', arguments: { a: 1 } })

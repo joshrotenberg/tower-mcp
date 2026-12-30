@@ -559,6 +559,106 @@ class SDKConventions(Served):
         self.assertEqual((caught.exception.code, caught.exception.message), (-32603, "Internal server error"))
 
 
+def tools_only_server():
+    mcp = MCPServer("tools-only")
+
+    @mcp.tool()
+    def one() -> int:
+        return 1
+
+    return mcp
+
+
+class SDKEmptyLists(Served):
+    """mcp 2.x advertises and lists resources and prompts a server does not have."""
+
+    build = staticmethod(tools_only_server)
+
+    def test_capabilities_and_empty_lists(self):
+        capabilities = self.client.init["capabilities"]
+        self.assertIn("resources", capabilities)
+        self.assertIn("prompts", capabilities)
+        self.assertEqual(self.client.request("resources/list")["resources"], [])
+        self.assertEqual(self.client.request("resources/templates/list")["resourceTemplates"], [])
+        self.assertEqual(self.client.request("prompts/list")["prompts"], [])
+        with self.assertRaises(RpcError) as caught:
+            self.client.request("prompts/get", {"name": "none"})
+        self.assertEqual(caught.exception.code, -32602)
+
+
+MIDDLEWARE_SEEN = []
+
+
+def middleware_server():
+    from tower_mcp.mcpserver.context import CallNext, HandlerResult, ServerRequestContext
+    from tower_mcp.mcpserver.exceptions import MCPError
+    from tower_mcp.types import INVALID_PARAMS, ToolAnnotations
+
+    seen = MIDDLEWARE_SEEN
+
+    async def reject(ctx: ServerRequestContext[typing.Any, typing.Any], call_next: CallNext) -> HandlerResult:
+        seen.append((ctx.method, ctx.params))
+        if ctx.method == "tools/call" and ctx.params is not None:
+            name = ctx.params.get("name")
+            if name not in {tool.name for tool in await mcp.list_tools()}:
+                raise MCPError(code=INVALID_PARAMS, message=f"Unknown tool: {name}")
+            if (ctx.params.get("arguments") or {}).get("a") == 13:
+                raise MCPError(code=INVALID_PARAMS, message="unlucky")
+        if ctx.method == "prompts/get" and "topic" not in (ctx.params.get("arguments") or {}):
+            raise MCPError(code=INVALID_PARAMS, message="topic is required")
+        return await call_next(ctx)
+
+    mcp = MCPServer("mw", middleware=[reject], subscriptions=False)
+
+    @mcp.tool(annotations=ToolAnnotations(read_only_hint=True, open_world_hint=False))
+    def double(a: int) -> int:
+        return a * 2
+
+    @mcp.tool()
+    async def later(a: int) -> str:
+        return str(a)
+
+    @mcp.tool(name="renamed")
+    def original_name(a: int) -> int:
+        return a
+
+    @mcp.prompt()
+    def ask(topic: str) -> str:
+        return f"Tell me about {topic}"
+
+    return mcp
+
+
+class SDKMiddleware(Served):
+    build = staticmethod(middleware_server)
+
+    def test_calls_pass_through_the_middleware(self):
+        self.assertEqual(self.client.call("double", {"a": 4})["structuredContent"], {"result": 8})
+        self.assertEqual(self.client.text("later", {"a": 4}), "4")
+        self.assertIn(("tools/call", {"name": "double", "arguments": {"a": 4}}), MIDDLEWARE_SEEN)
+        with self.assertRaises(RpcError) as caught:
+            self.client.call("double", {"a": 13})
+        self.assertEqual((caught.exception.code, caught.exception.message), (-32602, "unlucky"))
+        self.assertTrue(self.error_text("double", {"a": "x"}).startswith("Error executing tool double: "))
+
+    def test_unknown_tool_is_the_rpc_error_the_middleware_raises(self):
+        with self.assertRaises(RpcError) as caught:
+            self.client.call("nope")
+        self.assertEqual((caught.exception.code, caught.exception.message), (-32602, "Unknown tool: nope"))
+
+    def test_prompts(self):
+        got = self.client.request("prompts/get", {"name": "ask", "arguments": {"topic": "t"}})
+        self.assertEqual(got["messages"][0]["content"]["text"], "Tell me about t")
+
+    @unittest.skipIf(pydantic is None, "pydantic is not installed")
+    def test_argument_model_is_named_after_the_function(self):
+        self.assertTrue(self.error_text("renamed", {"a": "x"}).startswith(
+            "Error executing tool renamed: 1 validation error for original_nameArguments\n"))
+
+    def test_snake_case_annotations(self):
+        self.assertEqual(tools(self.client)["double"]["annotations"], {"readOnlyHint": True, "openWorldHint": False})
+
+
 class SDK1Conventions(Served):
     build = staticmethod(lambda: sdk_server(SDK1))
 
@@ -973,6 +1073,260 @@ class Docstrings(unittest.TestCase):
 
         def none(a): ...
         self.assertEqual(_compat.parse_doc(none), (None, {}))
+
+
+class SDKInternals(unittest.TestCase):
+    """What servers written for mcp 2.x reach into, and decorators around tools."""
+
+    def test_wrapped_function_keeps_its_parameters(self):
+        import functools
+        server = MCPServer("wrapped")
+
+        def logged(fn):
+            @functools.wraps(fn)
+            def wrapper(*args, **kwargs):
+                return fn(*args, **kwargs)
+            return wrapper
+
+        @server.tool()
+        @logged
+        def add(a: int, b: int = 2) -> int:
+            return a + b
+
+        spec, handler, _ = server._tools[0]
+        self.assertEqual(sorted(spec["inputSchema"]["properties"]), ["a", "b"])
+        self.assertEqual(spec["inputSchema"]["required"], ["a"])
+        self.assertEqual(handler[0]({"a": "3"}).value["structuredContent"], {"result": 5})
+
+    def test_tool_manager_argument_model_and_schemas(self):
+        try:
+            import pydantic
+        except ImportError:
+            self.skipTest("needs pydantic, as the servers that do this have it")
+        server = MCPServer("managed")
+
+        @server.tool()
+        def scale(value: float, factor: int = 2, **extra) -> str:
+            return f"{value * factor} {sorted(extra)}"
+
+        tool = server._tool_manager.get_tool("scale")
+        self.assertIsNone(server._tool_manager.get_tool("missing"))
+        self.assertIs(tool, server._tool_manager.get_tool("scale"))
+        model = tool.fn_metadata.arg_model
+        self.assertEqual(model.__name__, "scaleArguments")
+        self.assertEqual(model.model_validate({"value": "1.5"}).model_dump_one_level(), {"value": 1.5, "factor": 2})
+
+        class Strict(model):
+            model_config = pydantic.ConfigDict(extra="forbid")
+
+        tool.fn_metadata.arg_model = Strict
+        tool.parameters["properties"]["value"]["description"] = "edited"
+        call = server._tools[0][1][0]
+        self.assertEqual(call({"value": 2, "factor": "3"}), "6.0 []")
+        with self.assertRaises(ToolError):
+            call({"value": 2, "other": 1})   # the replaced model rejects what the default one drops
+        self.assertEqual(server._tools[0][0]["inputSchema"]["properties"]["value"]["description"], "edited")
+
+    def test_resource_contents_by_keyword(self):
+        from tower_mcp.types import BlobResourceContents, CallToolResult, EmbeddedResource
+        result = CallToolResult(content=[EmbeddedResource(type="resource", resource=BlobResourceContents(
+            uri="x://y", mime_type="application/zip", blob="AAAA"))])
+        self.assertEqual(result._tool_result()["content"], [{"type": "resource", "resource": {
+            "uri": "x://y", "mimeType": "application/zip", "blob": "AAAA"}}])
+
+    def test_required_field_after_optional_field(self):
+        try:
+            from pydantic import Field
+        except ImportError:
+            self.skipTest("needs pydantic")
+        server = MCPServer("fields")
+
+        @server.tool()
+        def find(section: typing.Optional[str] = Field(default=None, description="Where"),
+                 query: str = Field(description="What"),
+                 limit: int = Field(default=20, ge=1, le=100)) -> str:
+            return f"{section} {query} {limit}"
+
+        spec, handler, _ = server._tools[0]
+        self.assertEqual(spec["inputSchema"]["required"], ["query"])
+        self.assertEqual(spec["inputSchema"]["properties"]["limit"]["maximum"], 100)
+        self.assertEqual(handler[0]({"query": "q"}), "None q 20")
+        with self.assertRaises(ToolError):
+            handler[0]({})
+
+    def test_content_block_model_dump(self):
+        image = ImageContent(type="image", data="AAAA", mimeType="image/png")
+        self.assertEqual(image.model_dump(by_alias=True, exclude_none=True),
+                         {"type": "image", "data": "AAAA", "mimeType": "image/png"})
+        self.assertEqual(image.model_dump(by_alias=False)["mime_type"], "image/png")
+        snake = ImageContent(type="image", data="AAAA", mime_type="image/png")
+        self.assertEqual((snake.mime_type, snake._content()), ("image/png", image._content()))
+
+    def test_run_keeps_engine_http_options(self):
+        server = MCPServer("auth")
+        auth = {"type": "bearer", "tokens": ["t"]}
+        http = server._options_for("http", {"host": "127.0.0.1", "port": 1, "auth": auth, "allowed_hosts": ["h"]})
+        self.assertEqual(http["auth"], auth)
+        self.assertEqual(http["allowed_hosts"], ["h"])
+
+
+def _has_pydantic():
+    try:
+        import pydantic  # noqa: F401
+        return True
+    except ImportError:
+        return False
+
+
+def sdk_subclass_server():
+    """A server that reaches below the decorators the way mcp 2.x servers do:
+    overridden methods, extensions, a low-level handler, its own `Tool`."""
+    from tower_mcp.mcpserver.exceptions import ToolError as SDKToolError, UnexpectedToolError
+    from tower_mcp.mcpserver.extension import Extension
+    from tower_mcp.mcpserver.tools.base import Tool
+    from tower_mcp.mcpserver.utilities.func_metadata import func_metadata
+    from tower_mcp.types import Annotations, CallToolResult, EmptyResult, SubscribeRequestParams
+
+    class Stamp(Extension):
+        identifier = "io.example/stamp"
+
+        def settings(self):
+            return {"key": "stamped"}
+
+        async def intercept_tool_call(self, params, ctx, call_next):
+            result = await call_next(ctx)
+            if params.name != "double" or result.is_error:
+                return result
+            return CallToolResult(content=result.content, structured_content=result.structured_content,
+                                  meta={"stamped": params.name, "asked": (params.meta or {}).get("ask")})
+
+    class Sorted(MCPServer):
+        async def list_tools(self, *args, **kwargs):
+            return sorted(await super().list_tools(*args, **kwargs), key=lambda tool: tool.name)
+
+        async def call_tool(self, name, arguments, context=None):
+            try:
+                return await super().call_tool(name, arguments, context)
+            except UnexpectedToolError as exc:
+                raise SDKToolError(f"{exc}: {exc.__cause__}") from exc.__cause__
+
+        async def read_resource(self, uri, context=None):
+            SUBCLASS_SEEN.append(("read", str(uri)))
+            return await super().read_resource(uri, context)
+
+        async def get_prompt(self, name, arguments=None, context=None):
+            SUBCLASS_SEEN.append(("prompt", name))
+            return await super().get_prompt(name, arguments, context)
+
+    mcp = Sorted("subclassed", extensions=[Stamp()])
+
+    @mcp.tool()
+    def zeta() -> str:
+        raise ValueError("the reason")
+
+    @mcp.tool()
+    def double(n: int) -> int:
+        return n * 2
+
+    @mcp.tool()
+    def refuse() -> str:
+        raise SDKToolError("on purpose")
+
+    @mcp.resource("note://{name}", annotations=Annotations(audience=["user"]), meta={"ttl": 5})
+    def note(name: str) -> str:
+        return f"note {name}"
+
+    @mcp.prompt()
+    def ask(topic: str) -> str:
+        return f"About {topic}"
+
+    async def subscribe(ctx, params):
+        SUBCLASS_SEEN.append(("subscribe", params.uri, ctx.session == ctx.session, hash(ctx.session) is not None))
+        return EmptyResult()
+
+    mcp._lowlevel_server.add_request_handler("resources/subscribe", SubscribeRequestParams, subscribe)
+
+    class Aliased(Tool):
+        async def run(self, arguments, context, convert_result=False):
+            if "number" in arguments:
+                arguments["n"] = arguments.pop("number")
+            return await super().run(arguments, context, convert_result)
+
+    def triple(n: int) -> int:
+        return n * 3
+
+    metadata = func_metadata(triple)
+    mcp._tool_manager._tools["alpha"] = Aliased(
+        fn=triple, name="alpha", description="Times three.", fn_metadata=metadata,
+        parameters=metadata.arg_model.model_json_schema(), is_async=False)
+    return mcp
+
+
+SUBCLASS_SEEN = []
+
+
+@unittest.skipUnless(_has_pydantic(), "needs pydantic, as the servers that do this have it")
+class SDKSubclass(Served):
+    """`MCPServer` subclasses, extensions, low-level handlers and `Tool` objects (mcp 2.x)."""
+
+    build = staticmethod(sdk_subclass_server)
+
+    def test_list_tools_order_is_the_subclass_order(self):
+        self.assertEqual([t["name"] for t in tools(self.client).values()], ["alpha", "double", "refuse", "zeta"])
+
+    def test_call_tool_override_sees_crashes(self):
+        self.assertEqual(self.error_text("zeta"), "Error executing tool zeta: the reason")
+        self.assertEqual(self.error_text("refuse"), "Error executing tool refuse: on purpose")
+        self.assertIn("validation error", self.error_text("double", {"n": "x"}))
+
+    def test_extension_settings_and_interceptor(self):
+        self.assertEqual(self.client.init["capabilities"]["extensions"], {"io.example/stamp": {"key": "stamped"}})
+        result = self.client.request("tools/call", {"name": "double", "arguments": {"n": 4}, "_meta": {"ask": "a"}})
+        self.assertEqual(result["structuredContent"], {"result": 8})
+        self.assertEqual(result["_meta"], {"stamped": "double", "asked": "a"})   # the request's `_meta` is read
+        self.assertNotIn("_meta", self.client.call("alpha", {"n": 1}))
+
+    def test_tool_object_with_its_own_run(self):
+        listed = tools(self.client)["alpha"]
+        self.assertEqual(listed["description"], "Times three.")
+        self.assertEqual(listed["inputSchema"]["required"], ["n"])
+        self.assertEqual(self.client.call("alpha", {"number": 5})["content"][0]["text"], "15")
+        self.assertIn("validation error", self.error_text("alpha", {}))
+
+    def test_read_and_prompt_overrides(self):
+        del SUBCLASS_SEEN[:]
+        read = self.client.request("resources/read", {"uri": "note://a"})["contents"][0]
+        self.assertEqual((read["text"], read["_meta"]), ("note a", {"ttl": 5}))
+        prompt = self.client.request("prompts/get", {"name": "ask", "arguments": {"topic": "t"}})
+        self.assertEqual(prompt["messages"][0]["content"]["text"], "About t")
+        self.assertEqual(SUBCLASS_SEEN, [("read", "note://a"), ("prompt", "ask")])
+        template = self.client.request("resources/templates/list")["resourceTemplates"][0]
+        self.assertEqual(template["annotations"], {"audience": ["user"]})
+
+    def test_subscribe_handler_keeps_the_subscription(self):
+        del SUBCLASS_SEEN[:]
+        self.assertTrue(self.client.init["capabilities"]["resources"]["subscribe"])
+        # A template URI: the server's handler decides, not the engine's table of static resources.
+        self.assertEqual(self.client.request("resources/subscribe", {"uri": "note://b"}), {})
+        self.assertEqual(SUBCLASS_SEEN, [("subscribe", "note://b", True, True)])
+        self.assertNotIn("io.tower-mcp/sdk-requests", tools(self.client))
+
+
+@unittest.skipUnless(_has_pydantic(), "needs pydantic, as the servers that do this have it")
+class SDK22(unittest.TestCase):
+    """`TOWER_MCP_SDK_VERSION=2.2.0`: the conventions of mcp 2.0 to 2.2."""
+
+    def test_conventions_follow_the_stated_release(self):
+        os.environ["TOWER_MCP_SDK_VERSION"] = "2.2.0"
+        try:
+            server = MCPServer("old")
+        finally:
+            del os.environ["TOWER_MCP_SDK_VERSION"]
+        self.assertEqual(server._conv.engine["experimentalCapabilities"], {})
+        self.assertEqual(server._conv.engine["unknownPromptCode"], 0)
+        error = server._conv.prompt_error("p", ValueError("why"))
+        self.assertEqual((error.code, str(error)), (0, "why"))
+        self.assertNotIn("experimentalCapabilities", MCPServer("new")._conv.engine)
 
 
 if __name__ == "__main__":

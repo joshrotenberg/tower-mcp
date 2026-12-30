@@ -48,6 +48,13 @@ class ProtocolError extends Error {
   }
 }
 
+/** SDK 2.x: -32021, the capabilities a request needs and the client did not declare. */
+class MissingRequiredClientCapabilityError extends ProtocolError {
+  constructor (data, message = `Missing required client capability: ${Object.keys((data && data.requiredCapabilities) || {}).join(', ')}`) {
+    super(-32021, message, data)
+  }
+}
+
 class ResourceNotFoundError extends ProtocolError {
   constructor (uri, message = `Resource not found: ${uri}`) {
     super(ProtocolErrorCode.InvalidParams, message, { uri })
@@ -293,6 +300,9 @@ class StreamableHTTPServerTransport {
 
 // -- zod ------------------------------------------------------------------------
 
+let mrtrModule
+const mrtr = () => (mrtrModule = mrtrModule || require('./sdk-mrtr.js'))
+
 let zod
 const compile = (input, what, io) => (zod = zod || require('./zod.js')).compile(input, what, io)
 
@@ -329,7 +339,8 @@ function schemaOf (input, what, io, v2) {
   if (!v2) return compile(input, what, io)
   let standard = input
   if (isRawShape(input)) {
-    const z = (zod = zod || require('./zod.js')).z4()
+    zod = zod || require('./zod.js')
+    const z = zod.z4classic() || zod.z4()
     if (!z) throw new Error(`${what}: cannot load zod to wrap the raw shape; pass z.object({...})`)
     standard = z.object(input)
   }
@@ -469,8 +480,9 @@ class Server {
 
   /**
    * Client notifications are consumed by the engine. `notifications/initialized`
-   * handlers (and `oninitialized`) run when the first request after the
-   * handshake arrives; the others are kept but never called.
+   * handlers (and `oninitialized`) run when the notification arrives over
+   * stdio, and over HTTP when the first request after the handshake does;
+   * the others are kept but never called.
    */
   setNotificationHandler (target, handler) {
     this._notificationHandlers.set(methodOf(target), handler)
@@ -512,14 +524,20 @@ class Server {
       title: info.title,
       description: info.description,
       websiteUrl: info.websiteUrl,
+      icons: info.icons,
       instructions: this._instructions,
       logging: caps.logging !== undefined,
       toolsListChanged: !!(caps.tools && caps.tools.listChanged),
       resourcesListChanged: !!(caps.resources && caps.resources.listChanged),
       promptsListChanged: !!(caps.prompts && caps.prompts.listChanged),
       resourceSubscriptions: !!(caps.resources && caps.resources.subscribe),
-      rawMethods: { tool: RAW_TOOL, methods: RAW_METHODS },
+      // A server's own `initialize` handler answers the handshake, as in the SDK.
+      // Its own subscribe handlers keep the subscriptions; without them the engine does.
+      rawMethods: { tool: RAW_TOOL, methods: [...RAW_METHODS, 'notifications/initialized', ...['initialize', 'resources/subscribe', 'resources/unsubscribe'].filter(method => this._requestHandlers.has(method))] },
       keepLastContext: true,
+      // The SDK's own option (1.26 and later). A port of a server written for
+      // an older SDK passes that SDK's list to answer `initialize` as before.
+      handshakeVersions: this._options.supportedProtocolVersions,
       ...(this._options.engine || {})
     }
     // A capability without anything registered in the engine's own tables
@@ -545,7 +563,7 @@ class Server {
     const http = transport && transport._http
     const options = http
       ? { sampling: true, ...http }
-      : kind === 'StdioServerTransport' || transport === undefined || transport === 'stdio'
+      : kind === 'StdioServerTransport' || transport instanceof StdioServerTransport || transport === undefined || transport === 'stdio'
         ? { transport: 'stdio' }
         : undefined
     if (!options) {
@@ -590,7 +608,7 @@ class Server {
     return this._engine && this._seen ? new core.Context(this._engine, 0) : undefined
   }
 
-  _first (ctx) {
+  _first (ctx, now) {
     this._seen = true
     this._clientCapabilities = ctx.clientCapabilities || undefined
     this._clientVersion = ctx.clientInfo || undefined
@@ -598,8 +616,10 @@ class Server {
     for (const callback of [this.oninitialized, notify && (() => notify({ method: 'notifications/initialized' }))]) {
       if (!callback) continue
       // After the current request has its context, as the SDK's callback
-      // runs after the handshake.
-      queueMicrotask(() => {
+      // runs after the handshake. `now`: the engine said the handshake is
+      // over, before it serves the request that follows.
+      const soon = now ? run => run() : queueMicrotask
+      soon(() => {
         try {
           const result = requestStorage().run(undefined, callback)
           if (result && typeof result.catch === 'function') result.catch(error => this.onerror && this.onerror(error))
@@ -620,7 +640,7 @@ class Server {
   }
 
   async _handle (method, params, ctx) {
-    if (!this._seen) this._first(ctx)
+    if (!this._seen && method !== 'initialize') this._first(ctx)
     const handler = this._requestHandlers.get(method)
     if (!handler) {
       const error = new Error('Method not found')
@@ -640,7 +660,12 @@ class Server {
     const request = { method, params }
     const extra = this._v2 ? contextV2(this, ctx, method) : ctx
     try {
-      return await requestStorage().run(ctx, () => handler(request, extra))
+      return await requestStorage().run(ctx, async () => {
+        const result = await handler(request, extra)
+        const shim = this._v2 && result != null && result.resultType === 'input_required' &&
+          mrtr().INPUT_REQUIRED_METHODS.has(method) && (this._options.inputRequired || {}).legacyShim !== false
+        return shim ? this._inputRequired(method, handler, request, extra, result) : result
+      })
     } catch (error) {
       throw this._wireError(error)
     } finally {
@@ -649,6 +674,10 @@ class Server {
   }
 
   async _dispatch (args, ctx) {
+    if (args.method === 'notifications/initialized') {
+      if (!this._seen) this._first(ctx, true)
+      return { content: [], structuredContent: {} }
+    }
     const result = await this._handle(args.method, args.params, ctx)
     return { content: [], structuredContent: result == null ? {} : result }
   }
@@ -657,21 +686,52 @@ class Server {
   _need () {
     const ctx = this._context()
     if (!ctx) throw new Error('Not connected')
+    // The SDK numbers its requests to the client from 0 (see `_inputRequired`).
+    this._requestCount = (this._requestCount || 0) + 1
     return ctx
+  }
+
+  /** SDK 2.x: a handler returned `inputRequired(...)`; ask the client and call it again (sdk-mrtr.js). */
+  _inputRequired (method, handler, request, extra, result) {
+    return mrtr().fulfill({
+      options: this._options,
+      getClientCapabilities: () => this.getClientCapabilities(),
+      createMessage: params => this.createMessage(params),
+      elicitInput: params => this.elicitInput(params),
+      listRoots: params => this.listRoots(params),
+      nextRequestId: () => this._requestCount || 0,
+      onerror: error => this.onerror && this.onerror(error)
+    }, method, handler, request, extra, result)
   }
 
   /** Any server-to-client request: `request({ method, params })`. */
   async request (request) {
-    return this._need().request(request.method, request.params)
+    // As the SDK writes it: no params given, no `params` member.
+    return this._need().request(request.method, request.params === undefined ? null : request.params)
   }
 
   async ping () { return this.request({ method: 'ping' }) }
-  async createMessage (params) { return this._need().sample(params) }
+  async createMessage (params) {
+    if (!this._v2) return this._need().sample(params)
+    // 2.x parses the client's answer with its schema, so the members come out
+    // in the schema's order, then whatever else was sent (a server may print the result).
+    const result = await this._need().request('sampling/createMessage', params)
+    if (result === null || typeof result !== 'object') return result
+    const ordered = {}
+    for (const key of ['_meta', 'model', 'stopReason', 'role', 'content']) if (key in result) ordered[key] = result[key]
+    return Object.assign(ordered, result)
+  }
+
   async elicitInput (params) { return this._need().elicit(params.mode === undefined ? { mode: 'form', ...params } : params) }
-  async listRoots (params) { return this._need().request('roots/list', params || {}) }
+  async listRoots (params) { return this._need().request('roots/list', params === undefined ? null : params) }
 
   async notification (notification) {
     const ctx = this._context()
+    // A server with its own subscribe handlers decides alone who hears of an
+    // update. The engine only tells the URIs subscribed in its own tables, so
+    // over stdio the notification goes past it.
+    if (ctx && notification.method === 'notifications/resources/updated' &&
+        this._requestHandlers.has('resources/subscribe') && ctx._op('notify_raw', notification)) return
     if (ctx) return ctx.sendNotification(notification)
     // Before the first request only the HTTP transport can deliver.
     const params = notification.params || {}
@@ -721,7 +781,7 @@ function defineMcpServer (v2) {
 
   return class McpServer {
     constructor (serverInfo, options) {
-      this.server = new Server(serverInfo, options)
+      this.server = new (v2 ? ServerV2 : Server)(serverInfo, options)
       this.server._v2 = v2
       this._registeredResources = {}
       this._registeredResourceTemplates = {}
@@ -783,6 +843,8 @@ function defineMcpServer (v2) {
             })
           }
           let result = await (tool._input ? tool.handler(args, extra) : tool.handler(extra))
+          // A question for the client, not the tool's result (sdk-mrtr.js).
+          if (v2 && result != null && result.resultType === 'input_required') return result
           if (tool._output && result && !result.isError && (v2 || 'content' in result)) {
             if (result.structuredContent === undefined || (!v2 && !result.structuredContent)) {
               throw invalid(`Output validation error: Tool ${name} has an output schema but no structured content was provided`)
@@ -1126,15 +1188,56 @@ class ServerV2 extends Server {
     super(serverInfo, options)
     this._v2 = true
   }
+
+  // SDK 2.x, for a `tools/call` handler set by hand: the result as the SDK
+  // writes it for revisions before 2026-07-28. Structured content that is not
+  // an object also goes out as text and is wrapped in `{ result }`.
+  projectCallToolResult (result, outputSchema) {
+    const structured = result.structuredContent
+    if (structured === undefined) return result
+    const bare = typeof structured !== 'object' || structured === null || Array.isArray(structured)
+    if (bare && !(result.content || []).some(block => block.type === 'text')) {
+      result = { ...result, content: [...(result.content || []), { type: 'text', text: JSON.stringify(structured) }] }
+    }
+    return bare || (outputSchema !== undefined && outputSchema.type !== 'object') ? { ...result, structuredContent: { result: structured } } : result
+  }
 }
 
-/** SDK 2.x: `serveStdio(() => server)` or `serveStdio(server)`. */
-async function serveStdio (target) {
-  const server = typeof target === 'function' ? await target() : target
+/**
+ * SDK 2.x: `serveStdio(() => server, { onerror })` or `serveStdio(server)`.
+ * As in the SDK the handle comes back at once (`handle.close()`); awaiting it
+ * gives `{ server, transport, close }` once the transport runs. The factory is
+ * called once, with `{ era: 'legacy' }`: one server answers every revision here.
+ */
+function serveStdio (target, options = {}) {
   const transport = new StdioServerTransport()
-  await server.connect(transport)
-  return { server, transport, close: () => server.close() }
+  const started = (async () => {
+    const server = typeof target === 'function' ? await target({ era: 'legacy' }) : target
+    await server.connect(transport)
+    return server
+  })()
+  const close = () => started.then(server => server.close(), () => {})
+  const ready = started.then(server => ({ server, transport, close }))
+  // A transport that cannot start is reported, not thrown, when the caller gave `onerror`.
+  if (typeof options.onerror === 'function') ready.catch(options.onerror)
+  return { transport, close, then: (resolve, reject) => ready.then(resolve, reject) }
 }
+
+/**
+ * SDK 2.x serves HTTP through `createMcpHandler(factory)` and an adapter for
+ * the HTTP framework (`toNodeHandler`). The engine listens itself, so a server
+ * that only imports them (its stdio mode is what runs) loads, and one that
+ * calls them is told what to do instead.
+ */
+function noHttpHandler (name) {
+  return () => {
+    throw new Error(`${name}: the tower-mcp engine listens itself. Remove the HTTP framework code and connect with ` +
+      '`new NodeStreamableHTTPServerTransport({ port, host, path })`.')
+  }
+}
+
+// Key of the client's identity in the `_meta` of a 2026-07-28 request.
+const CLIENT_INFO_META_KEY = 'io.modelcontextprotocol/clientInfo'
 
 const isInitializeRequest = value => value != null && value.method === 'initialize'
 
@@ -1146,6 +1249,7 @@ const shared = {
   StdioServerTransport,
   StreamableHTTPServerTransport,
   completable: core.completable,
+  toJsonSchemaCompat: (schema, opts) => (zod = zod || require('./zod.js')).toJsonSchemaCompat(schema, opts),
   isInitializeRequest,
   LATEST_PROTOCOL_VERSION,
   DEFAULT_NEGOTIATED_PROTOCOL_VERSION,
@@ -1165,7 +1269,21 @@ module.exports = {
     UrlElicitationRequiredError,
     NodeStreamableHTTPServerTransport: StreamableHTTPServerTransport,
     WebStandardStreamableHTTPServerTransport: StreamableHTTPServerTransport,
-    serveStdio
+    serveStdio,
+    createMcpHandler: noHttpHandler('createMcpHandler'),
+    toNodeHandler: noHttpHandler('toNodeHandler'),
+    localhostOriginValidation: noHttpHandler('localhostOriginValidation'),
+    createMcpExpressApp: noHttpHandler('createMcpExpressApp'),
+    fromJsonSchema: schema => require('./sdk-json-schema.js').fromJsonSchema(schema),
+    MissingRequiredClientCapabilityError,
+    // Multi-round-trip requests (sdk-mrtr.js).
+    inputRequired: mrtr().inputRequired,
+    inputResponse: mrtr().inputResponse,
+    acceptedContent: mrtr().acceptedContent,
+    createRequestStateCodec: mrtr().createRequestStateCodec,
+    isInputRequiredResult: mrtr().isInputRequiredResult,
+    CLIENT_CAPABILITIES_META_KEY: mrtr().CLIENT_CAPABILITIES_META_KEY,
+    CLIENT_INFO_META_KEY
   },
   methodOf
 }

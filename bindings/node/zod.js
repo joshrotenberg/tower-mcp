@@ -334,4 +334,23 @@ function compile (input, what, io) {
   }
 }
 
-module.exports = { compile, convert3, z4: mini }
+/** The SDK's `toJsonSchemaCompat` (`server/zod-json-schema-compat.js`): any zod 3 or zod 4 schema, same defaults. */
+function toJsonSchemaCompat (schema, opts) {
+  opts = opts || {}
+  const io = opts.pipeStrategy === undefined || opts.pipeStrategy === null ? 'input' : opts.pipeStrategy
+  if (isV4(schema)) {
+    const z = mini()
+    if (!z) throw new Error('toJsonSchemaCompat: cannot load zod to convert the schema; install zod next to @tower-mcp/server')
+    const target = opts.target === 'jsonSchema2019-09' || opts.target === 'draft-2020-12' ? 'draft-2020-12' : 'draft-7'
+    return z.toJSONSchema(schema, { target, io })
+  }
+  const convert = toJson3()
+  return convert
+    ? convert(schema, { strictUnions: opts.strictUnions === undefined || opts.strictUnions === null ? true : opts.strictUnions, pipeStrategy: io })
+    : { ...convert3(schema), $schema: DRAFT7 }
+}
+
+// The classic zod 4 API: its schemas carry Standard JSON Schema (`~standard.jsonSchema`), those of zod/v4-mini do not.
+const classic = () => once('classic', () => load('zod/v4') || (z => z && z.toJSONSchema ? z : undefined)(load('zod')))
+
+module.exports = { compile, convert3, z4: mini, z4classic: classic, toJsonSchemaCompat }

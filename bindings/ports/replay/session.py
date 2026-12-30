@@ -19,6 +19,8 @@ PROTOCOL_VERSIONS = ["2025-11-25", "2025-06-18", "2025-03-26", "2024-11-05"]
 CLIENT_INFO = {"name": "replay-harness", "version": "1.0.0"}
 CLIENT_CAPABILITIES = {"roots": {"listChanged": False}, "sampling": {}, "elicitation": {}}
 MAX_PAGES = 50
+# One call that never answers is recorded as a timeout; this many in a row is a hung server.
+MAX_SILENT_REQUESTS = 5
 
 
 class HarnessError(Exception):
@@ -50,14 +52,14 @@ class Sandbox:
         def fill(text):
             return (text.replace("${FIXTURE}", self.fixture).replace("${TMPDIR}", self.tmp)
                     .replace("${ENTRY_DIR}", self.entry_dir))
-        return map_strings(value, fill)
+        return map_strings(value, fill, keys=True)
 
     def scrub(self, value):
         def fix(text):
             for real, token in self.path_tokens:
                 text = text.replace(real, token)
             return text
-        return map_strings(value, fix)
+        return map_strings(value, fix, keys=True)  # keys too: a result may be keyed by path
 
     def close(self):
         shutil.rmtree(self.root, ignore_errors=True)
@@ -94,6 +96,50 @@ def scrubbed_environment():
             continue
         env[name] = value
     return env
+
+
+MIN_SECRET_LENGTH = 12
+
+
+def withheld_values(entry=None):
+    """[(name, value)] of the variables `scrubbed_environment` withholds, for the check below.
+
+    Left out: values shorter than MIN_SECRET_LENGTH (a flag, a port), and values the server is
+    given anyway, inside a variable that is passed on or in the entry's own `env`.
+    """
+    passed = scrubbed_environment()
+    given = [str(v) for v in passed.values()]
+    given += [str(v) for v in ((entry or {}).get("env") or {}).values()]
+    return sorted((name, value) for name, value in os.environ.items()
+                  if name not in passed and len(value) >= MIN_SECRET_LENGTH
+                  and not any(value in other for other in given))
+
+
+def find_leaks(lines, secrets):
+    """[(variable name, where)] for every withheld value that appears in the session lines."""
+    leaks = []
+    for line in lines:
+        text = json.dumps(line, ensure_ascii=False)
+        where = line.get("label") or line.get("type", "?")
+        for name, value in secrets:
+            # As written, and as it reads inside JSON text (escaped once) held in a string (twice).
+            once = json.dumps(value, ensure_ascii=False)[1:-1]
+            if any(form in text for form in (value, once, json.dumps(once, ensure_ascii=False)[1:-1])):
+                leaks.append((name, where))
+    return leaks
+
+
+def refuse_leaks(lines, secrets, out_path):
+    """Second guard, after `scrubbed_environment`: a session holding a credential is never written."""
+    leaks = find_leaks(lines, secrets)
+    if leaks:
+        names = sorted({name for name, _ in leaks})
+        places = sorted({where for _, where in leaks})
+        raise HarnessError(
+            f"refusing to write {out_path}: the recording contains the value of {', '.join(names)}, which the "
+            f"harness withholds from servers as a credential (in: {', '.join(places[:5])}"
+            f"{', ...' if len(places) > 5 else ''}). The server got it some other way (a file, its own "
+            "configuration). Remove the source or unset the variable, then record again.")
 
 
 def start_server(entry, sandbox, stderr_path):
@@ -152,7 +198,8 @@ class Client:
         self.transport.send(msg)
 
     def request(self, method, params=None):
-        """Send one request. Returns ({"result": ..} | {"error": ..} | {"failure": text}, events, ms)."""
+        """Send one request. Returns (outcome, events, ms); the outcome is {"result": ..}, {"error": ..},
+        {"timeout": seconds} when nothing came back in time, or {"failure": text} when the server is gone."""
         if self.dead:
             return {"failure": self.dead}, [], 0
         self._next_id += 1
@@ -168,7 +215,9 @@ class Client:
                 try:
                     incoming = self.transport.recv(deadline - time.monotonic())
                 except Timeout:
-                    return {"failure": f"no response within {self.timeout}s"}, events, self._ms(started)
+                    # Not a failure of the run: recorded as this request's outcome, and expected again
+                    # on replay. A late answer is dropped by the id check below.
+                    return {"timeout": self.timeout}, events, self._ms(started)
                 if not isinstance(incoming, dict):
                     continue
                 if "method" in incoming:
@@ -215,20 +264,39 @@ def load_cases(path):
             continue
         if name == "$sequence":
             if not isinstance(value, list) or any(
-                    not isinstance(c, dict) or not isinstance(c.get("tool"), str) for c in value):
+                    not isinstance(c, dict) or not isinstance(c.get("tool"), str)
+                    or not isinstance(c.get("_meta", {}), dict) for c in value):
                 raise HarnessError(f"{path}: $sequence must be a list of {{tool, args, note}}")
             cases[name] = value
             continue
         spec = {"cases": value, "auto": True} if isinstance(value, list) else value
+        if isinstance(spec, dict) and "exclude" in spec:
+            reason = spec["exclude"]
+            if set(spec) != {"exclude"} or not isinstance(reason, str) or len(reason.strip()) < 10:
+                raise HarnessError(f"{path}: {name!r}: \"exclude\" stands alone and is the written reason "
+                                   "(at least a short sentence) why the tool is never called")
+            cases[name] = {"cases": [], "auto": False, "exclude": reason.strip()}
+            continue
         if not isinstance(spec, dict) or not isinstance(spec.get("cases"), list) or set(spec) - {"cases", "auto"}:
             raise HarnessError(f"{path}: {name!r} must be a list of cases or {{\"cases\": [...], \"auto\": bool}}")
         for case in spec["cases"]:
-            if not isinstance(case, dict) or "args" not in case or set(case) - {"args", "note"}:
-                raise HarnessError(f"{path}: every case of {name!r} is {{\"args\": {{...}}, \"note\": \"...\"}}")
+            if not isinstance(case, dict) or "args" not in case or set(case) - {"args", "note", "_meta"} \
+                    or not isinstance(case.get("_meta", {}), dict):
+                raise HarnessError(f"{path}: every case of {name!r} is {{\"args\": {{...}}, \"note\": \"...\"}}, "
+                                   "with an optional \"_meta\" object")
         if spec.get("auto", True) is False and not spec["cases"]:
             raise HarnessError(f"{path}: {name!r} turns auto cases off without giving any; no tool may be skipped")
         cases[name] = {"cases": spec["cases"], "auto": spec.get("auto", True) is not False}
+    excluded = [c["tool"] for c in cases.get("$sequence", []) if cases.get(c["tool"], {}).get("exclude")]
+    if excluded:
+        raise HarnessError(f"{path}: $sequence calls excluded tools: {sorted(set(excluded))}")
     return cases
+
+
+def excluded_tools(cases):
+    """[{"tool", "reason"}] for the tools cases.json keeps out of every automatic call."""
+    return [{"tool": name, "reason": spec["exclude"]} for name, spec in sorted(cases.items())
+            if not name.startswith("$") and spec.get("exclude")]
 
 
 class Recorder:
@@ -237,7 +305,9 @@ class Recorder:
         self.lines = []
         self.seq = 0
         self.failures = []
+        self.timeouts = []
         self.counts = {}
+        self._silent = 0
 
     def write(self, obj):
         self.lines.append(obj)
@@ -257,6 +327,16 @@ class Recorder:
         self.counts[kind] = self.counts.get(kind, 0) + 1
         if "failure" in outcome:
             self.failures.append(f"{label}: {outcome['failure']}")
+        if "timeout" in outcome:
+            self.timeouts.append(label)
+            self._silent += 1
+            if self._silent >= MAX_SILENT_REQUESTS:
+                raise HarnessError(
+                    f"the server has not answered {self._silent} requests in a row (last: {label}); it looks "
+                    "hung rather than slow on one call. Exclude the tool that blocks it in cases.json, or fix "
+                    "the entry")
+        else:
+            self._silent = 0
         return outcome
 
     def notify(self, method, params=None):
@@ -268,9 +348,10 @@ class Recorder:
         self.write(line)
 
 
-def _call_params(name, args, seq):
+def _call_params(name, args, seq, meta=None):
     # A progress token on every call, so servers that report progress do so on both sides.
-    return {"name": name, "arguments": args, "_meta": {"progressToken": f"replay-{seq}"}}
+    # A case's own `_meta` is sent with it (and may name another token).
+    return {"name": name, "arguments": args, "_meta": {"progressToken": f"replay-{seq}", **(meta or {})}}
 
 
 def _canon(value):
@@ -351,42 +432,98 @@ def mark_unstable(first, second):
     shared = session_context(first)
     count = 0
     for line, again in zip(one, two):
-        if "failure" in line["response"] or "failure" in again["response"]:
+        if any(key in side["response"] for key in ("failure", "timeout") for side in (line, again)):
             continue
+        # Judged without the marks of an earlier run, so each run adds its own evidence.
         verdict = compare({**line["response"], "events": line.get("events", [])},
                           {**again["response"], "events": again.get("events", [])},
-                          _line_ctx(line, shared, []), tokens=True)
+                          {**_line_ctx(line, shared, []), "unstable": None}, tokens=True)
         if verdict["verdict"] == "fail":
-            line["unstable"] = unstable_entries([d for d in verdict["diffs"] if "tokens" in d])
+            found = unstable_entries([d for d in verdict["diffs"] if "tokens" in d])
+            line["unstable"] = merge_unstable(line.get("unstable"), found)
             count += 1
     return count
 
 
-def record(entry_path, out_path, fixture=None, cases_path=None, timeout=30.0, log=print, twice=True):
+def merge_unstable(known, found):
+    """Unstable places of run 1 against one more run, added to those already known.
+
+    Every entry describes run 1's answer, so two string entries for one place share that string:
+    the prefix and suffix all runs agree on are the shorter of each.
+    """
+    def kind(entry):
+        return next((k for k in ("order", "absent", "prefix", "type") if k in entry), None)
+
+    merged = [dict(e) for e in known or []]
+    for entry in found:
+        same = next((e for e in merged if e["tokens"] == entry["tokens"] and kind(e) == kind(entry)), None)
+        if same is None:
+            merged.append(dict(entry))
+        elif kind(entry) == "prefix":
+            same["prefix"] = min(same["prefix"], entry["prefix"], key=len)
+            same["suffix"] = min(same["suffix"], entry["suffix"], key=len)
+        elif kind(entry) == "type":
+            same["type"] = sorted(set(same["type"]) | set(entry["type"]))
+    return merged
+
+
+def timeout_mismatches(first, second, run):
+    """Requests that timed out in one run of the original and were answered in another."""
+    one = [l for l in first if l["type"] == "exchange"]
+    two = [l for l in second if l["type"] == "exchange"]
+    return [f"{a['label']}: timed out in one run and answered in another (run 1 against run {run})"
+            for a, b in zip(one, two) if ("timeout" in a["response"]) != ("timeout" in b["response"])]
+
+
+def record(entry_path, out_path, fixture=None, cases_path=None, timeout=30.0, log=print, twice=True, runs=None):
     """Record the original. With `twice` (the default) it is run a second time in a fresh fixture,
-    and whatever differs between the two runs is marked `unstable` on the request it belongs to."""
+    and whatever differs between the two runs is marked `unstable` on the request it belongs to.
+    `runs` (default 2, or 1 without `twice`) asks for more runs; each is compared with the first."""
+    runs = (2 if twice else 1) if runs is None else int(runs)
+    if runs < 1:
+        raise HarnessError("--runs must be at least 1")
     entry = load_entry(entry_path)
     cases = load_cases(cases_path)
+    secrets = withheld_values(entry)
     timeout = float(entry.get("timeoutSec", timeout))
     stderr_path = out_path + ".stderr.log"
     rec = _record_once(entry, entry_path, cases, fixture, timeout, stderr_path, log)
-    unstable = 0
-    if twice and not rec.failures:
-        again = _record_once(entry, entry_path, cases, fixture, timeout, out_path + ".run2.stderr.log",
+    done = 1
+    for run in range(2, runs + 1):
+        if rec.failures:
+            break
+        again = _record_once(entry, entry_path, cases, fixture, timeout, f"{out_path}.run{run}.stderr.log",
                              lambda text: None)
-        unstable = mark_unstable(rec.lines, again.lines)
+        refuse_leaks(again.lines, secrets, out_path)
+        mark_unstable(rec.lines, again.lines)
+        rec.failures += timeout_mismatches(rec.lines, again.lines, run)
+        done = run
+    unstable = sum(1 for line in rec.lines if line.get("unstable"))
+    excluded = excluded_tools(cases)
     header = {"type": "header", "formatVersion": FORMAT_VERSION, "entry": entry,
               "transport": "http" if entry.get("url") else "stdio",
-              "fixture": bool(fixture), "cases": bool(cases_path), "recordedTwice": bool(twice and not rec.failures),
+              "fixture": bool(fixture), "cases": bool(cases_path), "recordedTwice": done >= 2,
               "casesSha256": tree_digest(cases_path), "fixtureSha256": tree_digest(fixture),
               "recordedAt": datetime.datetime.now(datetime.timezone.utc).isoformat(timespec="seconds")}
+    header["keyOrder"] = "as-sent"
+    if done != 2:
+        header["runs"] = done
+    if excluded:
+        header["excludedTools"] = excluded
     footer = {"type": "footer", "exchanges": sum(rec.counts.values()), "byKind": rec.counts,
               "failures": rec.failures, "unstableRequests": unstable}
+    if rec.timeouts:
+        footer["timeouts"] = rec.timeouts
+    refuse_leaks([header, *rec.lines, footer], secrets, out_path)
     with open(out_path, "w", encoding="utf-8") as out:
         for line in [header, *rec.lines, footer]:
-            out.write(json.dumps(line, ensure_ascii=False, sort_keys=True) + "\n")
+            # The fields of a line are sorted; everything inside keeps its order. Replay sends the
+            # recorded params as they stand, so a server that echoes or depends on the order of its
+            # arguments is asked exactly what it was asked when recorded.
+            out.write(json.dumps({key: line[key] for key in sorted(line)}, ensure_ascii=False) + "\n")
     return {"exchanges": footer["exchanges"], "byKind": rec.counts, "failures": rec.failures,
-            "unstable": unstable, "recordedTwice": header["recordedTwice"], "stderr": stderr_path}
+            "unstable": unstable, "recordedTwice": header["recordedTwice"], "runs": done,
+            "timeouts": rec.timeouts, "excluded": excluded, "stderr": stderr_path}
 
 
 def _record_all(rec, cases, log):
@@ -396,8 +533,9 @@ def _record_all(rec, cases, log):
             "protocolVersion": version, "capabilities": CLIENT_CAPABILITIES, "clientInfo": CLIENT_INFO})
         if "result" in init:
             break
-        if "failure" in init:
-            raise HarnessError(f"initialize failed: {init['failure']}")
+        if "failure" in init or "timeout" in init:
+            raise HarnessError("initialize failed: "
+                               + init.get("failure", f"no response within {init.get('timeout')}s"))
     if not init or "result" not in init or not isinstance(init["result"], dict):
         raise HarnessError(f"server refused every protocol version: {init}")
     negotiated = init["result"].get("protocolVersion")
@@ -433,18 +571,21 @@ def _record_all(rec, cases, log):
 
     for i, case in enumerate(cases.get("$sequence", [])):
         rec.call(f"tools/call:{case['tool']}:sequence:{i}", "valid", "tools/call",
-                 _call_params(case["tool"], case.get("args", {}), rec.seq + 1), case.get("note"))
+                 _call_params(case["tool"], case.get("args", {}), rec.seq + 1, case.get("_meta")), case.get("note"))
 
     for name, tool in tools.items():
         schema = tool.get("inputSchema") if isinstance(tool.get("inputSchema"), dict) else {}
         spec = cases.get(name, {"cases": [], "auto": True})
+        if spec.get("exclude"):
+            log(f"  tool {name}: EXCLUDED, never called ({spec['exclude']})")
+            continue
         valid = [dict(c, note=c.get("note") or "cases.json") for c in spec["cases"]]
         if spec["auto"]:
             seen = {_canon(c["args"]) for c in valid}
             valid += [c for c in synth.valid_cases(schema) if _canon(c["args"]) not in seen]
         for i, case in enumerate(valid):
             rec.call(f"tools/call:{name}:valid:{i}", "valid", "tools/call",
-                     _call_params(name, case["args"], rec.seq + 1), case["note"])
+                     _call_params(name, case["args"], rec.seq + 1, case.get("_meta")), case["note"])
         for i, (kind, args, note) in enumerate(synth.invalid_cases(schema, valid[0]["args"])):
             rec.call(f"tools/call:{name}:{kind}:{i}", kind, "tools/call",
                      _call_params(name, args, rec.seq + 1), note)
@@ -607,9 +748,10 @@ def replay(entry_path, session_path, out_path, fixture=None, rules_path=None, ti
 
     result = {
         "formatVersion": FORMAT_VERSION,
-        "summary": summarise(requests),
+        "summary": {**summarise(requests), "excludedTools": len(header.get("excludedTools", []))},
         "session": os.path.abspath(session_path),
         "recordedTwice": bool(header.get("recordedTwice")),
+        "excludedTools": header.get("excludedTools", []),
         "server": entry,
         "original": header.get("entry"),
         "rules": raw_rules or {},
@@ -636,9 +778,20 @@ def _judge(line, outcome, events, elapsed, sandbox, rules, shared):
         verdict.update(verdict="fail", normalisers=[], diffs=[{
             "path": "$", "recorded": recorded["failure"], "port": MISSING_NOTE,
             "note": "the ORIGINAL gave no response when recorded; fix the recording"}])
-    elif "failure" in outcome:
+    elif "timeout" in recorded:
+        # The original never answered this request, so the port must not either. Events are not
+        # compared: how many arrive before the deadline is a matter of timing.
+        if "timeout" in outcome:
+            verdict.update(verdict="pass", exact=False, timeout=True, normalisers=[], diffs=[])
+        else:
+            verdict.update(verdict="fail", normalisers=[], diffs=[{
+                "path": "$", "recorded": f"no response within {recorded['timeout']}s",
+                "port": outcome.get("failure") or {k: outcome[k] for k in ("result", "error") if k in outcome},
+                "note": "the original timed out on this request; the port did not"}])
+    elif "failure" in outcome or "timeout" in outcome:
+        gone = outcome.get("failure") or f"no response within {outcome['timeout']}s"
         verdict.update(verdict="fail", normalisers=[], diffs=[{
-            "path": "$", "recorded": "a response", "port": outcome["failure"], "note": "port gave no response"}])
+            "path": "$", "recorded": "a response", "port": gone, "note": "port gave no response"}])
     else:
         verdict.update(compare({**recorded, "events": line.get("events", [])},
                                {**outcome, "events": events}, ctx, rules))
@@ -671,4 +824,5 @@ def summarise(requests):
     verdict = "fail" if not passed else "pass-with-waivers" if waivers else "pass"
     return {"verdict": verdict, "pass": passed, "requests": len(requests),
             "passed": counts["pass"], "failed": counts["fail"], "skipped": counts["skipped"],
+            "timeouts": sum(1 for req in requests if req.get("timeout")),
             "exact": exact, "normalisers": dict(sorted(fired.items())), "waivers": list(waivers.values())}

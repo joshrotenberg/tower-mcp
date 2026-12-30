@@ -127,6 +127,16 @@ pub struct ServerSpec {
     /// `prompts/get` this code, and no `data`.
     #[serde(default)]
     pub read_error_code: Option<i32>,
+    /// Answer `resources/read` of a URI nothing serves with this code (and no
+    /// `data`) instead of the engine's. Wins over `readErrorCode` for that
+    /// one answer.
+    #[serde(default)]
+    pub unknown_resource_code: Option<i32>,
+    /// Answer `prompts/get` of a name nothing serves with this code (and no
+    /// `data`) instead of the engine's. Wins over `readErrorCode` for that
+    /// one answer.
+    #[serde(default)]
+    pub unknown_prompt_code: Option<i32>,
     /// Advertise `capabilities.experimental` with these entries.
     #[serde(default)]
     pub experimental_capabilities: Option<std::collections::HashMap<String, serde_json::Value>>,
@@ -141,6 +151,23 @@ pub struct ServerSpec {
     /// `"tools"`. Absent attaches all of them.
     #[serde(default)]
     pub dynamic_kinds: Option<Vec<String>>,
+    /// Server icons, as reported in `serverInfo` (wire shape: `src`,
+    /// `mimeType`, `sizes`, `theme`).
+    #[serde(default)]
+    pub icons: Option<Vec<Value>>,
+    /// Tools left out of `tools/list` while staying callable by name. For
+    /// servers ported from frameworks whose tool-search transforms list a
+    /// search tool and a call proxy in place of the whole catalog. The
+    /// names are taken out of each page after the engine has cut it, so
+    /// with `pageSize` a page can come back shorter.
+    #[serde(default)]
+    pub unlisted_tools: Option<Vec<String>>,
+    /// URI templates to show in `resources/templates/list` in place of the
+    /// registered ones: registered template to listed template. For
+    /// frameworks whose template syntax differs from the engine's, such as
+    /// FastMCP's `{path*}` for a variable that spans slashes (`{+path}` here).
+    #[serde(default)]
+    pub listed_templates: Option<std::collections::HashMap<String, String>>,
     /// With `stdioClientRequests`: hold input that follows an `initialize`
     /// request until that request has been answered, as the one-way stdio
     /// transport does, so a client that writes its requests in one go is
@@ -157,6 +184,13 @@ pub struct ServerSpec {
     /// does not show it.
     #[serde(default)]
     pub tool_rpc_errors: bool,
+    /// Answer `initialize` as a server that knows only these protocol
+    /// versions does: the version the client asked for if it is listed, else
+    /// the first one. For servers ported from an SDK release that predates
+    /// the versions the engine speaks. Only the answer changes: the engine
+    /// keeps the revision it negotiated itself for the rest of the session.
+    #[serde(default)]
+    pub handshake_versions: Option<Vec<String>>,
 }
 
 /// Requests answered by the language side as a whole.
@@ -175,7 +209,13 @@ pub struct RawMethodsSpec {
     pub tool: String,
     /// Any of `tools/list`, `tools/call`, `resources/list`,
     /// `resources/templates/list`, `resources/read`, `prompts/list`,
-    /// `prompts/get`, `completion/complete`.
+    /// `prompts/get`, `completion/complete`, `resources/subscribe`,
+    /// `resources/unsubscribe` (the handler then keeps the subscriptions, the
+    /// engine does not). Also `initialize`: the engine
+    /// still does the handshake, then the handler is called with the
+    /// request and the result it returns replaces the engine's answer. And
+    /// `notifications/initialized`: the handler is called once (its result
+    /// is dropped) before the first request that follows a handshake.
     pub methods: Vec<String>,
 }
 
@@ -261,6 +301,11 @@ pub struct ToolSpec {
     /// `_meta` for the tool definition.
     #[serde(default)]
     pub meta: Option<Map<String, Value>>,
+    /// Members of `annotations` beyond the ones the protocol names
+    /// (`category`, ...), listed with the tool as the SDKs list them. For
+    /// tools in the spec; a tool added while serving is listed without them.
+    #[serde(default)]
+    pub annotations_extra: Option<Map<String, Value>>,
     /// The handler may return an input-required result.
     #[serde(default)]
     pub mrtr: bool,
@@ -334,6 +379,9 @@ pub struct TemplateSpec {
     /// MIME type.
     #[serde(default)]
     pub mime_type: Option<String>,
+    /// Content annotations in wire shape.
+    #[serde(default)]
+    pub annotations: Option<Value>,
     /// `_meta` for the definition.
     #[serde(default)]
     pub meta: Option<Map<String, Value>>,
@@ -392,6 +440,11 @@ pub struct HttpSpec {
     /// Answer POSTs with SSE (`true`) or plain JSON where possible (`false`).
     #[serde(default)]
     pub sse_responses: Option<bool>,
+    /// Write a call's progress and log notifications on its own POST response
+    /// (SSE), as FastMCP and the official SDKs do. On unless `false`, which
+    /// leaves them to the session's GET stream, as the engine has it.
+    #[serde(default)]
+    pub post_notifications: Option<bool>,
     /// Turn off `Origin` validation.
     #[serde(default)]
     pub disable_origin_validation: bool,
@@ -434,6 +487,7 @@ impl Default for HttpSpec {
             path: default_path(),
             sampling: false,
             sse_responses: None,
+            post_notifications: None,
             disable_origin_validation: false,
             disable_host_validation: false,
             allowed_origins: Vec::new(),

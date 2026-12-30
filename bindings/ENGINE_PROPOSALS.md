@@ -210,3 +210,239 @@ Not worked around: `initialize` always writes `resources.subscribe` (the SDK
 omits it when false), and `RequestContext` has no accessor for the
 `Mcp-Session-Id` (the SDK's `extra.sessionId`; the binding returns the
 engine's internal session key).
+
+## Protocol 2024-11-05: negotiate it, or let a transport answer with it (from `port-js-c`)
+
+**Seen.** `SUPPORTED_PROTOCOL_VERSIONS` is `2025-11-25`, `2025-06-18`, `2025-03-26`. A server
+written for an SDK that only knows `2024-11-05` (for example
+`@modelcontextprotocol/server-postgres` 0.6.2 on TypeScript SDK 1.0.1, still at 0.5 M
+downloads a month) answers every `initialize` with `protocolVersion: "2024-11-05"`; the
+engine answers a client that asks for `2024-11-05` with `2025-11-25`, and cannot be told to
+do otherwise (`ProtocolSupport::try_new` refuses the version, and the stdio transports take
+no allow-list at all).
+
+**Workaround in the bindings.** `ServerSpec.handshakeVersions` (the Node SDK surface maps the
+SDK's `supportedProtocolVersions` option to it): `CompatLayer` rewrites `protocolVersion` in
+the `initialize` result to the requested version if listed, else the first listed. Only the
+answer changes. The engine's session still holds the revision it picked itself, so over HTTP
+a client that then sends `MCP-Protocol-Version: 2024-11-05` is judged by the engine's own
+rules for that header, and revision-dependent behaviour (capability shapes, batch handling)
+follows the engine's revision, not the advertised one.
+
+**Proposed change.** Add `2024-11-05` (and `2024-10-07`) as negotiable legacy revisions, and
+give `StdioTransport` / `BidirectionalStdioTransport` the `protocol_versions` allow-list the
+HTTP transport has, so a ported server can serve exactly the versions its original did.
+
+## Stdio transports: survive a pipe that the host runtime made non-blocking (from `port-js-a`)
+
+**Seen.** Node switches a pipe to `O_NONBLOCK` when its code touches `process.stdin` or
+`process.stdout` (chalk's colour detection does on import; the official sequential-thinking
+server imports chalk). The flag belongs to the open file description, so the engine's
+`tokio::io::stdin()` / `stdout()` see it: a read with nothing waiting fails with `WouldBlock`,
+which the transport takes for the end of input (the server exits with status 0 before the first
+request unless the client had already written it), and a write larger than what the pipe has room
+for loses the rest (a 1 MiB tool result never arrives).
+
+**Workaround in the bindings.** `bindings/core/src/stdio_gate.rs` (the pump in front of
+`BidirectionalStdioTransport::run_with_streams`): on `WouldBlock` the reader waits with `poll(2)`
+and reads on, and stdout is written by a thread of its own that waits for room the same way. Unix
+only. `StdioTransport` and `BidirectionalStdioTransport::run()` (the spec without
+`stdioHandshakeBarrier`) still have the fault. Test: `bindings/node/test/fixtures/stdio-nonblocking.mjs`.
+
+**Proposed change.** Have the engine's stdio transports treat `WouldBlock` on stdin and stdout as
+"not ready", not as an error or the end.
+
+## Subscriptions kept by the server: any URI, and an update the engine does not filter (from `port-js-a`)
+
+**Seen.** `resources/subscribe` is accepted only for a static resource in the router's own table
+(`authorize_static_resource_subscription`), and `RequestContext::notify_resource_updated` /
+`McpRouter::notify_resource_updated` deliver only for URIs in that subscription set
+(`McpRouter::subscribe` is `pub(super)`). The TypeScript SDK leaves both to the server:
+`setRequestHandler("resources/subscribe", ...)` gets any URI (the official everything server
+subscribes to template URIs, the memory server keeps its own set) and `sendResourceUpdated` always
+sends.
+
+**Workaround in the bindings.** `rawMethods` may name `resources/subscribe` and
+`resources/unsubscribe` (the handler answers; the engine keeps nothing), and the context operation
+`notify_raw` writes the notification to stdout past the engine, between two lines of the transport
+(`stdio_gate::notify`). Stdio and unix only: over HTTP such a server's updates still go through the
+engine's filter and are dropped, and an injected notification can overtake one that is still queued
+in the engine.
+
+**Proposed change.** A public `McpRouter::subscribe` / `unsubscribe` (or a subscription hook that
+can accept a URI the tables do not hold), and an unfiltered `ServerNotification` send on
+`RequestContext`.
+
+## A server that answers `initialize` with 2024-11-05 (from `port-py-c`)
+
+**Seen.** Servers on mcp 1.x before 1.7 (chroma-mcp pins mcp 1.6.0) answer every `initialize` with
+`2024-11-05`, the newest revision that SDK knew. The engine's `SUPPORTED_PROTOCOL_VERSIONS` starts at
+`2025-03-26`, so a port answers `2025-11-25` to the same client.
+
+**Workaround in the bindings.** The spec key `handshakeVersions` (core `compat.rs`) rewrites
+`protocolVersion` in the `initialize` result; the Python `FastMCP` of mcp 1.x sets it to `["2024-11-05"]`
+when the stated SDK version is below 1.7. Only the label changes: the engine keeps serving the revision it
+negotiated. Over stdio that is invisible for the 2024-11-05 feature set. Over streamable HTTP it does not
+work: the request after `initialize` is refused with `Unsupported protocol version: 2024-11-05`
+(seen with `bindings/python/tests/_client.py`, which sends `MCP-Protocol-Version: 2025-11-25`).
+
+**Proposed change.** Let a server name the revisions it accepts and answers with (2024-11-05 included, with
+that revision's rules: no `MCP-Protocol-Version` header required, no `title`, no `outputSchema`), or at least
+let the HTTP transport take the session's revision from what the service answered.
+
+## Session path: a call's progress and log notifications belong on its POST response (from `progress-harness`)
+
+**Seen.** With a session (2025-11-25 and earlier), a `tools/call` that carries `_meta.progressToken` and
+whose handler reports progress is answered `application/json` with the result alone. The notifications go
+to the session's GET stream if one is open and are dropped otherwise. FastMCP 4.2.12 and the `mcp` SDK
+answer the same request with `text/event-stream`: the notifications in order, then the result (the
+TypeScript SDK likewise). Where it comes from:
+
+- `transport/http/session.rs:103-112`: the session's router gets one session-wide notification sender;
+  `spawn_notification_forwarder` (`session.rs:481-498`) serialises each notification into a broadcast
+  channel, "Best effort: if no subscribers, the message is dropped".
+- The only subscribers are `handle_get` (`handlers.rs:1848`) and the `subscriptions/listen` stream
+  (`handlers.rs:1692`).
+- `handle_post` on the session path (`handlers.rs:1262-1306`) races the call against one thing only, a
+  server-to-client request (`associated_request_rx`), and otherwise builds the answer with
+  `axum::Json(response)` (`handlers.rs:1360-1364`). Nothing a handler notifies can reach that response.
+- The 2026-07-28 path already does the right thing: a per-request notification channel
+  (`handlers.rs:545-566`, `with_request_notification_sender`) and an upgrade to SSE on the first message.
+
+**Workaround in the bindings.** `bindings/core/src/post_stream.rs`: a middleware in front of the
+transport gives every POST that accepts `text/event-stream` a channel, the transport bridges it into the
+request context (`bridge_extension`), and `ctx::progress` / `ctx::log` send to it instead of to the
+session. The first message turns the response into SSE; a call that reports nothing keeps the engine's
+response byte for byte. `http.postNotifications: false` turns it off. What the workaround cannot do:
+the SSE response is committed before the engine has answered, so it carries the `MCP-Protocol-Version`
+the client sent rather than the one the engine would set; it has no event ids and is not resumable; and
+list-changed / resource-updated notifications sent from a handler still go to the session stream.
+
+**Proposed change.** On the session path, give each request a notification sender of its own, as the
+2026-07-28 path does, for the request-scoped kinds (`Progress`, `LogMessage`), and upgrade the POST to
+SSE on the first message when the client accepts it (the `associated_request_sse_response` machinery
+already writes such a stream). Keep the session-wide sender for everything else and as the fallback
+when the client does not accept SSE.
+
+## Progress values are `f64`: a whole number is sent as `5.0` (from `progress-harness`)
+
+**Seen.** `ProgressParams.progress` and `.total` are `f64` (`tower-mcp-types/src/protocol.rs:1042-1045`),
+and `RequestContext::report_progress{,_sync}` take `f64` (`context.rs:844`, `867`), so `progress(5, 10)`
+is written `"progress":5.0,"total":10.0`. That matches the Python originals, whose models declare
+`progress: float` (FastMCP 4.2.12 with `mcp` 2.4.1 and `mcp` 1.30 both send `1.0` for `report_progress(1, 2)`:
+measured). It does not match the TypeScript SDK, where `JSON.stringify` writes `5`.
+
+**Workaround in the bindings.** On the POST response (above) the bindings serialise the notification
+themselves: the Node package writes whole numbers without a fraction, the Python package writes floats.
+On every path the engine serialises (stdio, the GET stream, 2026-07-28) the Node package still sends
+`5.0`.
+
+**Proposed change.** Type both fields as `serde_json::Number` (or an enum of integer and float) and let
+`report_progress` take `impl Into<Number>`, so what the handler passed is what is sent.
+
+## What the bundled browser servers needed (from `port-js-d`)
+
+Found while porting `chrome-devtools-mcp` and `@playwright/mcp` (both act on the handshake and ask the
+client for its roots).
+
+- **Unknown members of typed definitions are dropped.** `chrome-devtools-mcp` lists its tools with
+  `annotations.category` and `annotations.conditions`. `ToolAnnotations` has no catch-all, so a `tools/list`
+  answered through the bindings loses them (the only request of 166 that port does not match; not worked
+  around). Proposal: `#[serde(flatten)] extra: Map<String, Value>` on `ToolAnnotations` (and the other
+  definition types), or the `McpRouter::method_handler` proposed above, which returns a `Value` as it is.
+  Since worked around for tool annotations only (`bindings/core/src/annotations_extra.rs`): the members
+  ride in the definition's `_meta` under a private key and are moved back in the serialized message, by a
+  writer in front of stdout and an HTTP middleware, which parse and re-serialize every `tools/list` answer
+  that has them. It also makes such a server use the bindings' own stdio streams instead of the engine's
+  reactor-driven pipes. The catch-all would remove all of that.
+- **A hook for client notifications.** `notifications/initialized` is consumed by the transport; nothing
+  tells the application. The SDKs' `oninitialized` runs at that moment (servers ask for `roots/list` there).
+  Worked around over stdio only: the pump in `bindings/core/src/stdio_gate.rs` sends a request with an
+  unknown method in behind the notification (`tower-mcp.initialized`), holds input until it is answered and
+  keeps the answer from the client; the first request after a handshake is what the compat layer already
+  takes as the signal. Over HTTP the callback still waits for the client's next request. Proposal:
+  `McpRouter::on_notification(|notification, session| ...)`.
+- **A client request without params is written as `"params":null`.** `RequestContext::request_raw(method,
+  Value::Null)` (and the typed helpers for `roots/list`) serialise the null; JSON-RPC 2.0 allows an object,
+  an array or no member, and the SDKs omit it. Worked around over stdio: the same pump's writer drops a
+  trailing top-level `"params":null`. Over HTTP it is still written. Proposal: omit `params` when it is null.
+
+## What `jupyter-mcp-server` and `serena-agent` needed (from `port-py-b`)
+
+Found while porting two servers written against the internals of the official Python SDK (mcp 2.x).
+
+- **Request methods of an extension cannot be served.** `jupyter-mcp-server` registers
+  `MCPServer(extensions=[TasksExtension()])`, whose `methods()` bind `tasks/get`, `tasks/list`,
+  `tasks/cancel` and `tasks/result` with the extension's own result shapes, and whose
+  `intercept_tool_call` turns a `tools/call` that carries `task` into a task of that store. Through the
+  binding the methods answer `-32601` (`tasks/list`) and a task-augmented call is refused by the engine
+  (`-32602 Tool '...' does not support async tasks`) before any handler runs. `McpResponse` has no variant
+  for a result the application shaped, so `bindings/core` cannot route `McpRequest::Unknown` to the
+  language side either. Not worked around: the port advertises `io.datalayer/tasks` (as the original does)
+  and does not serve it. Proposal: the `McpRouter::method_handler(method, |params, ctx| -> Value)` proposed
+  above, applied before the engine's own handling of `tasks/*` and of `tools/call` with `task`, or a
+  per-server switch that leaves `task` on `tools/call` to the application.
+- **`logging/setLevel` has no hook.** The SDK lets a server take the method
+  (`Server.add_request_handler("logging/setLevel", ...)`) to keep a level per session. The engine keeps the
+  level itself; the binding turns the capability on and the server's handler is never called. Proposal:
+  `McpRouter::on_set_level(|level, session| ...)`, or the method handler above.
+- **A resource template has no `annotations` in `bindings/core`'s spec** (the engine's builder has them).
+  Added to `TemplateSpec` in `bindings/core` (additive); nothing needed in `crates/`.
+- **`prompts/get` of an unknown name: the code is fixed.** mcp 2.0 to 2.2 answers it with code `0` (and
+  `Unknown prompt: <name>` as the message, which the harness does not compare). Worked around in
+  `bindings/core` (`unknownPromptCode`, as `unknownResourceCode` already does for resources) by rewriting
+  the engine's error where its message is `Prompt not found: <name>`. Proposal: let the router take the
+  error for an unknown tool, resource and prompt from the application (code, message, data).
+
+## Allocation across threads caps HTTP throughput (found by `bindings/bench`)
+
+**What was measured.** `bindings/bench/native-echo` (one `echo` tool on `McpRouter` +
+`HttpTransport`, no binding) answers about 30,000 `tools/call` per second at 32 keep-alive
+connections on a 4-core machine, and nearly the same with one tokio worker (26,000) as with
+four (30,700): more threads do not help. The same load client drives a bare axum handler with
+canned replies at 160,000 per second on the same machine, so neither the client nor the
+loopback is the limit. Stack samples of the busy server show worker threads waiting in
+glibc's `_int_free` → `__lll_lock_wait_private`: a request's buffers are allocated on one
+worker and freed on another, which takes a contended arena lock. With mimalloc as the global
+allocator (`cargo build -p tm-native-echo --features mimalloc`) the same server answers
+43,000 per second with four workers (+40%) and 28,400 with one (+9%).
+
+**Workaround in the bindings.** None in the tree yet. A binding can set its own global
+allocator in its `cdylib` (measured for Python in the bench agent's report: +24% alone, and
+about +97% together with long-lived Python thread states on engine threads).
+
+**Proposed change.** None is required: the allocator is the embedding binary's choice. Worth
+a line in the engine's performance notes, and worth a look at how many allocations one
+`tools/call` makes on the HTTP path (about 38 µs of CPU per request with one worker).
+
+## What three large FastMCP 4.2 servers needed (from `port-py-e`)
+
+Found porting `mcp-brasil`, `code-review-graph` and `basic-memory`. Each is worked around in
+`bindings/core` (spec fields, all optional) and the Python shim; nothing in `crates/` was touched.
+
+- **A tool that can be called but is not listed.** FastMCP's search transforms list a few pinned
+  tools plus `search_tools` and `call_tool`, and keep the rest callable by name. The router lists
+  every registered tool. Workaround: spec field `unlistedTools`; `bindings/core` removes those
+  names from each `tools/list` page after the engine built it (so a page can come back shorter
+  than the page size). Proposal: a `listed(false)` flag on `ToolBuilder`, honoured by the
+  router's listing and paging.
+- **A template variable that spans slashes (`{path*}`), listed as written.** The engine's
+  templates take RFC 6570 `{+path}` for that, and list the template as registered. Workaround:
+  the shim registers `{+path}` and gives `listedTemplates` (registered → as written), which
+  `bindings/core` puts back into `resources/templates/list`. Proposal: let
+  `ResourceTemplateBuilder` take the listed `uriTemplate` separately from the matching pattern,
+  or accept `{name*}` as a spelling of a multi-segment variable.
+- **`serverInfo.icons` from a spec.** Added `icons` to `bindings/core`'s spec and passed to
+  `McpRouter::server_icons`; nothing needed in `crates/`.
+- **`skills/list` (2026-07-28) for skills that are resources.** FastMCP's skill providers expose
+  each skill as `skill://<name>/<file>` resources and answer `skills/list` from them. The shim
+  serves the resources and declares the extension, and cannot answer `skills/list`: there is no
+  way to register a handler for a method the router does not know. Proposal: the method handler
+  asked for above (`McpRouter::on_request(method, handler)`), or a `skills` registry.
+- **A hook on `initialize`.** FastMCP middleware has `on_initialize` (basic-memory reads the
+  client's name there). A binding sees the client's parameters only later, through the session.
+  Proposal: `McpRouter::on_initialize(|params, session| ...)`.
+- **HTTP `Host` check by "any IP address".** `code-review-graph` accepts any IP-address `Host`
+  on a non-loopback bind and a list of names otherwise. `allowed_hosts` takes names only, so the
+  port asks the operator to name the address. Proposal: a predicate form,
+  `HttpTransport::host_filter(|host| ...)`.

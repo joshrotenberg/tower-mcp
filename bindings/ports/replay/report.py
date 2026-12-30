@@ -59,13 +59,15 @@ def _verify(port_dir):
 
 def session_coverage(path):
     """Tools the session lists, and which of them lack the calls `record` always makes."""
-    tools, valid, invalid = [], {}, {}
+    tools, valid, invalid, excluded = [], {}, {}, {}
     try:
         with open(path, encoding="utf-8") as fh:
             lines = [json.loads(line) for line in fh if line.strip()]
     except (OSError, ValueError):
         return None, ["session.jsonl is not readable JSONL"]
     for line in lines:
+        if line.get("type") == "header":
+            excluded = {t.get("tool"): t.get("reason") for t in line.get("excludedTools") or [] if isinstance(t, dict)}
         if line.get("type") != "exchange":
             continue
         request, response = line.get("request", {}), line.get("response", {})
@@ -75,8 +77,12 @@ def session_coverage(path):
             name = (request.get("params") or {}).get("name")
             bucket = valid if line.get("kind") == "valid" else invalid
             bucket[name] = bucket.get(name, 0) + 1
-    problems = [f"session has no valid call of tool {t!r}" for t in tools if not valid.get(t)]
-    problems += [f"session has fewer than two invalid calls of tool {t!r}" for t in tools if invalid.get(t, 0) < 2]
+    # An excluded tool is a stated coverage gap: reported once, with its reason, and still a problem.
+    problems = [f"tool {t!r} is excluded from the replay and never called ({excluded[t]})"
+                for t in tools if t in excluded]
+    called = [t for t in tools if t not in excluded]
+    problems += [f"session has no valid call of tool {t!r}" for t in called if not valid.get(t)]
+    problems += [f"session has fewer than two invalid calls of tool {t!r}" for t in called if invalid.get(t, 0) < 2]
     if not any(l.get("type") == "exchange" and l.get("kind") == "unknown-tool" for l in lines):
         problems.append("session has no unknown-tool call")
     return len(tools), problems

@@ -129,3 +129,44 @@ jobs:
           name: npm-${{ matrix.name }}
           path: bindings/node/dist/*.tgz
           if-no-files-found: error
+
+  conformance:
+    name: Official conformance through the bindings
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: bindings
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - uses: actions/setup-node@v7
+        with:
+          node-version: "22"
+      - name: Build the Python package into a venv
+        working-directory: bindings/python
+        run: |
+          python -m venv .venv
+          .venv/bin/pip install maturin
+          . .venv/bin/activate
+          maturin develop --release
+      - name: Python unit tests
+        working-directory: bindings/python
+        run: .venv/bin/python -m unittest discover -s tests
+      - name: Conformance, Python (2025-11-25, 2025-06-18, 2026-07-28)
+        run: bindings/python/conformance/run.sh
+      - name: Build the Node addon
+        working-directory: bindings/node
+        run: |
+          npm ci
+          npm run build
+      - name: Conformance, Node (2025-11-25, 2025-06-18, 2026-07-28)
+        run: bindings/node/conformance/run.sh
+      - name: Host crate tests, format and lint
+        working-directory: bindings
+        run: |
+          cargo fmt --all -- --check
+          cargo clippy --workspace --all-targets -- -D warnings
+          cargo test -p tower-mcp-host

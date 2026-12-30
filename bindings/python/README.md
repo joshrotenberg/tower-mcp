@@ -20,6 +20,10 @@ server.run()  # streamable HTTP on http://127.0.0.1:8000/mcp; transport="stdio" 
 
 Add a parameter annotated `Context` to any handler. Calls that only send (progress, logs) return at once;
 calls that wait for the client are awaited in an `async def` handler and block the calling thread in a plain one.
+Over streamable HTTP, what a call reports (progress, logs) is written on that call's own response, which
+becomes SSE with the result as its last event, as FastMCP and the `mcp` SDK do it; a call that reports nothing
+is answered with plain JSON. A client that does not accept `text/event-stream` gets JSON and finds the
+notifications on the session's GET stream; `server.run(post_notifications=False)` does that for every client.
 
 ```python
 from tower_mcp import Context, ToolError
@@ -89,7 +93,8 @@ from tower_mcp.fastmcp import FastMCP, Context            # was: from fastmcp im
 from tower_mcp.fastmcp.exceptions import ToolError        # was: from fastmcp.exceptions import ToolError
 
 from tower_mcp.mcpserver import MCPServer, Context        # was: from mcp.server.mcpserver import ...   (mcp 2.x)
-from tower_mcp.mcpserver import FastMCP, Context          # was: from mcp.server.fastmcp import ...     (mcp 1.x)
+from tower_mcp.mcp.server.fastmcp import FastMCP, Context # was: from mcp.server.fastmcp import ...     (mcp 1.x)
+from tower_mcp.fastmcp.v3 import FastMCP, Context         # was: from fastmcp import ...                (fastmcp 3.x)
 ```
 
 These classes are `Server` with one set of conventions each. What they keep, per framework:
@@ -112,6 +117,64 @@ These classes are `Server` with one set of conventions each. What they keep, per
 Also there: `mcp.tool(fn)`, `@mcp.tool("name")`, `add_tool`, `mount`, `lifespan=` and `ctx.lifespan_context`,
 `ctx.report_progress`, `ctx.elicit`, `ctx.read_resource`, `ctx.get_state` / `set_state`, `Image`, `Audio`, `File`,
 `ToolResult`, `Message`, `PromptResult`, and `tower_mcp.types` (`TextContent`, `ImageContent`, `CallToolResult`...).
+`Tool.from_function(fn, ...)` and `Prompt.from_function(fn, ...)` for `add_tool` / `add_prompt`, and
+`fastmcp.settings` (the paths and `debug`; anything else reads as `None`).
+
+FastMCP's composition features, applied when the server starts (`tower_mcp/fastmcp/_ext.py`):
+
+- `mcp.add_middleware(Middleware())` (`fastmcp.server.middleware`): `on_message`, `on_request`, `on_call_tool`,
+  `on_read_resource`, `on_get_prompt`. A hook may change `context.message.arguments` before they are validated,
+  catch `ToolError`, and return its own `ToolResult`. `on_initialize` and the list hooks are not called, and a
+  call for an unknown tool does not reach the middleware.
+- `@lifespan` and `a | b` from `fastmcp.server.lifespan`.
+- `tags=` on tools, `Visibility(enabled, tags=..., names=...)` through `mcp.add_transform` or
+  `mcp.local_provider.add_transform`; marks added after the server has started are not applied.
+- `BM25SearchTransform` and `RegexSearchTransform` (`fastmcp.server.transforms.search`): `tools/list` shows the
+  pinned tools, `search_tools` and `call_tool`; the hidden tools stay callable by name (`unlistedTools` in the
+  shared core).
+- `mount(child, namespace=...)` gives a tool without a title of its own one made from the namespaced name.
+- `mcp.add_provider(SkillsDirectoryProvider(dir))` and `SkillCatalogProvider` (`fastmcp.skills`): each file of a
+  skill and its `_manifest` are `skill://` resources. The extension's `skills/list` method is not served, and
+  a provider with its own `load_skills` is asked at start and after each tool call, not on every request.
+- `FileResource`, `icons=[mt.Icon(...)]`, a `{path*}` template variable that spans slashes, `Context | None`
+  as the type of the context parameter, `await mcp.get_tool(name)` (`parameters`, `output_schema`, `tags`).
+
+`MCPServer(..., middleware=[...])` and `server.middleware.append(fn)` (mcp 2.x, `async def fn(ctx, call_next)` with
+`ctx.method` and `ctx.params`) run around every registered tool, prompt and resource; `MCPError`, `INVALID_PARAMS`
+and the annotation names are in `tower_mcp.mcpserver.exceptions`, `tower_mcp.types` and
+`tower_mcp.mcpserver.context`. The engine answers a request for an unknown name itself, so the middleware is asked
+once at start what it does with an unknown tool: if it raises `MCPError(-32602)`, unknown tools get the engine's
+JSON-RPC `-32602` instead of the SDK's `isError` result. The list methods do not pass through the middleware.
+
+FastMCP 3.x differs from 4.x on the wire, so it has its own class (`tower_mcp.fastmcp.v3`; seen with 3.4.18): no
+tool title made from the name, `"default": null` kept for a parameter like `title: str = None`, a result that is
+not a `str` written as JSON text (a date in quotes), code `0` for a failed `resources/read` or `prompts/get` and
+`-32002` for a URI nothing serves, `capabilities.experimental`, and the older note on non-string prompt arguments.
+
+A server that calls another MCP server, or serves one of its tools as its own, keeps doing so:
+
+```python
+from tower_mcp.fastmcp.client import Client                 # was: from fastmcp.client import Client
+from tower_mcp.fastmcp.server.proxy import ProxyClient      # was: from fastmcp.server.proxy import ProxyClient
+
+async with Client("https://example.com/mcp") as client:
+    result = await client.call_tool("search", {"q": "x"})   # .content, .structured_content, .is_error
+
+remote = await FastMCP.as_proxy(ProxyClient("https://example.com/mcp")).get_tool("read")
+mcp.add_tool(Tool.from_tool(remote, name="read_page"))      # listed with the remote schema, calls forwarded
+```
+
+That client speaks streamable HTTP with the standard library and knows `initialize`, `tools/list` and
+`tools/call`; resources and prompts of a remote server are not re-served, and `transform_fn` is not there.
+
+For an mcp 1.x server the rule is to write `tower_mcp.` in front of every `mcp` import of the server role:
+`tower_mcp.mcp.types`, `tower_mcp.mcp.server.fastmcp` and under it `.exceptions`, `.prompts.base`,
+`.tools.base`, `.utilities.types`, `.utilities.func_metadata`, and `tower_mcp.mcp.server.transport_security`
+(`tower_mcp.mcpserver.FastMCP` is the same class). The version the server reports selects what that release
+did: before 1.10 tools have no `outputSchema` and results no `structuredContent`, and before 1.7 `initialize`
+answers `2024-11-05` (stdio only; over HTTP the engine refuses the session that follows). A subclass that
+overrides `list_tools` or `call_tool` answers `tools/list` and `tools/call` with them, and `get_context()`
+works inside a request.
 
 What is different from the originals:
 
@@ -120,9 +183,13 @@ What is different from the originals:
 - A prompt without arguments is listed without `arguments`; the originals list `"arguments": []`.
 - `roots/list` sent by `ctx.session.list_roots()` carries `"params": {}`; the SDK sends none.
 - Texts of validation errors are pydantic's when your program imports pydantic, and shorter ones otherwise.
-- `custom_route` is accepted and not served; the SSE transport, middleware, proxying, OpenAPI import and the
-  frameworks' own auth providers are not there. Auth is the engine's (`run(auth=...)`, `ctx.auth`).
-- The low-level `mcp.server.Server` API and FastMCP 3.x conventions are not covered.
+- `custom_route` is accepted and not served; the SSE transport, proxying a whole server (`mount` of
+  a proxy), OpenAPI import and the frameworks' own auth providers are not there. Auth is the engine's
+  (`run(auth=...)`, `ctx.auth`).
+- `fastmcp.server.dependencies.get_context()` always raises `RuntimeError` ("no active context"), as FastMCP's
+  does outside a request: a handler gets its context as a parameter.
+- An unannotated parameter is listed without the `title` FastMCP gives it.
+- The low-level `mcp.server.Server` API is not covered.
 
 ## More
 

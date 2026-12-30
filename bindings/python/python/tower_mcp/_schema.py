@@ -163,10 +163,26 @@ def _hints(obj):
 
 def signature(fn):
     """(parameter names, {name: default}, hints) of a plain function, without `inspect`."""
+    # A bound method whose function was written with functools.wraps (`@wraps(other_method)`)
+    # unwraps to a plain function: it is still called without `self`.
+    bound = hasattr(fn, "__self__")
+    # A decorator written with functools.wraps: the parameters are the wrapped function's.
+    while getattr(fn, "__wrapped__", None) is not None and not hasattr(fn, "__signature__"):
+        fn = fn.__wrapped__
+    explicit = getattr(fn, "__signature__", None)
+    if hasattr(explicit, "parameters"):
+        # A signature assigned outright (`fn.__signature__ = ...`) is the one callers see,
+        # whatever the function's own parameters are (often `*args, **kwargs`).
+        params = [p for p in explicit.parameters.values() if p.kind not in (p.VAR_POSITIONAL, p.VAR_KEYWORD)]
+        hints = {p.name: p.annotation for p in params if p.annotation is not p.empty}
+        if explicit.return_annotation is not explicit.empty:
+            hints["return"] = explicit.return_annotation
+        return ([p.name for p in params], {p.name: p.default for p in params if p.default is not p.empty},
+                {**hints, **_hints(fn)})
     code = fn.__code__
     count = code.co_argcount + code.co_kwonlyargcount
     names = list(code.co_varnames[:count])
-    if names and names[0] in ("self", "cls") and hasattr(fn, "__self__"):
+    if names and names[0] in ("self", "cls") and (bound or hasattr(fn, "__self__")):
         names = names[1:]
     defaults = {}
     positional = code.co_varnames[:code.co_argcount]

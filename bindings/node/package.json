@@ -53,6 +53,8 @@
     "native.js",
     "zod.js",
     "sdk.js",
+    "sdk-mrtr.js",
+    "sdk-json-schema.js",
     "sdk-v1.js",
     "sdk-v1.mjs",
     "sdk-v2.js",

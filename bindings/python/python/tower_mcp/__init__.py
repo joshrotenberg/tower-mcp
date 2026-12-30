@@ -425,12 +425,14 @@ class Server:
     # -- registration -------------------------------------------------------
     def tool(self, fn=None, *, name=None, title=None, description=None, input_schema=None,
              output_schema=None, annotations=None, meta=None, mrtr=False, inline=None, raw_args=False,
-             task_support=None, requires=None):
+             task_support=None, requires=None, annotations_extra=None):
         """Register a tool. Use as ``@server.tool`` or ``@server.tool(name=...)``.
 
         ``mrtr=True`` lets the handler return ``InputRequired``. ``task_support``
         is ``"optional"`` or ``"required"``. ``requires`` is the client
         capabilities the caller must declare, for example ``{"sampling": {}}``.
+        ``annotations_extra`` is members of ``annotations`` beyond the ones the
+        protocol names, listed with a tool registered before ``start()``.
         Registering after ``start()`` needs ``Server(dynamic=True)``.
         """
         if isinstance(fn, str):
@@ -444,6 +446,8 @@ class Server:
                     self, fn, name=name, title=title, description=description, input_schema=input_schema,
                     annotations=annotations, meta=meta, inline=inline, mrtr=mrtr, taskSupport=task_support,
                     requiredClientCapabilities=requires, **extra)
+                if annotations_extra:
+                    spec["annotationsExtra"] = annotations_extra
                 self._add(0, self._tools, spec, handler, fn)
                 return fn
             ctx_name = None if raw_args else _ctx_param(fn)
@@ -454,6 +458,7 @@ class Server:
                 "inputSchema": input_schema or (None if raw_args else _input_schema(fn, skip=(ctx_name,))),
                 "outputSchema": output_schema,
                 "annotations": annotations,
+                "annotationsExtra": annotations_extra,
                 "meta": meta,
                 "mrtr": mrtr,
                 "taskSupport": task_support,

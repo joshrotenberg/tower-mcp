@@ -12,7 +12,7 @@ cd bindings/ports && python -m replay <command> ...      # same thing
 | Command | What it does | Exit code |
 |---|---|---|
 | `check-port DIR [--rerecord]` | The one command for a port directory: records the original twice if needed, replays the port, counts lines, writes `result.json` | 0 pass or pass-with-waivers, 1 fail |
-| `record --server-json E --out S [--fixture D] [--cases C] [--once] [--timeout 30]` | Runs the ORIGINAL twice (fresh fixture each time), writes the session `S`, marks what differs between the runs | 0, or 1 if any request got no response |
+| `record --server-json E --out S [--fixture D] [--cases C] [--once \| --runs N] [--timeout 30]` | Runs the ORIGINAL twice (fresh fixture each time; `--runs N` for more), writes the session `S`, marks what differs between the runs | 0, or 1 if the server went away or a request timed out in one run only |
 | `replay --server-json E --session S --out R [--fixture D] [--rules J] [--timeout 30]` | Runs the PORT with the same requests, compares, writes `R` | 0 pass or pass-with-waivers, 1 any unexplained difference |
 | `selftest [--keep DIR] [--http-port 8401]` | Proves the harness on the two sample servers | 0 only if every expectation holds |
 | `loc --original A --port B [--json]` | Lines added / removed between two files or directories | 0 |
@@ -24,7 +24,7 @@ Three verdicts: `pass` (only built-in rules were needed), `pass-with-waivers` (a
 rule in `rules.json` was needed; each is listed with its reason), `fail`. Only `pass` counts in the
 headline number of `STATUS.md`.
 
-Tests: `cd bindings/ports/replay && python -m unittest` (standard library only; uses port 8410; about 40 s).
+Tests: `cd bindings/ports/replay && python -m unittest` (standard library only; uses ports 8410 and 8411; about 90 s).
 Selftest setup, once: `uv venv .venv && uv pip install -p .venv/bin/python fastmcp` here, and
 `npm install` in `samples/node/` (both git-ignored).
 
@@ -39,7 +39,7 @@ Selftest setup, once: `uv venv .venv && uv pip install -p .venv/bin/python fastm
   started first and the harness waits for the port to accept connections. `headers` adds HTTP headers.
 - `source` (optional, used by `check-port`): the server's source file or directory, relative to
   the entry file, for the lines-changed count.
-- Tokens replaced in every string of the entry and in request arguments:
+- Tokens replaced in every string of the entry and in request arguments, object keys included:
   `${FIXTURE}` (the fresh fixture copy), `${TMPDIR}` (a private temp directory), `${ENTRY_DIR}`
   (directory of the entry file).
 - Each run copies `--fixture` into a new temp directory (empty if no fixture is given), exports its
@@ -47,6 +47,24 @@ Selftest setup, once: `uv venv .venv && uv pip install -p .venv/bin/python fastm
   unless `cwd` is set (relative to the entry file). Both are deleted afterwards, so file effects
   are identical for the original and the port.
 - Server stderr goes to `<out>.stderr.log`. Every process started is killed by process group.
+
+### Credentials
+
+Sessions are committed, and a server may echo what it can see (a `get-env` tool does). Two guards:
+
+1. The server is started without the harness's credentials: every environment variable whose name
+   contains `TOKEN`, `SECRET`, `ACCESS_KEY`, `PASSWORD`, `PASSWD`, `CREDENTIAL`, `API_KEY` or `APIKEY`,
+   or starts with `AWS_`, `GH_`, `GITHUB_`, `CLOUDSDK_`, `GOOGLE_`, `AZURE_`, `ANTHROPIC_`, `CLAUDE_` or
+   `OPENAI_` (any letter case), is withheld; `AWS_CA_BUNDLE` is kept. The entry's own `env` is added
+   afterwards and is not filtered.
+2. After recording, the session is searched for the value of every withheld variable (12 characters
+   or longer, as written and as it reads JSON-escaped). If one is found, `record` writes nothing and
+   exits 2, naming the variable and the request, never the value: the server got it some other way
+   (a file, its own configuration). A value the server is handed anyway, inside a variable that is
+   passed on or in the entry's `env`, is not searched for.
+
+The second guard only knows the credentials in the harness's own environment. A secret the server
+reads from a file that no variable repeats is not caught; keep such files out of the fixture.
 
 ## What `record` sends
 
@@ -61,7 +79,8 @@ Selftest setup, once: `uv venv .venv && uv pip install -p .venv/bin/python fastm
    left out (`invalid-missing`), one with a property given a value of the wrong JSON type
    (`invalid-type`; two of them when nothing is required). If the schema declares nothing to
    violate, an undeclared argument (`invalid-extra`) and `arguments` as a string (`invalid-shape`)
-   make up the two. Every call carries `_meta.progressToken`.
+   make up the two. Every call carries `_meta.progressToken`. A tool excluded in `cases.json` gets
+   none of these calls.
 6. One call of a tool that does not exist (`unknown-tool`).
 7. Every listed resource read; every template read with the URIs in `$resources` or with each
    variable set to `replay`; one unknown URI (`unknown-resource`). If the server advertises
@@ -86,6 +105,25 @@ whose answers differ is marked `unstable` with the exact places that differ:
 If the two runs do not even issue the same requests (the listings changed), recording stops with
 an error. Run 2's stderr is in `<out>.run2.stderr.log`.
 
+`--runs N` records N runs instead of two (the default stays two; `check-port` records two). Every
+further run is compared with run 1 in the same way and its differences are added to the marks: a
+string keeps only the prefix and suffix that all runs share. Use it for a server whose answer
+changes rarely (a cache that expires, a counter that rolls over), which two runs can miss. The
+header then carries `"runs": N`, and run K's stderr is in `<out>.runK.stderr.log`.
+
+### A request that never answers
+
+A request that gets no answer within the timeout (`--timeout`, or `timeoutSec` in the entry) is
+recorded with the response `{"timeout": <seconds>}` and the run goes on; `record` prints the count
+and one `TIMEOUT` line per request, and the footer lists them. On replay the port must time out on
+that request too: a port that answers fails it, and so does a port that times out where the
+original answered. The events of a timed-out request are not compared (how many arrive before the
+deadline is timing), and `summary.timeouts` counts the requests that timed out on both sides. Each
+one costs the full timeout in every run, so prefer a short `timeoutSec` or an exclusion for a tool
+that blocks by design. Two cases still stop or fail the recording: five requests in a row without
+an answer (the server is hung, not slow on one call; exit 2), and a request that times out in one
+run and is answered in another (listed as a failure; exit 1).
+
 While a request is pending the harness records every notification and answers server requests
 with fixed replies: `roots/list` (the fixture directory), `sampling/createMessage` (the text
 `replay sampled text`), `elicitation/create` (accept, content synthesised from the requested
@@ -108,9 +146,33 @@ must name an existing row, so write cases wherever the interesting behaviour nee
 }
 ```
 
+A case (and a `$sequence` entry) may carry `"_meta": {...}`: it is sent as the request's
+`params._meta`, next to the progress token the harness adds (a `progressToken` of its own replaces
+that one). The invalid calls derived from a case do not carry it.
+
 `"auto": false` drops the auto-generated valid calls for that tool (it must then have at least one
 case); the invalid calls are always sent and are derived from the first valid case. A tool name the
 server does not list is an error.
+
+**Nothing the harness sends may leave the machine.** Synthetic arguments are built for that: a
+URL-typed argument (`format: uri` / `url` / `iri`, or a property named like `url`, `link`,
+`callback_url`) gets `http://127.0.0.1:9/replay`, which is refused at once on the loopback
+interface, and a `hostname` gets `localhost`. Hand-written cases follow the same rule: point a
+fetch or browser tool at a file in `fixture/` (`file://${FIXTURE}/page.html`) or at a server the
+entry itself starts on 127.0.0.1, never at a public site.
+
+A tool that acts on the outside world whatever its arguments are (it POSTs feedback to a vendor,
+sends mail, files a ticket) is excluded with a written reason:
+
+```json
+{"send_feedback": {"exclude": "POSTs every call, valid or not, to the vendor's feedback endpoint"}}
+```
+
+An excluded tool gets no automatic call at all, valid or invalid, and cannot appear in `$sequence`;
+its definition in `tools/list` is still compared. `"exclude"` stands alone (no `cases`) and needs a
+reason of at least a short sentence. The gap stays visible: the session header and `result.json`
+list the tool with its reason (`excludedTools`), `replay` and `check-port` print an `EXCLUDED` line,
+and `STATUS.md` reports it as a problem of that port.
 
 ## Session format (`session.jsonl`)
 
@@ -130,13 +192,24 @@ One JSON object per line.
 {"type": "footer", "exchanges": 38, "byKind": {...}, "failures": [], "unstableRequests": 1}
 ```
 
-- `response` is `{"result": ...}`, `{"error": ...}` or `{"failure": "no response within 30s"}`.
+- `response` is `{"result": ...}`, `{"error": ...}`, `{"timeout": 30.0}` (no answer within that many
+  seconds; the run went on) or `{"failure": "server closed stdout (exit code 1)"}` (the server is gone).
+- The header also carries `excludedTools` (`[{"tool", "reason"}]`) when `cases.json` excludes any and
+  `runs` when it is not two; the footer carries `timeouts` (labels) when any request timed out.
 - `events` are the notifications (`"type": "notification"`) and server requests (`"type": "request"`)
   received while that request was pending, in arrival order.
 - `kind` is one of `protocol`, `list`, `valid`, `invalid-missing`, `invalid-type`, `invalid-extra`,
   `invalid-shape`, `unknown-tool`, `unknown-resource`, `unknown-prompt`, `prompt-missing-arg`.
+- The fields of a line are written in sorted order; everything inside them (request parameters,
+  tool arguments, answers) keeps the order it was sent or received in, and the header says
+  `"keyOrder": "as-sent"`. Replay sends the recorded parameters as they stand, so a server that echoes
+  or depends on the order of its arguments gets the same bytes on both sides. A session without
+  `keyOrder` was written with every object sorted: its arguments are replayed in alphabetical order,
+  which is what the original saw only if the cases were written that way; record it again if a
+  tool is sensitive to the order.
 - Request parameters keep `${FIXTURE}` tokens; in responses the run's fixture and temp paths are
-  written as `${FIXTURE}` / `${TMPDIR}`. Nothing else is rewritten.
+  written as `${FIXTURE}` / `${TMPDIR}`, in string values and in object keys (a result keyed by file
+  path). Nothing else is rewritten.
 
 ## Equivalence rules
 
@@ -169,6 +242,9 @@ first; a hand-written rule is charged as a waiver only if the answer would not m
 A cell marked FAIL can be turned into a pass only by a `kindMismatch` rule, and only for request
 kinds the harness built to be rejected, never for a `valid` call.
 
+A fourth outcome, `timeout`, matches only itself (see "A request that never answers"); no rule
+turns a timeout on one side into a pass.
+
 ### Built-in normalisers
 
 | Name | Applies to | Tolerates | Still required |
@@ -177,7 +253,7 @@ kinds the harness built to be rejected, never for a `valid` call.
 | `default-isError-false` | results | `isError: false` on one side, absent on the other (the spec default) | `isError: true` on either side |
 | `empty-prompt-arguments` | `prompts/list` | a prompt with `arguments: []` on one side and no `arguments` key on the other | a non-empty list on either side |
 | `framework-fingerprint` | results and definitions | keys named `fastmcp` (or `_fastmcp...`) inside `_meta`; schema keys starting with `x-fastmcp-`; `execution: {"taskSupport": "forbidden"}` on a tool definition (the TypeScript SDK writes the default out); `capabilities.extensions["io.modelcontextprotocol/ui"]` when the original lists no `ui://` resource or template | every other `_meta` key, the schemas themselves, any other `execution` value, any other extension |
-| `fixture-path` | everything | this run's fixture / temp path where the recording says `${FIXTURE}` / `${TMPDIR}` | the rest of the string |
+| `fixture-path` | everything, object keys included | this run's fixture / temp path where the recording says `${FIXTURE}` / `${TMPDIR}` | the rest of the string |
 | `server-info` | `initialize` | extra `serverInfo` fields in the port; capabilities the port adds (a new key, or `false` becoming `true`) | `serverInfo.name`, `serverInfo.version`, `instructions`, `protocolVersion` equal; every recorded capability present in the port |
 | `schema-cosmetic` | `inputSchema` / `outputSchema` in `tools/list` | schemas whose normal forms are identical (below) | types, required sets, enums, defaults, descriptions, constraints, hand-written titles, property sets |
 | `validation-error-text` | requests of kind `invalid-*`, `unknown-*`, `prompt-missing-arg` | the wording of the rejection: the text blocks of an `isError` result, or `message` / `data` of a JSON-RPC error | same outcome kind; same error `code`; every other field; and for `invalid-*` calls both sides must reject for the same reason (below) |
@@ -264,7 +340,9 @@ path for those.
  "loc": {"added": 3, "removed": 4, "total": 7, "originalLines": 68, "portLines": 67, "files": [...]}}
 ```
 
-`exact` counts requests that matched before any normaliser ran. A failing request lists every
+`summary.timeouts` counts requests that timed out in the recording and in the port alike (each has
+`"timeout": true`); `summary.excludedTools` counts, and the top-level `excludedTools` lists, the tools
+`cases.json` excludes. `exact` counts requests that matched before any normaliser ran. A failing request lists every
 remaining difference as `{"path", "recorded", "port", "note"}`; `"<absent>"` marks a missing value.
 `summary.pass` is true when nothing failed and at least one request passed; `summary.verdict` is
 `pass`, `pass-with-waivers` or `fail`. A request marked unstable carries `unstableInOriginal` (the
@@ -307,6 +385,22 @@ files, a session recorded once, a session that lacks a valid call or two invalid
 tool, `port.json` equal to `original.json`, a `result.json` that disagrees with the fresh replay).
 The headline counts `pass` only; ports that pass with waivers are counted separately and each
 waiver is listed with its reason.
+
+## Known limits
+
+- **Events are attributed by timing.** A notification or server request belongs to the request
+  that was pending when it arrived, plus a 30 ms settle window after the answer. JSON-RPC does not
+  say which request caused a notification (only progress carries a token), so a server that emits
+  one late, from a background task, or between two requests can have it recorded under the next
+  request or not at all, and the same server can differ from itself between runs. Two recorded runs
+  mark such a request `unstable`; a `notifications` rule (`unordered`, `presence`, `ignore`) is the
+  explicit waiver. Over streamable HTTP only the POST responses are read: what a server sends on a
+  standalone GET stream is not seen.
+- **The credential search is by value** (see "Credentials"): it finds the harness's own withheld
+  variables, not secrets the server has from elsewhere.
+- **A timed-out request says nothing about what the server did.** Both sides not answering within
+  the deadline is all that is compared.
+- **Excluded tools are not exercised at all**; only their definitions are compared.
 
 ## `loc`
 

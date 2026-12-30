@@ -9,6 +9,17 @@ in its error texts and codes.
 """
 
 from .._frameworks import (MCPServer, SDK1FastMCP as FastMCP, SDKContext as Context, CompatImage as Image,
-                           CompatAudio as Audio)
+                           CompatAudio as Audio, ServerRequestContext)
 
-__all__ = ["MCPServer", "FastMCP", "Context", "Image", "Audio"]
+__all__ = ["MCPServer", "FastMCP", "Context", "Image", "Audio", "ServerRequestContext"]
+
+
+def __getattr__(name):
+    # Looked up on demand so that importing this module stays light.
+    if name in ("UserMessage", "AssistantMessage"):
+        from .. import _frameworks
+        return getattr(_frameworks, name)
+    if name == "Extension":
+        from .._sdk import Extension
+        return Extension
+    raise AttributeError(f"module {__name__!r} has no attribute {name!r}")

@@ -65,14 +65,37 @@ What differs:
   map and `transport.handleRequest(req, res)` go away:
   `await server.connect(new StreamableHTTPServerTransport({ port: 3000, path: '/mcp' }))`.
   The object also takes the engine's HTTP options (`auth`, `allowedOrigins`, ...).
-- `initialize`, `ping`, `logging/setLevel`, `resources/subscribe` and
-  cancellation are answered by the engine; handlers set for them are not called.
-  `setNotificationHandler` handlers are not called either, except
-  `notifications/initialized` (and `oninitialized`), which run when the first
-  request after the handshake arrives.
+- `ping`, `logging/setLevel` and cancellation are answered by the engine;
+  handlers set for them are not called. `resources/subscribe` and
+  `resources/unsubscribe` are answered by the engine too, unless the server
+  sets its own handlers: then those keep the subscriptions, and over stdio
+  `sendResourceUpdated` reaches the client for any URI. The engine
+  also does the `initialize` handshake; a handler set for
+  `InitializeRequestSchema` is then called and what it returns is the answer.
+  `setNotificationHandler` handlers are not called, except
+  `notifications/initialized` (and `oninitialized`), which run when the
+  notification arrives over stdio, and over HTTP when the first request after
+  the handshake arrives, before it is served.
+- `supportedProtocolVersions` (a `Server` option) decides the version in the
+  `initialize` answer as in the SDK. A version the engine does not speak
+  (`2024-11-05`) is only written into that answer.
+- A subclass of `StdioServerTransport` connects like the class itself. What it
+  writes to `process.stdout` goes to the same pipe as the engine's answers.
 - `server.createMessage()`, `elicitInput()`, `listRoots()` and notifications
   work inside handlers and, once a request has been received, outside them.
 - The `resources` capability is written as `{ subscribe: false, listChanged }`.
+- 2.x multi-round-trip tools (`inputRequired`, `inputResponse`,
+  `acceptedContent`, `createRequestStateCodec`, the `requestState.verify`
+  option) are served the way the SDK serves a client before 2026-07-28: the
+  server sends the embedded `elicitation/create`, `sampling/createMessage` or
+  `roots/list` itself and calls the handler again with the answers. A
+  `serveStdio` factory is always given `era: 'legacy'`.
+- 2.x `fromJsonSchema(schema)` validates with a small validator of the common
+  keywords, not Ajv, and refuses a schema with a keyword it does not
+  implement (`$ref`, `patternProperties`, `if`, ...). `format` is not checked.
+- 2.x `createMcpHandler`, `toNodeHandler`, `createMcpExpressApp` and
+  `localhostOriginValidation` are names only, so a module that imports them
+  for its HTTP mode still loads; calling one says what to use instead.
 - Not there: experimental tasks, the client half of the SDK, OAuth routers
   (`listen({ auth })` replaces the resource-server part), `InMemoryTransport`.
 
@@ -139,6 +162,12 @@ The last argument of every handler:
 | `ctx.signal`, `ctx.isCancelled()` | aborts when the client cancels or disconnects |
 | `ctx.clientInfo`, `ctx.requestId`, `ctx.requestMeta`, `ctx.progressToken` | about the request |
 | `ctx.inputResponses`, `ctx.requestState`, `ctx.encodeState(v)`, `ctx.decodeState()` | multi-round-trip requests (2026-07-28); see `InputRequired` and `mrtr: true` |
+
+Over streamable HTTP, what a call reports (progress, logs) is written on that call's own response, which
+becomes SSE with the result as its last event, as the official SDK does it; a call that reports nothing is
+answered with plain JSON. Whole numbers are written without a fraction there (`"progress":5`). A client that
+does not accept `text/event-stream` gets JSON and finds the notifications on the session's GET stream;
+`listen({ postNotifications: false })` does that for every client.
 
 `ctx.auth` is who the transport authenticated (`listen({ auth })`, see
 `bindings/core/AUTH.md`), `ctx.clientCapabilities` what the client declared.

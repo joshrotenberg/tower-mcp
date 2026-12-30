@@ -268,8 +268,8 @@ class ApiTest(unittest.TestCase):
     # -- context ----------------------------------------------------------------
     def test_progress_and_logging(self):
         for name in ("reports", "areports"):
-            # A 2025 session gets them on its GET stream; a 2026-07-28 request
-            # gets them on its own response stream, and names its log level.
+            # Both get them on the call's own response stream (the 2025 session
+            # has a GET stream open as well); 2026-07-28 names its log level.
             old = self.running.client().listen()
             self.assertEqual(old.text(name, meta={"progressToken": "p1"}), "done")
             new = self.running.client("2026-07-28")
@@ -282,6 +282,23 @@ class ApiTest(unittest.TestCase):
                 log = client.wait_for("notifications/message")["params"]
                 self.assertEqual((log["level"], log["data"]), ("info", "hello"), name)
         self.assertEqual(old.wait_for("notifications/message")["params"].get("logger"), None)
+
+    def test_progress_and_logging_arrive_on_the_post_response(self):
+        # As FastMCP and the SDKs do it: no GET stream is needed, the call's
+        # own response is SSE and carries its notifications before the result.
+        for name in ("reports", "areports"):
+            client = self.running.client()
+            self.assertEqual(client.text(name, meta={"progressToken": "p1"}), "done")
+            self.assertIn("text/event-stream", client.headers.get("content-type", ""))
+            methods = [n["method"] for n in client.notifications]
+            self.assertEqual(methods[:2], ["notifications/progress", "notifications/message"], name)
+            self.assertEqual(client.notifications[0]["params"],
+                             {"progressToken": "p1", "progress": 1.0, "total": 2.0, "message": "half"})
+            # Nothing to report against without a token; a quiet call stays JSON.
+            quiet = self.running.client()
+            self.assertEqual(quiet.text("echo", {"text": "hi"}), "hi")
+            self.assertIn("application/json", quiet.headers.get("content-type", ""))
+            self.assertEqual(quiet.notifications, [])
 
     def test_request_facts(self):
         self.assertEqual(json.loads(self.session.text("who", meta={"threadId": "t1"}))["meta"]["threadId"], "t1")

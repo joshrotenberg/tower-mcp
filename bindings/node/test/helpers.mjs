@@ -78,48 +78,7 @@ export class HttpClient {
       signal: abort.signal
     })
     if (response.status !== 200) throw new Error(`GET stream: HTTP ${response.status}`)
-    const seen = []
-    const waiters = new Set()
-    const pump = (async () => {
-      const decoder = new TextDecoder()
-      let buffer = ''
-      try {
-        for await (const chunk of response.body) {
-          buffer += decoder.decode(chunk, { stream: true })
-          let end
-          while ((end = buffer.search(/\r?\n\r?\n/)) >= 0) {
-            const event = buffer.slice(0, end)
-            buffer = buffer.slice(end).replace(/^\r?\n\r?\n/, '')
-            seen.push(...messages('text/event-stream', event))
-            for (const check of waiters) check()
-          }
-        }
-      } catch (e) {
-        if (e.name !== 'AbortError') throw e
-      }
-    })()
-    return {
-      seen,
-      until: (predicate, timeoutMs = 5000) => new Promise((resolve, reject) => {
-        const timer = setTimeout(() => {
-          waiters.delete(check)
-          reject(new Error(`the stream did not deliver the expected event within ${timeoutMs} ms; saw ${JSON.stringify(seen)}`))
-        }, timeoutMs)
-        const check = () => {
-          const found = seen.find(predicate)
-          if (!found) return
-          clearTimeout(timer)
-          waiters.delete(check)
-          resolve(found)
-        }
-        waiters.add(check)
-        check()
-      }),
-      close: async () => {
-        abort.abort()
-        await pump
-      }
-    }
+    return follow(response, abort)
   }
 }
 
@@ -161,7 +120,8 @@ export class StdioClient {
     this.lines.on('line', line => {
       if (!line.trim()) return
       const message = JSON.parse(line)
-      if (message.id !== undefined && this.waiting.has(message.id)) {
+      // A request of the server has its own ids: it is not the reply to ours of the same id.
+      if (message.id !== undefined && message.method === undefined && this.waiting.has(message.id)) {
         this.waiting.get(message.id)(message)
         this.waiting.delete(message.id)
       } else {
@@ -203,5 +163,57 @@ export class StdioClient {
     const [code, signal] = this.child.exitCode !== null ? [this.child.exitCode, null] : await once(this.child, 'exit')
     clearTimeout(timer)
     return signal || code
+  }
+}
+
+/**
+ * Read an SSE response as it arrives: the session's GET stream, or the answer
+ * to a POST whose handler reports progress. `seen` fills as events arrive;
+ * `until(predicate)` waits for one.
+ */
+export function follow (response, abort) {
+  const seen = []
+  const waiters = new Set()
+  const pump = (async () => {
+    const decoder = new TextDecoder()
+    let buffer = ''
+    try {
+      for await (const chunk of response.body) {
+        buffer += decoder.decode(chunk, { stream: true })
+        let end
+        while ((end = buffer.search(/\r?\n\r?\n/)) >= 0) {
+          const event = buffer.slice(0, end)
+          buffer = buffer.slice(end).replace(/^\r?\n\r?\n/, '')
+          seen.push(...messages('text/event-stream', event))
+          for (const check of waiters) check()
+        }
+      }
+    } catch (e) {
+      if (e.name !== 'AbortError') throw e
+    }
+  })()
+  return {
+    seen,
+    until: (predicate, timeoutMs = 5000) => new Promise((resolve, reject) => {
+      const timer = setTimeout(() => {
+        waiters.delete(check)
+        reject(new Error(`the stream did not deliver the expected event within ${timeoutMs} ms; saw ${JSON.stringify(seen)}`))
+      }, timeoutMs)
+      const check = () => {
+        const found = seen.find(predicate)
+        if (!found) return
+        clearTimeout(timer)
+        waiters.delete(check)
+        resolve(found)
+      }
+      waiters.add(check)
+      check()
+    }),
+    /** Resolves when the server has ended the stream. */
+    done: pump,
+    close: async () => {
+      if (abort) abort.abort()
+      await pump
+    }
   }
 }

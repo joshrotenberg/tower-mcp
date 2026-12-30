@@ -82,3 +82,19 @@ describe('examples/demo.mjs over stdio', () => {
     assert.equal(next.result.content[0].text, '2')
   })
 })
+
+describe('stdio pipes that Node made non-blocking (test/fixtures/stdio-nonblocking.mjs)', () => {
+  it('waits for input that comes late and writes an answer larger than the pipe', async () => {
+    const client = new StdioClient(new URL('./fixtures/stdio-nonblocking.mjs', import.meta.url).pathname)
+    await new Promise(resolve => setTimeout(resolve, 300))
+    const init = await client.initialize()
+    assert.equal(init.result.serverInfo.name, 'nonblocking')
+    // Not reading for a while lets the pipe fill up.
+    client.child.stdout.pause()
+    const call = client.request('tools/call', { name: 'big', arguments: {} })
+    await new Promise(resolve => setTimeout(resolve, 300))
+    client.child.stdout.resume()
+    assert.equal((await call).result.content[0].text.length, 1 << 20)
+    assert.equal(await client.end(), 0)
+  })
+})

@@ -33,12 +33,16 @@ def print_result(result, out=sys.stdout, max_diffs=6):
             print(f"SKIP  #{req['seq']} {req['label']}: {req['reason']}", file=out)
     if len(dead) > 1:
         print(f"      ... {len(dead) - 1} more requests got no response from the port; see {result['stderr']}", file=out)
+    for tool in result.get("excludedTools", []):
+        print(f"EXCLUDED  tool {tool['tool']} is never called: {tool['reason']}", file=out)
     for waiver in summary.get("waivers", []):
         print(f"WAIVER  {waiver['rule']} on {len(waiver['requests'])} request(s): {waiver['reason']}", file=out)
     fired = ", ".join(f"{k} x{v}" for k, v in summary["normalisers"].items()) or "none"
     print(f"{summary['verdict'].upper()}: {summary['passed']}/{summary['requests']} requests match "
           f"({summary['exact']} byte-for-byte), {summary['failed']} differ, {summary['skipped']} skipped; "
-          f"normalisers fired: {fired}", file=out)
+          f"normalisers fired: {fired}"
+          + (f"; {summary['timeouts']} timed out on both sides" if summary.get("timeouts") else "")
+          + (f"; {summary['excludedTools']} tool(s) excluded" if summary.get("excludedTools") else ""), file=out)
 
 
 def main(argv=None):
@@ -55,6 +59,9 @@ def main(argv=None):
     group.add_argument("--twice", action="store_true", default=True,
                        help="record two runs and mark what differs between them as unstable (default)")
     group.add_argument("--once", action="store_true", help="record a single run; nothing can be marked unstable")
+    group.add_argument("--runs", type=int, metavar="N",
+                       help="record N runs (default 2); each further run is compared with the first, to catch "
+                            "instability that two runs miss")
 
     p = sub.add_parser("replay", help="run a port against a recorded session and compare")
     p.add_argument("--server-json", required=True)
@@ -83,11 +90,20 @@ def main(argv=None):
     try:
         if args.command == "record":
             info = record(args.server_json, args.out, args.fixture, args.cases, args.timeout,
-                          log=lambda text: print(text, file=sys.stderr), twice=not args.once)
+                          log=lambda text: print(text, file=sys.stderr), twice=not args.once, runs=args.runs)
             kinds = ", ".join(f"{k} {v}" for k, v in sorted(info["byKind"].items()))
-            runs = f"two runs, {info['unstable']} requests differ between them" if info["recordedTwice"] \
+            count = "two" if info["runs"] == 2 else str(info["runs"])
+            runs = f"{count} runs, {info['unstable']} requests differ between them" if info["recordedTwice"] \
                 else "ONE run: unstable answers are not marked"
+            if info["timeouts"]:
+                runs += f"; {len(info['timeouts'])} request(s) timed out and are recorded as timeouts"
+            if info["excluded"]:
+                runs += f"; {len(info['excluded'])} tool(s) excluded"
             print(f"recorded {info['exchanges']} exchanges to {args.out} ({kinds}); {runs}; stderr in {info['stderr']}")
+            for label in info["timeouts"]:
+                print(f"TIMEOUT  {label}")
+            for tool in info["excluded"]:
+                print(f"EXCLUDED  tool {tool['tool']}: {tool['reason']}")
             for failure in info["failures"]:
                 print(f"NO RESPONSE  {failure}")
             return 1 if info["failures"] else 0

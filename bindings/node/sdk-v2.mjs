@@ -60,6 +60,19 @@ export const {
   UrlElicitationRequiredError,
   NodeStreamableHTTPServerTransport,
   WebStandardStreamableHTTPServerTransport,
-  serveStdio
+  serveStdio,
+  createMcpHandler,
+  localhostOriginValidation,
+  createMcpExpressApp,
+  fromJsonSchema,
+  MissingRequiredClientCapabilityError,
+  inputRequired,
+  inputResponse,
+  acceptedContent,
+  createRequestStateCodec,
+  isInputRequiredResult,
+  CLIENT_CAPABILITIES_META_KEY,
+  toNodeHandler,
+  CLIENT_INFO_META_KEY
 } = api
 export default api

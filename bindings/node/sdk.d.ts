@@ -94,6 +94,8 @@ export declare class ResourceTemplate {
   completeCallback(variable: string): CompleteCallback | undefined
 }
 export declare function completable<T>(schema: T, complete: CompleteCallback): T
+/** SDK 1.x `server/zod-json-schema-compat.js`: JSON Schema of a zod 3 or zod 4 schema. */
+export declare function toJsonSchemaCompat(schema: unknown, opts?: { strictUnions?: boolean, pipeStrategy?: 'input' | 'output', target?: string }): Record<string, unknown>
 export declare function isInitializeRequest(value: unknown): boolean
 
 /** Starts the engine's stdio transport when passed to `connect()`. */
@@ -218,4 +220,32 @@ export declare class McpServer {
 }
 
 /** SDK 2.x: connect a server (or what a factory returns) to stdio. */
-export declare function serveStdio<T extends { connect(transport: StdioServerTransport): Promise<void>, close(): Promise<void> }>(target: T | (() => MaybePromise<T>)): Promise<{ server: T, transport: StdioServerTransport, close(): Promise<void> }>
+export declare function serveStdio<T extends { connect(transport: StdioServerTransport): Promise<void>, close(): Promise<void> }>(target: T | ((context: { era: 'legacy' | 'modern' }) => MaybePromise<T>), options?: { onerror?: (error: Error) => void }): { transport: StdioServerTransport, close(): Promise<void> } & PromiseLike<{ server: T, transport: StdioServerTransport, close(): Promise<void> }>
+
+// -- SDK 2.x: multi-round-trip requests and JSON Schema tools ---------------------
+export interface InputRequiredResult { resultType: 'input_required', inputRequests?: Record<string, { method: string, params?: object }>, requestState?: string }
+export interface InputRequired {
+  (spec: { inputRequests?: Record<string, { method: string, params?: object }>, requestState?: string }): InputRequiredResult
+  elicit(params: { message: string, requestedSchema: object }): { method: 'elicitation/create', params: object }
+  elicitUrl(params: { message: string, url: string, elicitationId?: string }): { method: 'elicitation/create', params: object }
+  createMessage(params: object): { method: 'sampling/createMessage', params: object }
+  listRoots(): { method: 'roots/list' }
+}
+export declare const inputRequired: InputRequired
+export declare function isInputRequiredResult(value: unknown): value is InputRequiredResult
+export type InputResponseView =
+  | { kind: 'missing' }
+  | { kind: 'elicit', action: 'accept' | 'decline' | 'cancel', content?: Record<string, unknown> }
+  | { kind: 'roots', roots: object[] }
+  | { kind: 'sampling', result: object }
+export declare function inputResponse(responses: unknown, key: string): InputResponseView
+export declare function acceptedContent(responses: unknown, key: string, schema?: AnySchema): Record<string, unknown> | undefined
+export declare function createRequestStateCodec<T = unknown>(options: { key: string | Uint8Array, ttlSeconds?: number, bind?: (ctx: unknown) => string }): { mint(payload: T, ctx?: unknown): Promise<string>, verify(state: string, ctx?: unknown): Promise<T> }
+export declare const CLIENT_CAPABILITIES_META_KEY: 'io.modelcontextprotocol/clientCapabilities'
+/** A JSON Schema as a tool's input or output schema. Throws for a keyword the built-in validator does not implement. */
+export declare function fromJsonSchema(schema: object): AnySchema
+export declare class MissingRequiredClientCapabilityError extends Error {
+  constructor(data: { requiredCapabilities: object }, message?: string)
+  code: number
+  data: { requiredCapabilities: object }
+}

@@ -54,6 +54,7 @@ export const {
   JSONRPC_VERSION,
   Server,
   McpServer,
-  McpError
+  McpError,
+  toJsonSchemaCompat
 } = api
 export default api

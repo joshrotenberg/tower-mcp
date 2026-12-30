@@ -66,7 +66,9 @@ def check_port(port_dir, rerecord=False, timeout=30.0, log=print):
                       log=lambda text: None)
         if info["failures"]:
             raise HarnessError("the original left requests unanswered: " + "; ".join(info["failures"][:5]))
-        log(f"  {info['exchanges']} requests recorded, {info['unstable']} differ between the two runs")
+        log(f"  {info['exchanges']} requests recorded, {info['unstable']} differ between the two runs"
+            + (f", {len(info['timeouts'])} timed out (recorded as timeouts)" if info["timeouts"] else "")
+            + (f", {len(info['excluded'])} tool(s) excluded" if info["excluded"] else ""))
     else:
         log("session.jsonl is current; not recording again")
 

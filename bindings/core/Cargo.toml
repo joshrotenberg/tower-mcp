@@ -18,10 +18,16 @@ tracing.workspace = true
 base64 = "0.22"
 tower-layer = "0.3"
 tower-service = "0.3"
+# Already in the tree (tokio, axum): one substring search per outgoing message.
+memchr = "2"
 # Same crates and features as the engine's `oauth` feature, to name its
 # algorithm type and to compare static credentials in constant time.
 jsonwebtoken = { version = "12", default-features = false, features = ["aws_lc_rs", "use_pem"] }
 aws-lc-rs = "1"
+
+[target.'cfg(unix)'.dependencies]
+# Only `poll(2)` on stdin, for a pipe the host runtime made non-blocking.
+libc = "0.2"
 
 [dev-dependencies]
 reqwest = { version = "0.13", default-features = false, features = ["json"] }
