@@ -1,0 +1,58 @@
+diff -ruN -x __pycache__ a/excel_mcp/server/__init__.py b/excel_mcp/server/__init__.py
+--- a/excel_mcp/server/__init__.py	2026-12-29 22:58:43.555673560 +0000
++++ b/excel_mcp/server/__init__.py	2026-12-30 00:12:12.388157693 +0000
+@@ -1,6 +1,6 @@
+ """The MCP server: tool registration on top of the workbook operations."""
+ 
+-from mcp.server import MCPServer
++from tower_mcp.mcpserver import MCPServer
+ 
+ from excel_mcp import __version__
+ from excel_mcp.config import Settings
+diff -ruN -x __pycache__ a/excel_mcp/server/http.py b/excel_mcp/server/http.py
+--- a/excel_mcp/server/http.py	2026-12-29 22:58:43.555673560 +0000
++++ b/excel_mcp/server/http.py	2026-12-30 00:20:33.365201323 +0000
+@@ -3,7 +3,7 @@
+ import hmac
+ 
+ import uvicorn
+-from mcp.server import MCPServer
++from tower_mcp.mcpserver import MCPServer
+ from starlette.types import ASGIApp, Receive, Scope, Send
+ 
+ 
+@@ -54,4 +54,5 @@
+ 
+ 
+ def serve(server: MCPServer, host: str, port: int, token: str | None) -> None:
+-    uvicorn.run(build_app(server, host, token), host=host, port=port, log_level="warning")
++    auth = {"type": "bearer", "tokens": [token]} if token else None
++    server.run("streamable-http", host=host, port=port, auth=auth)
+diff -ruN -x __pycache__ a/excel_mcp/server/registry.py b/excel_mcp/server/registry.py
+--- a/excel_mcp/server/registry.py	2026-12-29 22:58:43.555673560 +0000
++++ b/excel_mcp/server/registry.py	2026-12-30 00:12:12.388968914 +0000
+@@ -7,9 +7,9 @@
+ from collections.abc import Callable
+ from typing import Any, ClassVar, ParamSpec, TypeVar
+ 
+-from mcp.server import MCPServer
+-from mcp.server.mcpserver.exceptions import ToolError
+-from mcp.types import CallToolResult, TextContent, ToolAnnotations
++from tower_mcp.mcpserver import MCPServer
++from tower_mcp.mcpserver.exceptions import ToolError
++from tower_mcp.types import CallToolResult, TextContent, ToolAnnotations
+ from pydantic import BaseModel, ValidationError
+ 
+ from excel_mcp.errors import ExcelMCPError
+diff -ruN -x __pycache__ a/excel_mcp/server/workbook_tools.py b/excel_mcp/server/workbook_tools.py
+--- a/excel_mcp/server/workbook_tools.py	2026-12-29 22:58:43.559673560 +0000
++++ b/excel_mcp/server/workbook_tools.py	2026-12-30 00:12:12.389340642 +0000
+@@ -3,7 +3,7 @@
+ from typing import Annotated
+ from urllib.parse import quote
+ 
+-from mcp.types import BlobResourceContents, CallToolResult, EmbeddedResource, TextContent
++from tower_mcp.types import BlobResourceContents, CallToolResult, EmbeddedResource, TextContent
+ from pydantic import Field
+ 
+ from excel_mcp.operations import files, inspect, vba, workbook_settings

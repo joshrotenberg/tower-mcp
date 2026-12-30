@@ -1,0 +1,4 @@
+{"command": "${ENTRY_DIR}/../../upstream/pypi/awslabs.aws-documentation-mcp-server/.venv/bin/awslabs.aws-documentation-mcp-server",
+ "args": [],
+ "env": {"FASTMCP_LOG_LEVEL": "ERROR"},
+ "source": "../../upstream/pypi/awslabs.aws-documentation-mcp-server/.venv/lib/python3.13/site-packages/awslabs"}

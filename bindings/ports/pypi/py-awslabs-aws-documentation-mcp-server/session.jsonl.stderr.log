@@ -1,0 +1,186 @@
+/home/user/tower-mcp/bindings/ports/upstream/pypi/awslabs.aws-documentation-mcp-server/.venv/lib/python3.13/site-packages/awslabs/aws_documentation_mcp_server/server_aws.py:86: MCPDeprecationWarning: `MCPServer(dependencies=...)` is deprecated and will be removed in 3.0. Distribute your server as a package, or pass its dependencies to `mcp dev` or `mcp install` using `--with`.
+  mcp = MCPServer(
+[12/30/26 00:10:12] INFO     HTTP Request: GET                   _client.py:1740
+                             https://docs.aws.amazon.com/AmazonS                
+                             3/latest/userguide/bucketnamingrule                
+                             s.html?session=291c2b9a-6c71-4fd9-9                
+                             122-48259e6ecf2f "HTTP/1.1 200 OK"                 
+                    INFO     HTTP Request: GET                   _client.py:1740
+                             https://docs.aws.amazon.com/AmazonS                
+                             3/latest/userguide/bucketnamingrule                
+                             s.html?session=291c2b9a-6c71-4fd9-9                
+                             122-48259e6ecf2f "HTTP/1.1 200 OK"                 
+[12/30/26 00:10:13] INFO     HTTP Request: GET                   _client.py:1740
+                             https://docs.aws.amazon.com/AmazonS                
+                             3/latest/userguide/bucketnamingrule                
+                             s.html?session=291c2b9a-6c71-4fd9-9                
+                             122-48259e6ecf2f "HTTP/1.1 200 OK"                 
+/home/user/tower-mcp/bindings/ports/upstream/pypi/awslabs.aws-documentation-mcp-server/.venv/lib/python3.13/site-packages/awslabs/aws_documentation_mcp_server/server_aws.py:137: MCPDeprecationWarning: The logging capability is deprecated as of 2026-07-28 (SEP-2577).
+  await ctx.error(f'Invalid URL: {url_str}. URL must end with .html or .md')
+/home/user/tower-mcp/bindings/ports/upstream/pypi/awslabs.aws-documentation-mcp-server/.venv/lib/python3.13/site-packages/mcp/server/mcpserver/context.py:391: MCPDeprecationWarning: The logging capability is deprecated as of 2026-07-28 (SEP-2577).
+  await self.log("error", data, logger_name=logger_name)  # pyright: ignore[reportDeprecated]
+/home/user/tower-mcp/bindings/ports/upstream/pypi/awslabs.aws-documentation-mcp-server/.venv/lib/python3.13/site-packages/mcp/server/mcpserver/context.py:281: MCPDeprecationWarning: The logging capability is deprecated as of 2026-07-28 (SEP-2577).
+  await self.request_context.session.send_log_message(  # pyright: ignore[reportDeprecated]
+                    INFO     Tool 'read_documentation' failed:     server.py:542
+                             'Error executing tool                              
+                             read_documentation: URL must end with              
+                             .html or .md'                                      
+                    INFO     HTTP Request: GET                   _client.py:1740
+                             https://docs.aws.amazon.com/AmazonS                
+                             3/latest/userguide/no-such-page-rep                
+                             lay.html?session=291c2b9a-6c71-4fd9                
+                             -9122-48259e6ecf2f "HTTP/1.1 302                   
+                             Moved Temporarily"                                 
+                    INFO     HTTP Request: GET                   _client.py:1740
+                             https://docs.aws.amazon.com/AmazonS                
+                             3/latest/userguide/?session=291c2b9                
+                             a-6c71-4fd9-9122-48259e6ecf2f                      
+                             "HTTP/1.1 200 OK"                                  
+2026-12-30 00:10:13.981 +00:00 | ERROR    | awslabs.aws_documentation_mcp_server.server_utils:fetch_markdown:202 - Requested https://docs.aws.amazon.com/AmazonS3/latest/userguide/no-such-page-replay.html; served https://docs.aws.amazon.com/AmazonS3/latest/userguide/. https://docs.aws.amazon.com/AmazonS3/latest/userguide/ could not be read: Page failed to be simplified from HTML. Use search_documentation.
+/home/user/tower-mcp/bindings/ports/upstream/pypi/awslabs.aws-documentation-mcp-server/.venv/lib/python3.13/site-packages/awslabs/aws_documentation_mcp_server/server_utils.py:203: MCPDeprecationWarning: The logging capability is deprecated as of 2026-07-28 (SEP-2577).
+  await ctx.error(error_msg)
+                    INFO     Tool 'read_documentation' failed:     server.py:542
+                             'Error executing tool                              
+                             read_documentation: Requested                      
+                             https://docs.aws.amazon.com/AmazonS3/              
+                             latest/userguide/no-such-page-replay.              
+                             html; served                                       
+                             https://docs.aws.amazon.com/AmazonS3/              
+                             latest/userguide/.                                 
+                             https://docs.aws.amazon.com/AmazonS3/              
+                             latest/userguide/ could not be read:               
+                             Page failed to be simplified from                  
+                             HTML. Use search_documentation.'                   
+[12/30/26 00:10:14] INFO     Tool 'read_documentation' rejected    server.py:539
+                             arguments: ['max_length']                          
+/home/user/tower-mcp/bindings/ports/upstream/pypi/awslabs.aws-documentation-mcp-server/.venv/lib/python3.13/site-packages/awslabs/aws_documentation_mcp_server/server_aws.py:128: MCPDeprecationWarning: The logging capability is deprecated as of 2026-07-28 (SEP-2577).
+  await ctx.error(f'Invalid URL: {url_str}. URL must be from list of supported domains')
+                    INFO     Tool 'read_documentation' failed:     server.py:542
+                             'Error executing tool                              
+                             read_documentation: URL must be from               
+                             list of supported domains'                         
+                    INFO     Tool 'read_documentation' failed:     server.py:542
+                             'Error executing tool                              
+                             read_documentation: URL must be from               
+                             list of supported domains'                         
+                    INFO     Tool 'read_documentation' rejected    server.py:539
+                             arguments: ['url']                                 
+                    INFO     Tool 'read_documentation' rejected    server.py:539
+                             arguments: ['url']                                 
+                    INFO     HTTP Request: GET                   _client.py:1740
+                             https://docs.aws.amazon.com/AmazonS                
+                             3/latest/userguide/bucketnamingrule                
+                             s.html?session=291c2b9a-6c71-4fd9-9                
+                             122-48259e6ecf2f&sections=General%2                
+                             0purpose%20bucket%20naming%20rules                 
+                             "HTTP/1.1 200 OK"                                  
+                    INFO     HTTP Request: GET                   _client.py:1740
+                             https://docs.aws.amazon.com/AmazonS                
+                             3/latest/userguide/bucketnamingrule                
+                             s.html?session=291c2b9a-6c71-4fd9-9                
+                             122-48259e6ecf2f&sections=no%20such                
+                             %20section%20replay "HTTP/1.1 200                  
+                             OK"                                                
+2026-12-30 00:10:14.884 +00:00 | ERROR    | awslabs.aws_documentation_mcp_server.server_utils:read_sections_impl:332 - No matching sections were found: "no such section replay". Available sections: "General purpose buckets naming rules", "Account regional namespace naming rules", "Example general purpose bucket names", "Best practices", "Creating a bucket that uses a GUID in the bucket name", "Creating a bucket in your account regional namespace". Please retry with one or more of these sections or use the read_documentation tool instead to get the full document content.
+/home/user/tower-mcp/bindings/ports/upstream/pypi/awslabs.aws-documentation-mcp-server/.venv/lib/python3.13/site-packages/awslabs/aws_documentation_mcp_server/server_utils.py:333: MCPDeprecationWarning: The logging capability is deprecated as of 2026-07-28 (SEP-2577).
+  await ctx.error(error_msg)
+                    INFO     Tool 'read_sections' failed: 'Error   server.py:542
+                             executing tool read_sections: No                   
+                             matching sections were found: "no                  
+                             such section replay". Available                    
+                             sections: "General purpose buckets                 
+                             naming rules", "Account regional                   
+                             namespace naming rules", "Example                  
+                             general purpose bucket names", "Best               
+                             practices", "Creating a bucket that                
+                             uses a GUID in the bucket name",                   
+                             "Creating a bucket in your account                 
+                             regional namespace". Please retry                  
+                             with one or more of these sections or              
+                             use the read_documentation tool                    
+                             instead to get the full document                   
+                             content.'                                          
+/home/user/tower-mcp/bindings/ports/upstream/pypi/awslabs.aws-documentation-mcp-server/.venv/lib/python3.13/site-packages/awslabs/aws_documentation_mcp_server/server_aws.py:281: MCPDeprecationWarning: The logging capability is deprecated as of 2026-07-28 (SEP-2577).
+  await ctx.error('section_titles parameter cannot be empty')
+                    INFO     Tool 'read_sections' failed: 'Error   server.py:542
+                             executing tool read_sections:                      
+                             section_titles parameter cannot be                 
+                             empty'                                             
+                    INFO     Tool 'read_sections' failed: 'Error   server.py:542
+                             executing tool read_sections: URL                  
+                             must be from list of supported                     
+                             domains'                                           
+                    INFO     Tool 'read_sections' rejected         server.py:539
+                             arguments: ['url']                                 
+[12/30/26 00:10:15] INFO     Tool 'read_sections' rejected         server.py:539
+                             arguments: ['url']                                 
+                    INFO     HTTP Request: GET                   _client.py:1740
+                             https://docs.aws.amazon.com/general                
+                             /latest/gr/s3.html?session=291c2b9a                
+                             -6c71-4fd9-9122-48259e6ecf2f&tool=s                
+                             earch_table&query=us-east-1                        
+                             "HTTP/1.1 200 OK"                                  
+[12/30/26 00:10:16] INFO     HTTP Request: GET                   _client.py:1740
+                             https://docs.aws.amazon.com/general                
+                             /latest/gr/s3.html?session=291c2b9a                
+                             -6c71-4fd9-9122-48259e6ecf2f&tool=s                
+                             earch_table&query=us-east-1                        
+                             "HTTP/1.1 200 OK"                                  
+                    INFO     HTTP Request: GET                   _client.py:1740
+                             https://docs.aws.amazon.com/general                
+                             /latest/gr/s3.html?session=291c2b9a                
+                             -6c71-4fd9-9122-48259e6ecf2f&tool=s                
+                             earch_table&query=zzznomatchreplay                 
+                             "HTTP/1.1 200 OK"                                  
+/home/user/tower-mcp/bindings/ports/upstream/pypi/awslabs.aws-documentation-mcp-server/.venv/lib/python3.13/site-packages/awslabs/aws_documentation_mcp_server/server_aws.py:374: MCPDeprecationWarning: The logging capability is deprecated as of 2026-07-28 (SEP-2577).
+  await ctx.error('query parameter cannot be empty')
+[12/30/26 00:10:17] INFO     Tool 'search_table' failed: 'Error    server.py:542
+                             executing tool search_table: query                 
+                             parameter cannot be empty'                         
+                    INFO     Tool 'search_table' failed: 'Error    server.py:542
+                             executing tool search_table: URL must              
+                             be from list of supported domains'                 
+                    INFO     Tool 'search_table' failed: 'Error    server.py:542
+                             executing tool search_table: URL must              
+                             be from list of supported domains'                 
+                    INFO     Tool 'search_table' rejected          server.py:539
+                             arguments: ['url']                                 
+                    INFO     Tool 'search_table' rejected          server.py:539
+                             arguments: ['url']                                 
+[12/30/26 00:10:18] INFO     HTTP Request: POST                  _client.py:1740
+                             https://proxy.search.docs.aws.com/s                
+                             earch?session=291c2b9a-6c71-4fd9-91                
+                             22-48259e6ecf2f "HTTP/1.1 200 OK"                  
+[12/30/26 00:10:20] INFO     HTTP Request: POST                  _client.py:1740
+                             https://proxy.search.docs.aws.com/s                
+                             earch?session=291c2b9a-6c71-4fd9-91                
+                             22-48259e6ecf2f&search_intent=find+                
+                             the+naming+rules "HTTP/1.1 200 OK"                 
+                    INFO     Tool 'search_documentation' rejected  server.py:539
+                             arguments: ['limit']                               
+                    INFO     Tool 'search_documentation' rejected  server.py:539
+                             arguments: ['search_phrase']                       
+                    INFO     Tool 'search_documentation' rejected  server.py:539
+                             arguments: ['search_phrase']                       
+                    INFO     HTTP Request: GET                   _client.py:1740
+                             https://api.contentrecs.docs.aws.co                
+                             m/v1/recommendations?path=https%3A%                
+                             2F%2Fdocs.aws.amazon.com%2FAmazonS3                
+                             %2Flatest%2Fuserguide%2Fbucketnamin                
+                             grules.html&session=291c2b9a-6c71-4                
+                             fd9-9122-48259e6ecf2f "HTTP/1.1 200                
+                             OK"                                                
+                    INFO     Tool 'recommend' failed: 'Error       server.py:542
+                             executing tool recommend: URL must be              
+                             from list of supported domains'                    
+                    INFO     Tool 'recommend' rejected arguments:  server.py:539
+                             ['url']                                            
+[12/30/26 00:10:21] INFO     Tool 'recommend' rejected arguments:  server.py:539
+                             ['url']                                            
+                    INFO     Tool '__replay_no_such_tool__'        server.py:542
+                             failed: 'Unknown tool:                             
+                             __replay_no_such_tool__'                           
+                    INFO     Resource                           _resources.py:96
+                             'replay://no-such-resource'                        
+                             failed: 'Unknown resource:                         
+                             replay://no-such-resource'                         

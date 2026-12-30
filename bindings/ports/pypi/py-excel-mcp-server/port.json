@@ -1,0 +1,4 @@
+{"command": "${ENTRY_DIR}/../../upstream/pypi/excel-mcp-server/.venv/bin/python",
+ "args": ["-m", "excel_mcp", "stdio"],
+ "env": {"PYTHONPATH": "${ENTRY_DIR}/../../upstream/_work/py-excel-mcp-server-port"},
+ "source": "../../upstream/_work/py-excel-mcp-server-port/excel_mcp"}

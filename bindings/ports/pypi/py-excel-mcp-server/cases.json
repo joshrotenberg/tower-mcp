@@ -1,0 +1,1540 @@
+{
+ "$sequence": [
+  {
+   "tool": "create_workbook",
+   "args": {
+    "path": "${FIXTURE}/w.xlsx",
+    "sheets": [
+     "Data",
+     "Scratch",
+     "Gone",
+     "Pivot"
+    ]
+   },
+   "note": "the workbook the later calls use"
+  },
+  {
+   "tool": "write_range",
+   "args": {
+    "path": "${FIXTURE}/w.xlsx",
+    "sheet": "Data",
+    "at": "A1",
+    "rows": [
+     [
+      "Region",
+      "Product",
+      "Units",
+      "Price",
+      "Date"
+     ],
+     [
+      "North",
+      "Widget",
+      10,
+      2.5,
+      "2026-01-05"
+     ],
+     [
+      "South",
+      "Widget",
+      7,
+      2.5,
+      "2026-01-06"
+     ],
+     [
+      "North",
+      "Gadget",
+      3,
+      10,
+      "2026-02-01"
+     ],
+     [
+      "East",
+      "Gadget",
+      12,
+      9.5,
+      "2026-02-03"
+     ],
+     [
+      "South",
+      "Gizmo",
+      5,
+      4.25,
+      "2026-02-10"
+     ],
+     [
+      "East",
+      "Widget",
+      8,
+      2.5,
+      "2026-03-01"
+     ],
+     [
+      "North",
+      "Gizmo",
+      1,
+      4.25,
+      "2026-03-02"
+     ],
+     [
+      "West",
+      "Gadget",
+      9,
+      10,
+      "2026-03-15"
+     ]
+    ]
+   },
+   "note": "a block of records"
+  },
+  {
+   "tool": "write_range",
+   "args": {
+    "path": "${FIXTURE}/w.xlsx",
+    "sheet": "Scratch",
+    "at": "A1",
+    "rows": [
+     [
+      1,
+      2,
+      "=A1+B1"
+     ],
+     [
+      3,
+      4,
+      "=A2*B2"
+     ],
+     [
+      5,
+      6,
+      "=SUM(C1:C2)"
+     ],
+     [
+      "alpha",
+      "beta",
+      "alpha"
+     ],
+     [
+      "alpha",
+      "beta",
+      "alpha"
+     ]
+    ]
+   },
+   "note": "values and formulas"
+  }
+ ],
+ "create_workbook": [
+  {
+   "args": {
+    "path": "${FIXTURE}/new.xlsx"
+   },
+   "note": "default sheet"
+  },
+  {
+   "args": {
+    "path": "${FIXTURE}/w.xlsx"
+   },
+   "note": "exists: the server's error"
+  },
+  {
+   "args": {
+    "path": "${FIXTURE}/new.xlsx",
+    "overwrite": true,
+    "sheets": [
+     "A",
+     "B"
+    ]
+   }
+  },
+  {
+   "args": {
+    "path": "${FIXTURE}/bad.xlsx",
+    "sheets": []
+   },
+   "note": "violates minItems"
+  }
+ ],
+ "describe_workbook": [
+  {
+   "args": {
+    "path": "${FIXTURE}/w.xlsx"
+   }
+  },
+  {
+   "args": {
+    "path": "${FIXTURE}/missing.xlsx"
+   },
+   "note": "no such file"
+  }
+ ],
+ "set_workbook_settings": [
+  {
+   "args": {
+    "path": "${FIXTURE}/new.xlsx",
+    "settings": {
+     "doc_properties": {
+      "title": "Replay",
+      "author": "A. Tester",
+      "keywords": ""
+     },
+     "calculation": {
+      "mode": "manual",
+      "iterative": true,
+      "max_iterations": 50
+     }
+    }
+   }
+  },
+  {
+   "args": {
+    "path": "${FIXTURE}/new.xlsx",
+    "settings": {
+     "structure_protection": {
+      "enabled": true,
+      "password": "pw"
+     }
+    }
+   }
+  },
+  {
+   "args": {
+    "path": "${FIXTURE}/new.xlsx",
+    "settings": {
+     "calculation": {
+      "mode": "sometimes"
+     }
+    }
+   },
+   "note": "bad enum inside a model"
+  },
+  {
+   "args": {
+    "path": "${FIXTURE}/new.xlsx",
+    "settings": {
+     "colour": "red"
+    }
+   },
+   "note": "unknown field inside a model"
+  }
+ ],
+ "list_workbooks": [
+  {
+   "args": {
+    "directory": "${FIXTURE}/plain"
+   },
+   "note": "a directory without workbooks"
+  },
+  {
+   "args": {
+    "directory": "${FIXTURE}/plain",
+    "recursive": true
+   }
+  },
+  {
+   "args": {
+    "directory": "${FIXTURE}/nowhere"
+   },
+   "note": "no such directory"
+  }
+ ],
+ "export_workbook": [
+  {
+   "args": {
+    "path": "${FIXTURE}/new.xlsx"
+   },
+   "note": "embedded resource block"
+  }
+ ],
+ "import_csv": [
+  {
+   "args": {
+    "path": "${FIXTURE}/w.xlsx",
+    "csv_path": "${FIXTURE}/data.csv",
+    "sheet": "Csv"
+   }
+  },
+  {
+   "args": {
+    "path": "${FIXTURE}/w.xlsx",
+    "csv_path": "${FIXTURE}/data.csv",
+    "sheet": "Csv",
+    "at": "H1",
+    "as_text": true,
+    "date_order": "dmy",
+    "delimiter": "comma"
+   }
+  },
+  {
+   "args": {
+    "path": "${FIXTURE}/w.xlsx",
+    "csv_path": "${FIXTURE}/none.csv",
+    "sheet": "Csv"
+   }
+  }
+ ],
+ "export_csv": [
+  {
+   "args": {
+    "path": "${FIXTURE}/w.xlsx",
+    "sheet": "Data",
+    "csv_path": "${FIXTURE}/out.csv"
+   }
+  },
+  {
+   "args": {
+    "path": "${FIXTURE}/w.xlsx",
+    "sheet": "Data",
+    "csv_path": "${FIXTURE}/out.csv"
+   },
+   "note": "exists"
+  },
+  {
+   "args": {
+    "path": "${FIXTURE}/w.xlsx",
+    "sheet": "Data",
+    "csv_path": "${FIXTURE}/out.tsv",
+    "range": "A1:C3",
+    "delimiter": "tab",
+    "formatted": true,
+    "encoding": "utf-8-sig"
+   }
+  }
+ ],
+ "describe_sheet": [
+  {
+   "args": {
+    "path": "${FIXTURE}/w.xlsx",
+    "sheet": "Data"
+   }
+  },
+  {
+   "args": {
+    "path": "${FIXTURE}/w.xlsx",
+    "sheet": "Nope"
+   },
+   "note": "no such sheet"
+  }
+ ],
+ "create_sheet": [
+  {
+   "args": {
+    "path": "${FIXTURE}/w.xlsx",
+    "new_name": "Extra"
+   }
+  },
+  {
+   "args": {
+    "path": "${FIXTURE}/w.xlsx",
+    "new_name": "First",
+    "position": 1
+   }
+  },
+  {
+   "args": {
+    "path": "${FIXTURE}/w.xlsx",
+    "new_name": "Bad/Name"
+   }
+  },
+  {
+   "args": {
+    "path": "${FIXTURE}/w.xlsx",
+    "new_name": "Extra"
+   },
+   "note": "duplicate"
+  }
+ ],
+ "rename_sheet": [
+  {
+   "args": {
+    "path": "${FIXTURE}/w.xlsx",
+    "sheet": "Extra",
+    "new_name": "Renamed"
+   }
+  },
+  {
+   "args": {
+    "path": "${FIXTURE}/w.xlsx",
+    "sheet": "Extra",
+    "new_name": "Again"
+   },
+   "note": "gone"
+  }
+ ],
+ "copy_sheet": [
+  {
+   "args": {
+    "path": "${FIXTURE}/w.xlsx",
+    "sheet": "Scratch",
+    "new_name": "ScratchCopy"
+   }
+  }
+ ],
+ "delete_sheet": [
+  {
+   "args": {
+    "path": "${FIXTURE}/w.xlsx",
+    "sheet": "Gone"
+   }
+  },
+  {
+   "args": {
+    "path": "${FIXTURE}/w.xlsx",
+    "sheet": "Gone"
+   },
+   "note": "already deleted"
+  }
+ ],
+ "insert_rows_or_columns": [
+  {
+   "args": {
+    "path": "${FIXTURE}/w.xlsx",
+    "sheet": "ScratchCopy",
+    "axis": "rows",
+    "start": 1,
+    "count": 2
+   }
+  },
+  {
+   "args": {
+    "path": "${FIXTURE}/w.xlsx",
+    "sheet": "ScratchCopy",
+    "axis": "columns",
+    "start": 2
+   }
+  }
+ ],
+ "delete_rows_or_columns": [
+  {
+   "args": {
+    "path": "${FIXTURE}/w.xlsx",
+    "sheet": "ScratchCopy",
+    "axis": "rows",
+    "start": 1,
+    "count": 2
+   }
+  },
+  {
+   "args": {
+    "path": "${FIXTURE}/w.xlsx",
+    "sheet": "ScratchCopy",
+    "axis": "columns",
+    "start": 2
+   }
+  },
+  {
+   "args": {
+    "path": "${FIXTURE}/w.xlsx",
+    "sheet": "ScratchCopy",
+    "axis": "diagonal",
+    "start": 1
+   },
+   "note": "bad enum"
+  }
+ ],
+ "read_range": [
+  {
+   "args": {
+    "path": "${FIXTURE}/w.xlsx",
+    "sheet": "Data"
+   }
+  },
+  {
+   "args": {
+    "path": "${FIXTURE}/w.xlsx",
+    "sheet": "Scratch",
+    "mode": "formulas"
+   }
+  },
+  {
+   "args": {
+    "path": "${FIXTURE}/w.xlsx",
+    "sheet": "Scratch"
+   }
+  },
+  {
+   "args": {
+    "path": "${FIXTURE}/w.xlsx",
+    "sheet": "ScratchCopy"
+   }
+  },
+  {
+   "args": {
+    "path": "${FIXTURE}/w.xlsx",
+    "sheet": "Data",
+    "range": "A1:E9",
+    "max_cells": 10
+   },
+   "note": "paged"
+  },
+  {
+   "args": {
+    "path": "${FIXTURE}/w.xlsx",
+    "sheet": "Data",
+    "range": "ZZZ"
+   },
+   "note": "bad range"
+  },
+  {
+   "args": {
+    "path": "${FIXTURE}/w.xlsx",
+    "sheet": "Data",
+    "max_cells": "25"
+   },
+   "note": "number in a string"
+  }
+ ],
+ "write_range": [
+  {
+   "args": {
+    "path": "${FIXTURE}/w.xlsx",
+    "sheet": "Scratch",
+    "at": "E1",
+    "rows": [
+     [
+      1.5,
+      "x",
+      true,
+      null
+     ],
+     [
+      "=SUM(A1:A3)",
+      "2026-01-31",
+      "00123",
+      "link"
+     ]
+    ],
+    "links": [
+     {
+      "cell": "H2",
+      "target": "https://example.com/",
+      "tooltip": "tip"
+     }
+    ]
+   }
+  },
+  {
+   "args": {
+    "path": "${FIXTURE}/w.xlsx",
+    "sheet": "Scratch",
+    "at": "E4",
+    "rows": "[[1, 2], [3, 4]]"
+   },
+   "note": "rows as JSON text"
+  },
+  {
+   "args": {
+    "path": "${FIXTURE}/w.xlsx",
+    "sheet": "Scratch",
+    "at": "E6",
+    "rows": [
+     [
+      "=WEBSERVICE(\"http://x\")"
+     ]
+    ]
+   },
+   "note": "rejected formula"
+  },
+  {
+   "args": {
+    "path": "${FIXTURE}/w.xlsx",
+    "sheet": "Scratch",
+    "at": "E6",
+    "rows": [
+     [
+      "a\u0001b"
+     ]
+    ]
+   },
+   "note": "control character"
+  }
+ ],
+ "clear_range": [
+  {
+   "args": {
+    "path": "${FIXTURE}/w.xlsx",
+    "sheet": "Scratch",
+    "range": "E4:F5"
+   }
+  },
+  {
+   "args": {
+    "path": "${FIXTURE}/w.xlsx",
+    "sheet": "Scratch",
+    "range": "E4:F5",
+    "clear": "all"
+   }
+  }
+ ],
+ "copy_range": [
+  {
+   "args": {
+    "path": "${FIXTURE}/w.xlsx",
+    "sheet": "Data",
+    "range": "A1:E3",
+    "at": "A12"
+   }
+  },
+  {
+   "args": {
+    "path": "${FIXTURE}/w.xlsx",
+    "sheet": "Data",
+    "range": "A1:C3",
+    "at": "K1",
+    "to_sheet": "Scratch",
+    "paste": "values",
+    "transpose": true,
+    "skip_blanks": true
+   }
+  }
+ ],
+ "sort_range": [
+  {
+   "args": {
+    "path": "${FIXTURE}/w.xlsx",
+    "sheet": "Data",
+    "range": "A1:E9",
+    "sort_by": [
+     {
+      "column": "Units",
+      "order": "descending"
+     }
+    ]
+   }
+  },
+  {
+   "args": {
+    "path": "${FIXTURE}/w.xlsx",
+    "sheet": "Data",
+    "range": "A1:E9",
+    "sort_by": [
+     {
+      "column": "Region"
+     },
+     {
+      "column": "D",
+      "order": "descending"
+     }
+    ]
+   }
+  },
+  {
+   "args": {
+    "path": "${FIXTURE}/w.xlsx",
+    "sheet": "Data",
+    "range": "A1:E9",
+    "sort_by": [
+     {
+      "column": "Nope"
+     }
+    ]
+   }
+  }
+ ],
+ "transform_range": [
+  {
+   "args": {
+    "path": "${FIXTURE}/w.xlsx",
+    "sheet": "Scratch",
+    "range": "A4:C5",
+    "transform": {
+     "operation": "remove_duplicates",
+     "has_header": false
+    }
+   }
+  },
+  {
+   "args": {
+    "path": "${FIXTURE}/w.xlsx",
+    "sheet": "Scratch",
+    "range": "A3:A8",
+    "transform": {
+     "operation": "fill",
+     "direction": "down",
+     "series": "linear",
+     "step": 2
+    }
+   }
+  },
+  {
+   "args": {
+    "path": "${FIXTURE}/w.xlsx",
+    "sheet": "Scratch",
+    "range": "A1:A3",
+    "transform": {
+     "operation": "shuffle"
+    }
+   },
+   "note": "bad enum"
+  }
+ ],
+ "find_cells": [
+  {
+   "args": {
+    "path": "${FIXTURE}/w.xlsx",
+    "query": "North"
+   }
+  },
+  {
+   "args": {
+    "path": "${FIXTURE}/w.xlsx",
+    "query": "Gadget",
+    "sheet": "Data",
+    "exact": true,
+    "case_sensitive": true
+   }
+  },
+  {
+   "args": {
+    "path": "${FIXTURE}/w.xlsx",
+    "query": "SUM",
+    "mode": "formulas",
+    "max_results": 5
+   }
+  },
+  {
+   "args": {
+    "path": "${FIXTURE}/w.xlsx",
+    "query": ""
+   },
+   "note": "violates minLength"
+  }
+ ],
+ "replace_cells": [
+  {
+   "args": {
+    "path": "${FIXTURE}/w.xlsx",
+    "query": "beta",
+    "replacement": "gamma",
+    "sheet": "Scratch"
+   }
+  },
+  {
+   "args": {
+    "path": "${FIXTURE}/w.xlsx",
+    "query": "zzz-not-there",
+    "replacement": "x"
+   }
+  }
+ ],
+ "trace_formula": [
+  {
+   "args": {
+    "path": "${FIXTURE}/w.xlsx",
+    "sheet": "Scratch",
+    "range": "C3",
+    "direction": "precedents"
+   }
+  },
+  {
+   "args": {
+    "path": "${FIXTURE}/w.xlsx",
+    "sheet": "Scratch",
+    "range": "C3",
+    "direction": "precedents",
+    "all_levels": true
+   }
+  },
+  {
+   "args": {
+    "path": "${FIXTURE}/w.xlsx",
+    "sheet": "Scratch",
+    "range": "A1",
+    "direction": "dependents"
+   }
+  },
+  {
+   "args": {
+    "path": "${FIXTURE}/w.xlsx",
+    "sheet": "Scratch",
+    "range": "C3",
+    "direction": "evaluate"
+   }
+  }
+ ],
+ "goal_seek": [
+  {
+   "args": {
+    "path": "${FIXTURE}/w.xlsx",
+    "sheet": "Scratch",
+    "cell": "C1",
+    "target": 10,
+    "changing_cell": "A1"
+   }
+  },
+  {
+   "args": {
+    "path": "${FIXTURE}/w.xlsx",
+    "sheet": "Scratch",
+    "cell": "A2",
+    "target": 10,
+    "changing_cell": "A1"
+   },
+   "note": "not a formula cell"
+  }
+ ],
+ "format_range": [
+  {
+   "args": {
+    "path": "${FIXTURE}/w.xlsx",
+    "sheet": "Data",
+    "range": "A1:E1",
+    "style": {
+     "bold": true,
+     "fill_color": "#1F4E78",
+     "font_color": "#FFFFFF",
+     "horizontal_alignment": "center",
+     "border_style": "thin"
+    }
+   }
+  },
+  {
+   "args": {
+    "path": "${FIXTURE}/w.xlsx",
+    "sheet": "Data",
+    "range": "D2:D9",
+    "style": {
+     "number_format": "#,##0.00"
+    }
+   }
+  },
+  {
+   "args": {
+    "path": "${FIXTURE}/w.xlsx",
+    "sheet": "Data",
+    "range": "A1",
+    "style": {
+     "font_color": "not-a-colour"
+    }
+   }
+  }
+ ],
+ "merge_cells": [
+  {
+   "args": {
+    "path": "${FIXTURE}/w.xlsx",
+    "sheet": "Scratch",
+    "range": "M10:N11"
+   }
+  },
+  {
+   "args": {
+    "path": "${FIXTURE}/w.xlsx",
+    "sheet": "Scratch",
+    "range": "M10:N11",
+    "action": "unmerge"
+   }
+  }
+ ],
+ "set_sheet_layout": [
+  {
+   "args": {
+    "path": "${FIXTURE}/w.xlsx",
+    "sheet": "Data",
+    "layout": {
+     "freeze_panes": "A2",
+     "column_widths_chars": {
+      "A": 14,
+      "B": 12
+     },
+     "row_heights_pt": {
+      "1": 20
+     },
+     "tab_color": "#FF0000",
+     "view": {
+      "zoom": 120,
+      "gridlines": false
+     },
+     "print_setup": {
+      "orientation": "landscape",
+      "paper_size": "a4",
+      "fit_to_pages": {
+       "wide": 1
+      },
+      "header": {
+       "center": "Replay"
+      }
+     }
+    }
+   }
+  },
+  {
+   "args": {
+    "path": "${FIXTURE}/w.xlsx",
+    "sheet": "Data",
+    "layout": {
+     "auto_filter": {
+      "range": "A1:E9",
+      "filters": [
+       {
+        "column": "Region",
+        "type": "values",
+        "values": [
+         "North",
+         "East"
+        ]
+       },
+       {
+        "column": "Units",
+        "type": "compare",
+        "conditions": [
+         {
+          "operator": "greater_than",
+          "value": 2
+         }
+        ]
+       }
+      ]
+     }
+    }
+   }
+  },
+  {
+   "args": {
+    "path": "${FIXTURE}/w.xlsx",
+    "sheet": "Data",
+    "layout": {
+     "auto_filter": {
+      "range": "A1:E9",
+      "remove": true
+     },
+     "rows": [
+      {
+       "span": "2:3",
+       "action": "group"
+      }
+     ],
+     "columns": [
+      {
+       "span": "E",
+       "action": "hide"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "args": {
+    "path": "${FIXTURE}/new.xlsx",
+    "sheet": "A",
+    "layout": {
+     "protection": {
+      "enabled": true,
+      "password": "pw",
+      "allow": []
+     }
+    }
+   }
+  },
+  {
+   "args": {
+    "path": "${FIXTURE}/w.xlsx",
+    "sheet": "Data",
+    "layout": {
+     "visibility": "invisible"
+    }
+   },
+   "note": "bad enum"
+  }
+ ],
+ "add_conditional_format": [
+  {
+   "args": {
+    "path": "${FIXTURE}/w.xlsx",
+    "sheet": "Data",
+    "range": "C2:C9",
+    "rule": {
+     "type": "cell_value",
+     "operator": "greaterThan",
+     "values": [
+      "5"
+     ],
+     "fill_color": "#FFC7CE"
+    }
+   }
+  },
+  {
+   "args": {
+    "path": "${FIXTURE}/w.xlsx",
+    "sheet": "Data",
+    "range": "D2:D9",
+    "rule": {
+     "type": "color_scale",
+     "colors": [
+      "#F8696B",
+      "#FFEB84",
+      "#63BE7B"
+     ]
+    }
+   }
+  },
+  {
+   "args": {
+    "path": "${FIXTURE}/w.xlsx",
+    "sheet": "Data",
+    "range": "C2:C9",
+    "rule": {
+     "type": "data_bar",
+     "colors": [
+      "#638EC6"
+     ]
+    }
+   }
+  },
+  {
+   "args": {
+    "path": "${FIXTURE}/w.xlsx",
+    "sheet": "Data",
+    "range": "C2:C9",
+    "rule": {
+     "type": "formula",
+     "formula": "=$C2>100",
+     "font_color": "#FF0000",
+     "priority": 1
+    }
+   }
+  },
+  {
+   "args": {
+    "path": "${FIXTURE}/w.xlsx",
+    "sheet": "Data",
+    "range": "C2:C9",
+    "rule": {
+     "type": "cell_value"
+    }
+   },
+   "note": "incomplete rule"
+  }
+ ],
+ "add_data_validation": [
+  {
+   "args": {
+    "path": "${FIXTURE}/w.xlsx",
+    "sheet": "Scratch",
+    "range": "P1:P10",
+    "rule": {
+     "type": "list",
+     "options": [
+      "yes",
+      "no"
+     ],
+     "prompt": "Pick one",
+     "prompt_title": "Choice"
+    }
+   }
+  },
+  {
+   "args": {
+    "path": "${FIXTURE}/w.xlsx",
+    "sheet": "Scratch",
+    "range": "Q1:Q10",
+    "rule": {
+     "type": "whole",
+     "operator": "between",
+     "minimum": "1",
+     "maximum": "10",
+     "error_style": "warning",
+     "error_message": "1 to 10"
+    }
+   }
+  },
+  {
+   "args": {
+    "path": "${FIXTURE}/w.xlsx",
+    "sheet": "Scratch",
+    "range": "R1",
+    "rule": {
+     "type": "list"
+    }
+   },
+   "note": "list without options"
+  }
+ ],
+ "set_table": [
+  {
+   "args": {
+    "path": "${FIXTURE}/w.xlsx",
+    "sheet": "Data",
+    "range": "A1:E9",
+    "name": "Sales"
+   }
+  },
+  {
+   "args": {
+    "path": "${FIXTURE}/w.xlsx",
+    "sheet": "Data",
+    "name": "Sales",
+    "options": {
+     "style": "TableStyleMedium2",
+     "totals_row": true,
+     "striped_rows": true,
+     "columns": [
+      {
+       "name": "Units",
+       "total": "sum"
+      },
+      {
+       "name": "Price",
+       "total": "average"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "args": {
+    "path": "${FIXTURE}/w.xlsx",
+    "sheet": "Data",
+    "range": "A1:E9",
+    "name": "Other"
+   },
+   "note": "overlaps"
+  }
+ ],
+ "create_chart": [
+  {
+   "args": {
+    "path": "${FIXTURE}/w.xlsx",
+    "sheet": "Data",
+    "chart_type": "column",
+    "source": "B1:C9",
+    "at": "H2",
+    "name": "UnitsChart"
+   }
+  },
+  {
+   "args": {
+    "path": "${FIXTURE}/w.xlsx",
+    "sheet": "Data",
+    "chart_type": "line",
+    "at": "H20",
+    "name": "Lines",
+    "series": [
+     {
+      "values": "Data!$C$2:$C$9",
+      "name": "Units"
+     }
+    ],
+    "categories": "Data!$B$2:$B$9"
+   }
+  },
+  {
+   "args": {
+    "path": "${FIXTURE}/w.xlsx",
+    "sheet": "Data",
+    "chart_type": "pie",
+    "source": "B1:C9",
+    "at": "H40",
+    "name": "UnitsChart"
+   },
+   "note": "duplicate name"
+  },
+  {
+   "args": {
+    "path": "${FIXTURE}/w.xlsx",
+    "sheet": "Data",
+    "chart_type": "spiral",
+    "source": "B1:C9"
+   },
+   "note": "bad enum"
+  }
+ ],
+ "delete_chart": [
+  {
+   "args": {
+    "path": "${FIXTURE}/w.xlsx",
+    "sheet": "Data",
+    "name": "Lines"
+   }
+  },
+  {
+   "args": {
+    "path": "${FIXTURE}/w.xlsx",
+    "sheet": "Data",
+    "name": "Lines"
+   },
+   "note": "gone"
+  }
+ ],
+ "add_sparklines": [
+  {
+   "args": {
+    "path": "${FIXTURE}/w.xlsx",
+    "sheet": "Scratch",
+    "range": "D1:D3",
+    "source": "Scratch!A1:C3"
+   }
+  },
+  {
+   "args": {
+    "path": "${FIXTURE}/w.xlsx",
+    "sheet": "Scratch",
+    "range": "D1:D3",
+    "source": "Scratch!A1:C3",
+    "style": {
+     "type": "column",
+     "show": [
+      "high",
+      "low"
+     ],
+     "colors": {
+      "series": "376092"
+     },
+     "axis_min": "same"
+    }
+   }
+  }
+ ],
+ "delete_sparklines": [
+  {
+   "args": {
+    "path": "${FIXTURE}/w.xlsx",
+    "sheet": "Scratch",
+    "range": "D1:D3"
+   }
+  },
+  {
+   "args": {
+    "path": "${FIXTURE}/w.xlsx",
+    "sheet": "Scratch",
+    "range": "D1:D3"
+   },
+   "note": "none left"
+  }
+ ],
+ "create_pivot_table": [
+  {
+   "args": {
+    "path": "${FIXTURE}/w.xlsx",
+    "sheet": "Pivot",
+    "at": "A3",
+    "source": "Data!A1:E9",
+    "row_fields": [
+     "Region"
+    ],
+    "value_fields": [
+     {
+      "field": "Units"
+     }
+    ],
+    "name": "ByRegion"
+   }
+  },
+  {
+   "args": {
+    "path": "${FIXTURE}/w.xlsx",
+    "sheet": "Pivot",
+    "at": "H3",
+    "source": "Data!A1:E9",
+    "row_fields": [
+     "Product"
+    ],
+    "column_fields": [
+     "Region"
+    ],
+    "value_fields": [
+     {
+      "field": "Units",
+      "function": "average",
+      "number_format": "0.0"
+     },
+     {
+      "field": "Revenue"
+     }
+    ],
+    "calculated_fields": [
+     {
+      "name": "Revenue",
+      "formula": "Units*Price"
+     }
+    ],
+    "layout": "compact",
+    "name": "Cross"
+   }
+  },
+  {
+   "args": {
+    "path": "${FIXTURE}/w.xlsx",
+    "sheet": "Pivot",
+    "at": "A3",
+    "source": "Data!A1:E9",
+    "row_fields": [
+     "Region"
+    ],
+    "value_fields": [
+     {
+      "field": "Units"
+     }
+    ]
+   },
+   "note": "area not empty"
+  },
+  {
+   "args": {
+    "path": "${FIXTURE}/w.xlsx",
+    "sheet": "Pivot",
+    "at": "A40",
+    "source": "Data!A1:E9",
+    "row_fields": [
+     "Nope"
+    ],
+    "value_fields": [
+     {
+      "field": "Units"
+     }
+    ]
+   },
+   "note": "unknown field"
+  }
+ ],
+ "delete_pivot_table": [
+  {
+   "args": {
+    "path": "${FIXTURE}/w.xlsx",
+    "sheet": "Pivot",
+    "name": "Cross"
+   }
+  },
+  {
+   "args": {
+    "path": "${FIXTURE}/w.xlsx",
+    "sheet": "Pivot",
+    "name": "Cross"
+   },
+   "note": "gone"
+  }
+ ],
+ "add_slicer": [
+  {
+   "args": {
+    "path": "${FIXTURE}/w.xlsx",
+    "sheet": "Pivot",
+    "target": {
+     "sheet": "Pivot",
+     "name": "ByRegion"
+    },
+    "field": "Region",
+    "at": "D3"
+   }
+  },
+  {
+   "args": {
+    "path": "${FIXTURE}/w.xlsx",
+    "sheet": "Data",
+    "target": {
+     "sheet": "Data",
+     "name": "Sales"
+    },
+    "field": "Product",
+    "at": "P2",
+    "name": "ProductSlicer",
+    "columns": 2,
+    "selected_items": [
+     "Widget",
+     "Gizmo"
+    ],
+    "style": "SlicerStyleDark2",
+    "caption": "Products"
+   }
+  },
+  {
+   "args": {
+    "path": "${FIXTURE}/w.xlsx",
+    "sheet": "Data",
+    "target": {
+     "sheet": "Data",
+     "name": "Nope"
+    },
+    "field": "Product",
+    "at": "P20"
+   },
+   "note": "unknown target"
+  }
+ ],
+ "delete_slicer": [
+  {
+   "args": {
+    "path": "${FIXTURE}/w.xlsx",
+    "sheet": "Data",
+    "name": "ProductSlicer"
+   }
+  },
+  {
+   "args": {
+    "path": "${FIXTURE}/w.xlsx",
+    "sheet": "Data",
+    "name": "ProductSlicer"
+   },
+   "note": "gone"
+  }
+ ],
+ "set_defined_name": [
+  {
+   "args": {
+    "path": "${FIXTURE}/w.xlsx",
+    "name": "TaxRate",
+    "refers_to": "0.075"
+   }
+  },
+  {
+   "args": {
+    "path": "${FIXTURE}/w.xlsx",
+    "name": "Units",
+    "refers_to": "Data!$C$2:$C$9",
+    "sheet": "Scratch"
+   }
+  },
+  {
+   "args": {
+    "path": "${FIXTURE}/w.xlsx",
+    "name": "1bad name",
+    "refers_to": "1"
+   }
+  }
+ ],
+ "delete_defined_name": [
+  {
+   "args": {
+    "path": "${FIXTURE}/w.xlsx",
+    "name": "TaxRate"
+   }
+  },
+  {
+   "args": {
+    "path": "${FIXTURE}/w.xlsx",
+    "name": "TaxRate"
+   },
+   "note": "gone"
+  }
+ ],
+ "set_note": [
+  {
+   "args": {
+    "path": "${FIXTURE}/w.xlsx",
+    "sheet": "Scratch",
+    "cell": "A1",
+    "text": "first note"
+   }
+  },
+  {
+   "args": {
+    "path": "${FIXTURE}/w.xlsx",
+    "sheet": "Scratch",
+    "cell": "A1",
+    "text": "second note",
+    "author": "Replay"
+   }
+  },
+  {
+   "args": {
+    "path": "${FIXTURE}/w.xlsx",
+    "sheet": "Scratch",
+    "cell": "A1",
+    "text": ""
+   },
+   "note": "violates minLength"
+  }
+ ],
+ "delete_note": [
+  {
+   "args": {
+    "path": "${FIXTURE}/w.xlsx",
+    "sheet": "Scratch",
+    "cell": "A1"
+   }
+  },
+  {
+   "args": {
+    "path": "${FIXTURE}/w.xlsx",
+    "sheet": "Scratch",
+    "cell": "A1"
+   },
+   "note": "gone"
+  }
+ ],
+ "insert_image": [
+  {
+   "args": {
+    "path": "${FIXTURE}/w.xlsx",
+    "sheet": "Scratch",
+    "image_path": "${FIXTURE}/logo.png",
+    "at": "S2"
+   }
+  },
+  {
+   "args": {
+    "path": "${FIXTURE}/w.xlsx",
+    "sheet": "Scratch",
+    "image_path": "${FIXTURE}/logo.png",
+    "at": "S12",
+    "name": "Logo",
+    "width_cm": 2
+   }
+  },
+  {
+   "args": {
+    "path": "${FIXTURE}/w.xlsx",
+    "sheet": "Scratch",
+    "image_path": "${FIXTURE}/logo.png",
+    "at": "S12",
+    "width_cm": 500
+   },
+   "note": "violates maximum"
+  }
+ ],
+ "delete_image": [
+  {
+   "args": {
+    "path": "${FIXTURE}/w.xlsx",
+    "sheet": "Scratch",
+    "name": "Logo"
+   }
+  },
+  {
+   "args": {
+    "path": "${FIXTURE}/w.xlsx",
+    "sheet": "Scratch",
+    "name": "Logo"
+   },
+   "note": "gone"
+  }
+ ],
+ "read_vba": [
+  {
+   "args": {
+    "path": "${FIXTURE}/w.xlsx"
+   },
+   "note": "no VBA project in an .xlsx"
+  }
+ ],
+ "import_workbook": [
+  {
+   "args": {
+    "path": "${FIXTURE}/imported.xlsx",
+    "content_base64": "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"
+   },
+   "note": "a workbook exported by the server"
+  },
+  {
+   "args": {
+    "path": "${FIXTURE}/imported.xlsx",
+    "content_base64": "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"
+   },
+   "note": "exists"
+  },
+  {
+   "args": {
+    "path": "${FIXTURE}/imported.xlsx",
+    "content_base64": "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",
+    "overwrite": true
+   }
+  },
+  {
+   "args": {
+    "path": "${FIXTURE}/junk.xlsx",
+    "content_base64": "bm90IGEgd29ya2Jvb2s="
+   },
+   "note": "not a workbook"
+  }
+ ]
+}

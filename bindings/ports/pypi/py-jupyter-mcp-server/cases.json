@@ -1,0 +1,444 @@
+{
+ "$sequence": [
+  {
+   "tool": "list_files",
+   "args": {},
+   "note": "the fixture directory"
+  },
+  {
+   "tool": "use_notebook",
+   "args": {
+    "notebook_path": "nb.ipynb",
+    "notebook_name": "nb"
+   },
+   "note": "connect the fixture notebook"
+  },
+  {
+   "tool": "execute_cell",
+   "args": {
+    "cell_index": 1
+   },
+   "note": "x = 6; y = 7"
+  },
+  {
+   "tool": "execute_cell",
+   "args": {
+    "cell_id": "product"
+   },
+   "note": "prints 42"
+  }
+ ],
+ "clear_cell_output": {
+  "auto": false,
+  "cases": [
+   {
+    "args": {
+     "cell_id": "product"
+    },
+    "note": "clear an executed cell"
+   },
+   {
+    "args": {},
+    "note": "no cell named: tool error"
+   }
+  ]
+ },
+ "connect_to_jupyter": {
+  "auto": false,
+  "cases": [
+   {
+    "args": {
+     "jupyter_url": "http://127.0.0.1:8721",
+     "jupyter_token": "fixture"
+    },
+    "note": "refused: the capability is off by default"
+   }
+  ]
+ },
+ "delete_cell": {
+  "auto": false,
+  "cases": [
+   {
+    "args": {
+     "cell_ids_to_delete": [
+      "spare"
+     ],
+     "include_source": true
+    },
+    "note": "delete by id"
+   },
+   {
+    "args": {
+     "cell_indices": [
+      99
+     ]
+    },
+    "note": "out of range"
+   }
+  ]
+ },
+ "edit_cell_source": {
+  "auto": false,
+  "cases": [
+   {
+    "args": {
+     "cell_id": "setup",
+     "old_string": "y = 7",
+     "new_string": "y = 8"
+    },
+    "note": "replace text"
+   },
+   {
+    "args": {
+     "cell_id": "setup",
+     "old_string": "not there",
+     "new_string": "z"
+    },
+    "note": "text not found"
+   }
+  ]
+ },
+ "execute_cell": {
+  "auto": false,
+  "cases": [
+   {
+    "args": {
+     "cell_id": "setup"
+    },
+    "note": "no output"
+   },
+   {
+    "args": {
+     "cell_id": "product"
+    },
+    "note": "prints 48"
+   },
+   {
+    "args": {
+     "cell_index": 99
+    },
+    "note": "out of range"
+   }
+  ]
+ },
+ "execute_code": {
+  "auto": false,
+  "cases": [
+   {
+    "args": {
+     "code": "x * 2"
+    },
+    "note": "expression value"
+   },
+   {
+    "args": {
+     "code": "print('a'); 1/0"
+    },
+    "note": "kernel error"
+   },
+   {
+    "args": {
+     "code": "1",
+     "kernel_id": "no-such-kernel"
+    },
+    "note": "unknown kernel"
+   },
+   {
+    "args": {
+     "code": "from IPython.display import Image, display\nimport base64\ndisplay(Image(data=base64.b64decode('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg=='), format='png'))"
+    },
+    "note": "an image output"
+   }
+  ]
+ },
+ "insert_cell": {
+  "auto": false,
+  "cases": [
+   {
+    "args": {
+     "cell_index": 1,
+     "cell_source": "## Inserted",
+     "cell_type": "markdown"
+    },
+    "note": "markdown cell"
+   },
+   {
+    "args": {
+     "cell_index": 99,
+     "cell_source": "x",
+     "cell_type": "code"
+    },
+    "note": "out of range"
+   }
+  ]
+ },
+ "insert_execute_code_cell": {
+  "auto": false,
+  "cases": [
+   {
+    "args": {
+     "cell_index": 2,
+     "cell_source": "x + y"
+    },
+    "note": "insert and run"
+   }
+  ]
+ },
+ "list_files": {
+  "auto": false,
+  "cases": [
+   {
+    "args": {},
+    "note": "root"
+   },
+   {
+    "args": {
+     "path": "data",
+     "max_depth": 1
+    },
+    "note": "a directory"
+   },
+   {
+    "args": {
+     "pattern": "*.ipynb"
+    },
+    "note": "glob"
+   },
+   {
+    "args": {
+     "path": "no-such-dir"
+    },
+    "note": "missing directory"
+   }
+  ]
+ },
+ "list_kernels": {
+  "auto": false,
+  "cases": [
+   {
+    "args": {},
+    "note": "kernel ids and clocks vary per run"
+   }
+  ]
+ },
+ "list_notebooks": {
+  "auto": false,
+  "cases": [
+   {
+    "args": {},
+    "note": "kernel ids vary per run"
+   }
+  ]
+ },
+ "move_cell": {
+  "auto": false,
+  "cases": [
+   {
+    "args": {
+     "source_cell_id": "product",
+     "target_index": 0
+    },
+    "note": "move by id"
+   },
+   {
+    "args": {
+     "source_index": 99,
+     "target_index": 0
+    },
+    "note": "out of range"
+   }
+  ]
+ },
+ "overwrite_cell_source": {
+  "auto": false,
+  "cases": [
+   {
+    "args": {
+     "cell_id": "setup",
+     "cell_source": "x = 2\ny = 3"
+    },
+    "note": "overwrite with diff"
+   }
+  ]
+ },
+ "read_cell": {
+  "auto": false,
+  "cases": [
+   {
+    "args": {
+     "cell_id": "product"
+    },
+    "note": "with outputs"
+   },
+   {
+    "args": {
+     "cell_index": 1,
+     "include_outputs": false
+    },
+    "note": "source only"
+   },
+   {
+    "args": {
+     "cell_id": "no-such-cell"
+    },
+    "note": "unknown id"
+   }
+  ]
+ },
+ "read_notebook": {
+  "auto": false,
+  "cases": [
+   {
+    "args": {
+     "notebook_name": "nb"
+    },
+    "note": "brief"
+   },
+   {
+    "args": {
+     "notebook_name": "nb",
+     "response_format": "detailed",
+     "limit": 2
+    },
+    "note": "detailed, paged"
+   },
+   {
+    "args": {
+     "notebook_name": "nb",
+     "cell_type": "markdown"
+    },
+    "note": "by type"
+   },
+   {
+    "args": {
+     "notebook_name": "nb",
+     "search": "print"
+    },
+    "note": "search"
+   },
+   {
+    "args": {
+     "notebook_name": "missing"
+    },
+    "note": "not connected"
+   }
+  ]
+ },
+ "restart_notebook": {
+  "auto": false,
+  "cases": [
+   {
+    "args": {
+     "notebook_name": "nb"
+    },
+    "note": "restart the kernel"
+   },
+   {
+    "args": {
+     "notebook_name": "missing"
+    },
+    "note": "not connected"
+   }
+  ]
+ },
+ "unuse_notebook": {
+  "auto": false,
+  "cases": [
+   {
+    "args": {
+     "notebook_name": "nb"
+    },
+    "note": "disconnect"
+   },
+   {
+    "args": {
+     "notebook_name": "missing"
+    },
+    "note": "not connected"
+   }
+  ]
+ },
+ "use_notebook": {
+  "auto": false,
+  "cases": [
+   {
+    "args": {
+     "notebook_path": "nb.ipynb",
+     "notebook_name": "nb"
+    },
+    "note": "connect again"
+   },
+   {
+    "args": {
+     "notebook_path": "new.ipynb",
+     "notebook_name": "made",
+     "mode": "create"
+    },
+    "note": "create a notebook"
+   },
+   {
+    "args": {
+     "notebook_path": "missing/none.ipynb"
+    },
+    "note": "missing directory"
+   }
+  ]
+ },
+ "use_notebook_by_name": {
+  "auto": false,
+  "cases": [
+   {
+    "args": {
+     "notebook_name": "made"
+    },
+    "note": "switch"
+   },
+   {
+    "args": {
+     "notebook_name": "nb"
+    },
+    "note": "switch back"
+   },
+   {
+    "args": {
+     "notebook_name": "missing"
+    },
+    "note": "not connected"
+   }
+  ]
+ },
+ "$resources": {
+  "notebook://{name}": [
+   "notebook://nb",
+   "notebook://replay"
+  ],
+  "notebook://{name}/cells/{cell_id}": [
+   "notebook://nb/cells/setup",
+   "notebook://nb/cells/replay"
+  ],
+  "notebook://{name}/cells/{cell_id}/outputs/{index}": [
+   "notebook://nb/cells/product/outputs/0",
+   "notebook://replay/cells/replay/outputs/replay"
+  ]
+ },
+ "$prompts": {
+  "jupyter_cite": [
+   {
+    "args": {
+     "prompt": "explain",
+     "cell_indices": "0-1",
+     "notebook_name": "nb"
+    },
+    "note": "cite two cells"
+   },
+   {
+    "args": {
+     "prompt": "explain",
+     "cell_indices": "99",
+     "notebook_name": "nb"
+    },
+    "note": "out of range"
+   }
+  ]
+ }
+}

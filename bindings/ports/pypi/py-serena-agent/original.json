@@ -1,0 +1,5 @@
+{"command": "${ENTRY_DIR}/../../upstream/pypi/serena-agent/.venv/bin/serena",
+ "args": ["start-mcp-server", "--project", "${FIXTURE}/repo", "--enable-web-dashboard", "false", "--open-web-dashboard", "false"],
+ "env": {"HOME": "${TMPDIR}/home"},
+ "timeoutSec": 90,
+ "source": "../../upstream/pypi/serena-agent/.venv/lib/python3.13/site-packages/serena"}
