@@ -15,10 +15,17 @@ import re
 import shutil
 import subprocess
 import sys
+import urllib.parse
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 from catalog import SERVERS, UPS  # noqa: E402
+
+
+def on_github(url):
+    """True when the URL's host is github.com (not merely a URL that mentions it)."""
+    host = urllib.parse.urlsplit(url).hostname or ""
+    return host == "github.com" or host == "www.github.com"
 
 MAN = os.path.dirname(HERE)
 PROBE = MAN + "/probe"
@@ -135,10 +142,10 @@ def py_facts(s):
     urls = dict(u.split(", ", 1) for u in re.findall(r"^Project-URL: (.*)$", meta, re.M) if ", " in u)
     repo = s.get("repo_override")
     for k in ("Repository", "Source", "Source Code", "Homepage", "repository", "homepage", "Documentation"):
-        if not repo and k in urls and "github.com" in urls[k]:
+        if not repo and k in urls and on_github(urls[k]):
             repo = re.sub(r"(\.git)?(/issues|#readme)?$", "", urls[k])
     if not repo:
-        repo = next((re.sub(r"(\.git)?(/issues)?$", "", v) for v in urls.values() if "github.com" in v), None)
+        repo = next((re.sub(r"(\.git)?(/issues)?$", "", v) for v in urls.values() if on_github(v)), None)
     version = re.search(r"^Version: (.*)$", meta, re.M).group(1)
     if not lic and licfiles:
         lic = [f"not declared in metadata -> licence file: {licence_kind(licfiles[0])}"]
