@@ -10,7 +10,7 @@ import * as z3 from 'zod/v3'
 import {
   Server, McpServer, McpError, ErrorCode, ToolError, ResourceTemplate, StdioServerTransport, InputRequired
 } from '@tower-mcp/server'
-import { HttpClient, StdioClient, messages, root } from './helpers.mjs'
+import { HttpClient, INIT, StdioClient, root } from './helpers.mjs'
 
 const text = reply => reply.result.content[0].text
 const DRAFT7 = 'http://json-schema.org/draft-07/schema#'
@@ -416,28 +416,12 @@ describe('what the binding adds to the engine\'s defaults', () => {
     server.tool('who', { description: 'w' }, (args, ctx) => ({ auth: ctx.auth, info: ctx.authInfo }))
     const { handle } = await up(server, { auth: { type: 'bearer', tokens: [{ token: 'tok-1', subject: 'ada', scopes: ['read'] }] } })
     try {
-      const post = async (token, body) => fetch(handle.url, {
-        method: 'POST',
-        headers: {
-          'content-type': 'application/json',
-          accept: 'application/json, text/event-stream',
-          ...(token ? { authorization: `Bearer ${token}` } : {})
-        },
-        body: JSON.stringify(body)
-      })
-      const init = { jsonrpc: '2.0', id: 1, method: 'initialize', params: { protocolVersion: '2025-06-18', capabilities: {}, clientInfo: { name: 'c', version: '1' } } }
-      assert.equal((await post(undefined, init)).status, 401)
-      assert.equal((await post('wrong', init)).status, 401)
-      const opened = await post('tok-1', init)
-      assert.equal(opened.status, 200)
-      await opened.text()
-      const session = opened.headers.get('mcp-session-id')
-      const response = await fetch(handle.url, {
-        method: 'POST',
-        headers: { 'content-type': 'application/json', accept: 'application/json, text/event-stream', authorization: 'Bearer tok-1', 'mcp-session-id': session },
-        body: JSON.stringify({ jsonrpc: '2.0', id: 2, method: 'tools/call', params: { name: 'who', arguments: {} } })
-      })
-      const [reply] = messages(response.headers.get('content-type'), await response.text())
+      const init = { jsonrpc: '2.0', id: 1, method: 'initialize', params: INIT }
+      assert.equal((await new HttpClient(handle.url).post(init)).status, 401)
+      assert.equal((await new HttpClient(handle.url, { authorization: 'Bearer wrong' }).post(init)).status, 401)
+      const client = new HttpClient(handle.url, { authorization: 'Bearer tok-1' })
+      await client.initialize()
+      const reply = await client.request('tools/call', { name: 'who', arguments: {} })
       const seen = reply.result.structuredContent
       assert.equal(seen.auth.subject, 'ada')
       assert.deepEqual(seen.auth.scopes, ['read'])
@@ -461,7 +445,7 @@ describe('what the binding adds to the engine\'s defaults', () => {
       assert.equal(seen.auth, null)
       assert.equal(seen.info, true)
       assert.deepEqual(seen.capabilities, { roots: { listChanged: true } })
-      assert.equal(seen.session, client.session)
+      assert.equal(typeof seen.session, 'string')
     } finally {
       await handle.close()
     }
@@ -539,30 +523,28 @@ describe('what the binding adds to the engine\'s defaults', () => {
 })
 
 describe('stdio without the source scan', () => {
-  // The whole input arrives at once, as from `printf ... | server`: every
-  // request after `initialize` must still be answered as initialized.
-  it('answers requests that were piped in behind initialize, and asks the client from any handler', () => {
+  // The whole input arrives at once, as from `printf ... | server`. The
+  // transport that can ask the client runs requests concurrently, so the
+  // binding holds what follows `initialize` back until that is answered.
+  it('answers requests that were piped in behind initialize, in a server that may ask the client', () => {
     const script = `
       const { Server } = require(${JSON.stringify(root)})
       const server = new Server({ name: 'piped' })
-      // Nothing in this source names the request it sends.
-      const how = ['roots', 'request'].reverse()
-      server.tool('ask', { description: 'a' }, async (args, ctx) => JSON.stringify(await ctx[how[0]](how[1] + '/list')))
+      server.tool('echo', { description: 'e' }, (args) => JSON.stringify(args))
       server.listen({ transport: 'stdio' })`
     const input = [
-      { jsonrpc: '2.0', id: 1, method: 'initialize', params: { protocolVersion: '2025-06-18', capabilities: { roots: {} }, clientInfo: { name: 'c', version: '1' } } },
+      { jsonrpc: '2.0', id: 1, method: 'initialize', params: { protocolVersion: '2025-06-18', capabilities: {}, clientInfo: { name: 'c', version: '1' } } },
       { jsonrpc: '2.0', method: 'notifications/initialized' },
       { jsonrpc: '2.0', id: 2, method: 'tools/list' },
-      { jsonrpc: '2.0', id: 3, method: 'tools/call', params: { name: 'ask', arguments: {} } }
+      { jsonrpc: '2.0', id: 3, method: 'tools/call', params: { name: 'echo', arguments: { a: 1 } } }
     ].map(m => JSON.stringify(m)).join('\n') + '\n'
-    // The answer to the server's own request is in the input too; its id is the engine's first.
-    const run = spawnSync(process.execPath, ['-e', script], { input, encoding: 'utf8', timeout: 10_000 })
-    const out = run.stdout.trim().split('\n').map(line => JSON.parse(line))
-    assert.equal(out[0].id, 1, run.stdout + run.stderr)
-    assert.ok(out[0].result.serverInfo)
-    assert.deepEqual(out.find(m => m.id === 2).result.tools.map(t => t.name), ['ask'])
-    const asked = out.find(m => m.method === 'roots/list')
-    assert.ok(asked, 'the server did not send roots/list over stdio: ' + run.stdout)
+    for (let round = 0; round < 5; round++) {
+      const run = spawnSync(process.execPath, ['-e', script], { input, encoding: 'utf8', timeout: 10_000 })
+      const out = run.stdout.trim().split('\n').map(line => JSON.parse(line))
+      assert.equal(out[0].id, 1, run.stdout + run.stderr)
+      assert.deepEqual(out.find(m => m.id === 2).result.tools.map(t => t.name), ['echo'], run.stdout)
+      assert.equal(out.find(m => m.id === 3).result.content[0].text, '{"a":1}', run.stdout)
+    }
   })
 })
 

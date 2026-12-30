@@ -17,6 +17,7 @@ One server process per stack, default settings, one tool `echo(text) -> str`. Th
 | FastMCP | 646 | 1.51 / 2.08 | 791 | 38.58 / 101.98 | 910 | 1.08 / 1.41 |
 | mcp (official Python SDK, MCPServer) | 840 | 1.15 / 1.73 | 894 | 34.43 / 83.56 | 1,307 | 0.75 / 1.08 |
 | tower-mcp (Node) | 9,410 | 0.10 / 0.17 | 23,703 | 1.35 / 2.15 | 5,532 | 0.18 / 0.25 |
+| @modelcontextprotocol/sdk (Node) | 4,986 | 0.17 / 0.45 | 6,637 | 4.32 / 10.20 | 16,545 | 0.05 / 0.13 |
 
 ## Start-up, memory, size
 
@@ -26,6 +27,7 @@ One server process per stack, default settings, one tool `echo(text) -> str`. Th
 | FastMCP | 754 (748-802) | 730 (13) | 98.3 | 104.9 | 73.3 |
 | mcp (official Python SDK, MCPServer) | 487 (475-494) | 605 (13) | 74.1 | 80.8 | 36.8 |
 | tower-mcp (Node) | 26 (25-30) | - | 50.5 | 65.1 | - |
+| @modelcontextprotocol/sdk (Node) | 177 (175-188) | 155 (18) | 84.6 | 186.5 | 17.7 |
 
 Spawn to ready is the median of 5 fresh starts, from process spawn until the HTTP port has answered `initialize`. Import is the wall time of a fresh interpreter that imports the package and exits (median of 5); the bare interpreter's own start is in brackets. RSS is `VmRSS` summed over the server's process tree, 1 s after the port opens and before any request, and again after all HTTP runs. Installed size is `du -sb` of the environment's site-packages or node_modules (for the native server, the binary).
 
@@ -47,4 +49,5 @@ The null server answers every POST with a canned reply and does no protocol work
 | FastMCP | 791 | 1.03 | 0.03 |
 | mcp (official Python SDK, MCPServer) | 894 | 1.03 | 0.04 |
 | tower-mcp (Node) | 23,703 | 2.44 | 0.41 |
+| @modelcontextprotocol/sdk (Node) | 6,637 | 1.2 | 0.23 |
 

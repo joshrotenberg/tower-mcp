@@ -175,6 +175,7 @@ kinds the harness built to be rejected, never for a `valid` call.
 |---|---|---|---|
 | `unstable-in-original` | requests marked `unstable` in the session | exactly the places where two runs of the original differed (see `record`) | everything else in that answer, including the text around a changing token |
 | `default-isError-false` | results | `isError: false` on one side, absent on the other (the spec default) | `isError: true` on either side |
+| `empty-prompt-arguments` | `prompts/list` | a prompt with `arguments: []` on one side and no `arguments` key on the other | a non-empty list on either side |
 | `framework-fingerprint` | results and definitions | keys named `fastmcp` (or `_fastmcp...`) inside `_meta`; schema keys starting with `x-fastmcp-`; `execution: {"taskSupport": "forbidden"}` on a tool definition (the TypeScript SDK writes the default out); `capabilities.extensions["io.modelcontextprotocol/ui"]` when the original lists no `ui://` resource or template | every other `_meta` key, the schemas themselves, any other `execution` value, any other extension |
 | `fixture-path` | everything | this run's fixture / temp path where the recording says `${FIXTURE}` / `${TMPDIR}` | the rest of the string |
 | `server-info` | `initialize` | extra `serverInfo` fields in the port; capabilities the port adds (a new key, or `false` becoming `true`) | `serverInfo.name`, `serverInfo.version`, `instructions`, `protocolVersion` equal; every recorded capability present in the port |

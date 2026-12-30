@@ -25,14 +25,15 @@ export function messages (contentType, body) {
 }
 
 export class HttpClient {
-  constructor (url) {
+  constructor (url, headers = {}) {
     this.url = url
+    this.headers = headers
     this.session = undefined
     this.id = 0
   }
 
   async post (message, { signal } = {}) {
-    const headers = { 'content-type': 'application/json', accept: 'application/json, text/event-stream' }
+    const headers = { 'content-type': 'application/json', accept: 'application/json, text/event-stream', ...this.headers }
     if (this.session) headers['mcp-session-id'] = this.session
     const response = await fetch(this.url, { method: 'POST', headers, body: JSON.stringify(message), signal })
     const session = response.headers.get('mcp-session-id')

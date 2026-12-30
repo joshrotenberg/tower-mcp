@@ -30,7 +30,7 @@ REJECTION_KINDS = {
 
 BUILTIN = ["fixture-path", "unstable-in-original", "default-isError-false", "framework-fingerprint",
            "server-info", "opaque-cursor", "absent-capability", "schema-cosmetic",
-           "text-json-whitespace", "validation-error-text"]
+           "text-json-whitespace", "validation-error-text", "empty-prompt-arguments"]
 _LIST_CAPABILITY = {"tools/list": "tools", "resources/list": "resources",
                     "resources/templates/list": "resources", "prompts/list": "prompts"}
 UI_EXTENSION = "io.modelcontextprotocol/ui"
@@ -317,6 +317,20 @@ def n_default_is_error_false(ctx, a, b):
     return "isError: false is the default; one side spells it out" if hit else None
 
 
+def n_empty_prompt_arguments(ctx, a, b):
+    """prompts/list only: `arguments: []` on a prompt equals no `arguments` key."""
+    if ctx.get("method") != "prompts/list":
+        return None
+    hit = False
+    for side in (a, b):
+        prompts = (side.get("result") or {}).get("prompts")
+        for prompt in prompts if isinstance(prompts, list) else []:
+            if isinstance(prompt, dict) and prompt.get("arguments") == []:
+                del prompt["arguments"]
+                hit = True
+    return "a prompt with no arguments: one side writes arguments: [], the other omits the key" if hit else None
+
+
 def _is_fastmcp_key(key):
     return isinstance(key, str) and key.lstrip("_").lower().startswith("fastmcp")
 
@@ -543,6 +557,7 @@ _NORMALISERS = {
     "schema-cosmetic": n_schema_cosmetic,
     "text-json-whitespace": n_text_json_whitespace,
     "validation-error-text": n_validation_error_text,
+    "empty-prompt-arguments": n_empty_prompt_arguments,
     "list-order": n_list_order,
     "trailing-whitespace": n_trailing_whitespace,
 }

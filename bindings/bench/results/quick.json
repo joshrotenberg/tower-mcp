@@ -605,6 +605,151 @@
     "protocol": "2025-11-25",
     "spawn_to_initialized_ms": 25.62
    }
+  },
+  "node-sdk": {
+   "label": "@modelcontextprotocol/sdk (Node)",
+   "ready": {
+    "runs": 5,
+    "ready_ms_median": 177.0,
+    "ready_ms": [
+     175.66,
+     174.74,
+     177.0,
+     179.48,
+     188.01
+    ],
+    "accept_ms_median": 152.78,
+    "accept_ms": [
+     152.26,
+     151.45,
+     152.78,
+     155.77,
+     161.14
+    ]
+   },
+   "bare_start": {
+    "median_ms": 18.3,
+    "runs_ms": [
+     20.7,
+     18.3,
+     19.8,
+     16.0,
+     15.5
+    ]
+   },
+   "import": {
+    "median_ms": 155.3,
+    "runs_ms": [
+     162.4,
+     148.1,
+     157.5,
+     149.2,
+     155.3
+    ]
+   },
+   "http": {
+    "idle_rss_kb": 86608,
+    "idle_threads": 7,
+    "cells": {
+     "1": {
+      "runs": [
+       {
+        "requests": 24929,
+        "req_per_s": 4985.8,
+        "mean_ms": 0.2,
+        "p50_ms": 0.168,
+        "p90_ms": 0.259,
+        "p99_ms": 0.453,
+        "max_ms": 13.97,
+        "profile": "echo",
+        "concurrency": 1,
+        "duration_s": 5.0,
+        "warmup_s": 1.0,
+        "protocol": "2025-11-25",
+        "errors": 0,
+        "error_samples": [],
+        "server_cpu_cores": 1.09,
+        "client_cpu_cores": 0.19
+       }
+      ],
+      "req_per_s": {
+       "median": 4985.8,
+       "min": 4985.8,
+       "max": 4985.8
+      },
+      "p50_ms": {
+       "median": 0.168,
+       "min": 0.168,
+       "max": 0.168
+      },
+      "p99_ms": {
+       "median": 0.453,
+       "min": 0.453,
+       "max": 0.453
+      },
+      "errors": 0,
+      "server_cpu_cores": 1.09,
+      "client_cpu_cores": 0.19
+     },
+     "32": {
+      "runs": [
+       {
+        "requests": 33185,
+        "req_per_s": 6637.0,
+        "mean_ms": 4.821,
+        "p50_ms": 4.321,
+        "p90_ms": 6.121,
+        "p99_ms": 10.202,
+        "max_ms": 20.073,
+        "profile": "echo",
+        "concurrency": 32,
+        "duration_s": 5.0,
+        "warmup_s": 1.0,
+        "protocol": "2025-11-25",
+        "errors": 0,
+        "error_samples": [],
+        "server_cpu_cores": 1.2,
+        "client_cpu_cores": 0.23
+       }
+      ],
+      "req_per_s": {
+       "median": 6637.0,
+       "min": 6637.0,
+       "max": 6637.0
+      },
+      "p50_ms": {
+       "median": 4.321,
+       "min": 4.321,
+       "max": 4.321
+      },
+      "p99_ms": {
+       "median": 10.202,
+       "min": 10.202,
+       "max": 10.202
+      },
+      "errors": 0,
+      "server_cpu_cores": 1.2,
+      "client_cpu_cores": 0.23
+     }
+    },
+    "after_load_rss_kb": 191024,
+    "after_load_threads": 7
+   },
+   "install_bytes": 17657722,
+   "stdio": {
+    "requests": 3000,
+    "req_per_s": 16545.0,
+    "mean_ms": 0.06,
+    "p50_ms": 0.052,
+    "p90_ms": 0.067,
+    "p99_ms": 0.133,
+    "max_ms": 2.726,
+    "calls": 3000,
+    "errors": 0,
+    "error_samples": [],
+    "protocol": "2025-11-25",
+    "spawn_to_initialized_ms": 163.76
+   }
   }
  },
  "mixed": {},
