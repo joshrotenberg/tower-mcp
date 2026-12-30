@@ -2482,9 +2482,10 @@ async fn pump_post_sse(response: reqwest::Response, ctx: PostSseContext) {
                     }
                 };
                 for event in events {
-                    if let Some(ref id) = event.id {
-                        *last_event_id.write().await = Some(id.clone());
-                    }
+                    // The change covers this event's own block and any
+                    // ID-only blocks since the previous event, so the
+                    // cursor moves in stream order (#1806).
+                    apply_cursor_change(&last_event_id, event.cursor).await;
                     if let Some(retry_ms) = event.retry {
                         *sse_retry_delay.write().await = Some(Duration::from_millis(retry_ms));
                         had_retry = true;
@@ -2579,10 +2580,16 @@ async fn pump_post_sse(response: reqwest::Response, ctx: PostSseContext) {
                             // The request is complete. Close the response
                             // body ourselves even if a non-conforming server
                             // leaves the SSE stream open after its final reply.
+                            // Blocks after the reply are not read, so their
+                            // cursor changes are not applied either, whether
+                            // they arrived in this chunk or would in a later
+                            // one.
                             return;
                         }
                     }
                 }
+                // ID-only blocks after the last event of this chunk.
+                apply_cursor_change(&last_event_id, parser.take_cursor_change()).await;
             }
             Err(e) => {
                 tracing::warn!(error = %request_error_message(&e), "POST SSE stream error");
@@ -2831,9 +2838,7 @@ async fn sse_stream_loop(params: SseLoopParams) -> std::result::Result<(), Liste
                                 }
                             };
                             for event in events {
-                                if let Some(ref id) = event.id {
-                                    *last_event_id.write().await = Some(id.clone());
-                                }
+                                apply_cursor_change(&last_event_id, event.cursor).await;
                                 if let Some(retry_ms) = event.retry {
                                     *sse_retry_delay.write().await = Some(Duration::from_millis(retry_ms));
                                 }
@@ -2841,6 +2846,8 @@ async fn sse_stream_loop(params: SseLoopParams) -> std::result::Result<(), Liste
                                     return Ok(()); // Channel closed, transport dropped
                                 }
                             }
+                            // ID-only blocks after the last event of this chunk.
+                            apply_cursor_change(&last_event_id, parser.take_cursor_change()).await;
                         }
                         Some(Err(e)) => {
                             tracing::warn!(error = %request_error_message(&e), "SSE stream error");
@@ -3200,11 +3207,36 @@ fn extract_json_messages(body: &str) -> Vec<String> {
     }
 }
 
+/// What a stream says to do with the resume cursor (`Last-Event-ID`).
+///
+/// A block with no ID field says nothing and leaves the cursor alone, which
+/// is the absence of a change rather than a variant here.
+#[derive(Debug, Clone, PartialEq, Eq)]
+enum CursorChange {
+    /// An explicit empty ID (`id:`, `id: ` or a bare `id` line): forget the
+    /// cursor, so the next reconnect sends no `Last-Event-ID`.
+    Clear,
+    /// A nonempty ID: resume after it.
+    Set(String),
+}
+
+/// Write a cursor change reported by [`SseParser`] to the shared cursor.
+async fn apply_cursor_change(cursor: &RwLock<Option<String>>, change: Option<CursorChange>) {
+    match change {
+        Some(CursorChange::Set(id)) => *cursor.write().await = Some(id),
+        Some(CursorChange::Clear) => *cursor.write().await = None,
+        None => {}
+    }
+}
+
 /// A parsed SSE event.
 #[derive(Debug)]
 struct SseEvent {
-    /// Event ID (from `id:` line), if present. String per SSE spec.
-    id: Option<String>,
+    /// The cursor change in effect when this event was dispatched: the one
+    /// from its own block if that block has an ID field, otherwise the one
+    /// from the ID-only blocks since the previous event, if any. `None`
+    /// keeps the cursor as it is.
+    cursor: Option<CursorChange>,
     /// Event data (from `data:` lines, joined with newlines).
     data: String,
     /// Server-requested retry delay in milliseconds (from `retry:` line).
@@ -3232,11 +3264,22 @@ const UTF8_BOM: &[u8] = b"\xEF\xBB\xBF";
 /// whose buffered size in bytes exceeds the limit terminates parsing with
 /// [`Error::SseEventTooLarge`] instead of growing without bound
 /// (rmcp #970 analog).
+///
+/// The ID field is reported apart from events (#1806). A block's ID is
+/// absent, explicitly empty, or nonempty, and at the blank line that ends
+/// the block the last two become a pending [`CursorChange`]. The next event
+/// carries the pending change; one left over after the last event of a
+/// `feed` call is collected with
+/// [`take_cursor_change`](Self::take_cursor_change). A block with only an
+/// ID field therefore moves the cursor without producing an event, and a
+/// block that is never terminated changes nothing.
 struct SseParser {
     /// Bytes of the current, unterminated line (when a chunk ends mid-line).
     buffer: Vec<u8>,
-    /// Current event being parsed.
-    current_id: Option<String>,
+    /// The ID field of the block being parsed: `None` while absent.
+    current_id: Option<CursorChange>,
+    /// The change recorded by terminated blocks and not yet handed out.
+    pending_cursor: Option<CursorChange>,
     current_data: Vec<String>,
     current_retry: Option<u64>,
     /// Total bytes across `current_data` lines, tracked incrementally.
@@ -3269,6 +3312,7 @@ impl SseParser {
         Self {
             buffer: Vec::new(),
             current_id: None,
+            pending_cursor: None,
             current_data: Vec::new(),
             current_retry: None,
             data_len: 0,
@@ -3281,8 +3325,12 @@ impl SseParser {
     /// Feed a chunk of raw body bytes and return any complete events.
     ///
     /// Returns [`Error::SseEventTooLarge`] when the bytes buffered for a
-    /// single in-progress event exceed the configured limit. The parser
+    /// single in-progress event exceed the configured limit. Cursor changes
+    /// from the failing call are dropped along with its events. The parser
     /// should not be fed further after an error.
+    ///
+    /// An ID does not count toward that limit. It is bounded on its own: an
+    /// ID longer than the limit is ignored, see [`set_id`](Self::set_id).
     fn feed(&mut self, chunk: &[u8]) -> Result<Vec<SseEvent>> {
         let mut chunk = chunk;
         if self.pending_cr && !chunk.is_empty() {
@@ -3335,6 +3383,7 @@ impl SseParser {
         // terminates an event can't grow the buffers without bound.
         let buffered = self.buffer.len() + self.data_len;
         if buffered > self.max_event_size {
+            self.pending_cursor = None;
             return Err(Error::SseEventTooLarge {
                 size: buffered,
                 limit: self.max_event_size,
@@ -3344,27 +3393,66 @@ impl SseParser {
         Ok(events)
     }
 
+    /// Take the cursor change recorded by blocks that ended after the last
+    /// event `feed` returned, if any.
+    fn take_cursor_change(&mut self) -> Option<CursorChange> {
+        self.pending_cursor.take()
+    }
+
+    /// Apply the value of one `id` field to the block in progress.
+    fn set_id(&mut self, value: &str) {
+        // Explicit empty is decided before any trimming: nothing is left
+        // once at most one leading space is removed.
+        if value.strip_prefix(' ').unwrap_or(value).is_empty() {
+            self.current_id = Some(CursorChange::Clear);
+            return;
+        }
+        let id = value.trim();
+        // Ignore a whitespace-only value, and one that could not be sent
+        // back as `Last-Event-ID` (U+0000 per the SSE grammar, or any other
+        // byte an HTTP header value cannot hold), so a stored cursor never
+        // breaks the reconnect request. The check is the one the request
+        // builder applies to a string header value, which also turns down
+        // non-ASCII text.
+        //
+        // An ID longer than the event-size limit is ignored the same way.
+        // The cursor outlives its block, so this is what keeps a stored
+        // cursor within the limit; the ID is not counted toward the size
+        // of its event, which stays the data bytes alone.
+        if id.is_empty()
+            || id.len() > self.max_event_size
+            || id.contains('\0')
+            || reqwest::header::HeaderValue::from_str(id).is_err()
+        {
+            return;
+        }
+        self.current_id = Some(CursorChange::Set(id.to_string()));
+    }
+
     /// Apply one complete, decoded line to the event in progress, pushing
     /// the event onto `events` when the line ends it.
     fn process_line(&mut self, line: &str, events: &mut Vec<SseEvent>) {
         if line.is_empty() {
-            // Empty line = end of event
+            // Empty line = end of event. A block with an ID field replaces
+            // any change still pending from earlier ID-only blocks.
+            if let Some(change) = self.current_id.take() {
+                self.pending_cursor = Some(change);
+            }
             if !self.current_data.is_empty() || self.current_retry.is_some() {
                 events.push(SseEvent {
-                    id: self.current_id.take(),
+                    cursor: self.pending_cursor.take(),
                     data: self.current_data.join("\n"),
                     retry: self.current_retry.take(),
                 });
                 self.current_data.clear();
                 self.data_len = 0;
             }
-            self.current_id = None;
             self.current_retry = None;
+        } else if line == "id" {
+            // A line with no colon is a field name with an empty value.
+            self.set_id("");
         } else if let Some(value) = line.strip_prefix("id:") {
-            let trimmed = value.trim();
-            if !trimmed.is_empty() {
-                self.current_id = Some(trimmed.to_string());
-            }
+            self.set_id(value);
         } else if let Some(value) = line.strip_prefix("data:") {
             let data = value.trim().to_string();
             self.data_len += data.len();
@@ -4010,7 +4098,7 @@ mod tests {
             .unwrap();
 
         assert_eq!(events.len(), 1);
-        assert_eq!(events[0].id, Some("1".to_string()));
+        assert_eq!(events[0].cursor, Some(CursorChange::Set("1".to_string())));
         assert_eq!(events[0].data, "{\"hello\":\"world\"}");
     }
 
@@ -4069,9 +4157,9 @@ mod tests {
         assert_eq!(events[0].data, "first");
         assert_eq!(events[1].data, "second");
         assert_eq!(events[2].data, "third");
-        assert_eq!(events[0].id, Some("1".to_string()));
-        assert_eq!(events[1].id, Some("2".to_string()));
-        assert_eq!(events[2].id, Some("3".to_string()));
+        assert_eq!(events[0].cursor, Some(CursorChange::Set("1".to_string())));
+        assert_eq!(events[1].cursor, Some(CursorChange::Set("2".to_string())));
+        assert_eq!(events[2].cursor, Some(CursorChange::Set("3".to_string())));
     }
 
     #[test]
@@ -4085,7 +4173,7 @@ mod tests {
         // Second chunk: completes the event
         let events = parser.feed(b"ta: hello\n\n").unwrap();
         assert_eq!(events.len(), 1);
-        assert_eq!(events[0].id, Some("1".to_string()));
+        assert_eq!(events[0].cursor, Some(CursorChange::Set("1".to_string())));
         assert_eq!(events[0].data, "hello");
     }
 
@@ -4117,7 +4205,7 @@ mod tests {
         let events = parser.feed(b"data: no-id-event\n\n").unwrap();
 
         assert_eq!(events.len(), 1);
-        assert_eq!(events[0].id, None);
+        assert_eq!(events[0].cursor, None);
         assert_eq!(events[0].data, "no-id-event");
     }
 
@@ -4147,7 +4235,7 @@ mod tests {
         let events = parser.feed(input.as_bytes()).unwrap();
 
         assert_eq!(events.len(), 1);
-        assert_eq!(events[0].id, Some("42".to_string()));
+        assert_eq!(events[0].cursor, Some(CursorChange::Set("42".to_string())));
 
         // Verify it's valid JSON
         let parsed: serde_json::Value = serde_json::from_str(&events[0].data).unwrap();
@@ -4214,7 +4302,7 @@ mod tests {
                 let events = feed_split(&mut parser, input.as_bytes(), split);
                 assert_eq!(events.len(), 1, "{ch:?} split at {split}");
                 assert_eq!(events[0].data, data, "{ch:?} split at {split}");
-                assert_eq!(events[0].id.as_deref(), Some("1"));
+                assert_eq!(events[0].cursor, Some(CursorChange::Set("1".to_string())));
             }
         }
     }
@@ -4266,9 +4354,9 @@ mod tests {
             let events = feed_split(&mut parser, input.as_bytes(), split);
             assert_eq!(events.len(), 2, "split at {split}");
             assert_eq!(events[0].data, "a\nb", "split at {split}");
-            assert_eq!(events[0].id.as_deref(), Some("1"));
+            assert_eq!(events[0].cursor, Some(CursorChange::Set("1".to_string())));
             assert_eq!(events[1].data, "c", "split at {split}");
-            assert_eq!(events[1].id.as_deref(), Some("2"));
+            assert_eq!(events[1].cursor, Some(CursorChange::Set("2".to_string())));
         }
     }
 
@@ -4320,6 +4408,380 @@ mod tests {
         let events = parser.feed(b"data: a\xFFb\n\n").unwrap();
         assert_eq!(events.len(), 1);
         assert_eq!(events[0].data, "a\u{fffd}b");
+    }
+
+    // =========================================================================
+    // #1806: the resume cursor follows absent, empty, and nonempty IDs
+    // =========================================================================
+
+    fn set(id: &str) -> Option<CursorChange> {
+        Some(CursorChange::Set(id.to_string()))
+    }
+
+    const CLEAR: Option<CursorChange> = Some(CursorChange::Clear);
+
+    /// Feed `chunks` to a parser the way both readers do and return the
+    /// cursor they would end with, starting from `initial`, together with
+    /// the data of every event.
+    fn run_cursor(initial: Option<&str>, chunks: &[&[u8]]) -> (Option<String>, Vec<String>) {
+        let mut parser = SseParser::new();
+        let mut cursor = initial.map(str::to_string);
+        let mut data = Vec::new();
+        let apply = |cursor: &mut Option<String>, change| match change {
+            Some(CursorChange::Set(id)) => *cursor = Some(id),
+            Some(CursorChange::Clear) => *cursor = None,
+            None => {}
+        };
+        for chunk in chunks {
+            for event in parser.feed(chunk).unwrap() {
+                apply(&mut cursor, event.cursor);
+                data.push(event.data);
+            }
+            apply(&mut cursor, parser.take_cursor_change());
+        }
+        (cursor, data)
+    }
+
+    /// An event carries the change of its own block: none without an ID
+    /// field, a clear for an explicit empty one, a set for a nonempty one.
+    #[test]
+    fn test_id_is_absent_empty_or_nonempty_per_block() {
+        let mut parser = SseParser::new();
+        let events = parser
+            .feed(b"data: a\n\nid:\ndata: b\n\nid: 7\ndata: c\n\ndata: d\n\n")
+            .unwrap();
+        let changes: Vec<_> = events.iter().map(|e| e.cursor.clone()).collect();
+        assert_eq!(changes, [None, CLEAR, set("7"), None]);
+        assert_eq!(parser.take_cursor_change(), None);
+    }
+
+    /// Every spelling of an explicit empty ID clears, with or without data
+    /// in the block.
+    #[test]
+    fn test_every_empty_id_spelling_clears() {
+        for spelling in ["id:", "id: ", "id"] {
+            let (cursor, data) = run_cursor(Some("old"), &[format!("{spelling}\n\n").as_bytes()]);
+            assert_eq!(cursor, None, "{spelling:?} alone");
+            assert!(data.is_empty(), "{spelling:?} alone produced an event");
+
+            let (cursor, data) = run_cursor(
+                Some("old"),
+                &[format!("{spelling}\ndata: x\n\n").as_bytes()],
+            );
+            assert_eq!(cursor, None, "{spelling:?} with data");
+            assert_eq!(data, ["x"]);
+
+            let (cursor, _) = run_cursor(
+                Some("old"),
+                &[format!("data: x\n{spelling}\n\n").as_bytes()],
+            );
+            assert_eq!(cursor, None, "{spelling:?} after data");
+        }
+    }
+
+    /// A line that only starts with `id` is some other field.
+    #[test]
+    fn test_other_fields_starting_with_id_are_not_ids() {
+        for line in ["idx", "ids: 5", "identity", " id", "ID:", "Id"] {
+            let (cursor, _) = run_cursor(Some("old"), &[format!("{line}\n\n").as_bytes()]);
+            assert_eq!(cursor.as_deref(), Some("old"), "{line:?}");
+        }
+    }
+
+    /// A block with only an ID field gives one cursor change and no event.
+    #[test]
+    fn test_id_only_block_changes_the_cursor_without_an_event() {
+        let mut parser = SseParser::new();
+        assert!(parser.feed(b"id: 5\n\n").unwrap().is_empty());
+        assert_eq!(parser.take_cursor_change(), set("5"));
+        assert_eq!(parser.take_cursor_change(), None, "taken once");
+
+        assert!(parser.feed(b"id:\n\n").unwrap().is_empty());
+        assert_eq!(parser.take_cursor_change(), CLEAR);
+        assert_eq!(parser.take_cursor_change(), None);
+    }
+
+    /// The next event carries the change of the ID-only blocks before it,
+    /// the last of them winning, unless its own block has an ID field.
+    #[test]
+    fn test_event_carries_the_change_of_preceding_id_only_blocks() {
+        let mut parser = SseParser::new();
+        let events = parser.feed(b"id: 1\n\nid: 2\n\ndata: a\n\n").unwrap();
+        assert_eq!(events.len(), 1);
+        assert_eq!(events[0].cursor, set("2"));
+        assert_eq!(parser.take_cursor_change(), None);
+
+        let events = parser.feed(b"id: 3\n\nid:\ndata: b\n\nid: 4\n\n").unwrap();
+        assert_eq!(events.len(), 1);
+        assert_eq!(events[0].cursor, CLEAR, "the event's own block wins");
+        assert_eq!(parser.take_cursor_change(), set("4"));
+    }
+
+    /// Within one block the last ID line decides.
+    #[test]
+    fn test_last_id_line_of_a_block_wins() {
+        assert_eq!(run_cursor(Some("old"), &[b"id: a\nid:\n\n"]).0, None);
+        assert_eq!(
+            run_cursor(Some("old"), &[b"id:\nid: a\n\n"]).0.as_deref(),
+            Some("a")
+        );
+    }
+
+    /// A whitespace-only value is neither a clear nor an ID: the line is
+    /// ignored, as it was before #1806.
+    #[test]
+    fn test_whitespace_only_id_is_ignored() {
+        for line in ["id:  ", "id:   ", "id:\t", "id: \t "] {
+            let (cursor, _) = run_cursor(Some("old"), &[format!("{line}\n\n").as_bytes()]);
+            assert_eq!(cursor.as_deref(), Some("old"), "{line:?}");
+
+            // It does not undo an ID given earlier in the same block.
+            let (cursor, _) = run_cursor(Some("old"), &[format!("id: a\n{line}\n\n").as_bytes()]);
+            assert_eq!(cursor.as_deref(), Some("a"), "{line:?} after an ID");
+        }
+    }
+
+    /// An ID that could not be sent back as `Last-Event-ID` is ignored and
+    /// the prior cursor kept.
+    #[test]
+    fn test_nul_and_invalid_header_ids_are_ignored() {
+        for id in ["a\0b", "\0", "a\x01b", "a\x7fb", "\x1b[0m", "caf\u{e9}"] {
+            let (cursor, data) = run_cursor(Some("old"), &[format!("id: {id}\n\n").as_bytes()]);
+            assert_eq!(cursor.as_deref(), Some("old"), "{id:?} alone");
+            assert!(data.is_empty());
+
+            let (cursor, data) =
+                run_cursor(Some("old"), &[format!("id: {id}\ndata: x\n\n").as_bytes()]);
+            assert_eq!(cursor.as_deref(), Some("old"), "{id:?} with data");
+            assert_eq!(data, ["x"], "the event itself is still delivered");
+
+            // Nor does it undo a clear given earlier in the same block.
+            let (cursor, _) = run_cursor(Some("old"), &[format!("id:\nid: {id}\n\n").as_bytes()]);
+            assert_eq!(cursor, None, "{id:?} after a clear");
+        }
+
+        // An ID the parser does report converts the way the reconnect
+        // request converts it.
+        let (cursor, _) = run_cursor(None, &[b"id: a b\tc~!\n\n"]);
+        let cursor = cursor.expect("a printable ID is kept");
+        assert_eq!(cursor, "a b\tc~!");
+        assert!(reqwest::header::HeaderValue::try_from(cursor).is_ok());
+    }
+
+    /// A real ID after a clear is set normally.
+    #[test]
+    fn test_real_id_after_a_clear_is_set() {
+        let (cursor, _) = run_cursor(Some("old"), &[b"id:\n\nid: new\n\n"]);
+        assert_eq!(cursor.as_deref(), Some("new"));
+
+        let (cursor, _) = run_cursor(Some("old"), &[b"id:\n\n", b"id: new\ndata: x\n\n"]);
+        assert_eq!(cursor.as_deref(), Some("new"));
+
+        let (cursor, _) = run_cursor(Some("old"), &[b"id: new\n\nid:\n\n"]);
+        assert_eq!(cursor, None);
+    }
+
+    /// A block that is not terminated by a blank line records nothing, so a
+    /// stream cut one newline early keeps the old cursor.
+    #[test]
+    fn test_unterminated_block_changes_nothing() {
+        for cut in ["id:\n", "id:", "id\n", "id: new\n", "id: new\ndata: x\n"] {
+            let (cursor, data) = run_cursor(Some("old"), &[cut.as_bytes()]);
+            assert_eq!(cursor.as_deref(), Some("old"), "{cut:?}");
+            assert!(data.is_empty(), "{cut:?}");
+        }
+    }
+
+    /// An ID longer than the event-size limit is ignored, like a NUL or an
+    /// invalid-header ID: no error, the block's state unchanged, the prior
+    /// cursor kept. The rest of the block is handled as usual.
+    #[test]
+    fn test_id_over_the_limit_is_ignored() {
+        /// Like `run_cursor`, with a 64-byte limit.
+        fn run(input: &[&[u8]]) -> Result<(Option<String>, Vec<String>)> {
+            let mut parser = SseParser::with_limit(64);
+            let mut cursor = Some("old".to_string());
+            let mut data = Vec::new();
+            let apply = |cursor: &mut Option<String>, change| match change {
+                Some(CursorChange::Set(id)) => *cursor = Some(id),
+                Some(CursorChange::Clear) => *cursor = None,
+                None => {}
+            };
+            for chunk in input {
+                for event in parser.feed(chunk)? {
+                    apply(&mut cursor, event.cursor);
+                    data.push(event.data);
+                }
+                apply(&mut cursor, parser.take_cursor_change());
+            }
+            Ok((cursor, data))
+        }
+        let old = || Some("old".to_string());
+        let over = "x".repeat(65);
+
+        // Whole, in an ID-only block and in a block with data.
+        let (cursor, data) = run(&[format!("id: {over}\n\n").as_bytes()]).unwrap();
+        assert_eq!(cursor, old());
+        assert!(data.is_empty());
+        let (cursor, data) = run(&[format!("id: {over}\ndata: x\n\n").as_bytes()]).unwrap();
+        assert_eq!(cursor, old());
+        assert_eq!(data, ["x"], "the event itself is still delivered");
+
+        // It does not undo an ID or a clear given earlier in the block.
+        let (cursor, _) = run(&[format!("id: a\nid: {over}\n\n").as_bytes()]).unwrap();
+        assert_eq!(cursor.as_deref(), Some("a"));
+        let (cursor, _) = run(&[format!("id:\nid: {over}\n\n").as_bytes()]).unwrap();
+        assert_eq!(cursor, None);
+
+        // An ID of exactly the limit is kept, and so is the next one after
+        // an ignored one.
+        let at = "x".repeat(64);
+        let (cursor, _) = run(&[format!("id: {at}\n\n").as_bytes()]).unwrap();
+        assert_eq!(cursor.as_deref(), Some(at.as_str()));
+        let (cursor, _) = run(&[format!("id: {over}\n\nid: next\n\n").as_bytes()]).unwrap();
+        assert_eq!(cursor.as_deref(), Some("next"));
+
+        // Split at every byte boundary. The ID is ignored wherever the
+        // split falls. The one size error there is, here as before #1806,
+        // is for an unterminated line that is itself longer than the
+        // limit, which is the case when the split leaves more than 64
+        // bytes of the ID line in the first chunk.
+        let line = format!("id: {over}");
+        let input = format!("data: a\n\n{line}\ndata: b\n\n");
+        let line_start = "data: a\n\n".len();
+        for split in 0..=input.len() {
+            let (a, b) = input.as_bytes().split_at(split);
+            let unterminated = split.saturating_sub(line_start).min(line.len());
+            let cut_inside_line = split > line_start && split <= line_start + line.len();
+            match run(&[a, b]) {
+                Ok((cursor, data)) => {
+                    assert!(
+                        !(cut_inside_line && unterminated > 64),
+                        "split at {split}: {unterminated} unterminated bytes passed"
+                    );
+                    assert_eq!(cursor, old(), "split at {split}");
+                    assert_eq!(data, ["a", "b"], "split at {split}");
+                }
+                Err(Error::SseEventTooLarge { size, limit: 64 }) => {
+                    assert!(cut_inside_line, "split at {split}");
+                    assert_eq!(size, unterminated, "split at {split}");
+                    assert!(size > 64, "split at {split}");
+                }
+                Err(other) => panic!("split at {split}: unexpected {other:?}"),
+            }
+        }
+    }
+
+    /// An ID does not count toward the size of its event: a 40-byte ID with
+    /// 23 bytes of data passes a 64-byte limit whole and at every split, as
+    /// it did before #1806. (With the data line first, the unterminated ID
+    /// line counts as buffered bytes on top of the data, also as before.)
+    #[test]
+    fn test_id_bytes_do_not_count_toward_the_event_limit() {
+        let id = "i".repeat(40);
+        let data = "d".repeat(23);
+        for input in [
+            format!("id: {id}\ndata: {data}\n\n"),
+            format!("id: {id}\r\ndata: {data}\r\n\r\n"),
+        ] {
+            let bytes = input.as_bytes();
+            let mut layouts = vec![vec![bytes]];
+            for split in 0..=bytes.len() {
+                let (a, b) = bytes.split_at(split);
+                layouts.push(vec![a, b]);
+            }
+            layouts.push(bytes.chunks(1).collect());
+            for (i, chunks) in layouts.into_iter().enumerate() {
+                let mut parser = SseParser::with_limit(64);
+                let mut events = Vec::new();
+                for chunk in chunks {
+                    events.extend(
+                        parser
+                            .feed(chunk)
+                            .unwrap_or_else(|e| panic!("{input:?} layout {i}: {e:?}")),
+                    );
+                }
+                assert_eq!(events.len(), 1, "{input:?} layout {i}");
+                assert_eq!(events[0].data, data, "{input:?} layout {i}");
+                assert_eq!(events[0].cursor, set(&id), "{input:?} layout {i}");
+            }
+        }
+
+        // Several within-limit IDs in a row do not add up either.
+        let mut parser = SseParser::with_limit(64);
+        for _ in 0..4 {
+            let block = format!("id: {}\n\n", "x".repeat(60));
+            assert!(parser.feed(block.as_bytes()).unwrap().is_empty());
+            assert_eq!(parser.take_cursor_change(), set(&"x".repeat(60)));
+        }
+    }
+
+    /// A size error drops the cursor changes of the failing call with its
+    /// events.
+    #[test]
+    fn test_size_error_drops_pending_cursor_changes() {
+        let mut parser = SseParser::with_limit(64);
+        let input = format!("id: kept-out\n\ndata: {}", "x".repeat(128));
+        assert!(matches!(
+            parser.feed(input.as_bytes()),
+            Err(Error::SseEventTooLarge { .. })
+        ));
+        assert_eq!(parser.take_cursor_change(), None);
+    }
+
+    /// CRLF input split at every byte boundary gives the same cursor and
+    /// the same events as the input fed whole.
+    #[test]
+    fn test_crlf_cursor_is_the_same_at_every_split() {
+        let cases: [(&str, Option<&str>, &[&str]); 9] = [
+            ("id: 1\r\ndata: a\r\n\r\n", Some("1"), &["a"]),
+            ("id: 1\r\ndata: a\r\n\r\nid:\r\n\r\n", None, &["a"]),
+            ("id: 1\r\ndata: a\r\n\r\nid: \r\n\r\n", None, &["a"]),
+            ("id: 1\r\ndata: a\r\n\r\nid\r\n\r\n", None, &["a"]),
+            (
+                "id: 1\r\ndata: a\r\n\r\nid:\r\ndata: b\r\n\r\n",
+                None,
+                &["a", "b"],
+            ),
+            (
+                "id: 1\r\ndata: a\r\n\r\nid\r\ndata: b\r\n\r\n",
+                None,
+                &["a", "b"],
+            ),
+            (
+                "id: 1\r\ndata: a\r\n\r\nid:\r\n\r\nid: 2\r\ndata: b\r\n\r\n",
+                Some("2"),
+                &["a", "b"],
+            ),
+            ("id: 1\r\ndata: a\r\n\r\nid:\r\n", Some("1"), &["a"]),
+            ("id:\r\n\r\nid: 3\r\n\r\ndata: a\r\n\r\n", Some("3"), &["a"]),
+        ];
+        for (input, cursor, data) in cases {
+            let bytes = input.as_bytes();
+            for split in 0..=bytes.len() {
+                let (a, b) = bytes.split_at(split);
+                let (got_cursor, got_data) = run_cursor(Some("old"), &[a, b]);
+                // The first case sets "1" over "old"; none keeps "old".
+                assert_eq!(got_cursor.as_deref(), cursor, "{input:?} split at {split}");
+                assert_eq!(got_data, data, "{input:?} split at {split}");
+            }
+
+            // One byte per chunk.
+            let chunks: Vec<&[u8]> = bytes.chunks(1).collect();
+            let (got_cursor, got_data) = run_cursor(Some("old"), &chunks);
+            assert_eq!(got_cursor.as_deref(), cursor, "{input:?} bytewise");
+            assert_eq!(got_data, data, "{input:?} bytewise");
+        }
+    }
+
+    /// The buffered-body helper does not read the cursor and still returns
+    /// only data.
+    #[test]
+    fn test_extract_json_messages_ignores_id_only_blocks() {
+        assert_eq!(
+            extract_json_messages("id: 1\n\nid:\ndata: {}\n\nid\n\n"),
+            vec!["{}".to_string()]
+        );
     }
 
     // =========================================================================
@@ -6905,6 +7367,402 @@ mod tests {
                     "offset {offset}: got {frame}"
                 );
                 assert!(!frame.to_string().contains('\u{fffd}'));
+            }
+        }
+    }
+
+    // =========================================================================
+    // #1806: the next GET resumes from the cursor the stream left behind
+    // =========================================================================
+
+    mod sse_resume_cursor {
+        use super::*;
+        use std::sync::atomic::AtomicUsize;
+        use tokio::io::{AsyncReadExt, AsyncWriteExt};
+        use tokio::net::{TcpListener, TcpStream};
+        use tokio::sync::mpsc::{UnboundedReceiver, unbounded_channel};
+
+        const WAIT: Duration = Duration::from_secs(5);
+
+        const NOTE: &str = r#"{"jsonrpc":"2.0","method":"notifications/message","params":{"level":"info","data":"x"}}"#;
+        const REPLY: &str = r#"{"jsonrpc":"2.0","id":2,"result":{}}"#;
+
+        /// What follows `id: old` plus one notification, and the
+        /// `Last-Event-ID` the next GET must then carry.
+        struct Case {
+            name: &'static str,
+            after_old: String,
+            /// Whether the stream ends on a block boundary. A POST stream
+            /// that does is completed with the request's reply.
+            terminated: bool,
+            expected: Option<&'static str>,
+        }
+
+        fn cases() -> Vec<Case> {
+            let case = |name, after_old: String, expected| Case {
+                name,
+                after_old,
+                terminated: true,
+                expected,
+            };
+            vec![
+                case("no further ID", String::new(), Some("old")),
+                case("id: alone", "id:\n\n".into(), None),
+                case("id: and a space, alone", "id: \n\n".into(), None),
+                case("bare id alone", "id\n\n".into(), None),
+                case("id: with data", format!("id:\ndata: {NOTE}\n\n"), None),
+                case("bare id with data", format!("id\ndata: {NOTE}\n\n"), None),
+                case(
+                    "a real ID after a clear",
+                    format!("id:\n\nid: new\ndata: {NOTE}\n\n"),
+                    Some("new"),
+                ),
+                Case {
+                    name: "cut one newline before the clear takes effect",
+                    after_old: "id:\n".into(),
+                    terminated: false,
+                    expected: Some("old"),
+                },
+                case("an ID-only block sets", "id: only\n\n".into(), Some("only")),
+            ]
+        }
+
+        /// The stream of a case, and how many notifications it carries.
+        fn stream_of(case: &Case, reply: bool) -> (Vec<u8>, usize) {
+            let mut stream = format!("id: old\ndata: {NOTE}\n\n{}", case.after_old);
+            let notes = stream.matches("data: ").count();
+            if reply && case.terminated {
+                stream.push_str(&format!("data: {REPLY}\n\n"));
+            }
+            (stream.into_bytes(), notes)
+        }
+
+        /// The stream whole, and in three-byte chunks.
+        fn chunkings(stream: &[u8]) -> [Vec<Vec<u8>>; 2] {
+            [
+                vec![stream.to_vec()],
+                stream.chunks(3).map(<[u8]>::to_vec).collect(),
+            ]
+        }
+
+        /// Read one HTTP/1.1 request and return its head and body.
+        async fn read_request(stream: &mut TcpStream) -> Option<(String, String)> {
+            let mut buf = Vec::new();
+            let mut chunk = [0u8; 4096];
+            loop {
+                if let Some(end) = buf.windows(4).position(|w| w == b"\r\n\r\n") {
+                    let head = String::from_utf8_lossy(&buf[..end]).into_owned();
+                    let len = head
+                        .to_ascii_lowercase()
+                        .lines()
+                        .find_map(|line| line.strip_prefix("content-length:"))
+                        .and_then(|v| v.trim().parse::<usize>().ok())
+                        .unwrap_or(0);
+                    while buf.len() < end + 4 + len {
+                        let n = stream.read(&mut chunk).await.ok()?;
+                        if n == 0 {
+                            return None;
+                        }
+                        buf.extend_from_slice(&chunk[..n]);
+                    }
+                    let body = String::from_utf8_lossy(&buf[end + 4..end + 4 + len]).into_owned();
+                    return Some((head, body));
+                }
+                let n = stream.read(&mut chunk).await.ok()?;
+                if n == 0 {
+                    return None;
+                }
+                buf.extend_from_slice(&chunk[..n]);
+            }
+        }
+
+        /// The value of the request's `Last-Event-ID` header, if it has one.
+        fn last_event_id(head: &str) -> Option<String> {
+            head.lines().skip(1).find_map(|line| {
+                let (name, value) = line.split_once(':')?;
+                name.eq_ignore_ascii_case("last-event-id")
+                    .then(|| value.trim().to_string())
+            })
+        }
+
+        async fn write_sse_head(stream: &mut TcpStream) {
+            let head = "HTTP/1.1 200 OK\r\nContent-Type: text/event-stream\r\nTransfer-Encoding: chunked\r\nConnection: close\r\n\r\n";
+            let _ = stream.write_all(head.as_bytes()).await;
+            let _ = stream.flush().await;
+        }
+
+        /// Write `chunks` as separate HTTP chunks with a pause between each,
+        /// then end the body.
+        async fn write_sse_body(stream: &mut TcpStream, chunks: &[Vec<u8>]) {
+            for chunk in chunks {
+                let _ = stream
+                    .write_all(format!("{:x}\r\n", chunk.len()).as_bytes())
+                    .await;
+                let _ = stream.write_all(chunk).await;
+                let _ = stream.write_all(b"\r\n").await;
+                let _ = stream.flush().await;
+                tokio::time::sleep(Duration::from_millis(2)).await;
+            }
+            let _ = stream.write_all(b"0\r\n\r\n").await;
+            let _ = stream.flush().await;
+        }
+
+        struct Server {
+            url: String,
+            /// The `Last-Event-ID` of each GET, in arrival order.
+            gets: UnboundedReceiver<Option<String>>,
+            /// Lets the first GET stream send its body and end.
+            release: Arc<Notify>,
+        }
+
+        impl Server {
+            async fn next_get(&mut self) -> Option<String> {
+                tokio::time::timeout(WAIT, self.gets.recv())
+                    .await
+                    .expect("no GET arrived")
+                    .expect("server stopped")
+            }
+        }
+
+        /// A raw session server. `initialize` is answered with JSON and a
+        /// session ID. The first GET waits for `release`, sends
+        /// `get_chunks` and ends, so the client reconnects; later GETs are
+        /// held open. Request 2 is answered with `post_chunks` as SSE.
+        async fn serve(get_chunks: Vec<Vec<u8>>, post_chunks: Vec<Vec<u8>>) -> Server {
+            let listener = TcpListener::bind("127.0.0.1:0").await.unwrap();
+            let url = format!("http://{}", listener.local_addr().unwrap());
+            let (gets_tx, gets) = unbounded_channel();
+            let release = Arc::new(Notify::new());
+            let get_count = Arc::new(AtomicUsize::new(0));
+            let get_chunks = Arc::new(get_chunks);
+            let post_chunks = Arc::new(post_chunks);
+            let released = release.clone();
+            tokio::spawn(async move {
+                while let Ok((mut stream, _)) = listener.accept().await {
+                    let gets_tx = gets_tx.clone();
+                    let release = released.clone();
+                    let get_count = get_count.clone();
+                    let get_chunks = get_chunks.clone();
+                    let post_chunks = post_chunks.clone();
+                    tokio::spawn(async move {
+                        let Some((head, body)) = read_request(&mut stream).await else {
+                            return;
+                        };
+                        if head.starts_with("GET ") {
+                            let _ = gets_tx.send(last_event_id(&head));
+                            write_sse_head(&mut stream).await;
+                            if get_count.fetch_add(1, Ordering::SeqCst) == 0 {
+                                release.notified().await;
+                                write_sse_body(&mut stream, &get_chunks).await;
+                            } else {
+                                tokio::time::sleep(WAIT).await;
+                            }
+                        } else if body.contains(r#""initialize""#) {
+                            let reply = r#"{"jsonrpc":"2.0","id":1,"result":{"protocolVersion":"2025-11-25","capabilities":{},"serverInfo":{"name":"raw","version":"0"}}}"#;
+                            let head = format!(
+                                "HTTP/1.1 200 OK\r\nContent-Type: application/json\r\nmcp-session-id: s-1\r\nmcp-protocol-version: 2025-11-25\r\nContent-Length: {}\r\nConnection: close\r\n\r\n",
+                                reply.len()
+                            );
+                            let _ = stream.write_all(head.as_bytes()).await;
+                            let _ = stream.write_all(reply.as_bytes()).await;
+                            let _ = stream.flush().await;
+                        } else if body.contains(r#""id":2"#) {
+                            write_sse_head(&mut stream).await;
+                            write_sse_body(&mut stream, &post_chunks).await;
+                        } else {
+                            let _ = stream
+                                .write_all(b"HTTP/1.1 202 Accepted\r\nContent-Length: 0\r\nConnection: close\r\n\r\n")
+                                .await;
+                            let _ = stream.flush().await;
+                        }
+                    });
+                }
+            });
+            Server { url, gets, release }
+        }
+
+        async fn next_frame(transport: &mut HttpClientTransport) -> serde_json::Value {
+            let frame = tokio::time::timeout(WAIT, transport.recv())
+                .await
+                .expect("no frame arrived")
+                .expect("recv failed")
+                .expect("transport closed");
+            serde_json::from_str(&frame).unwrap()
+        }
+
+        /// Open a session and wait for its listener's first GET, which has
+        /// no cursor to send.
+        async fn connect(server: &mut Server) -> HttpClientTransport {
+            let mut transport = HttpClientTransport::with_config(
+                &server.url,
+                HttpClientConfig {
+                    auto_sse: true,
+                    sse_reconnect: true,
+                    sse_reconnect_delay: Duration::from_millis(10),
+                    max_sse_reconnect_attempts: 1,
+                    request_timeout: WAIT,
+                    ..Default::default()
+                },
+            );
+            transport
+                .send(r#"{"jsonrpc":"2.0","id":1,"method":"initialize","params":{}}"#)
+                .await
+                .unwrap();
+            assert_eq!(next_frame(&mut transport).await["id"], 1);
+            assert_eq!(server.next_get().await, None, "the first GET has no cursor");
+            transport
+        }
+
+        /// Run a stream through the GET listener and return the
+        /// `Last-Event-ID` of the reconnect, having checked that exactly
+        /// `notes` notifications were delivered.
+        async fn reconnect_after_get_stream(chunks: Vec<Vec<u8>>, notes: usize) -> Option<String> {
+            let mut server = serve(chunks, Vec::new()).await;
+            let mut transport = connect(&mut server).await;
+            server.release.notify_one();
+            let resumed = server.next_get().await;
+
+            for _ in 0..notes {
+                let frame = next_frame(&mut transport).await;
+                assert_eq!(frame["method"], "notifications/message");
+            }
+            let extra = tokio::time::timeout(Duration::from_millis(50), transport.recv()).await;
+            assert!(extra.is_err(), "spurious frame: {extra:?}");
+            resumed
+        }
+
+        /// How request 2 must settle.
+        #[derive(Clone, Copy)]
+        enum Settled {
+            /// With the server's own reply.
+            Reply,
+            /// With the failure the client reports for a stream that ended
+            /// before its reply.
+            StreamEndedEarly,
+        }
+
+        /// Send request 2 and read frames until it settles, checking that
+        /// it settled as `settled` and that exactly `notes` notifications
+        /// came first.
+        async fn settle_request(
+            transport: &mut HttpClientTransport,
+            notes: usize,
+            settled: Settled,
+        ) {
+            transport
+                .send(r#"{"jsonrpc":"2.0","id":2,"method":"ping"}"#)
+                .await
+                .unwrap();
+            let mut seen = 0;
+            let frame = loop {
+                let frame = next_frame(transport).await;
+                if frame["id"] == 2 {
+                    break frame;
+                }
+                assert_eq!(frame["method"], "notifications/message", "got {frame}");
+                seen += 1;
+            };
+            assert_eq!(seen, notes, "notifications delivered before the reply");
+            match settled {
+                Settled::Reply => {
+                    assert_eq!(
+                        frame,
+                        serde_json::from_str::<serde_json::Value>(REPLY).unwrap(),
+                        "the request must settle with the server's reply"
+                    );
+                }
+                Settled::StreamEndedEarly => {
+                    assert!(frame.get("result").is_none(), "got {frame}");
+                    assert_eq!(
+                        frame["error"]["message"],
+                        "server closed the response stream before the final reply",
+                        "got {frame}"
+                    );
+                }
+            }
+        }
+
+        /// Run a stream through a POST's response reader, then make the
+        /// listener reconnect and return its `Last-Event-ID`, having checked
+        /// how request 2 settled and that exactly `notes` notifications came
+        /// first.
+        async fn reconnect_after_post_stream(
+            chunks: Vec<Vec<u8>>,
+            notes: usize,
+            settled: Settled,
+        ) -> Option<String> {
+            let mut server = serve(Vec::new(), chunks).await;
+            let mut transport = connect(&mut server).await;
+            settle_request(&mut transport, notes, settled).await;
+
+            // The POST stream is done. End the listener's first GET so it
+            // reconnects with whatever cursor the POST left.
+            server.release.notify_one();
+            server.next_get().await
+        }
+
+        #[tokio::test]
+        async fn get_stream_cursor_is_sent_on_the_next_get() {
+            let mut wrong = Vec::new();
+            for case in cases() {
+                let (stream, notes) = stream_of(&case, false);
+                for (i, chunks) in chunkings(&stream).into_iter().enumerate() {
+                    let resumed = reconnect_after_get_stream(chunks, notes).await;
+                    if resumed.as_deref() != case.expected {
+                        wrong.push(format!(
+                            "{} (chunking {i}): sent {resumed:?}, expected {:?}",
+                            case.name, case.expected
+                        ));
+                    }
+                }
+            }
+            assert!(
+                wrong.is_empty(),
+                "{} wrong:\n{}",
+                wrong.len(),
+                wrong.join("\n")
+            );
+        }
+
+        #[tokio::test]
+        async fn post_stream_cursor_is_sent_on_the_next_get() {
+            let mut wrong = Vec::new();
+            for case in cases() {
+                let (stream, notes) = stream_of(&case, true);
+                for (i, chunks) in chunkings(&stream).into_iter().enumerate() {
+                    let settled = if case.terminated {
+                        Settled::Reply
+                    } else {
+                        Settled::StreamEndedEarly
+                    };
+                    let resumed = reconnect_after_post_stream(chunks, notes, settled).await;
+                    if resumed.as_deref() != case.expected {
+                        wrong.push(format!(
+                            "{} (chunking {i}): sent {resumed:?}, expected {:?}",
+                            case.name, case.expected
+                        ));
+                    }
+                }
+            }
+            assert!(
+                wrong.is_empty(),
+                "{} wrong:\n{}",
+                wrong.len(),
+                wrong.join("\n")
+            );
+        }
+
+        /// The POST reader stops at its terminal reply, so a clear after
+        /// the reply is not applied, whether it arrived in the same chunk
+        /// as the reply or would have arrived in a later one.
+        #[tokio::test]
+        async fn post_stream_ignores_a_clear_after_the_terminal_reply() {
+            let reply = format!("id: old\ndata: {REPLY}\n\n");
+            let one_chunk = vec![format!("{reply}id:\n\n").into_bytes()];
+            let split_after_reply = vec![reply.into_bytes(), b"id:\n\n".to_vec()];
+            for (name, chunks) in [("one chunk", one_chunk), ("split", split_after_reply)] {
+                let resumed = reconnect_after_post_stream(chunks, 0, Settled::Reply).await;
+                assert_eq!(resumed.as_deref(), Some("old"), "{name}");
             }
         }
     }
