@@ -75,9 +75,30 @@ def load_entry(path):
     return entry
 
 
+_SECRET_NAME = ("TOKEN", "SECRET", "ACCESS_KEY", "PASSWORD", "PASSWD", "CREDENTIAL", "API_KEY", "APIKEY")
+_SECRET_PREFIX = ("AWS_", "GH_", "GITHUB_", "CLOUDSDK_", "GOOGLE_", "AZURE_", "ANTHROPIC_", "CLAUDE_", "OPENAI_")
+_KEEP = {"AWS_CA_BUNDLE"}
+
+
+def scrubbed_environment():
+    """The harness's environment without credentials.
+
+    A server under test may echo its environment (a `get-env` tool does), and
+    sessions are committed, so nothing that looks like a credential is passed
+    on. An entry's own `env` is added afterwards and is not filtered.
+    """
+    env = {}
+    for name, value in os.environ.items():
+        upper = name.upper()
+        if name not in _KEEP and (upper.startswith(_SECRET_PREFIX) or any(part in upper for part in _SECRET_NAME)):
+            continue
+        env[name] = value
+    return env
+
+
 def start_server(entry, sandbox, stderr_path):
     entry = sandbox.expand(entry)
-    env = dict(os.environ)
+    env = scrubbed_environment()
     env.update({str(k): str(v) for k, v in (entry.get("env") or {}).items()})
     env["REPLAY_FIXTURE"] = sandbox.fixture
     env["TMPDIR"] = sandbox.tmp
