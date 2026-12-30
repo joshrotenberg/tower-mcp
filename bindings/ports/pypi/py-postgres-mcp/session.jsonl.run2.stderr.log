@@ -1,4 +1,4 @@
-[12/30/26 00:40:56] INFO     Starting PostgreSQL MCP Server in     server.py:642
+[12/30/26 01:57:53] INFO     Starting PostgreSQL MCP Server in     server.py:642
                              UNRESTRICTED mode                                  
                     INFO     Successfully connected to database    server.py:655
                              and initialized connection pool                    
@@ -264,7 +264,23 @@
                                  For further information visit                  
                              https://errors.pydantic.dev/2.14/v/m               
                              issing                                             
-[12/30/26 00:40:57] INFO     Processing request of type            server.py:733
+                    INFO     Processing request of type            server.py:733
+                             CallToolRequest                                    
+                    INFO     Processing request of type            server.py:733
+                             CallToolRequest                                    
+                    INFO     Processing request of type            server.py:733
+                             CallToolRequest                                    
+                    INFO     Processing request of type            server.py:733
+                             CallToolRequest                                    
+                    INFO     Processing request of type            server.py:733
+                             CallToolRequest                                    
+                    INFO     Processing request of type            server.py:733
+                             CallToolRequest                                    
+                    INFO     Processing request of type            server.py:733
+                             CallToolRequest                                    
+                    INFO     Processing request of type            server.py:733
+                             CallToolRequest                                    
+[12/30/26 01:57:54] INFO     Processing request of type            server.py:733
                              CallToolRequest                                    
                     INFO     Processing request of type            server.py:733
                              CallToolRequest                                    
@@ -293,22 +309,6 @@
                     INFO     Processing request of type            server.py:733
                              CallToolRequest                                    
                     INFO     Processing request of type            server.py:733
-                             CallToolRequest                                    
-                    INFO     Processing request of type            server.py:733
-                             CallToolRequest                                    
-                    INFO     Processing request of type            server.py:733
-                             CallToolRequest                                    
-                    INFO     Processing request of type            server.py:733
-                             CallToolRequest                                    
-                    INFO     Processing request of type            server.py:733
-                             CallToolRequest                                    
-                    INFO     Processing request of type            server.py:733
-                             CallToolRequest                                    
-                    INFO     Processing request of type            server.py:733
-                             CallToolRequest                                    
-                    INFO     Processing request of type            server.py:733
-                             CallToolRequest                                    
-[12/30/26 00:40:58] INFO     Processing request of type            server.py:733
                              CallToolRequest                                    
                     ERROR    Error executing query (EXPLAIN    sql_driver.py:480
                              (FORMAT JSON) select * from                        
@@ -346,7 +346,7 @@
                              CallToolRequest                                    
                     INFO     Processing request of type            server.py:733
                              CallToolRequest                                    
-                    INFO     Processing request of type            server.py:733
+[12/30/26 01:57:55] INFO     Processing request of type            server.py:733
                              CallToolRequest                                    
                     INFO     Processing request of type            server.py:733
                              CallToolRequest                                    
@@ -374,7 +374,7 @@
                              CallToolRequest                                    
                     INFO     Processing request of type            server.py:733
                              CallToolRequest                                    
-[12/30/26 00:40:59] INFO     Processing request of type            server.py:733
+                    INFO     Processing request of type            server.py:733
                              CallToolRequest                                    
                     INFO     Processing request of type            server.py:733
                              CallToolRequest                                    
@@ -391,7 +391,7 @@
                     WARNING  Extension                   top_queries_calc.py:175
                              pg_stat_statements is not                          
                              installed                                          
-                    INFO     Processing request of type            server.py:733
+[12/30/26 01:57:56] INFO     Processing request of type            server.py:733
                              CallToolRequest                                    
                     WARNING  Extension                   top_queries_calc.py:108
                              pg_stat_statements is not                          
@@ -460,7 +460,7 @@
                                      ^                                          
                     INFO     Processing request of type            server.py:733
                              CallToolRequest                                    
-[12/30/26 00:41:00] INFO     Processing request of type            server.py:733
+                    INFO     Processing request of type            server.py:733
                              CallToolRequest                                    
                     INFO     Processing request of type            server.py:733
                              CallToolRequest                                    

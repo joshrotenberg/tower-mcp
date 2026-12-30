@@ -1,13 +1,13 @@
-2026-12-30 00:39:34,501 - mcp-clickhouse - INFO - ClickHouse tools registered
-2026-12-30 00:39:34,501 - mcp-clickhouse - INFO - Creating chDB client with data_path=:memory:
-2026-12-30 00:39:34,642 - mcp-clickhouse - INFO - Successfully connected to chDB with data_path=:memory:
-2026-12-30 00:39:34,643 - mcp-clickhouse - INFO - chDB tools and prompts registered
-2026-12-30 00:39:34,863 - mcp-clickhouse - INFO - Executing chDB SELECT query: CREATE TABLE t (id UInt32, name String, score Float64) ENGINE = Memory
-2026-12-30 00:39:34,900 - mcp-clickhouse - INFO - Executing chDB SELECT query: INSERT INTO t VALUES (1, 'ada', 9.5), (2, 'bob', 7.25), (3, 'cy', 8)
-2026-12-30 00:39:34,941 - mcp-clickhouse - INFO - Listing all databases
-2026-12-30 00:39:34,942 - mcp-clickhouse - INFO - Creating ClickHouse client connection to 127.0.0.1:8762 as default (secure=False, verify=True, connect_timeout=2s, send_receive_timeout=35s)
-2026-12-30 00:39:34,944 - urllib3.connectionpool - WARNING - Retrying (Retry(total=0, connect=None, read=None, redirect=0, status=None)) after connection broken by 'NewConnectionError("HTTPConnection(host='127.0.0.1', port=8762): Failed to establish a new connection: [Errno 111] Connection refused")': /?query_id=f4d83f42-9716-4b4c-9a5a-7cad2ac95ff2
-2026-12-30 00:39:34,944 - clickhouse_connect.driver._backend.http_sync - WARNING - Unexpected Http Driver Exception
+2026-12-30 02:00:33,146 - mcp-clickhouse - INFO - ClickHouse tools registered
+2026-12-30 02:00:33,146 - mcp-clickhouse - INFO - Creating chDB client with data_path=:memory:
+2026-12-30 02:00:33,231 - mcp-clickhouse - INFO - Successfully connected to chDB with data_path=:memory:
+2026-12-30 02:00:33,231 - mcp-clickhouse - INFO - chDB tools and prompts registered
+2026-12-30 02:00:33,451 - mcp-clickhouse - INFO - Executing chDB SELECT query: CREATE TABLE t (id UInt32, name String, score Float64) ENGINE = Memory
+2026-12-30 02:00:33,484 - mcp-clickhouse - INFO - Executing chDB SELECT query: INSERT INTO t VALUES (1, 'ada', 9.5), (2, 'bob', 7.25), (3, 'cy', 8)
+2026-12-30 02:00:33,517 - mcp-clickhouse - INFO - Listing all databases
+2026-12-30 02:00:33,517 - mcp-clickhouse - INFO - Creating ClickHouse client connection to 127.0.0.1:8762 as default (secure=False, verify=True, connect_timeout=2s, send_receive_timeout=35s)
+2026-12-30 02:00:33,519 - urllib3.connectionpool - WARNING - Retrying (Retry(total=0, connect=None, read=None, redirect=0, status=None)) after connection broken by 'NewConnectionError("HTTPConnection(host='127.0.0.1', port=8762): Failed to establish a new connection: [Errno 111] Connection refused")': /?query_id=11b537b2-1d3e-4565-8839-f56e466b8157
+2026-12-30 02:00:33,519 - clickhouse_connect.driver._backend.http_sync - WARNING - Unexpected Http Driver Exception
 Traceback (most recent call last):
   File "/home/user/tower-mcp/bindings/ports/upstream/pypi/mcp-clickhouse/.venv/lib/python3.13/site-packages/urllib3/connection.py", line 252, in _new_conn
     sock = connection.create_connection(
@@ -97,13 +97,13 @@ Traceback (most recent call last):
   File "/home/user/tower-mcp/bindings/ports/upstream/pypi/mcp-clickhouse/.venv/lib/python3.13/site-packages/urllib3/util/retry.py", line 564, in increment
     raise MaxRetryError(_pool, url, reason) from reason  # type: ignore[arg-type]
     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-urllib3.exceptions.MaxRetryError: HTTPConnectionPool(host='127.0.0.1', port=8762): Max retries exceeded with url: /?query_id=f4d83f42-9716-4b4c-9a5a-7cad2ac95ff2 (Caused by NewConnectionError("HTTPConnection(host='127.0.0.1', port=8762): Failed to establish a new connection: [Errno 111] Connection refused"))
-2026-12-30 00:39:34,951 - mcp-clickhouse - ERROR - Failed to connect to ClickHouse: Error executing HTTP request
+urllib3.exceptions.MaxRetryError: HTTPConnectionPool(host='127.0.0.1', port=8762): Max retries exceeded with url: /?query_id=11b537b2-1d3e-4565-8839-f56e466b8157 (Caused by NewConnectionError("HTTPConnection(host='127.0.0.1', port=8762): Failed to establish a new connection: [Errno 111] Connection refused"))
+2026-12-30 02:00:33,522 - mcp-clickhouse - ERROR - Failed to connect to ClickHouse: Error executing HTTP request
 Hint: Connection to 127.0.0.1:8762 failed. Verify ClickHouse is running and reachable at this address and that network or proxy routing permits access. Then confirm CLICKHOUSE_SECURE=false matches whether ClickHouse expects HTTPS, and that CLICKHOUSE_PORT is an HTTP interface port (8123/8443), not a native TCP port (9000/9440). These settings configure the database client, not the MCP server transport.
-2026-12-30 00:39:34,951 - mcp-clickhouse - WARNING - list_databases connection error, retrying: Error executing HTTP request
-2026-12-30 00:39:34,951 - mcp-clickhouse - INFO - Creating ClickHouse client connection to 127.0.0.1:8762 as default (secure=False, verify=True, connect_timeout=2s, send_receive_timeout=35s)
-2026-12-30 00:39:34,951 - urllib3.connectionpool - WARNING - Retrying (Retry(total=0, connect=None, read=None, redirect=0, status=None)) after connection broken by 'NewConnectionError("HTTPConnection(host='127.0.0.1', port=8762): Failed to establish a new connection: [Errno 111] Connection refused")': /?query_id=9346709a-d5fd-4768-a078-2628473d6137
-2026-12-30 00:39:34,951 - clickhouse_connect.driver._backend.http_sync - WARNING - Unexpected Http Driver Exception
+2026-12-30 02:00:33,522 - mcp-clickhouse - WARNING - list_databases connection error, retrying: Error executing HTTP request
+2026-12-30 02:00:33,522 - mcp-clickhouse - INFO - Creating ClickHouse client connection to 127.0.0.1:8762 as default (secure=False, verify=True, connect_timeout=2s, send_receive_timeout=35s)
+2026-12-30 02:00:33,523 - urllib3.connectionpool - WARNING - Retrying (Retry(total=0, connect=None, read=None, redirect=0, status=None)) after connection broken by 'NewConnectionError("HTTPConnection(host='127.0.0.1', port=8762): Failed to establish a new connection: [Errno 111] Connection refused")': /?query_id=ea2cdc98-ac6f-41f5-bee8-c89d3528ddb2
+2026-12-30 02:00:33,523 - clickhouse_connect.driver._backend.http_sync - WARNING - Unexpected Http Driver Exception
 Traceback (most recent call last):
   File "/home/user/tower-mcp/bindings/ports/upstream/pypi/mcp-clickhouse/.venv/lib/python3.13/site-packages/urllib3/connection.py", line 252, in _new_conn
     sock = connection.create_connection(
@@ -193,13 +193,13 @@ Traceback (most recent call last):
   File "/home/user/tower-mcp/bindings/ports/upstream/pypi/mcp-clickhouse/.venv/lib/python3.13/site-packages/urllib3/util/retry.py", line 564, in increment
     raise MaxRetryError(_pool, url, reason) from reason  # type: ignore[arg-type]
     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-urllib3.exceptions.MaxRetryError: HTTPConnectionPool(host='127.0.0.1', port=8762): Max retries exceeded with url: /?query_id=9346709a-d5fd-4768-a078-2628473d6137 (Caused by NewConnectionError("HTTPConnection(host='127.0.0.1', port=8762): Failed to establish a new connection: [Errno 111] Connection refused"))
-2026-12-30 00:39:34,953 - mcp-clickhouse - ERROR - Failed to connect to ClickHouse: Error executing HTTP request
+urllib3.exceptions.MaxRetryError: HTTPConnectionPool(host='127.0.0.1', port=8762): Max retries exceeded with url: /?query_id=ea2cdc98-ac6f-41f5-bee8-c89d3528ddb2 (Caused by NewConnectionError("HTTPConnection(host='127.0.0.1', port=8762): Failed to establish a new connection: [Errno 111] Connection refused"))
+2026-12-30 02:00:33,524 - mcp-clickhouse - ERROR - Failed to connect to ClickHouse: Error executing HTTP request
 Hint: Connection to 127.0.0.1:8762 failed. Verify ClickHouse is running and reachable at this address and that network or proxy routing permits access. Then confirm CLICKHOUSE_SECURE=false matches whether ClickHouse expects HTTPS, and that CLICKHOUSE_PORT is an HTTP interface port (8123/8443), not a native TCP port (9000/9440). These settings configure the database client, not the MCP server transport.
-2026-12-30 00:39:35,049 - mcp-clickhouse - INFO - Listing tables in database 'default' with like=None, not_like=None, page_token=None, page_size=50, include_detailed_columns=True
-2026-12-30 00:39:35,049 - mcp-clickhouse - INFO - Creating ClickHouse client connection to 127.0.0.1:8762 as default (secure=False, verify=True, connect_timeout=2s, send_receive_timeout=35s)
-2026-12-30 00:39:35,050 - urllib3.connectionpool - WARNING - Retrying (Retry(total=0, connect=None, read=None, redirect=0, status=None)) after connection broken by 'NewConnectionError("HTTPConnection(host='127.0.0.1', port=8762): Failed to establish a new connection: [Errno 111] Connection refused")': /?query_id=17c2bceb-b668-48ed-abcc-2c7157f99ceb
-2026-12-30 00:39:35,050 - clickhouse_connect.driver._backend.http_sync - WARNING - Unexpected Http Driver Exception
+2026-12-30 02:00:33,616 - mcp-clickhouse - INFO - Listing tables in database 'default' with like=None, not_like=None, page_token=None, page_size=50, include_detailed_columns=True
+2026-12-30 02:00:33,616 - mcp-clickhouse - INFO - Creating ClickHouse client connection to 127.0.0.1:8762 as default (secure=False, verify=True, connect_timeout=2s, send_receive_timeout=35s)
+2026-12-30 02:00:33,617 - urllib3.connectionpool - WARNING - Retrying (Retry(total=0, connect=None, read=None, redirect=0, status=None)) after connection broken by 'NewConnectionError("HTTPConnection(host='127.0.0.1', port=8762): Failed to establish a new connection: [Errno 111] Connection refused")': /?query_id=486b5523-b4f5-4daf-a8f8-5859ddcf9c32
+2026-12-30 02:00:33,617 - clickhouse_connect.driver._backend.http_sync - WARNING - Unexpected Http Driver Exception
 Traceback (most recent call last):
   File "/home/user/tower-mcp/bindings/ports/upstream/pypi/mcp-clickhouse/.venv/lib/python3.13/site-packages/urllib3/connection.py", line 252, in _new_conn
     sock = connection.create_connection(
@@ -289,13 +289,13 @@ Traceback (most recent call last):
   File "/home/user/tower-mcp/bindings/ports/upstream/pypi/mcp-clickhouse/.venv/lib/python3.13/site-packages/urllib3/util/retry.py", line 564, in increment
     raise MaxRetryError(_pool, url, reason) from reason  # type: ignore[arg-type]
     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-urllib3.exceptions.MaxRetryError: HTTPConnectionPool(host='127.0.0.1', port=8762): Max retries exceeded with url: /?query_id=17c2bceb-b668-48ed-abcc-2c7157f99ceb (Caused by NewConnectionError("HTTPConnection(host='127.0.0.1', port=8762): Failed to establish a new connection: [Errno 111] Connection refused"))
-2026-12-30 00:39:35,052 - mcp-clickhouse - ERROR - Failed to connect to ClickHouse: Error executing HTTP request
+urllib3.exceptions.MaxRetryError: HTTPConnectionPool(host='127.0.0.1', port=8762): Max retries exceeded with url: /?query_id=486b5523-b4f5-4daf-a8f8-5859ddcf9c32 (Caused by NewConnectionError("HTTPConnection(host='127.0.0.1', port=8762): Failed to establish a new connection: [Errno 111] Connection refused"))
+2026-12-30 02:00:33,619 - mcp-clickhouse - ERROR - Failed to connect to ClickHouse: Error executing HTTP request
 Hint: Connection to 127.0.0.1:8762 failed. Verify ClickHouse is running and reachable at this address and that network or proxy routing permits access. Then confirm CLICKHOUSE_SECURE=false matches whether ClickHouse expects HTTPS, and that CLICKHOUSE_PORT is an HTTP interface port (8123/8443), not a native TCP port (9000/9440). These settings configure the database client, not the MCP server transport.
-2026-12-30 00:39:35,052 - mcp-clickhouse - WARNING - list_tables connection error, retrying: Error executing HTTP request
-2026-12-30 00:39:35,052 - mcp-clickhouse - INFO - Creating ClickHouse client connection to 127.0.0.1:8762 as default (secure=False, verify=True, connect_timeout=2s, send_receive_timeout=35s)
-2026-12-30 00:39:35,052 - urllib3.connectionpool - WARNING - Retrying (Retry(total=0, connect=None, read=None, redirect=0, status=None)) after connection broken by 'NewConnectionError("HTTPConnection(host='127.0.0.1', port=8762): Failed to establish a new connection: [Errno 111] Connection refused")': /?query_id=41229782-3a1a-40e1-b36b-dbd880a7a722
-2026-12-30 00:39:35,052 - clickhouse_connect.driver._backend.http_sync - WARNING - Unexpected Http Driver Exception
+2026-12-30 02:00:33,619 - mcp-clickhouse - WARNING - list_tables connection error, retrying: Error executing HTTP request
+2026-12-30 02:00:33,619 - mcp-clickhouse - INFO - Creating ClickHouse client connection to 127.0.0.1:8762 as default (secure=False, verify=True, connect_timeout=2s, send_receive_timeout=35s)
+2026-12-30 02:00:33,619 - urllib3.connectionpool - WARNING - Retrying (Retry(total=0, connect=None, read=None, redirect=0, status=None)) after connection broken by 'NewConnectionError("HTTPConnection(host='127.0.0.1', port=8762): Failed to establish a new connection: [Errno 111] Connection refused")': /?query_id=de2f0927-1a44-44b4-a29b-101314c8d87c
+2026-12-30 02:00:33,619 - clickhouse_connect.driver._backend.http_sync - WARNING - Unexpected Http Driver Exception
 Traceback (most recent call last):
   File "/home/user/tower-mcp/bindings/ports/upstream/pypi/mcp-clickhouse/.venv/lib/python3.13/site-packages/urllib3/connection.py", line 252, in _new_conn
     sock = connection.create_connection(
@@ -385,13 +385,13 @@ Traceback (most recent call last):
   File "/home/user/tower-mcp/bindings/ports/upstream/pypi/mcp-clickhouse/.venv/lib/python3.13/site-packages/urllib3/util/retry.py", line 564, in increment
     raise MaxRetryError(_pool, url, reason) from reason  # type: ignore[arg-type]
     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-urllib3.exceptions.MaxRetryError: HTTPConnectionPool(host='127.0.0.1', port=8762): Max retries exceeded with url: /?query_id=41229782-3a1a-40e1-b36b-dbd880a7a722 (Caused by NewConnectionError("HTTPConnection(host='127.0.0.1', port=8762): Failed to establish a new connection: [Errno 111] Connection refused"))
-2026-12-30 00:39:35,054 - mcp-clickhouse - ERROR - Failed to connect to ClickHouse: Error executing HTTP request
+urllib3.exceptions.MaxRetryError: HTTPConnectionPool(host='127.0.0.1', port=8762): Max retries exceeded with url: /?query_id=de2f0927-1a44-44b4-a29b-101314c8d87c (Caused by NewConnectionError("HTTPConnection(host='127.0.0.1', port=8762): Failed to establish a new connection: [Errno 111] Connection refused"))
+2026-12-30 02:00:33,621 - mcp-clickhouse - ERROR - Failed to connect to ClickHouse: Error executing HTTP request
 Hint: Connection to 127.0.0.1:8762 failed. Verify ClickHouse is running and reachable at this address and that network or proxy routing permits access. Then confirm CLICKHOUSE_SECURE=false matches whether ClickHouse expects HTTPS, and that CLICKHOUSE_PORT is an HTTP interface port (8123/8443), not a native TCP port (9000/9440). These settings configure the database client, not the MCP server transport.
-2026-12-30 00:39:35,085 - mcp-clickhouse - INFO - Listing tables in database 'default' with like=t%, not_like=None, page_token=None, page_size=5, include_detailed_columns=False
-2026-12-30 00:39:35,085 - mcp-clickhouse - INFO - Creating ClickHouse client connection to 127.0.0.1:8762 as default (secure=False, verify=True, connect_timeout=2s, send_receive_timeout=35s)
-2026-12-30 00:39:35,086 - urllib3.connectionpool - WARNING - Retrying (Retry(total=0, connect=None, read=None, redirect=0, status=None)) after connection broken by 'NewConnectionError("HTTPConnection(host='127.0.0.1', port=8762): Failed to establish a new connection: [Errno 111] Connection refused")': /?query_id=650b5d33-2380-4456-9204-03ead9482c8a
-2026-12-30 00:39:35,086 - clickhouse_connect.driver._backend.http_sync - WARNING - Unexpected Http Driver Exception
+2026-12-30 02:00:33,652 - mcp-clickhouse - INFO - Listing tables in database 'default' with like=t%, not_like=None, page_token=None, page_size=5, include_detailed_columns=False
+2026-12-30 02:00:33,652 - mcp-clickhouse - INFO - Creating ClickHouse client connection to 127.0.0.1:8762 as default (secure=False, verify=True, connect_timeout=2s, send_receive_timeout=35s)
+2026-12-30 02:00:33,653 - urllib3.connectionpool - WARNING - Retrying (Retry(total=0, connect=None, read=None, redirect=0, status=None)) after connection broken by 'NewConnectionError("HTTPConnection(host='127.0.0.1', port=8762): Failed to establish a new connection: [Errno 111] Connection refused")': /?query_id=a785519b-91ce-4841-880f-eb3e2482ec08
+2026-12-30 02:00:33,653 - clickhouse_connect.driver._backend.http_sync - WARNING - Unexpected Http Driver Exception
 Traceback (most recent call last):
   File "/home/user/tower-mcp/bindings/ports/upstream/pypi/mcp-clickhouse/.venv/lib/python3.13/site-packages/urllib3/connection.py", line 252, in _new_conn
     sock = connection.create_connection(
@@ -481,13 +481,13 @@ Traceback (most recent call last):
   File "/home/user/tower-mcp/bindings/ports/upstream/pypi/mcp-clickhouse/.venv/lib/python3.13/site-packages/urllib3/util/retry.py", line 564, in increment
     raise MaxRetryError(_pool, url, reason) from reason  # type: ignore[arg-type]
     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-urllib3.exceptions.MaxRetryError: HTTPConnectionPool(host='127.0.0.1', port=8762): Max retries exceeded with url: /?query_id=650b5d33-2380-4456-9204-03ead9482c8a (Caused by NewConnectionError("HTTPConnection(host='127.0.0.1', port=8762): Failed to establish a new connection: [Errno 111] Connection refused"))
-2026-12-30 00:39:35,088 - mcp-clickhouse - ERROR - Failed to connect to ClickHouse: Error executing HTTP request
+urllib3.exceptions.MaxRetryError: HTTPConnectionPool(host='127.0.0.1', port=8762): Max retries exceeded with url: /?query_id=a785519b-91ce-4841-880f-eb3e2482ec08 (Caused by NewConnectionError("HTTPConnection(host='127.0.0.1', port=8762): Failed to establish a new connection: [Errno 111] Connection refused"))
+2026-12-30 02:00:33,654 - mcp-clickhouse - ERROR - Failed to connect to ClickHouse: Error executing HTTP request
 Hint: Connection to 127.0.0.1:8762 failed. Verify ClickHouse is running and reachable at this address and that network or proxy routing permits access. Then confirm CLICKHOUSE_SECURE=false matches whether ClickHouse expects HTTPS, and that CLICKHOUSE_PORT is an HTTP interface port (8123/8443), not a native TCP port (9000/9440). These settings configure the database client, not the MCP server transport.
-2026-12-30 00:39:35,088 - mcp-clickhouse - WARNING - list_tables connection error, retrying: Error executing HTTP request
-2026-12-30 00:39:35,088 - mcp-clickhouse - INFO - Creating ClickHouse client connection to 127.0.0.1:8762 as default (secure=False, verify=True, connect_timeout=2s, send_receive_timeout=35s)
-2026-12-30 00:39:35,088 - urllib3.connectionpool - WARNING - Retrying (Retry(total=0, connect=None, read=None, redirect=0, status=None)) after connection broken by 'NewConnectionError("HTTPConnection(host='127.0.0.1', port=8762): Failed to establish a new connection: [Errno 111] Connection refused")': /?query_id=08912d46-4af1-4975-a1f2-213dd87efb32
-2026-12-30 00:39:35,088 - clickhouse_connect.driver._backend.http_sync - WARNING - Unexpected Http Driver Exception
+2026-12-30 02:00:33,654 - mcp-clickhouse - WARNING - list_tables connection error, retrying: Error executing HTTP request
+2026-12-30 02:00:33,655 - mcp-clickhouse - INFO - Creating ClickHouse client connection to 127.0.0.1:8762 as default (secure=False, verify=True, connect_timeout=2s, send_receive_timeout=35s)
+2026-12-30 02:00:33,655 - urllib3.connectionpool - WARNING - Retrying (Retry(total=0, connect=None, read=None, redirect=0, status=None)) after connection broken by 'NewConnectionError("HTTPConnection(host='127.0.0.1', port=8762): Failed to establish a new connection: [Errno 111] Connection refused")': /?query_id=9c1f0921-659f-496e-a77d-f64040d60420
+2026-12-30 02:00:33,655 - clickhouse_connect.driver._backend.http_sync - WARNING - Unexpected Http Driver Exception
 Traceback (most recent call last):
   File "/home/user/tower-mcp/bindings/ports/upstream/pypi/mcp-clickhouse/.venv/lib/python3.13/site-packages/urllib3/connection.py", line 252, in _new_conn
     sock = connection.create_connection(
@@ -577,13 +577,13 @@ Traceback (most recent call last):
   File "/home/user/tower-mcp/bindings/ports/upstream/pypi/mcp-clickhouse/.venv/lib/python3.13/site-packages/urllib3/util/retry.py", line 564, in increment
     raise MaxRetryError(_pool, url, reason) from reason  # type: ignore[arg-type]
     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-urllib3.exceptions.MaxRetryError: HTTPConnectionPool(host='127.0.0.1', port=8762): Max retries exceeded with url: /?query_id=08912d46-4af1-4975-a1f2-213dd87efb32 (Caused by NewConnectionError("HTTPConnection(host='127.0.0.1', port=8762): Failed to establish a new connection: [Errno 111] Connection refused"))
-2026-12-30 00:39:35,090 - mcp-clickhouse - ERROR - Failed to connect to ClickHouse: Error executing HTTP request
+urllib3.exceptions.MaxRetryError: HTTPConnectionPool(host='127.0.0.1', port=8762): Max retries exceeded with url: /?query_id=9c1f0921-659f-496e-a77d-f64040d60420 (Caused by NewConnectionError("HTTPConnection(host='127.0.0.1', port=8762): Failed to establish a new connection: [Errno 111] Connection refused"))
+2026-12-30 02:00:33,657 - mcp-clickhouse - ERROR - Failed to connect to ClickHouse: Error executing HTTP request
 Hint: Connection to 127.0.0.1:8762 failed. Verify ClickHouse is running and reachable at this address and that network or proxy routing permits access. Then confirm CLICKHOUSE_SECURE=false matches whether ClickHouse expects HTTPS, and that CLICKHOUSE_PORT is an HTTP interface port (8123/8443), not a native TCP port (9000/9440). These settings configure the database client, not the MCP server transport.
-2026-12-30 00:39:35,121 - mcp-clickhouse - INFO - Listing tables in database 'replay' with like=None, not_like=None, page_token=None, page_size=50, include_detailed_columns=True
-2026-12-30 00:39:35,121 - mcp-clickhouse - INFO - Creating ClickHouse client connection to 127.0.0.1:8762 as default (secure=False, verify=True, connect_timeout=2s, send_receive_timeout=35s)
-2026-12-30 00:39:35,122 - urllib3.connectionpool - WARNING - Retrying (Retry(total=0, connect=None, read=None, redirect=0, status=None)) after connection broken by 'NewConnectionError("HTTPConnection(host='127.0.0.1', port=8762): Failed to establish a new connection: [Errno 111] Connection refused")': /?query_id=f99e6e01-8e4a-43c4-b187-d783f587a83f
-2026-12-30 00:39:35,122 - clickhouse_connect.driver._backend.http_sync - WARNING - Unexpected Http Driver Exception
+2026-12-30 02:00:33,687 - mcp-clickhouse - INFO - Listing tables in database 'replay' with like=None, not_like=None, page_token=None, page_size=50, include_detailed_columns=True
+2026-12-30 02:00:33,687 - mcp-clickhouse - INFO - Creating ClickHouse client connection to 127.0.0.1:8762 as default (secure=False, verify=True, connect_timeout=2s, send_receive_timeout=35s)
+2026-12-30 02:00:33,688 - urllib3.connectionpool - WARNING - Retrying (Retry(total=0, connect=None, read=None, redirect=0, status=None)) after connection broken by 'NewConnectionError("HTTPConnection(host='127.0.0.1', port=8762): Failed to establish a new connection: [Errno 111] Connection refused")': /?query_id=566c7077-85c6-4785-917e-fbb652b5bfcc
+2026-12-30 02:00:33,688 - clickhouse_connect.driver._backend.http_sync - WARNING - Unexpected Http Driver Exception
 Traceback (most recent call last):
   File "/home/user/tower-mcp/bindings/ports/upstream/pypi/mcp-clickhouse/.venv/lib/python3.13/site-packages/urllib3/connection.py", line 252, in _new_conn
     sock = connection.create_connection(
@@ -673,13 +673,13 @@ Traceback (most recent call last):
   File "/home/user/tower-mcp/bindings/ports/upstream/pypi/mcp-clickhouse/.venv/lib/python3.13/site-packages/urllib3/util/retry.py", line 564, in increment
     raise MaxRetryError(_pool, url, reason) from reason  # type: ignore[arg-type]
     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-urllib3.exceptions.MaxRetryError: HTTPConnectionPool(host='127.0.0.1', port=8762): Max retries exceeded with url: /?query_id=f99e6e01-8e4a-43c4-b187-d783f587a83f (Caused by NewConnectionError("HTTPConnection(host='127.0.0.1', port=8762): Failed to establish a new connection: [Errno 111] Connection refused"))
-2026-12-30 00:39:35,123 - mcp-clickhouse - ERROR - Failed to connect to ClickHouse: Error executing HTTP request
+urllib3.exceptions.MaxRetryError: HTTPConnectionPool(host='127.0.0.1', port=8762): Max retries exceeded with url: /?query_id=566c7077-85c6-4785-917e-fbb652b5bfcc (Caused by NewConnectionError("HTTPConnection(host='127.0.0.1', port=8762): Failed to establish a new connection: [Errno 111] Connection refused"))
+2026-12-30 02:00:33,690 - mcp-clickhouse - ERROR - Failed to connect to ClickHouse: Error executing HTTP request
 Hint: Connection to 127.0.0.1:8762 failed. Verify ClickHouse is running and reachable at this address and that network or proxy routing permits access. Then confirm CLICKHOUSE_SECURE=false matches whether ClickHouse expects HTTPS, and that CLICKHOUSE_PORT is an HTTP interface port (8123/8443), not a native TCP port (9000/9440). These settings configure the database client, not the MCP server transport.
-2026-12-30 00:39:35,124 - mcp-clickhouse - WARNING - list_tables connection error, retrying: Error executing HTTP request
-2026-12-30 00:39:35,124 - mcp-clickhouse - INFO - Creating ClickHouse client connection to 127.0.0.1:8762 as default (secure=False, verify=True, connect_timeout=2s, send_receive_timeout=35s)
-2026-12-30 00:39:35,124 - urllib3.connectionpool - WARNING - Retrying (Retry(total=0, connect=None, read=None, redirect=0, status=None)) after connection broken by 'NewConnectionError("HTTPConnection(host='127.0.0.1', port=8762): Failed to establish a new connection: [Errno 111] Connection refused")': /?query_id=7e7066ac-1731-477a-a027-122db624f385
-2026-12-30 00:39:35,124 - clickhouse_connect.driver._backend.http_sync - WARNING - Unexpected Http Driver Exception
+2026-12-30 02:00:33,690 - mcp-clickhouse - WARNING - list_tables connection error, retrying: Error executing HTTP request
+2026-12-30 02:00:33,690 - mcp-clickhouse - INFO - Creating ClickHouse client connection to 127.0.0.1:8762 as default (secure=False, verify=True, connect_timeout=2s, send_receive_timeout=35s)
+2026-12-30 02:00:33,690 - urllib3.connectionpool - WARNING - Retrying (Retry(total=0, connect=None, read=None, redirect=0, status=None)) after connection broken by 'NewConnectionError("HTTPConnection(host='127.0.0.1', port=8762): Failed to establish a new connection: [Errno 111] Connection refused")': /?query_id=7ec3cd21-611a-4fed-9648-e1c68cbb0a84
+2026-12-30 02:00:33,690 - clickhouse_connect.driver._backend.http_sync - WARNING - Unexpected Http Driver Exception
 Traceback (most recent call last):
   File "/home/user/tower-mcp/bindings/ports/upstream/pypi/mcp-clickhouse/.venv/lib/python3.13/site-packages/urllib3/connection.py", line 252, in _new_conn
     sock = connection.create_connection(
@@ -769,13 +769,13 @@ Traceback (most recent call last):
   File "/home/user/tower-mcp/bindings/ports/upstream/pypi/mcp-clickhouse/.venv/lib/python3.13/site-packages/urllib3/util/retry.py", line 564, in increment
     raise MaxRetryError(_pool, url, reason) from reason  # type: ignore[arg-type]
     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-urllib3.exceptions.MaxRetryError: HTTPConnectionPool(host='127.0.0.1', port=8762): Max retries exceeded with url: /?query_id=7e7066ac-1731-477a-a027-122db624f385 (Caused by NewConnectionError("HTTPConnection(host='127.0.0.1', port=8762): Failed to establish a new connection: [Errno 111] Connection refused"))
-2026-12-30 00:39:35,126 - mcp-clickhouse - ERROR - Failed to connect to ClickHouse: Error executing HTTP request
+urllib3.exceptions.MaxRetryError: HTTPConnectionPool(host='127.0.0.1', port=8762): Max retries exceeded with url: /?query_id=7ec3cd21-611a-4fed-9648-e1c68cbb0a84 (Caused by NewConnectionError("HTTPConnection(host='127.0.0.1', port=8762): Failed to establish a new connection: [Errno 111] Connection refused"))
+2026-12-30 02:00:33,692 - mcp-clickhouse - ERROR - Failed to connect to ClickHouse: Error executing HTTP request
 Hint: Connection to 127.0.0.1:8762 failed. Verify ClickHouse is running and reachable at this address and that network or proxy routing permits access. Then confirm CLICKHOUSE_SECURE=false matches whether ClickHouse expects HTTPS, and that CLICKHOUSE_PORT is an HTTP interface port (8123/8443), not a native TCP port (9000/9440). These settings configure the database client, not the MCP server transport.
-2026-12-30 00:39:35,157 - mcp-clickhouse - INFO - Listing tables in database 'replay' with like=replay, not_like=replay, page_token=replay, page_size=50, include_detailed_columns=True
-2026-12-30 00:39:35,157 - mcp-clickhouse - INFO - Creating ClickHouse client connection to 127.0.0.1:8762 as default (secure=False, verify=True, connect_timeout=2s, send_receive_timeout=35s)
-2026-12-30 00:39:35,157 - urllib3.connectionpool - WARNING - Retrying (Retry(total=0, connect=None, read=None, redirect=0, status=None)) after connection broken by 'NewConnectionError("HTTPConnection(host='127.0.0.1', port=8762): Failed to establish a new connection: [Errno 111] Connection refused")': /?query_id=5da31574-0c7a-4cc9-b8ac-2770d6c043bf
-2026-12-30 00:39:35,157 - clickhouse_connect.driver._backend.http_sync - WARNING - Unexpected Http Driver Exception
+2026-12-30 02:00:33,723 - mcp-clickhouse - INFO - Listing tables in database 'replay' with like=replay, not_like=replay, page_token=replay, page_size=50, include_detailed_columns=True
+2026-12-30 02:00:33,723 - mcp-clickhouse - INFO - Creating ClickHouse client connection to 127.0.0.1:8762 as default (secure=False, verify=True, connect_timeout=2s, send_receive_timeout=35s)
+2026-12-30 02:00:33,723 - urllib3.connectionpool - WARNING - Retrying (Retry(total=0, connect=None, read=None, redirect=0, status=None)) after connection broken by 'NewConnectionError("HTTPConnection(host='127.0.0.1', port=8762): Failed to establish a new connection: [Errno 111] Connection refused")': /?query_id=2a45d7b4-4a97-48ea-a649-0bc3d81b4cc2
+2026-12-30 02:00:33,723 - clickhouse_connect.driver._backend.http_sync - WARNING - Unexpected Http Driver Exception
 Traceback (most recent call last):
   File "/home/user/tower-mcp/bindings/ports/upstream/pypi/mcp-clickhouse/.venv/lib/python3.13/site-packages/urllib3/connection.py", line 252, in _new_conn
     sock = connection.create_connection(
@@ -865,13 +865,13 @@ Traceback (most recent call last):
   File "/home/user/tower-mcp/bindings/ports/upstream/pypi/mcp-clickhouse/.venv/lib/python3.13/site-packages/urllib3/util/retry.py", line 564, in increment
     raise MaxRetryError(_pool, url, reason) from reason  # type: ignore[arg-type]
     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-urllib3.exceptions.MaxRetryError: HTTPConnectionPool(host='127.0.0.1', port=8762): Max retries exceeded with url: /?query_id=5da31574-0c7a-4cc9-b8ac-2770d6c043bf (Caused by NewConnectionError("HTTPConnection(host='127.0.0.1', port=8762): Failed to establish a new connection: [Errno 111] Connection refused"))
-2026-12-30 00:39:35,159 - mcp-clickhouse - ERROR - Failed to connect to ClickHouse: Error executing HTTP request
+urllib3.exceptions.MaxRetryError: HTTPConnectionPool(host='127.0.0.1', port=8762): Max retries exceeded with url: /?query_id=2a45d7b4-4a97-48ea-a649-0bc3d81b4cc2 (Caused by NewConnectionError("HTTPConnection(host='127.0.0.1', port=8762): Failed to establish a new connection: [Errno 111] Connection refused"))
+2026-12-30 02:00:33,725 - mcp-clickhouse - ERROR - Failed to connect to ClickHouse: Error executing HTTP request
 Hint: Connection to 127.0.0.1:8762 failed. Verify ClickHouse is running and reachable at this address and that network or proxy routing permits access. Then confirm CLICKHOUSE_SECURE=false matches whether ClickHouse expects HTTPS, and that CLICKHOUSE_PORT is an HTTP interface port (8123/8443), not a native TCP port (9000/9440). These settings configure the database client, not the MCP server transport.
-2026-12-30 00:39:35,159 - mcp-clickhouse - WARNING - list_tables connection error, retrying: Error executing HTTP request
-2026-12-30 00:39:35,159 - mcp-clickhouse - INFO - Creating ClickHouse client connection to 127.0.0.1:8762 as default (secure=False, verify=True, connect_timeout=2s, send_receive_timeout=35s)
-2026-12-30 00:39:35,159 - urllib3.connectionpool - WARNING - Retrying (Retry(total=0, connect=None, read=None, redirect=0, status=None)) after connection broken by 'NewConnectionError("HTTPConnection(host='127.0.0.1', port=8762): Failed to establish a new connection: [Errno 111] Connection refused")': /?query_id=d2f959e6-43d5-4200-89c5-084b099203b7
-2026-12-30 00:39:35,160 - clickhouse_connect.driver._backend.http_sync - WARNING - Unexpected Http Driver Exception
+2026-12-30 02:00:33,725 - mcp-clickhouse - WARNING - list_tables connection error, retrying: Error executing HTTP request
+2026-12-30 02:00:33,725 - mcp-clickhouse - INFO - Creating ClickHouse client connection to 127.0.0.1:8762 as default (secure=False, verify=True, connect_timeout=2s, send_receive_timeout=35s)
+2026-12-30 02:00:33,725 - urllib3.connectionpool - WARNING - Retrying (Retry(total=0, connect=None, read=None, redirect=0, status=None)) after connection broken by 'NewConnectionError("HTTPConnection(host='127.0.0.1', port=8762): Failed to establish a new connection: [Errno 111] Connection refused")': /?query_id=1ad1cf48-3389-468e-a4a6-b5995cf50b7b
+2026-12-30 02:00:33,725 - clickhouse_connect.driver._backend.http_sync - WARNING - Unexpected Http Driver Exception
 Traceback (most recent call last):
   File "/home/user/tower-mcp/bindings/ports/upstream/pypi/mcp-clickhouse/.venv/lib/python3.13/site-packages/urllib3/connection.py", line 252, in _new_conn
     sock = connection.create_connection(
@@ -961,13 +961,13 @@ Traceback (most recent call last):
   File "/home/user/tower-mcp/bindings/ports/upstream/pypi/mcp-clickhouse/.venv/lib/python3.13/site-packages/urllib3/util/retry.py", line 564, in increment
     raise MaxRetryError(_pool, url, reason) from reason  # type: ignore[arg-type]
     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-urllib3.exceptions.MaxRetryError: HTTPConnectionPool(host='127.0.0.1', port=8762): Max retries exceeded with url: /?query_id=d2f959e6-43d5-4200-89c5-084b099203b7 (Caused by NewConnectionError("HTTPConnection(host='127.0.0.1', port=8762): Failed to establish a new connection: [Errno 111] Connection refused"))
-2026-12-30 00:39:35,161 - mcp-clickhouse - ERROR - Failed to connect to ClickHouse: Error executing HTTP request
+urllib3.exceptions.MaxRetryError: HTTPConnectionPool(host='127.0.0.1', port=8762): Max retries exceeded with url: /?query_id=1ad1cf48-3389-468e-a4a6-b5995cf50b7b (Caused by NewConnectionError("HTTPConnection(host='127.0.0.1', port=8762): Failed to establish a new connection: [Errno 111] Connection refused"))
+2026-12-30 02:00:33,727 - mcp-clickhouse - ERROR - Failed to connect to ClickHouse: Error executing HTTP request
 Hint: Connection to 127.0.0.1:8762 failed. Verify ClickHouse is running and reachable at this address and that network or proxy routing permits access. Then confirm CLICKHOUSE_SECURE=false matches whether ClickHouse expects HTTPS, and that CLICKHOUSE_PORT is an HTTP interface port (8123/8443), not a native TCP port (9000/9440). These settings configure the database client, not the MCP server transport.
-2026-12-30 00:39:35,253 - mcp-clickhouse - INFO - Executing query: SELECT 1
-2026-12-30 00:39:35,253 - mcp-clickhouse - INFO - Creating ClickHouse client connection to 127.0.0.1:8762 as default (secure=False, verify=True, connect_timeout=2s, send_receive_timeout=35s)
-2026-12-30 00:39:35,254 - urllib3.connectionpool - WARNING - Retrying (Retry(total=0, connect=None, read=None, redirect=0, status=None)) after connection broken by 'NewConnectionError("HTTPConnection(host='127.0.0.1', port=8762): Failed to establish a new connection: [Errno 111] Connection refused")': /?query_id=76e6cbaa-52bb-4df6-b67d-491863e0c09f
-2026-12-30 00:39:35,254 - clickhouse_connect.driver._backend.http_sync - WARNING - Unexpected Http Driver Exception
+2026-12-30 02:00:33,819 - mcp-clickhouse - INFO - Executing query: SELECT 1
+2026-12-30 02:00:33,819 - mcp-clickhouse - INFO - Creating ClickHouse client connection to 127.0.0.1:8762 as default (secure=False, verify=True, connect_timeout=2s, send_receive_timeout=35s)
+2026-12-30 02:00:33,820 - urllib3.connectionpool - WARNING - Retrying (Retry(total=0, connect=None, read=None, redirect=0, status=None)) after connection broken by 'NewConnectionError("HTTPConnection(host='127.0.0.1', port=8762): Failed to establish a new connection: [Errno 111] Connection refused")': /?query_id=750a3438-29c4-4d80-b64e-4215c5820d68
+2026-12-30 02:00:33,820 - clickhouse_connect.driver._backend.http_sync - WARNING - Unexpected Http Driver Exception
 Traceback (most recent call last):
   File "/home/user/tower-mcp/bindings/ports/upstream/pypi/mcp-clickhouse/.venv/lib/python3.13/site-packages/urllib3/connection.py", line 252, in _new_conn
     sock = connection.create_connection(
@@ -1057,14 +1057,14 @@ Traceback (most recent call last):
   File "/home/user/tower-mcp/bindings/ports/upstream/pypi/mcp-clickhouse/.venv/lib/python3.13/site-packages/urllib3/util/retry.py", line 564, in increment
     raise MaxRetryError(_pool, url, reason) from reason  # type: ignore[arg-type]
     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-urllib3.exceptions.MaxRetryError: HTTPConnectionPool(host='127.0.0.1', port=8762): Max retries exceeded with url: /?query_id=76e6cbaa-52bb-4df6-b67d-491863e0c09f (Caused by NewConnectionError("HTTPConnection(host='127.0.0.1', port=8762): Failed to establish a new connection: [Errno 111] Connection refused"))
-2026-12-30 00:39:35,256 - mcp-clickhouse - ERROR - Failed to connect to ClickHouse: Error executing HTTP request
+urllib3.exceptions.MaxRetryError: HTTPConnectionPool(host='127.0.0.1', port=8762): Max retries exceeded with url: /?query_id=750a3438-29c4-4d80-b64e-4215c5820d68 (Caused by NewConnectionError("HTTPConnection(host='127.0.0.1', port=8762): Failed to establish a new connection: [Errno 111] Connection refused"))
+2026-12-30 02:00:33,822 - mcp-clickhouse - ERROR - Failed to connect to ClickHouse: Error executing HTTP request
 Hint: Connection to 127.0.0.1:8762 failed. Verify ClickHouse is running and reachable at this address and that network or proxy routing permits access. Then confirm CLICKHOUSE_SECURE=false matches whether ClickHouse expects HTTPS, and that CLICKHOUSE_PORT is an HTTP interface port (8123/8443), not a native TCP port (9000/9440). These settings configure the database client, not the MCP server transport.
-2026-12-30 00:39:35,256 - mcp-clickhouse - ERROR - Error executing query 7277b52c-7a32-45c1-9e22-798425ae6f6c: Error executing HTTP request
-2026-12-30 00:39:35,287 - mcp-clickhouse - INFO - Executing query: SELECT {x:UInt8} AS x
-2026-12-30 00:39:35,287 - mcp-clickhouse - INFO - Creating ClickHouse client connection to 127.0.0.1:8762 as default (secure=False, verify=True, connect_timeout=2s, send_receive_timeout=35s)
-2026-12-30 00:39:35,288 - urllib3.connectionpool - WARNING - Retrying (Retry(total=0, connect=None, read=None, redirect=0, status=None)) after connection broken by 'NewConnectionError("HTTPConnection(host='127.0.0.1', port=8762): Failed to establish a new connection: [Errno 111] Connection refused")': /?query_id=eb1de441-5f0d-473b-abb5-7b037c702f90
-2026-12-30 00:39:35,288 - clickhouse_connect.driver._backend.http_sync - WARNING - Unexpected Http Driver Exception
+2026-12-30 02:00:33,822 - mcp-clickhouse - ERROR - Error executing query 9e746881-beb4-4651-8e08-adef1291637b: Error executing HTTP request
+2026-12-30 02:00:33,853 - mcp-clickhouse - INFO - Executing query: SELECT {x:UInt8} AS x
+2026-12-30 02:00:33,853 - mcp-clickhouse - INFO - Creating ClickHouse client connection to 127.0.0.1:8762 as default (secure=False, verify=True, connect_timeout=2s, send_receive_timeout=35s)
+2026-12-30 02:00:33,854 - urllib3.connectionpool - WARNING - Retrying (Retry(total=0, connect=None, read=None, redirect=0, status=None)) after connection broken by 'NewConnectionError("HTTPConnection(host='127.0.0.1', port=8762): Failed to establish a new connection: [Errno 111] Connection refused")': /?query_id=d8be1a9a-7292-49f4-bb47-92c75f8d29d2
+2026-12-30 02:00:33,854 - clickhouse_connect.driver._backend.http_sync - WARNING - Unexpected Http Driver Exception
 Traceback (most recent call last):
   File "/home/user/tower-mcp/bindings/ports/upstream/pypi/mcp-clickhouse/.venv/lib/python3.13/site-packages/urllib3/connection.py", line 252, in _new_conn
     sock = connection.create_connection(
@@ -1154,14 +1154,14 @@ Traceback (most recent call last):
   File "/home/user/tower-mcp/bindings/ports/upstream/pypi/mcp-clickhouse/.venv/lib/python3.13/site-packages/urllib3/util/retry.py", line 564, in increment
     raise MaxRetryError(_pool, url, reason) from reason  # type: ignore[arg-type]
     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-urllib3.exceptions.MaxRetryError: HTTPConnectionPool(host='127.0.0.1', port=8762): Max retries exceeded with url: /?query_id=eb1de441-5f0d-473b-abb5-7b037c702f90 (Caused by NewConnectionError("HTTPConnection(host='127.0.0.1', port=8762): Failed to establish a new connection: [Errno 111] Connection refused"))
-2026-12-30 00:39:35,290 - mcp-clickhouse - ERROR - Failed to connect to ClickHouse: Error executing HTTP request
+urllib3.exceptions.MaxRetryError: HTTPConnectionPool(host='127.0.0.1', port=8762): Max retries exceeded with url: /?query_id=d8be1a9a-7292-49f4-bb47-92c75f8d29d2 (Caused by NewConnectionError("HTTPConnection(host='127.0.0.1', port=8762): Failed to establish a new connection: [Errno 111] Connection refused"))
+2026-12-30 02:00:33,856 - mcp-clickhouse - ERROR - Failed to connect to ClickHouse: Error executing HTTP request
 Hint: Connection to 127.0.0.1:8762 failed. Verify ClickHouse is running and reachable at this address and that network or proxy routing permits access. Then confirm CLICKHOUSE_SECURE=false matches whether ClickHouse expects HTTPS, and that CLICKHOUSE_PORT is an HTTP interface port (8123/8443), not a native TCP port (9000/9440). These settings configure the database client, not the MCP server transport.
-2026-12-30 00:39:35,290 - mcp-clickhouse - ERROR - Error executing query 63ff8a21-be32-4fa0-bd91-b9fb30e8093e: Error executing HTTP request
-2026-12-30 00:39:35,320 - mcp-clickhouse - INFO - Executing query: DROP TABLE t
-2026-12-30 00:39:35,321 - mcp-clickhouse - INFO - Creating ClickHouse client connection to 127.0.0.1:8762 as default (secure=False, verify=True, connect_timeout=2s, send_receive_timeout=35s)
-2026-12-30 00:39:35,321 - urllib3.connectionpool - WARNING - Retrying (Retry(total=0, connect=None, read=None, redirect=0, status=None)) after connection broken by 'NewConnectionError("HTTPConnection(host='127.0.0.1', port=8762): Failed to establish a new connection: [Errno 111] Connection refused")': /?query_id=310dfb61-b5d3-45ab-bfb3-a5b9d64f4963
-2026-12-30 00:39:35,321 - clickhouse_connect.driver._backend.http_sync - WARNING - Unexpected Http Driver Exception
+2026-12-30 02:00:33,856 - mcp-clickhouse - ERROR - Error executing query 21dea0f7-702b-459b-8be7-9469d39e455a: Error executing HTTP request
+2026-12-30 02:00:33,886 - mcp-clickhouse - INFO - Executing query: DROP TABLE t
+2026-12-30 02:00:33,887 - mcp-clickhouse - INFO - Creating ClickHouse client connection to 127.0.0.1:8762 as default (secure=False, verify=True, connect_timeout=2s, send_receive_timeout=35s)
+2026-12-30 02:00:33,887 - urllib3.connectionpool - WARNING - Retrying (Retry(total=0, connect=None, read=None, redirect=0, status=None)) after connection broken by 'NewConnectionError("HTTPConnection(host='127.0.0.1', port=8762): Failed to establish a new connection: [Errno 111] Connection refused")': /?query_id=3cc81373-65d3-46c4-b365-8964aaf75112
+2026-12-30 02:00:33,887 - clickhouse_connect.driver._backend.http_sync - WARNING - Unexpected Http Driver Exception
 Traceback (most recent call last):
   File "/home/user/tower-mcp/bindings/ports/upstream/pypi/mcp-clickhouse/.venv/lib/python3.13/site-packages/urllib3/connection.py", line 252, in _new_conn
     sock = connection.create_connection(
@@ -1251,15 +1251,15 @@ Traceback (most recent call last):
   File "/home/user/tower-mcp/bindings/ports/upstream/pypi/mcp-clickhouse/.venv/lib/python3.13/site-packages/urllib3/util/retry.py", line 564, in increment
     raise MaxRetryError(_pool, url, reason) from reason  # type: ignore[arg-type]
     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-urllib3.exceptions.MaxRetryError: HTTPConnectionPool(host='127.0.0.1', port=8762): Max retries exceeded with url: /?query_id=310dfb61-b5d3-45ab-bfb3-a5b9d64f4963 (Caused by NewConnectionError("HTTPConnection(host='127.0.0.1', port=8762): Failed to establish a new connection: [Errno 111] Connection refused"))
-2026-12-30 00:39:35,323 - mcp-clickhouse - ERROR - Failed to connect to ClickHouse: Error executing HTTP request
+urllib3.exceptions.MaxRetryError: HTTPConnectionPool(host='127.0.0.1', port=8762): Max retries exceeded with url: /?query_id=3cc81373-65d3-46c4-b365-8964aaf75112 (Caused by NewConnectionError("HTTPConnection(host='127.0.0.1', port=8762): Failed to establish a new connection: [Errno 111] Connection refused"))
+2026-12-30 02:00:33,889 - mcp-clickhouse - ERROR - Failed to connect to ClickHouse: Error executing HTTP request
 Hint: Connection to 127.0.0.1:8762 failed. Verify ClickHouse is running and reachable at this address and that network or proxy routing permits access. Then confirm CLICKHOUSE_SECURE=false matches whether ClickHouse expects HTTPS, and that CLICKHOUSE_PORT is an HTTP interface port (8123/8443), not a native TCP port (9000/9440). These settings configure the database client, not the MCP server transport.
-2026-12-30 00:39:35,323 - mcp-clickhouse - ERROR - Error executing query 86ca0d14-a426-4b9f-aa21-ed3d5f8457ea: Error executing HTTP request
-2026-12-30 00:39:35,354 - mcp-clickhouse - INFO - Executing query: SELECT 1
-2026-12-30 00:39:35,384 - mcp-clickhouse - INFO - Executing query: replay
-2026-12-30 00:39:35,385 - mcp-clickhouse - INFO - Creating ClickHouse client connection to 127.0.0.1:8762 as default (secure=False, verify=True, connect_timeout=2s, send_receive_timeout=35s)
-2026-12-30 00:39:35,385 - urllib3.connectionpool - WARNING - Retrying (Retry(total=0, connect=None, read=None, redirect=0, status=None)) after connection broken by 'NewConnectionError("HTTPConnection(host='127.0.0.1', port=8762): Failed to establish a new connection: [Errno 111] Connection refused")': /?query_id=f6e80a8a-ff59-4cf0-a656-9e2984a7123b
-2026-12-30 00:39:35,385 - clickhouse_connect.driver._backend.http_sync - WARNING - Unexpected Http Driver Exception
+2026-12-30 02:00:33,889 - mcp-clickhouse - ERROR - Error executing query f97b600f-e557-4aab-b0e8-ec3548642e8c: Error executing HTTP request
+2026-12-30 02:00:33,920 - mcp-clickhouse - INFO - Executing query: SELECT 1
+2026-12-30 02:00:33,951 - mcp-clickhouse - INFO - Executing query: replay
+2026-12-30 02:00:33,951 - mcp-clickhouse - INFO - Creating ClickHouse client connection to 127.0.0.1:8762 as default (secure=False, verify=True, connect_timeout=2s, send_receive_timeout=35s)
+2026-12-30 02:00:33,952 - urllib3.connectionpool - WARNING - Retrying (Retry(total=0, connect=None, read=None, redirect=0, status=None)) after connection broken by 'NewConnectionError("HTTPConnection(host='127.0.0.1', port=8762): Failed to establish a new connection: [Errno 111] Connection refused")': /?query_id=5ba2f83c-4f99-4719-9eb3-912214b80186
+2026-12-30 02:00:33,952 - clickhouse_connect.driver._backend.http_sync - WARNING - Unexpected Http Driver Exception
 Traceback (most recent call last):
   File "/home/user/tower-mcp/bindings/ports/upstream/pypi/mcp-clickhouse/.venv/lib/python3.13/site-packages/urllib3/connection.py", line 252, in _new_conn
     sock = connection.create_connection(
@@ -1349,14 +1349,14 @@ Traceback (most recent call last):
   File "/home/user/tower-mcp/bindings/ports/upstream/pypi/mcp-clickhouse/.venv/lib/python3.13/site-packages/urllib3/util/retry.py", line 564, in increment
     raise MaxRetryError(_pool, url, reason) from reason  # type: ignore[arg-type]
     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-urllib3.exceptions.MaxRetryError: HTTPConnectionPool(host='127.0.0.1', port=8762): Max retries exceeded with url: /?query_id=f6e80a8a-ff59-4cf0-a656-9e2984a7123b (Caused by NewConnectionError("HTTPConnection(host='127.0.0.1', port=8762): Failed to establish a new connection: [Errno 111] Connection refused"))
-2026-12-30 00:39:35,387 - mcp-clickhouse - ERROR - Failed to connect to ClickHouse: Error executing HTTP request
+urllib3.exceptions.MaxRetryError: HTTPConnectionPool(host='127.0.0.1', port=8762): Max retries exceeded with url: /?query_id=5ba2f83c-4f99-4719-9eb3-912214b80186 (Caused by NewConnectionError("HTTPConnection(host='127.0.0.1', port=8762): Failed to establish a new connection: [Errno 111] Connection refused"))
+2026-12-30 02:00:33,954 - mcp-clickhouse - ERROR - Failed to connect to ClickHouse: Error executing HTTP request
 Hint: Connection to 127.0.0.1:8762 failed. Verify ClickHouse is running and reachable at this address and that network or proxy routing permits access. Then confirm CLICKHOUSE_SECURE=false matches whether ClickHouse expects HTTPS, and that CLICKHOUSE_PORT is an HTTP interface port (8123/8443), not a native TCP port (9000/9440). These settings configure the database client, not the MCP server transport.
-2026-12-30 00:39:35,387 - mcp-clickhouse - ERROR - Error executing query dc43c5da-07d8-4573-b072-81a55e29f217: Error executing HTTP request
-2026-12-30 00:39:35,418 - mcp-clickhouse - INFO - Executing query: replay
-2026-12-30 00:39:35,418 - mcp-clickhouse - INFO - Creating ClickHouse client connection to 127.0.0.1:8762 as default (secure=False, verify=True, connect_timeout=2s, send_receive_timeout=35s)
-2026-12-30 00:39:35,419 - urllib3.connectionpool - WARNING - Retrying (Retry(total=0, connect=None, read=None, redirect=0, status=None)) after connection broken by 'NewConnectionError("HTTPConnection(host='127.0.0.1', port=8762): Failed to establish a new connection: [Errno 111] Connection refused")': /?query_id=a6012015-a859-49f1-b5d1-c908614c57eb
-2026-12-30 00:39:35,419 - clickhouse_connect.driver._backend.http_sync - WARNING - Unexpected Http Driver Exception
+2026-12-30 02:00:33,954 - mcp-clickhouse - ERROR - Error executing query fcb0259d-99d5-4323-a84f-3e05ff91890a: Error executing HTTP request
+2026-12-30 02:00:33,985 - mcp-clickhouse - INFO - Executing query: replay
+2026-12-30 02:00:33,985 - mcp-clickhouse - INFO - Creating ClickHouse client connection to 127.0.0.1:8762 as default (secure=False, verify=True, connect_timeout=2s, send_receive_timeout=35s)
+2026-12-30 02:00:33,986 - urllib3.connectionpool - WARNING - Retrying (Retry(total=0, connect=None, read=None, redirect=0, status=None)) after connection broken by 'NewConnectionError("HTTPConnection(host='127.0.0.1', port=8762): Failed to establish a new connection: [Errno 111] Connection refused")': /?query_id=de33e9aa-3616-435f-b8a3-3b7d7731d879
+2026-12-30 02:00:33,986 - clickhouse_connect.driver._backend.http_sync - WARNING - Unexpected Http Driver Exception
 Traceback (most recent call last):
   File "/home/user/tower-mcp/bindings/ports/upstream/pypi/mcp-clickhouse/.venv/lib/python3.13/site-packages/urllib3/connection.py", line 252, in _new_conn
     sock = connection.create_connection(
@@ -1446,24 +1446,24 @@ Traceback (most recent call last):
   File "/home/user/tower-mcp/bindings/ports/upstream/pypi/mcp-clickhouse/.venv/lib/python3.13/site-packages/urllib3/util/retry.py", line 564, in increment
     raise MaxRetryError(_pool, url, reason) from reason  # type: ignore[arg-type]
     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-urllib3.exceptions.MaxRetryError: HTTPConnectionPool(host='127.0.0.1', port=8762): Max retries exceeded with url: /?query_id=a6012015-a859-49f1-b5d1-c908614c57eb (Caused by NewConnectionError("HTTPConnection(host='127.0.0.1', port=8762): Failed to establish a new connection: [Errno 111] Connection refused"))
-2026-12-30 00:39:35,421 - mcp-clickhouse - ERROR - Failed to connect to ClickHouse: Error executing HTTP request
+urllib3.exceptions.MaxRetryError: HTTPConnectionPool(host='127.0.0.1', port=8762): Max retries exceeded with url: /?query_id=de33e9aa-3616-435f-b8a3-3b7d7731d879 (Caused by NewConnectionError("HTTPConnection(host='127.0.0.1', port=8762): Failed to establish a new connection: [Errno 111] Connection refused"))
+2026-12-30 02:00:33,988 - mcp-clickhouse - ERROR - Failed to connect to ClickHouse: Error executing HTTP request
 Hint: Connection to 127.0.0.1:8762 failed. Verify ClickHouse is running and reachable at this address and that network or proxy routing permits access. Then confirm CLICKHOUSE_SECURE=false matches whether ClickHouse expects HTTPS, and that CLICKHOUSE_PORT is an HTTP interface port (8123/8443), not a native TCP port (9000/9440). These settings configure the database client, not the MCP server transport.
-2026-12-30 00:39:35,421 - mcp-clickhouse - ERROR - Error executing query f3bd3791-eef2-459a-8a87-ffd70877e680: Error executing HTTP request
-2026-12-30 00:39:35,513 - mcp-clickhouse - INFO - Executing chDB SELECT query: SELECT 1 + 1 AS x
-2026-12-30 00:39:35,550 - mcp-clickhouse - INFO - Executing chDB SELECT query: SELECT id, name, score FROM t ORDER BY id
-2026-12-30 00:39:35,583 - mcp-clickhouse - INFO - Executing chDB SELECT query: SELECT count() AS n, avg(score) AS mean, max(name) AS last FROM t
-2026-12-30 00:39:35,616 - mcp-clickhouse - INFO - Executing chDB SELECT query: SELECT number, toString(number * 3) AS s FROM numbers(5)
-2026-12-30 00:39:35,649 - mcp-clickhouse - INFO - Executing chDB SELECT query: SELECT 9007199254740993 AS big, -9007199254740993 AS small, 9007199254740991 AS safe
-2026-12-30 00:39:35,682 - mcp-clickhouse - INFO - Executing chDB SELECT query: SELECT [1, 2, 3] AS arr, map('a', 1) AS m, toDate('2024-02-29') AS d, NULL AS nothing, 'héllo 世界' AS text
-2026-12-30 00:39:35,714 - mcp-clickhouse - INFO - Executing chDB SELECT query: SELECT * FROM t WHERE id > 100
-2026-12-30 00:39:35,747 - mcp-clickhouse - INFO - Executing chDB SELECT query: SELECT nope FROM t
-2026-12-30 00:39:35,748 - mcp-clickhouse - ERROR - Error executing chDB query: Code: 47. DB::Exception: Unknown expression identifier `nope`. Maybe you meant: ['name']. In scope SELECT nope FROM t. (UNKNOWN_IDENTIFIER)
-2026-12-30 00:39:35,748 - mcp-clickhouse - WARNING - chDB query failed: Code: 47. DB::Exception: Unknown expression identifier `nope`. Maybe you meant: ['name']. In scope SELECT nope FROM t. (UNKNOWN_IDENTIFIER)
-2026-12-30 00:39:35,779 - mcp-clickhouse - INFO - Executing chDB SELECT query: SELEC 1
-2026-12-30 00:39:35,780 - mcp-clickhouse - ERROR - Error executing chDB query: Code: 62. DB::Exception: Syntax error: failed at position 7 (1): 1. Expected one of: token sequence, Dot, token, OR, AND, IS NOT DISTINCT FROM, IS DISTINCT FROM, IS NOT UNKNOWN, IS UNKNOWN, IS NOT FALSE, IS FALSE, IS NOT TRUE, IS TRUE, IS NULL, IS NOT NULL, BETWEEN, NOT BETWEEN, LIKE, ILIKE, NOT LIKE, NOT ILIKE, REGEXP, IN, NOT IN, GLOBAL IN, GLOBAL NOT IN, SIMILAR TO, NOT SIMILAR TO, AT TIME ZONE, MOD, DIV, alias, AS, identifier, Comma, FROM, PREWHERE, WHERE, GROUP BY, WITH, HAVING, WINDOW, QUALIFY, ORDER BY, SHUFFLE, LIMIT, OFFSET, FETCH, SETTINGS, end of query. (SYNTAX_ERROR)
-2026-12-30 00:39:35,780 - mcp-clickhouse - WARNING - chDB query failed: Code: 62. DB::Exception: Syntax error: failed at position 7 (1): 1. Expected one of: token sequence, Dot, token, OR, AND, IS NOT DISTINCT FROM, IS DISTINCT FROM, IS NOT UNKNOWN, IS UNKNOWN, IS NOT FALSE, IS FALSE, IS NOT TRUE, IS TRUE, IS NULL, IS NOT NULL, BETWEEN, NOT BETWEEN, LIKE, ILIKE, NOT LIKE, NOT ILIKE, REGEXP, IN, NOT IN, GLOBAL IN, GLOBAL NOT IN, SIMILAR TO, NOT SIMILAR TO, AT TIME ZONE, MOD, DIV, alias, AS, identifier, Comma, FROM, PREWHERE, WHERE, GROUP BY, WITH, HAVING, WINDOW, QUALIFY, ORDER BY, SHUFFLE, LIMIT, OFFSET, FETCH, SETTINGS, end of query. (SYNTAX_ERROR)
-2026-12-30 00:39:35,811 - mcp-clickhouse - INFO - Executing chDB SELECT query: 
-2026-12-30 00:39:35,842 - mcp-clickhouse - INFO - Executing chDB SELECT query: replay
-2026-12-30 00:39:35,843 - mcp-clickhouse - ERROR - Error executing chDB query: Code: 47. DB::Exception: Unknown expression identifier `replay`. In scope SELECT replay: Note: the query does not have the FROM clause. Did you forget to add it?. (UNKNOWN_IDENTIFIER)
-2026-12-30 00:39:35,843 - mcp-clickhouse - WARNING - chDB query failed: Code: 47. DB::Exception: Unknown expression identifier `replay`. In scope SELECT replay: Note: the query does not have the FROM clause. Did you forget to add it?. (UNKNOWN_IDENTIFIER)
+2026-12-30 02:00:33,988 - mcp-clickhouse - ERROR - Error executing query f007f65d-2485-4259-864c-a74bae8b6c1f: Error executing HTTP request
+2026-12-30 02:00:34,079 - mcp-clickhouse - INFO - Executing chDB SELECT query: SELECT 1 + 1 AS x
+2026-12-30 02:00:34,112 - mcp-clickhouse - INFO - Executing chDB SELECT query: SELECT id, name, score FROM t ORDER BY id
+2026-12-30 02:00:34,145 - mcp-clickhouse - INFO - Executing chDB SELECT query: SELECT count() AS n, avg(score) AS mean, max(name) AS last FROM t
+2026-12-30 02:00:34,178 - mcp-clickhouse - INFO - Executing chDB SELECT query: SELECT number, toString(number * 3) AS s FROM numbers(5)
+2026-12-30 02:00:34,211 - mcp-clickhouse - INFO - Executing chDB SELECT query: SELECT 9007199254740993 AS big, -9007199254740993 AS small, 9007199254740991 AS safe
+2026-12-30 02:00:34,243 - mcp-clickhouse - INFO - Executing chDB SELECT query: SELECT [1, 2, 3] AS arr, map('a', 1) AS m, toDate('2024-02-29') AS d, NULL AS nothing, 'héllo 世界' AS text
+2026-12-30 02:00:34,276 - mcp-clickhouse - INFO - Executing chDB SELECT query: SELECT * FROM t WHERE id > 100
+2026-12-30 02:00:34,309 - mcp-clickhouse - INFO - Executing chDB SELECT query: SELECT nope FROM t
+2026-12-30 02:00:34,310 - mcp-clickhouse - ERROR - Error executing chDB query: Code: 47. DB::Exception: Unknown expression identifier `nope`. Maybe you meant: ['name']. In scope SELECT nope FROM t. (UNKNOWN_IDENTIFIER)
+2026-12-30 02:00:34,310 - mcp-clickhouse - WARNING - chDB query failed: Code: 47. DB::Exception: Unknown expression identifier `nope`. Maybe you meant: ['name']. In scope SELECT nope FROM t. (UNKNOWN_IDENTIFIER)
+2026-12-30 02:00:34,341 - mcp-clickhouse - INFO - Executing chDB SELECT query: SELEC 1
+2026-12-30 02:00:34,342 - mcp-clickhouse - ERROR - Error executing chDB query: Code: 62. DB::Exception: Syntax error: failed at position 7 (1): 1. Expected one of: token sequence, Dot, token, OR, AND, IS NOT DISTINCT FROM, IS DISTINCT FROM, IS NOT UNKNOWN, IS UNKNOWN, IS NOT FALSE, IS FALSE, IS NOT TRUE, IS TRUE, IS NULL, IS NOT NULL, BETWEEN, NOT BETWEEN, LIKE, ILIKE, NOT LIKE, NOT ILIKE, REGEXP, IN, NOT IN, GLOBAL IN, GLOBAL NOT IN, SIMILAR TO, NOT SIMILAR TO, AT TIME ZONE, MOD, DIV, alias, AS, identifier, Comma, FROM, PREWHERE, WHERE, GROUP BY, WITH, HAVING, WINDOW, QUALIFY, ORDER BY, SHUFFLE, LIMIT, OFFSET, FETCH, SETTINGS, end of query. (SYNTAX_ERROR)
+2026-12-30 02:00:34,342 - mcp-clickhouse - WARNING - chDB query failed: Code: 62. DB::Exception: Syntax error: failed at position 7 (1): 1. Expected one of: token sequence, Dot, token, OR, AND, IS NOT DISTINCT FROM, IS DISTINCT FROM, IS NOT UNKNOWN, IS UNKNOWN, IS NOT FALSE, IS FALSE, IS NOT TRUE, IS TRUE, IS NULL, IS NOT NULL, BETWEEN, NOT BETWEEN, LIKE, ILIKE, NOT LIKE, NOT ILIKE, REGEXP, IN, NOT IN, GLOBAL IN, GLOBAL NOT IN, SIMILAR TO, NOT SIMILAR TO, AT TIME ZONE, MOD, DIV, alias, AS, identifier, Comma, FROM, PREWHERE, WHERE, GROUP BY, WITH, HAVING, WINDOW, QUALIFY, ORDER BY, SHUFFLE, LIMIT, OFFSET, FETCH, SETTINGS, end of query. (SYNTAX_ERROR)
+2026-12-30 02:00:34,372 - mcp-clickhouse - INFO - Executing chDB SELECT query: 
+2026-12-30 02:00:34,403 - mcp-clickhouse - INFO - Executing chDB SELECT query: replay
+2026-12-30 02:00:34,404 - mcp-clickhouse - ERROR - Error executing chDB query: Code: 47. DB::Exception: Unknown expression identifier `replay`. In scope SELECT replay: Note: the query does not have the FROM clause. Did you forget to add it?. (UNKNOWN_IDENTIFIER)
+2026-12-30 02:00:34,404 - mcp-clickhouse - WARNING - chDB query failed: Code: 47. DB::Exception: Unknown expression identifier `replay`. In scope SELECT replay: Note: the query does not have the FROM clause. Did you forget to add it?. (UNKNOWN_IDENTIFIER)

@@ -34,7 +34,10 @@ exactly the changing tokens (`unstable-in-original`, 8 requests). No rules.
 
 The clock is not frozen, so `day_of_week` and the date that `convert_time` assumes when none is given are
 those of the day of the recording (2026-12-30 UTC). Replaying on another day needs
-`check-port --rerecord`.
+`check-port --rerecord`. The `get_time_ago` case (3 days, 2 hours, 1 minute, 30 seconds back, in
+Europe/Paris) also changes its `day_of_week` at 02:01:30 Paris time, so a recording made before that
+moment stops matching after it on the same day (seen in the integration rerun: recorded 00:31 UTC,
+replayed 01:53 UTC, original and port both answered Sunday for the recorded Saturday).
 
 ## Not verified
 

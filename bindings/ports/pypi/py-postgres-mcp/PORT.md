@@ -40,6 +40,9 @@ All 9 tools with hand-written valid calls against `replay_pg`, plus the harness'
   cluster, which other users of the shared fixture change (recorded 8, replayed 7). `health_type: all`
   still includes that check.
 - `execute_sql` cases only read; the replay leaves the database as it was.
+- `get_object_details` prints PostgreSQL's generated constraint names, which contain the OIDs of the schema
+  and table (`16397_16415_1_not_null`). `pg_setup.sh` drops and rebuilds the database, so the OIDs change:
+  after running it the recording no longer matches (for the original too) and `check-port --rerecord` is needed.
 
 ## Needed from the binding
 
