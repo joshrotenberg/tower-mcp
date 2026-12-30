@@ -1,0 +1,684 @@
+{
+ "formatVersion": 1,
+ "summary": {
+  "verdict": "pass",
+  "pass": true,
+  "requests": 43,
+  "passed": 43,
+  "failed": 0,
+  "skipped": 0,
+  "exact": 40,
+  "normalisers": {
+   "default-isError-false": 1,
+   "server-info": 1,
+   "unstable-in-original": 1
+  },
+  "waivers": []
+ },
+ "session": "/home/user/tower-mcp/bindings/ports/npm/js-letoribo-mcp-graphql-enhanced/session.jsonl",
+ "recordedTwice": true,
+ "server": {
+  "command": "node",
+  "args": [
+   "${ENTRY_DIR}/launch.cjs",
+   "${ENTRY_DIR}/../../upstream/_work/js-letoribo-mcp-graphql-enhanced-port/dist/index.js"
+  ],
+  "env": {
+   "ENDPOINT": "http://127.0.0.1:8821/graphql"
+  },
+  "source": "../../upstream/_work/js-letoribo-mcp-graphql-enhanced-port/dist"
+ },
+ "original": {
+  "args": [
+   "${ENTRY_DIR}/launch.cjs",
+   "${ENTRY_DIR}/../../upstream/npm/letoribo__mcp-graphql-enhanced/node_modules/@letoribo/mcp-graphql-enhanced/dist/index.js"
+  ],
+  "command": "node",
+  "env": {
+   "ENDPOINT": "http://127.0.0.1:8821/graphql"
+  },
+  "source": "../../upstream/npm/letoribo__mcp-graphql-enhanced/node_modules/@letoribo/mcp-graphql-enhanced/dist"
+ },
+ "rules": {},
+ "stderr": "/home/user/tower-mcp/bindings/ports/npm/js-letoribo-mcp-graphql-enhanced/result.json.stderr.log",
+ "requests": [
+  {
+   "seq": 1,
+   "label": "initialize:2025-11-25",
+   "method": "initialize",
+   "kind": "protocol",
+   "elapsedMs": {
+    "recorded": 185.5,
+    "port": 162.3
+   },
+   "verdict": "pass",
+   "exact": false,
+   "normalisers": [
+    {
+     "name": "server-info",
+     "detail": "port advertises more: capabilities.resources.subscribe",
+     "differencesRemoved": 1
+    }
+   ],
+   "diffs": []
+  },
+  {
+   "seq": 3,
+   "label": "ping:first",
+   "method": "ping",
+   "kind": "protocol",
+   "elapsedMs": {
+    "recorded": 1.7,
+    "port": 0.5
+   },
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  },
+  {
+   "seq": 4,
+   "label": "tools/list",
+   "method": "tools/list",
+   "kind": "list",
+   "elapsedMs": {
+    "recorded": 3.4,
+    "port": 1.9
+   },
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  },
+  {
+   "seq": 5,
+   "label": "resources/list",
+   "method": "resources/list",
+   "kind": "list",
+   "elapsedMs": {
+    "recorded": 0.9,
+    "port": 1.0
+   },
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  },
+  {
+   "seq": 6,
+   "label": "resources/templates/list",
+   "method": "resources/templates/list",
+   "kind": "list",
+   "elapsedMs": {
+    "recorded": 0.9,
+    "port": 0.7
+   },
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  },
+  {
+   "seq": 7,
+   "label": "prompts/list",
+   "method": "prompts/list",
+   "kind": "list",
+   "elapsedMs": {
+    "recorded": 0.9,
+    "port": 2.5
+   },
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  },
+  {
+   "seq": 8,
+   "label": "tools/call:query-graphql:valid:0",
+   "method": "tools/call",
+   "kind": "valid",
+   "elapsedMs": {
+    "recorded": 7.1,
+    "port": 5.6
+   },
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  },
+  {
+   "seq": 9,
+   "label": "tools/call:query-graphql:valid:1",
+   "method": "tools/call",
+   "kind": "valid",
+   "elapsedMs": {
+    "recorded": 5.5,
+    "port": 7.6
+   },
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  },
+  {
+   "seq": 10,
+   "label": "tools/call:query-graphql:valid:2",
+   "method": "tools/call",
+   "kind": "valid",
+   "elapsedMs": {
+    "recorded": 1.5,
+    "port": 4.6
+   },
+   "verdict": "pass",
+   "exact": false,
+   "normalisers": [
+    {
+     "name": "default-isError-false",
+     "detail": "isError: false is the default; one side spells it out",
+     "differencesRemoved": 1
+    }
+   ],
+   "diffs": []
+  },
+  {
+   "seq": 11,
+   "label": "tools/call:query-graphql:valid:3",
+   "method": "tools/call",
+   "kind": "valid",
+   "elapsedMs": {
+    "recorded": 0.7,
+    "port": 0.9
+   },
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  },
+  {
+   "seq": 12,
+   "label": "tools/call:query-graphql:valid:4",
+   "method": "tools/call",
+   "kind": "valid",
+   "elapsedMs": {
+    "recorded": 0.7,
+    "port": 0.8
+   },
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  },
+  {
+   "seq": 13,
+   "label": "tools/call:query-graphql:valid:5",
+   "method": "tools/call",
+   "kind": "valid",
+   "elapsedMs": {
+    "recorded": 0.7,
+    "port": 0.9
+   },
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  },
+  {
+   "seq": 14,
+   "label": "tools/call:query-graphql:valid:6",
+   "method": "tools/call",
+   "kind": "valid",
+   "elapsedMs": {
+    "recorded": 3.1,
+    "port": 3.8
+   },
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  },
+  {
+   "seq": 15,
+   "label": "tools/call:query-graphql:valid:7",
+   "method": "tools/call",
+   "kind": "valid",
+   "elapsedMs": {
+    "recorded": 0.7,
+    "port": 0.8
+   },
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  },
+  {
+   "seq": 16,
+   "label": "tools/call:query-graphql:invalid-missing:0",
+   "method": "tools/call",
+   "kind": "invalid-missing",
+   "elapsedMs": {
+    "recorded": 1.1,
+    "port": 1.5
+   },
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  },
+  {
+   "seq": 17,
+   "label": "tools/call:query-graphql:invalid-type:1",
+   "method": "tools/call",
+   "kind": "invalid-type",
+   "elapsedMs": {
+    "recorded": 0.7,
+    "port": 0.9
+   },
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  },
+  {
+   "seq": 18,
+   "label": "tools/call:subscribe-graphql:valid:0",
+   "method": "tools/call",
+   "kind": "valid",
+   "elapsedMs": {
+    "recorded": 1.0,
+    "port": 5.0
+   },
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  },
+  {
+   "seq": 19,
+   "label": "tools/call:subscribe-graphql:valid:1",
+   "method": "tools/call",
+   "kind": "valid",
+   "elapsedMs": {
+    "recorded": 0.7,
+    "port": 0.9
+   },
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  },
+  {
+   "seq": 20,
+   "label": "tools/call:subscribe-graphql:valid:2",
+   "method": "tools/call",
+   "kind": "valid",
+   "elapsedMs": {
+    "recorded": 0.7,
+    "port": 0.9
+   },
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  },
+  {
+   "seq": 21,
+   "label": "tools/call:subscribe-graphql:valid:3",
+   "method": "tools/call",
+   "kind": "valid",
+   "elapsedMs": {
+    "recorded": 1.2,
+    "port": 0.8
+   },
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  },
+  {
+   "seq": 22,
+   "label": "tools/call:subscribe-graphql:valid:4",
+   "method": "tools/call",
+   "kind": "valid",
+   "elapsedMs": {
+    "recorded": 0.7,
+    "port": 1.0
+   },
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  },
+  {
+   "seq": 23,
+   "label": "tools/call:subscribe-graphql:valid:5",
+   "method": "tools/call",
+   "kind": "valid",
+   "elapsedMs": {
+    "recorded": 0.9,
+    "port": 1.1
+   },
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  },
+  {
+   "seq": 24,
+   "label": "tools/call:subscribe-graphql:valid:6",
+   "method": "tools/call",
+   "kind": "valid",
+   "elapsedMs": {
+    "recorded": 3.4,
+    "port": 6.9
+   },
+   "unstableInOriginal": [
+    "$.result.content[0].text.$json.subscriptionId"
+   ],
+   "verdict": "pass",
+   "exact": false,
+   "normalisers": [
+    {
+     "name": "unstable-in-original",
+     "detail": "differs between two runs of the original: $.result.content[0].text.$json.subscriptionId",
+     "differencesRemoved": 1
+    }
+   ],
+   "diffs": []
+  },
+  {
+   "seq": 25,
+   "label": "tools/call:subscribe-graphql:invalid-type:0",
+   "method": "tools/call",
+   "kind": "invalid-type",
+   "elapsedMs": {
+    "recorded": 1.4,
+    "port": 0.8
+   },
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  },
+  {
+   "seq": 26,
+   "label": "tools/call:subscribe-graphql:invalid-type:1",
+   "method": "tools/call",
+   "kind": "invalid-type",
+   "elapsedMs": {
+    "recorded": 0.8,
+    "port": 0.9
+   },
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  },
+  {
+   "seq": 27,
+   "label": "tools/call:introspect-schema:valid:0",
+   "method": "tools/call",
+   "kind": "valid",
+   "elapsedMs": {
+    "recorded": 9.7,
+    "port": 9.7
+   },
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  },
+  {
+   "seq": 28,
+   "label": "tools/call:introspect-schema:valid:1",
+   "method": "tools/call",
+   "kind": "valid",
+   "elapsedMs": {
+    "recorded": 19.0,
+    "port": 12.6
+   },
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  },
+  {
+   "seq": 29,
+   "label": "tools/call:introspect-schema:valid:2",
+   "method": "tools/call",
+   "kind": "valid",
+   "elapsedMs": {
+    "recorded": 20.5,
+    "port": 20.4
+   },
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  },
+  {
+   "seq": 30,
+   "label": "tools/call:introspect-schema:valid:3",
+   "method": "tools/call",
+   "kind": "valid",
+   "elapsedMs": {
+    "recorded": 6.3,
+    "port": 5.8
+   },
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  },
+  {
+   "seq": 31,
+   "label": "tools/call:introspect-schema:valid:4",
+   "method": "tools/call",
+   "kind": "valid",
+   "elapsedMs": {
+    "recorded": 7.2,
+    "port": 5.5
+   },
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  },
+  {
+   "seq": 32,
+   "label": "tools/call:introspect-schema:valid:5",
+   "method": "tools/call",
+   "kind": "valid",
+   "elapsedMs": {
+    "recorded": 0.7,
+    "port": 1.0
+   },
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  },
+  {
+   "seq": 33,
+   "label": "tools/call:introspect-schema:invalid-type:0",
+   "method": "tools/call",
+   "kind": "invalid-type",
+   "elapsedMs": {
+    "recorded": 0.6,
+    "port": 0.8
+   },
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  },
+  {
+   "seq": 34,
+   "label": "tools/call:introspect-schema:invalid-type:1",
+   "method": "tools/call",
+   "kind": "invalid-type",
+   "elapsedMs": {
+    "recorded": 0.7,
+    "port": 0.9
+   },
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  },
+  {
+   "seq": 35,
+   "label": "tools/call:unknown-tool",
+   "method": "tools/call",
+   "kind": "unknown-tool",
+   "elapsedMs": {
+    "recorded": 0.5,
+    "port": 1.1
+   },
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  },
+  {
+   "seq": 36,
+   "label": "resources/read:graphql://manifest",
+   "method": "resources/read",
+   "kind": "valid",
+   "elapsedMs": {
+    "recorded": 10.0,
+    "port": 5.5
+   },
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  },
+  {
+   "seq": 37,
+   "label": "resources/read:graphql://manifest?typeNames=Country&typeDepth=1&filter=country&endpoint=http%3A%2F%2F127.0.0.1%3A8821%2Fgraphql",
+   "method": "resources/read",
+   "kind": "valid",
+   "elapsedMs": {
+    "recorded": 8.2,
+    "port": 5.3
+   },
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  },
+  {
+   "seq": 38,
+   "label": "resources/read:graphql://manifest?typeNames=Country,Continent&typeDepth=2&filter=c&endpoint=http%3A%2F%2F127.0.0.1%3A8821%2Fgraphql",
+   "method": "resources/read",
+   "kind": "valid",
+   "elapsedMs": {
+    "recorded": 4.6,
+    "port": 4.9
+   },
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  },
+  {
+   "seq": 39,
+   "label": "resources/read:graphql://manifest?typeNames=Country",
+   "method": "resources/read",
+   "kind": "valid",
+   "elapsedMs": {
+    "recorded": 0.9,
+    "port": 1.2
+   },
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  },
+  {
+   "seq": 40,
+   "label": "resources/read:graphql://subscriptions/nope",
+   "method": "resources/read",
+   "kind": "valid",
+   "elapsedMs": {
+    "recorded": 0.7,
+    "port": 1.1
+   },
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  },
+  {
+   "seq": 41,
+   "label": "resources/read:unknown-resource",
+   "method": "resources/read",
+   "kind": "unknown-resource",
+   "elapsedMs": {
+    "recorded": 0.6,
+    "port": 1.0
+   },
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  },
+  {
+   "seq": 42,
+   "label": "prompts/get:system-health:valid:0",
+   "method": "prompts/get",
+   "kind": "valid",
+   "elapsedMs": {
+    "recorded": 1.2,
+    "port": 0.9
+   },
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  },
+  {
+   "seq": 43,
+   "label": "prompts/get:unknown-prompt",
+   "method": "prompts/get",
+   "kind": "unknown-prompt",
+   "elapsedMs": {
+    "recorded": 0.6,
+    "port": 0.7
+   },
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  },
+  {
+   "seq": 44,
+   "label": "ping:last",
+   "method": "ping",
+   "kind": "protocol",
+   "elapsedMs": {
+    "recorded": 0.5,
+    "port": 0.3
+   },
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  }
+ ],
+ "loc": {
+  "added": 2,
+  "removed": 2,
+  "originalLines": 4021,
+  "portLines": 4021,
+  "files": [
+   {
+    "file": "index.js",
+    "added": 2,
+    "removed": 2,
+    "status": "changed"
+   }
+  ],
+  "total": 4
+ }
+}

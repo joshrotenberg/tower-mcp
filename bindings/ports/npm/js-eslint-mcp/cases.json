@@ -1,0 +1,12 @@
+{
+  "lint-files": {
+    "auto": false,
+    "cases": [
+      {"args": {"filePaths": ["${FIXTURE}/sample.js"]}, "note": "one file with a no-var error"},
+      {"args": {"filePaths": ["${FIXTURE}/clean.js"]}, "note": "a clean file"},
+      {"args": {"filePaths": ["${FIXTURE}/sample.js", "${FIXTURE}/clean.js"]}, "note": "two files"},
+      {"args": {"filePaths": ["${FIXTURE}/missing.js"]}, "note": "no such file: ESLint throws, the SDK answers isError"},
+      {"args": {"filePaths": []}, "note": "empty list is rejected by the schema"}
+    ]
+  }
+}

@@ -1,0 +1,640 @@
+{
+ "formatVersion": 1,
+ "summary": {
+  "verdict": "pass",
+  "pass": true,
+  "requests": 32,
+  "passed": 32,
+  "failed": 0,
+  "skipped": 0,
+  "exact": 24,
+  "normalisers": {
+   "default-isError-false": 4,
+   "fixture-path": 7,
+   "server-info": 1,
+   "unstable-in-original": 7
+  },
+  "waivers": []
+ },
+ "session": "/home/user/tower-mcp/bindings/ports/npm/js-tlaplus-mcp/session.jsonl",
+ "recordedTwice": true,
+ "server": {
+  "command": "node",
+  "args": [
+   "${ENTRY_DIR}/build/index.js"
+  ],
+  "source": "build",
+  "timeoutSec": 120
+ },
+ "original": {
+  "args": [
+   "${ENTRY_DIR}/../../upstream/npm/tlaplus-mcp/node_modules/tlaplus-mcp/build/index.js"
+  ],
+  "command": "node",
+  "source": "../../upstream/npm/tlaplus-mcp/node_modules/tlaplus-mcp/build",
+  "timeoutSec": 120
+ },
+ "rules": {},
+ "stderr": "/home/user/tower-mcp/bindings/ports/npm/js-tlaplus-mcp/result.json.stderr.log",
+ "requests": [
+  {
+   "seq": 1,
+   "label": "initialize:2025-11-25",
+   "method": "initialize",
+   "kind": "protocol",
+   "elapsedMs": {
+    "recorded": 119.1,
+    "port": 107.0
+   },
+   "verdict": "pass",
+   "exact": false,
+   "normalisers": [
+    {
+     "name": "server-info",
+     "detail": "port advertises more: capabilities.resources.subscribe",
+     "differencesRemoved": 1
+    }
+   ],
+   "diffs": []
+  },
+  {
+   "seq": 3,
+   "label": "ping:first",
+   "method": "ping",
+   "kind": "protocol",
+   "elapsedMs": {
+    "recorded": 1.5,
+    "port": 0.3
+   },
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  },
+  {
+   "seq": 4,
+   "label": "tools/list",
+   "method": "tools/list",
+   "kind": "list",
+   "elapsedMs": {
+    "recorded": 3.0,
+    "port": 1.9
+   },
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  },
+  {
+   "seq": 5,
+   "label": "resources/list",
+   "method": "resources/list",
+   "kind": "list",
+   "elapsedMs": {
+    "recorded": 0.7,
+    "port": 0.9
+   },
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  },
+  {
+   "seq": 6,
+   "label": "resources/templates/list",
+   "method": "resources/templates/list",
+   "kind": "list",
+   "elapsedMs": {
+    "recorded": 4.1,
+    "port": 4.0
+   },
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  },
+  {
+   "seq": 7,
+   "label": "prompts/list",
+   "method": "prompts/list",
+   "kind": "list",
+   "elapsedMs": {
+    "recorded": 1.0,
+    "port": 1.2
+   },
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  },
+  {
+   "seq": 8,
+   "label": "tools/call:sany_parse:valid:0",
+   "method": "tools/call",
+   "kind": "valid",
+   "elapsedMs": {
+    "recorded": 245.1,
+    "port": 203.9
+   },
+   "unstableInOriginal": [
+    "$.result.content[0].text.$json.rawOutput"
+   ],
+   "verdict": "pass",
+   "exact": false,
+   "normalisers": [
+    {
+     "name": "fixture-path",
+     "detail": "fixture / temp directory paths written as ${FIXTURE} / ${TMPDIR}",
+     "differencesRemoved": 0
+    },
+    {
+     "name": "unstable-in-original",
+     "detail": "differs between two runs of the original: $.result.content[0].text.$json.rawOutput",
+     "differencesRemoved": 1
+    },
+    {
+     "name": "default-isError-false",
+     "detail": "isError: false is the default; one side spells it out",
+     "differencesRemoved": 1
+    }
+   ],
+   "diffs": []
+  },
+  {
+   "seq": 9,
+   "label": "tools/call:sany_parse:valid:1",
+   "method": "tools/call",
+   "kind": "valid",
+   "elapsedMs": {
+    "recorded": 191.5,
+    "port": 191.1
+   },
+   "unstableInOriginal": [
+    "$.result.content[0].text.$json.rawOutput"
+   ],
+   "verdict": "pass",
+   "exact": false,
+   "normalisers": [
+    {
+     "name": "fixture-path",
+     "detail": "fixture / temp directory paths written as ${FIXTURE} / ${TMPDIR}",
+     "differencesRemoved": 0
+    },
+    {
+     "name": "unstable-in-original",
+     "detail": "differs between two runs of the original: $.result.content[0].text.$json.rawOutput",
+     "differencesRemoved": 1
+    }
+   ],
+   "diffs": []
+  },
+  {
+   "seq": 10,
+   "label": "tools/call:sany_parse:invalid-missing:0",
+   "method": "tools/call",
+   "kind": "invalid-missing",
+   "elapsedMs": {
+    "recorded": 1.3,
+    "port": 1.3
+   },
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  },
+  {
+   "seq": 11,
+   "label": "tools/call:sany_parse:invalid-type:1",
+   "method": "tools/call",
+   "kind": "invalid-type",
+   "elapsedMs": {
+    "recorded": 0.8,
+    "port": 1.0
+   },
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  },
+  {
+   "seq": 12,
+   "label": "tools/call:pluscal_translate:valid:0",
+   "method": "tools/call",
+   "kind": "valid",
+   "elapsedMs": {
+    "recorded": 181.6,
+    "port": 197.4
+   },
+   "unstableInOriginal": [
+    "$.result.content[0].text.$json.rawOutput"
+   ],
+   "verdict": "pass",
+   "exact": false,
+   "normalisers": [
+    {
+     "name": "fixture-path",
+     "detail": "fixture / temp directory paths written as ${FIXTURE} / ${TMPDIR}",
+     "differencesRemoved": 0
+    },
+    {
+     "name": "unstable-in-original",
+     "detail": "differs between two runs of the original: $.result.content[0].text.$json.rawOutput",
+     "differencesRemoved": 1
+    },
+    {
+     "name": "default-isError-false",
+     "detail": "isError: false is the default; one side spells it out",
+     "differencesRemoved": 1
+    }
+   ],
+   "diffs": []
+  },
+  {
+   "seq": 13,
+   "label": "tools/call:pluscal_translate:valid:1",
+   "method": "tools/call",
+   "kind": "valid",
+   "elapsedMs": {
+    "recorded": 128.9,
+    "port": 129.6
+   },
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  },
+  {
+   "seq": 14,
+   "label": "tools/call:pluscal_translate:invalid-missing:0",
+   "method": "tools/call",
+   "kind": "invalid-missing",
+   "elapsedMs": {
+    "recorded": 0.7,
+    "port": 1.1
+   },
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  },
+  {
+   "seq": 15,
+   "label": "tools/call:pluscal_translate:invalid-type:1",
+   "method": "tools/call",
+   "kind": "invalid-type",
+   "elapsedMs": {
+    "recorded": 1.2,
+    "port": 0.9
+   },
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  },
+  {
+   "seq": 16,
+   "label": "tools/call:tlc_check:valid:0",
+   "method": "tools/call",
+   "kind": "valid",
+   "elapsedMs": {
+    "recorded": 761.1,
+    "port": 782.0
+   },
+   "unstableInOriginal": [
+    "$.result.content[0].text.$json.rawOutput"
+   ],
+   "verdict": "pass",
+   "exact": false,
+   "normalisers": [
+    {
+     "name": "fixture-path",
+     "detail": "fixture / temp directory paths written as ${FIXTURE} / ${TMPDIR}",
+     "differencesRemoved": 0
+    },
+    {
+     "name": "unstable-in-original",
+     "detail": "differs between two runs of the original: $.result.content[0].text.$json.rawOutput",
+     "differencesRemoved": 1
+    },
+    {
+     "name": "default-isError-false",
+     "detail": "isError: false is the default; one side spells it out",
+     "differencesRemoved": 1
+    }
+   ],
+   "diffs": []
+  },
+  {
+   "seq": 17,
+   "label": "tools/call:tlc_check:valid:1",
+   "method": "tools/call",
+   "kind": "valid",
+   "elapsedMs": {
+    "recorded": 931.5,
+    "port": 1204.8
+   },
+   "unstableInOriginal": [
+    "$.result.content[0].text.$json.rawOutput"
+   ],
+   "verdict": "pass",
+   "exact": false,
+   "normalisers": [
+    {
+     "name": "fixture-path",
+     "detail": "fixture / temp directory paths written as ${FIXTURE} / ${TMPDIR}",
+     "differencesRemoved": 0
+    },
+    {
+     "name": "unstable-in-original",
+     "detail": "differs between two runs of the original: $.result.content[0].text.$json.rawOutput",
+     "differencesRemoved": 1
+    }
+   ],
+   "diffs": []
+  },
+  {
+   "seq": 18,
+   "label": "tools/call:tlc_check:valid:2",
+   "method": "tools/call",
+   "kind": "valid",
+   "elapsedMs": {
+    "recorded": 921.8,
+    "port": 920.0
+   },
+   "unstableInOriginal": [
+    "$.result.content[0].text.$json.rawOutput"
+   ],
+   "verdict": "pass",
+   "exact": false,
+   "normalisers": [
+    {
+     "name": "fixture-path",
+     "detail": "fixture / temp directory paths written as ${FIXTURE} / ${TMPDIR}",
+     "differencesRemoved": 0
+    },
+    {
+     "name": "unstable-in-original",
+     "detail": "differs between two runs of the original: $.result.content[0].text.$json.rawOutput",
+     "differencesRemoved": 1
+    }
+   ],
+   "diffs": []
+  },
+  {
+   "seq": 19,
+   "label": "tools/call:tlc_check:valid:3",
+   "method": "tools/call",
+   "kind": "valid",
+   "elapsedMs": {
+    "recorded": 648.0,
+    "port": 780.1
+   },
+   "unstableInOriginal": [
+    "$.result.content[0].text.$json.rawOutput"
+   ],
+   "verdict": "pass",
+   "exact": false,
+   "normalisers": [
+    {
+     "name": "fixture-path",
+     "detail": "fixture / temp directory paths written as ${FIXTURE} / ${TMPDIR}",
+     "differencesRemoved": 0
+    },
+    {
+     "name": "unstable-in-original",
+     "detail": "differs between two runs of the original: $.result.content[0].text.$json.rawOutput",
+     "differencesRemoved": 1
+    },
+    {
+     "name": "default-isError-false",
+     "detail": "isError: false is the default; one side spells it out",
+     "differencesRemoved": 1
+    }
+   ],
+   "diffs": []
+  },
+  {
+   "seq": 20,
+   "label": "tools/call:tlc_check:invalid-missing:0",
+   "method": "tools/call",
+   "kind": "invalid-missing",
+   "elapsedMs": {
+    "recorded": 0.7,
+    "port": 1.3
+   },
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  },
+  {
+   "seq": 21,
+   "label": "tools/call:tlc_check:invalid-type:1",
+   "method": "tools/call",
+   "kind": "invalid-type",
+   "elapsedMs": {
+    "recorded": 0.6,
+    "port": 1.1
+   },
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  },
+  {
+   "seq": 22,
+   "label": "tools/call:unknown-tool",
+   "method": "tools/call",
+   "kind": "unknown-tool",
+   "elapsedMs": {
+    "recorded": 0.6,
+    "port": 1.2
+   },
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  },
+  {
+   "seq": 23,
+   "label": "resources/read:tlaplus://docs",
+   "method": "resources/read",
+   "kind": "valid",
+   "elapsedMs": {
+    "recorded": 1.0,
+    "port": 2.0
+   },
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  },
+  {
+   "seq": 24,
+   "label": "resources/read:tlaplus://examples",
+   "method": "resources/read",
+   "kind": "valid",
+   "elapsedMs": {
+    "recorded": 0.6,
+    "port": 0.8
+   },
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  },
+  {
+   "seq": 25,
+   "label": "resources/read:tlaplus://cfg-format",
+   "method": "resources/read",
+   "kind": "valid",
+   "elapsedMs": {
+    "recorded": 0.7,
+    "port": 2.1
+   },
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  },
+  {
+   "seq": 26,
+   "label": "resources/read:unknown-resource",
+   "method": "resources/read",
+   "kind": "unknown-resource",
+   "elapsedMs": {
+    "recorded": 0.7,
+    "port": 1.3
+   },
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  },
+  {
+   "seq": 27,
+   "label": "prompts/get:create_tlaplus_spec:valid:0",
+   "method": "prompts/get",
+   "kind": "valid",
+   "elapsedMs": {
+    "recorded": 1.1,
+    "port": 0.7
+   },
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  },
+  {
+   "seq": 28,
+   "label": "prompts/get:create_tlaplus_spec:valid:1",
+   "method": "prompts/get",
+   "kind": "valid",
+   "elapsedMs": {
+    "recorded": 0.5,
+    "port": 0.7
+   },
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  },
+  {
+   "seq": 29,
+   "label": "prompts/get:create_tlaplus_spec:prompt-missing-arg",
+   "method": "prompts/get",
+   "kind": "prompt-missing-arg",
+   "elapsedMs": {
+    "recorded": 0.6,
+    "port": 2.5
+   },
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  },
+  {
+   "seq": 30,
+   "label": "prompts/get:create_pluscal_algorithm:valid:0",
+   "method": "prompts/get",
+   "kind": "valid",
+   "elapsedMs": {
+    "recorded": 0.5,
+    "port": 0.7
+   },
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  },
+  {
+   "seq": 31,
+   "label": "prompts/get:create_pluscal_algorithm:prompt-missing-arg",
+   "method": "prompts/get",
+   "kind": "prompt-missing-arg",
+   "elapsedMs": {
+    "recorded": 1.0,
+    "port": 0.7
+   },
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  },
+  {
+   "seq": 32,
+   "label": "prompts/get:unknown-prompt",
+   "method": "prompts/get",
+   "kind": "unknown-prompt",
+   "elapsedMs": {
+    "recorded": 0.5,
+    "port": 0.6
+   },
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  },
+  {
+   "seq": 33,
+   "label": "ping:last",
+   "method": "ping",
+   "kind": "protocol",
+   "elapsedMs": {
+    "recorded": 0.3,
+    "port": 0.5
+   },
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  }
+ ],
+ "loc": {
+  "added": 3,
+  "removed": 3,
+  "originalLines": 938,
+  "portLines": 938,
+  "files": [
+   {
+    "file": "index.js",
+    "added": 1,
+    "removed": 1,
+    "status": "changed"
+   },
+   {
+    "file": "server.d.ts",
+    "added": 1,
+    "removed": 1,
+    "status": "changed"
+   },
+   {
+    "file": "server.js",
+    "added": 1,
+    "removed": 1,
+    "status": "changed"
+   }
+  ],
+  "total": 6
+ }
+}

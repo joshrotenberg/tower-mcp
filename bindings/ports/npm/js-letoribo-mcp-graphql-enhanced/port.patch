@@ -1,0 +1,14 @@
+diff -ru a/dist/index.js b/dist/index.js
+--- a/dist/index.js	2026-12-30 00:23:32.143350314 +0000
++++ b/dist/index.js	2026-12-30 00:23:32.150820737 +0000
+@@ -6,8 +6,8 @@
+ Object.defineProperty(exports, "__esModule", { value: true });
+ exports.introspectHandler = exports.subscribeGraphqlHandler = exports.queryGraphqlHandler = void 0;
+ const node_http_1 = __importDefault(require("node:http"));
+-const mcp_js_1 = require("@modelcontextprotocol/sdk/server/mcp.js");
+-const stdio_js_1 = require("@modelcontextprotocol/sdk/server/stdio.js");
++const mcp_js_1 = require("@tower-mcp/server/sdk/server/mcp.js");
++const stdio_js_1 = require("@tower-mcp/server/sdk/server/stdio.js");
+ const language_1 = require("graphql/language");
+ const zod_1 = __importDefault(require("zod"));
+ const graphiql_js_1 = require("./helpers/graphiql.js");

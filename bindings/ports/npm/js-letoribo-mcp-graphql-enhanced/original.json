@@ -1,0 +1,6 @@
+{
+  "command": "node",
+  "args": ["${ENTRY_DIR}/launch.cjs", "${ENTRY_DIR}/../../upstream/npm/letoribo__mcp-graphql-enhanced/node_modules/@letoribo/mcp-graphql-enhanced/dist/index.js"],
+  "env": {"ENDPOINT": "http://127.0.0.1:8821/graphql"},
+  "source": "../../upstream/npm/letoribo__mcp-graphql-enhanced/node_modules/@letoribo/mcp-graphql-enhanced/dist"
+}

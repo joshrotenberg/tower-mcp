@@ -1,0 +1,22 @@
+{
+  "get_tokens": [
+    {"args": {"category": "colors"}, "note": "one category"},
+    {"args": {"category": "nope"}, "note": "unknown category: tool-authored isError"}
+  ],
+  "get_semantic_tokens": [
+    {"args": {"category": "colors"}, "note": "the fixture's accent token"},
+    {"args": {"category": "nope"}, "note": "unknown category"}
+  ],
+  "get_recipes": [
+    {"args": {"name": "button"}, "note": "the fixture's recipe"},
+    {"args": {"name": "nope"}, "note": "unknown recipe"}
+  ],
+  "get_patterns": [
+    {"args": {"name": "box"}, "note": "the fixture's pattern"},
+    {"args": {"name": "nope"}, "note": "unknown pattern"}
+  ],
+  "get_usage_report": [
+    {"args": {"scope": "tokens"}, "note": "token usage in src/app.js"},
+    {"args": {"scope": "recipes"}, "note": "recipe usage"}
+  ]
+}

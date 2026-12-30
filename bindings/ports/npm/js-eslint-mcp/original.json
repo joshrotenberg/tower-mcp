@@ -1,0 +1,5 @@
+{
+  "command": "node",
+  "args": ["${ENTRY_DIR}/../../upstream/npm/eslint__mcp/node_modules/@eslint/mcp/src/mcp-cli.js"],
+  "source": "../../upstream/npm/eslint__mcp/node_modules/@eslint/mcp/src"
+}

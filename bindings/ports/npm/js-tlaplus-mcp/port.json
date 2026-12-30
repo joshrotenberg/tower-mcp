@@ -1,0 +1,6 @@
+{
+  "command": "node",
+  "args": ["${ENTRY_DIR}/build/index.js"],
+  "source": "build",
+  "timeoutSec": 120
+}

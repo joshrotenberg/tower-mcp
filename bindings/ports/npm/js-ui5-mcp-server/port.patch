@@ -1,0 +1,39 @@
+diff -ru a/lib/registerTools.d.ts b/lib/registerTools.d.ts
+--- a/lib/registerTools.d.ts	2026-12-30 00:19:45.787379881 +0000
++++ b/lib/registerTools.d.ts	2026-12-30 00:19:45.814760959 +0000
+@@ -1,5 +1,5 @@
+-import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
+-import { CallToolResult } from "@modelcontextprotocol/sdk/types.js";
++import { McpServer } from "@tower-mcp/server/sdk/server/mcp.js";
++import { CallToolResult } from "@tower-mcp/server/sdk/types.js";
+ import Context from "./Context.js";
+ interface Options {
+     useStructuredContentInResponse: boolean;
+diff -ru a/lib/server.d.ts b/lib/server.d.ts
+--- a/lib/server.d.ts	2026-12-30 00:19:45.787399091 +0000
++++ b/lib/server.d.ts	2026-12-30 00:19:45.814954651 +0000
+@@ -1,4 +1,4 @@
+-import { Transport } from "@modelcontextprotocol/sdk/shared/transport.js";
++import { Transport } from "@tower-mcp/server/sdk/shared/transport.js";
+ export default class Server {
+     private server;
+     private context;
+diff -ru a/lib/server.js b/lib/server.js
+--- a/lib/server.js	2026-12-30 00:19:45.787230103 +0000
++++ b/lib/server.js	2026-12-30 00:19:45.814917191 +0000
+@@ -1,5 +1,5 @@
+-import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
+-import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js";
++import { McpServer } from "@tower-mcp/server/sdk/server/mcp.js";
++import { StdioServerTransport } from "@tower-mcp/server/sdk/server/stdio.js";
+ import Context from "./Context.js";
+ import { getLogger } from "@ui5/logger";
+ import { PKG_VERSION } from "./utils.js";
+diff -ru a/lib/tools/create_integration_card/index.d.ts b/lib/tools/create_integration_card/index.d.ts
+--- a/lib/tools/create_integration_card/index.d.ts	2026-12-30 00:19:45.785273461 +0000
++++ b/lib/tools/create_integration_card/index.d.ts	2026-12-30 00:19:45.814870448 +0000
+@@ -1,3 +1,3 @@
+ import Context from "../../Context.js";
+ import { RegisterTool } from "../../registerTools.js";
+-export default function registerTool(registerTool: RegisterTool, context: Context): import("@modelcontextprotocol/sdk/server/mcp").RegisteredTool;
++export default function registerTool(registerTool: RegisterTool, context: Context): import("@tower-mcp/server/sdk/server/mcp").RegisteredTool;

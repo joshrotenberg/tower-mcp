@@ -1,0 +1,5 @@
+{
+  "command": "node",
+  "args": ["${ENTRY_DIR}/../../upstream/npm/pandacss__mcp/node_modules/@pandacss/mcp/bin.js"],
+  "source": "../../upstream/npm/pandacss__mcp/node_modules/@pandacss/mcp/dist/cli.js"
+}
