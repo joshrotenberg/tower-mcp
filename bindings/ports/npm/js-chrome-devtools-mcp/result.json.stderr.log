@@ -1,3 +1,4 @@
+@tower-mcp/server in /home/user/tower-mcp/bindings/ports/npm/js-chrome-devtools-mcp/../../upstream/_work/js-chrome-devtools-mcp-port/node_modules/@tower-mcp/server: already current
 chrome-devtools-mcp exposes content of the browser instance to the MCP clients allowing them to inspect,
 debug, and modify any data in the browser or DevTools.
 Avoid sharing sensitive or personal information that you do not want to share with MCP clients.

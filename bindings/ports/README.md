@@ -28,6 +28,8 @@ already on the machine.
     done
 
 On a fresh install leave the `[ -d ... ]` line out for the 20 packages of `servers.json`.
+Do this again after every rebuild of the wheel: a venv keeps the wheel it was given, and `report.py`
+fails every pypi port whose server loaded another build than the newest wheel (see step 6).
 
 **4. Fixtures.** PostgreSQL on 127.0.0.1:8301 for js-modelcontextprotocol-server-postgres (it was already
 running here; `manifest/tools/pg_fixture.sh start` starts it, `stop` removes it). py-postgres-mcp does not use
@@ -44,7 +46,12 @@ basic-memory needs its embedding model once (`pypi/py-basic-memory/fetch-model.s
       for s in apply.sh setup.sh; do [ -f $d/$s ] && (cd $d && sh ./$s); done
     done
 
-Run it again after rebuilding the Node addon: five ports copy the binding.
+Fifteen npm ports link `@tower-mcp/server` to `bindings/node`, so they always run the current build.
+Five (js-chrome-devtools-mcp, js-playwright-mcp, js-qwen-code-node-repl-mcp, js-react-grab-mcp,
+js-shopify-dev-mcp) hold a copy of the package in their generated tree, as `npm install` would leave
+it. The copy is not made by hand: `port.json` of each names `manifest/tools/sync_node_binding.mjs` as
+its `"prepare"` step, which the harness runs before every start of the port and which brings the copy
+up to date with `bindings/node` (the files it publishes, and the addon). `apply.sh` calls the same script.
 
 **6. Check.** One port, without recording again:
 
@@ -53,7 +60,14 @@ Run it again after rebuilding the Node addon: five ports copy the binding.
 Exit code 0 is a pass; `result.json` has the detail. Never run two replays of the same server at once,
 nor the two postgres ports together. All of them, with the summary files:
 
-    python3 bindings/ports/replay/report.py        # writes STATUS.json and STATUS.md, about 6 minutes
+    python3 bindings/ports/replay/report.py --verify   # writes STATUS.json and STATUS.md, about 6 minutes
+
+Every replay records which build of the binding the server had loaded (the sha256 of the addon or of the
+`_native` module, and of the package files next to it, read from the running process), and `check-port`
+prints it. `report.py` exits 1, and reports the port as FAIL, if a port ran on anything but the current
+build (`bindings/node` as it is; the newest wheel in `bindings/target/wheels`), if the ports of one
+ecosystem ran on different builds, or if the wheel or addon is older than its sources. So a stale copy
+or a venv that missed a reinstall cannot go unnoticed; the hashes are in the `Binding` section of `STATUS.md`.
 
 ## Recordings that do not keep
 

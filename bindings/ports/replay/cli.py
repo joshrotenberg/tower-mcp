@@ -35,6 +35,10 @@ def print_result(result, out=sys.stdout, max_diffs=6):
         print(f"      ... {len(dead) - 1} more requests got no response from the port; see {result['stderr']}", file=out)
     for tool in result.get("excludedTools", []):
         print(f"EXCLUDED  tool {tool['tool']} is never called: {tool['reason']}", file=out)
+    for module in (result.get("binding") or {}).get("loaded") or []:
+        print(f"BINDING  {module.get('kind')} native {str(module.get('nativeSha256'))[:12]} "
+              f"package {str(module.get('packageSha256'))[:12]}  {module.get('path')}"
+              + (f"  ({module['error']})" if module.get("error") else ""), file=out)
     for waiver in summary.get("waivers", []):
         print(f"WAIVER  {waiver['rule']} on {len(waiver['requests'])} request(s): {waiver['reason']}", file=out)
     fired = ", ".join(f"{k} x{v}" for k, v in summary["normalisers"].items()) or "none"

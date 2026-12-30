@@ -1,10 +1,12 @@
 """loc, report, and record -> replay end to end against the standard-library fake server."""
 
+import io
 import json
 import os
 import sys
 import tempfile
 import unittest
+from unittest import mock
 
 from replay import cli, report
 from replay.checkport import check_port
@@ -331,6 +333,103 @@ class CheckPortTest(unittest.TestCase):
                 row = json.load(fh)["ports"][0]
             self.assertEqual(row["verdict"], "fail")
             self.assertIn("result.json disagrees with a fresh replay; fresh verdict used", row["problems"])
+
+    def bindings(self, root):
+        """A stand-in for bindings/: a node package with an addon, as report.py reads the current build."""
+        node = os.path.join(root, "bindings", "node")
+        write(os.path.join(node, "package.json"), {"name": "fake", "files": ["index.js"]})
+        write(os.path.join(node, "index.js"), "// current\n")
+        with open(os.path.join(node, "tower-mcp.linux-x64-gnu.node"), "wb") as fh:
+            fh.write(b"current addon" * 400)
+        return os.path.dirname(node)
+
+    def bound(self, root, package):
+        """A port in the npm ecosystem whose server maps the addon in `package` (None: no addon)."""
+        port = os.path.join(root, "npm", "fake")
+        os.makedirs(os.path.dirname(port), exist_ok=True)
+        if not os.path.isdir(port):
+            os.rename(self.make(root), port)
+        env = {"FAKE_VARIANT": "binding", "FAKE_BINDING": os.path.join(package, "tower-mcp.linux-x64-gnu.node")} \
+            if package else {}
+        write(os.path.join(port, "port.json"), {"command": sys.executable, "args": [FAKE], "source": "server.py",
+                                                "env": env})
+        return port
+
+    def status(self, root, bindings, *extra):
+        with mock.patch("sys.stderr", io.StringIO()) as err, mock.patch("sys.stdout", io.StringIO()):
+            code = report.main(["--root", root, "--bindings", bindings, *extra])
+        with open(os.path.join(root, "STATUS.json"), encoding="utf-8") as fh:
+            return code, json.load(fh), err.getvalue()
+
+    @unittest.skipUnless(os.path.exists("/proc/self/maps"), "needs /proc")
+    def test_the_build_a_port_loaded_is_recorded_and_checked(self):
+        import shutil
+        with tempfile.TemporaryDirectory() as root, tempfile.TemporaryDirectory() as outside:
+            bindings = self.bindings(outside)
+            node = os.path.join(bindings, "node")
+            # A port that loads the package from the build directory itself.
+            port = self.bound(root, node)
+            result = check_port(port, log=lambda text: None)
+            (module,) = result["binding"]["loaded"]
+            self.assertEqual((module["kind"], module["path"], module["packageFiles"]),
+                             ("node", os.path.join(node, "tower-mcp.linux-x64-gnu.node"), 2))
+            code, status, _ = self.status(root, bindings)
+            row = status["ports"][0]
+            self.assertEqual((code, row["verdict"], row["problems"]), (0, "pass", []))
+            self.assertEqual(row["binding"]["nativeSha256"], status["binding"]["node"]["current"]["nativeSha256"])
+            self.assertTrue(status["binding"]["node"]["ok"])
+
+            # A port that loads a copy: fine while the copy is the build ...
+            copy = os.path.join(outside, "tree", "node_modules", "fake")
+            shutil.copytree(node, copy)
+            self.bound(root, copy)
+            code, status, _ = self.status(root, bindings)
+            self.assertEqual((code, status["ports"][0]["verdict"]), (0, "pass"))
+            # ... and a failure once the JavaScript next to the addon is no longer what would be published,
+            write(os.path.join(node, "index.js"), "// changed after the copy was made\n")
+            code, status, err = self.status(root, bindings)
+            row = status["ports"][0]
+            self.assertEqual((code, row["verdict"], row["replayVerdict"]), (1, "fail", "pass"))
+            self.assertTrue(any(p.startswith("STALE BINDING: the port ran on package files") for p in row["problems"]))
+            self.assertIn("1 port(s) did not run on the current build: fake", err)
+            self.assertEqual(status["totals"]["pass"], 0)
+            # ... or the addon was built again. The result file written by check-port is evidence enough.
+            shutil.copy(os.path.join(node, "index.js"), copy)
+            check_port(port, log=lambda text: None)
+            with open(os.path.join(node, "tower-mcp.linux-x64-gnu.node"), "wb") as fh:
+                fh.write(b"rebuilt addon" * 400)
+            code, status, _ = self.status(root, bindings, "--trust-results")
+            row = status["ports"][0]
+            self.assertEqual((code, row["verdict"]), (1, "fail"))
+            self.assertTrue(any(p.startswith("STALE BINDING: the port ran on native module") for p in row["problems"]))
+            with open(os.path.join(root, "STATUS.md"), encoding="utf-8") as fh:
+                self.assertIn("## Binding", fh.read())
+
+            # A port that never loads the binding is not a port.
+            self.bound(root, None)
+            code, status, _ = self.status(root, bindings)
+            row = status["ports"][0]
+            self.assertEqual((code, row["verdict"]), (1, "fail"))
+            self.assertIn("the port did not load the tower-mcp node binding at all", row["problems"])
+
+    def test_prepare_runs_before_every_start(self):
+        with tempfile.TemporaryDirectory() as root:
+            port = self.make(root)
+            log = os.path.join(root, "prepared.log")
+            entry = {"command": sys.executable, "args": [FAKE], "source": "server.py",
+                     "prepare": [sys.executable, "-c",
+                                 "import sys; open(sys.argv[1], 'a').write('x')", log]}
+            write(os.path.join(port, "port.json"), entry)
+            check_port(port, log=lambda text: None)
+            check_port(port, log=lambda text: None)
+            with open(log, encoding="utf-8") as fh:
+                self.assertEqual(fh.read(), "xx")   # once per start of the port; the original has no such step
+            write(os.path.join(port, "port.json"), {**entry, "prepare": [sys.executable, "-c", "raise SystemExit(3)"]})
+            with self.assertRaisesRegex(HarnessError, '"prepare" failed with exit code 3'):
+                check_port(port, log=lambda text: None)
+            write(os.path.join(port, "port.json"), {**entry, "prepare": "sh sync.sh"})
+            with self.assertRaisesRegex(HarnessError, '"prepare" must be a command as a list of strings'):
+                check_port(port, log=lambda text: None)
 
     def test_cli(self):
         with tempfile.TemporaryDirectory() as root:

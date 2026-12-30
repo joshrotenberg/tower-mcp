@@ -323,6 +323,20 @@
     "filename": "snapshot.yml"
    },
    "note": "snapshot to a file"
+  },
+  {
+   "tool": "browser_navigate",
+   "args": {
+    "url": "file://${FIXTURE}/missing.html"
+   },
+   "note": "a file that does not exist: the call fails, and the browser then shows its error page"
+  },
+  {
+   "tool": "browser_wait_for",
+   "args": {
+    "text": "ERR_FILE_NOT_FOUND"
+   },
+   "note": "wait until that error page is there. A navigation started before it is, is sometimes interrupted by it (in the original too), and every later ref would then count one frame less"
   }
  ],
  "browser_close": {
@@ -495,12 +509,6 @@
   "cases": [
    {
     "args": {
-     "url": "file://${FIXTURE}/missing.html"
-    },
-    "note": "a file that does not exist"
-   },
-   {
-    "args": {
      "url": "file://${FIXTURE}/second.html"
     },
     "note": "the second page, in the new browser"
@@ -608,14 +616,14 @@
    {
     "args": {
      "element": "Count button",
-     "target": "f5e14"
+     "target": "f3e14"
     },
-    "note": "refs of the snapshot taken just before (f5eN after the reloads in this browser)"
+    "note": "refs of the snapshot taken just before (f3eN after the reloads in this browser)"
    },
    {
     "args": {
      "element": "Count button",
-     "target": "f5e14",
+     "target": "f3e14",
      "button": "right",
      "modifiers": [
       "Shift"
@@ -631,9 +639,9 @@
    {
     "args": {
      "startElement": "drag me",
-     "startTarget": "f5e16",
+     "startTarget": "f3e16",
      "endElement": "drop here",
-     "endTarget": "f5e17"
+     "endTarget": "f3e17"
     },
     "note": "drag and drop"
    }
@@ -645,7 +653,7 @@
    {
     "args": {
      "element": "Ask button",
-     "target": "f5e15"
+     "target": "f3e15"
     },
     "note": "hover"
    }
@@ -657,7 +665,7 @@
    {
     "args": {
      "element": "Color",
-     "target": "f5e8",
+     "target": "f3e8",
      "values": [
       "blue"
      ]
@@ -667,7 +675,7 @@
    {
     "args": {
      "element": "Color",
-     "target": "f5e8",
+     "target": "f3e8",
      "values": [
       "purple"
      ]

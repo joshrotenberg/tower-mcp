@@ -10,9 +10,9 @@ from unittest import mock
 
 from replay import cli, report, synth
 from replay.checkport import check_port
-from replay.compare import compare, map_strings
-from replay.session import (HarnessError, find_leaks, load_cases, merge_unstable, record, replay,
-                            scrubbed_environment, withheld_values)
+from replay.compare import apply_unstable, compare, map_strings, rewrite_dirs, sort_json_keys, unstable_entries
+from replay.session import (HarnessError, find_leaks, load_cases, merge_unstable, record, recorded_server_dirs,
+                            replay, scrubbed_environment, upgrade_marks, withheld_values)
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 FAKE = os.path.join(HERE, "fake_server.py")
@@ -413,6 +413,199 @@ class RunsTest(Case):
             {"path": "$.new", "tokens": ["new"], "prefix": "", "suffix": ""}])
         self.assertEqual(merge_unstable(None, found[:1]), found[:1])
         self.assertEqual(known[0]["prefix"], "at 2024-", "the input is not changed")
+
+
+class JsonTextInstabilityTest(Case):
+    """Record marks every kind of difference between two runs that replay compares inside JSON text."""
+
+    CALL = "tools/call:shuffle:valid:0"
+
+    def counted(self, name, variant, start=None):
+        counter = self.path(f"{name}.count")
+        if start is not None:
+            write(counter, str(start))
+        return self.entry(name, variant, env={"FAKE_COUNTER": counter})
+
+    def failed(self, result):
+        return [r["label"] for r in result["requests"] if r["verdict"] == "fail"]
+
+    def test_key_order_that_varies_between_runs_is_marked(self):
+        info = self.record(self.counted("orig", "keyorder"))
+        self.assertEqual(info["failures"], [])
+        marks = self.line(self.CALL)["unstable"]
+        self.assertEqual([(e["path"], sorted(set(e) - {"path", "tokens"})) for e in marks],
+                         [("$.result.content[0].text", ["jsonKeyOrder"]),
+                          ("$.result.content[0].text.$json.pid", ["type"])])
+        # Whichever order the server starts in, it matches its own recording.
+        for start in (0, 1, 2, 3):
+            result = self.replay(self.counted(f"again{start}", "keyorder", start))
+            self.assertEqual(result["summary"]["verdict"], "pass", [r for r in result["requests"] if r["diffs"]])
+            call = next(r for r in result["requests"] if r["label"] == self.CALL)
+            self.assertEqual([n["name"] for n in call["normalisers"]], ["unstable-in-original"])
+
+    def test_only_the_order_is_excused(self):
+        self.record(self.counted("orig", "keyorder"))
+        for start in (0, 1):
+            result = self.replay(self.counted(f"wrong{start}", "keyorder,wrongvalue", start))
+            self.assertEqual(self.failed(result), [self.CALL])
+        # ... and so is how the text is spelled: an indented answer is not the recorded one.
+        recorded = self.line(self.CALL)
+        text = recorded["response"]["result"]["content"][0]["text"]
+        ctx = {"method": "tools/call", "kind": "valid", "label": self.CALL, "tool": "shuffle",
+               "unstable": recorded["unstable"]}
+        for other, verdict in ((json.dumps(json.loads(text)), "pass"),
+                               (json.dumps(dict(reversed(json.loads(text).items()))), "pass"),
+                               (json.dumps(json.loads(text), indent=1), "fail"),
+                               (json.dumps(json.loads(text), separators=(",", ":")), "fail")):
+            port = {"result": {"content": [{"type": "text", "text": other}]}}
+            self.assertEqual(compare(recorded["response"], port, ctx)["verdict"], verdict, other)
+
+    def test_spelling_that_varies_between_runs_is_marked(self):
+        self.record(self.counted("orig", "spell"))
+        marks = self.line("tools/call:spell:valid:0")["unstable"]
+        self.assertEqual([(e["path"], e["prefix"], e["suffix"]) for e in marks],
+                         [("$.result.content[0].text", "{", "}")])
+        for start in (0, 1):
+            result = self.replay(self.counted(f"again{start}", "spell", start))
+            self.assertEqual(result["summary"]["verdict"], "pass", [r for r in result["requests"] if r["diffs"]])
+
+    def test_a_stable_text_gets_no_mark_and_stays_exact(self):
+        self.record(self.counted("orig", "keyorder"))
+        self.assertNotIn("unstable", self.line("tools/call:add:valid:0"))
+        entries = unstable_entries([{"path": "$.t", "tokens": ["t"], "recorded": '{"a": 1, "b": 2}',
+                                     "port": '{"a": 1, "b": 3}'}])
+        self.assertEqual(entries, [{"path": "$.t.$json.b", "tokens": ["t", "$json", "b"], "type": ["number"]}])
+
+    def test_marks_for_every_way_two_json_texts_can_differ(self):
+        def marks(one, two):
+            found = unstable_entries([{"path": "$.t", "tokens": ["t"], "recorded": one, "port": two}])
+            sides = [{"t": one}, {"t": two}]
+            for side in sides:
+                apply_unstable(found, side)
+            self.assertEqual(sides[0], sides[1], (one, two, found))  # what record marks, replay accepts
+            return [sorted(set(e) - {"path", "tokens"})[0] + ":" + e["path"] for e in found]
+
+        self.assertEqual(marks('{"a": 1, "b": 2}', '{"b": 2, "a": 1}'), ["jsonKeyOrder:$.t"])
+        self.assertEqual(marks('{"a": 1, "b": 2}', '{"b": 3, "a": 1}'), ["jsonKeyOrder:$.t", "type:$.t.$json.b"])
+        self.assertEqual(marks('[{"a": {"y": 1, "x": 2}}]', '[{"a": {"x": 2, "y": 1}}]'), ["jsonKeyOrder:$.t"])
+        self.assertEqual(marks('{"a": 1}', '{"a":1}'), ["prefix:$.t"])              # separators
+        self.assertEqual(marks('{"a": 1.0}', '{"a": 1}'), ["prefix:$.t"])           # the digits of a number
+        self.assertEqual(marks('{"a": "\\u00e9"}', '{"a": "\u00e9"}'), ["prefix:$.t"])  # an escape
+        self.assertEqual(marks('{"a": 1, "b": 2}', '{"b": 2,  "a": 1}'), ["prefix:$.t"])   # order and spacing
+        self.assertEqual(marks('{"a": 1, "a": 1}', '{"a": 1}'), ["prefix:$.t"])     # a repeated key
+        self.assertEqual(marks('{"t": "{\\"p\\": 1, \\"q\\": 2}"}', '{"t": "{\\"q\\": 2, \\"p\\": 1}"}'),
+                         ["jsonKeyOrder:$.t.$json.t"])                              # JSON text inside JSON text
+        self.assertEqual(marks('{"a": 1}', '{"a": 1, "b": 2}'), ["absent:$.t.$json.b"])
+
+    def test_sorting_keys_keeps_the_spelling(self):
+        self.assertEqual(sort_json_keys('{ "b" : 1.0,\n  "a":{"z":[ {"k":1,"j":"\\u00e9"} ],"y":null} }'),
+                         '{ "a":{"y":null,"z":[ {"j":"\\u00e9","k":1} ]},\n  "b" : 1.0 }')
+        for text in ("plain text", "12", '"s"', '{"a": 1} trailing', "{broken", '{"a": 1, "a": 2}', "[]", "{}"):
+            self.assertEqual(sort_json_keys(text), text)
+
+    def test_merging_keeps_a_key_order_mark_once(self):
+        mark = {"path": "$.t", "tokens": ["t"], "jsonKeyOrder": True}
+        self.assertEqual(merge_unstable([mark], [dict(mark)]), [mark])
+        # Run 2 showed another order, run 3 another spelling: the plain-string mark is applied first.
+        both = merge_unstable([mark], [{"path": "$.t", "tokens": ["t"], "prefix": "{", "suffix": "}"}])
+        for text in ('{"b": 1, "a": 2}', '{"a":2,"b":1}'):
+            side = {"t": text}
+            apply_unstable(both, side)
+            self.assertEqual(side, {"t": "{<unstable>}"})
+
+
+class InstallPathAndUnstableTest(Case):
+    """`server-install-path` and `unstable-in-original` on one string: the mark's kept text holds the path."""
+
+    CALL = "tools/call:where:valid:0"
+
+    def setUp(self):
+        super().setUp()
+        import shutil
+        self.port_dir = os.path.join(self.dir, "elsewhere", "pkg")
+        os.makedirs(self.port_dir)
+        shutil.copy(FAKE, self.port_dir)
+        self.original = self.entry("started-original", "where")
+        self.port = write(self.path("port.json"), {
+            "command": sys.executable, "args": [os.path.join(self.port_dir, "fake_server.py")],
+            "env": {"FAKE_VARIANT": "where"}})
+
+    def call(self, result):
+        return next(r for r in result["requests"] if r["label"] == self.CALL)
+
+    def check(self, name="session.jsonl"):
+        result = replay(self.port, self.path(name), self.path("result.json"), self.fixture)
+        self.assertEqual(result["summary"]["verdict"], "pass", [r for r in result["requests"] if r["diffs"]])
+        self.assertEqual([n["name"] for n in self.call(result)["normalisers"]],
+                         ["server-install-path", "unstable-in-original"])
+        # The original, where it was recorded, passes the same way.
+        result = replay(self.original, self.path(name), self.path("result.json"), self.fixture)
+        self.assertEqual(result["summary"]["verdict"], "pass", [r for r in result["requests"] if r["diffs"]])
+
+    def as_recorded_before(self, keep_dirs):
+        """The session the harness wrote before `maskForm`: marks cut out of the answer as received."""
+        lines = self.lines()
+        header = lines[0]
+        self.assertEqual((header.pop("maskForm"), header["serverDirs"]), ("server-dir", [HERE]))
+        if not keep_dirs:
+            del header["serverDirs"]
+        for line in lines:
+            for entry in line.get("unstable") or []:
+                for key in ("prefix", "suffix"):
+                    if key in entry:
+                        entry[key] = entry[key].replace("${SERVER_DIR}", HERE)
+        with open(self.path("old.jsonl"), "w", encoding="utf-8") as fh:
+            fh.write("".join(json.dumps(line) + "\n" for line in lines))
+        return "old.jsonl"
+
+    def test_the_mark_is_written_with_the_token(self):
+        self.record(self.original)
+        (mark,) = self.line(self.CALL)["unstable"]
+        self.assertEqual(mark["prefix"], 'Traceback: File "${SERVER_DIR}/fake_server.py", line 12, in call: request ')
+        self.assertEqual(mark["suffix"], " failed (see ${SERVER_DIR})")
+        self.assertIn(HERE, self.line(self.CALL)["response"]["result"]["content"][0]["text"])  # the answer is kept as it came
+        self.check()
+
+    def test_a_session_recorded_before_the_marks_had_a_form(self):
+        self.record(self.original)
+        self.check(self.as_recorded_before(keep_dirs=True))
+
+    def test_a_session_recorded_before_the_directory_was_kept(self):
+        # The entry in such a header is how the original was started; original.json next to
+        # port.json is what says where it is.
+        self.record(self.original)
+        old = self.as_recorded_before(keep_dirs=False)
+        write(self.path("original.json"), {"command": sys.executable, "args": ["-m", "fake"], "source": HERE})
+        self.check(old)
+
+    def test_without_the_path_rule_the_mark_alone_does_not_pass(self):
+        # A port that prints another directory than its own is still a difference.
+        self.record(self.original)
+        stray = write(self.path("stray.json"), {
+            "command": sys.executable, "args": [os.path.join(self.port_dir, "fake_server.py")],
+            "env": {"FAKE_VARIANT": "where"}, "source": self.dir + "/fx"})
+        result = replay(stray, self.path("session.jsonl"), self.path("result.json"), self.fixture)
+        self.assertEqual([r["label"] for r in result["requests"] if r["verdict"] == "fail"][:1], [self.CALL])
+
+    def test_where_the_original_was(self):
+        self.assertEqual(recorded_server_dirs({"serverDirs": ["/a"]}, self.dir), ["/a"])
+        entry = {"command": sys.executable, "args": [FAKE]}
+        self.assertEqual(recorded_server_dirs({"entry": entry}, self.dir), [HERE])     # no original.json: the header's entry
+        write(self.path("original.json"), {"command": "python", "args": ["-m", "x"], "source": "fx"})
+        self.assertEqual(recorded_server_dirs({"entry": entry}, self.dir), [self.fixture])
+        self.assertEqual(recorded_server_dirs({"entry": {"command": "python", "args": ["-m", "x"]}}, self.dir),
+                         [self.fixture])
+
+    def test_upgrading_a_mark_cuts_it_where_the_answer_is_rewritten(self):
+        text = "at /srv/app/x.py and /srv/app-old/y.py: 123 in /srv/app"
+        line = {"response": {"result": {"content": [{"type": "text", "text": text}]}}, "events": [],
+                "unstable": [{"path": "$.result.content[0].text", "tokens": ["result", "content", 0, "text"],
+                              "prefix": "at /srv/app/x.py and /srv/app-old/y.py: ", "suffix": " in /srv/app"}]}
+        upgrade_marks([line], ["/srv/app"])
+        self.assertEqual((line["unstable"][0]["prefix"], line["unstable"][0]["suffix"]),
+                         ("at ${SERVER_DIR}/x.py and /srv/app-old/y.py: ", " in ${SERVER_DIR}"))
+        self.assertEqual(rewrite_dirs("/srv/app/a /srv/app", ["/srv/app"], [0, 8, 10, 19]),
+                         ("${SERVER_DIR}/a ${SERVER_DIR}", [0, 13, 15, 29]))
 
 
 if __name__ == "__main__":

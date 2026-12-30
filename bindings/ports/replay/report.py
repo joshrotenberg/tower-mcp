@@ -26,6 +26,8 @@ import tempfile
 HERE = os.path.dirname(os.path.abspath(__file__))
 PORTS = os.path.dirname(HERE)
 NOT_ECOSYSTEMS = {"replay", "upstream", "manifest"}
+# Which binding the ports of an ecosystem run on (see binding.py).
+BINDING_KIND = {"npm": "node", "pypi": "python"}
 REQUIRED = ["original.json", "port.json", "cases.json", "rules.json", "session.jsonl", "result.json", "PORT.md"]
 MARKER = "<!-- report.py writes everything above this line; what follows is kept as it is -->"
 LINES_CHANGED = re.compile(r"^Lines changed:\s*\+(\d+)\s+-(\d+)", re.MULTILINE)
@@ -39,11 +41,16 @@ def _load(path):
         return None
 
 
-def _verify(port_dir):
-    """Re-run the replay from the files in the port directory; returns the fresh result or an error string."""
+def _package():
+    """Make `replay` importable as a package when this file is run as a script."""
     sys.path[:] = [p for p in sys.path if os.path.abspath(p or os.getcwd()) != HERE]
     if PORTS not in sys.path:
         sys.path.insert(0, PORTS)
+
+
+def _verify(port_dir):
+    """Re-run the replay from the files in the port directory; returns the fresh result or an error string."""
+    _package()
     from replay.checkport import port_loc
     from replay.compare import RulesError
     from replay.session import HarnessError, replay
@@ -94,7 +101,7 @@ def session_coverage(path):
     return len(tools), problems
 
 
-def inspect(ecosystem, port_id, port_dir, verify=False):
+def inspect(ecosystem, port_id, port_dir, verify=False, current=None):
     row = {"ecosystem": ecosystem, "id": port_id, "verdict": "missing", "requests": 0, "passed": 0,
            "failed": 0, "skipped": 0, "exact": 0, "normalised": 0, "tools": None, "normalisers": {}, "waivers": [],
            "rules": {},
@@ -139,6 +146,20 @@ def inspect(ecosystem, port_id, port_dir, verify=False):
                 os.path.getmtime(session) > os.path.getmtime(os.path.join(port_dir, "result.json")):
             row["problems"].append("result.json is older than session.jsonl; replay again")
 
+        # Which build of the binding the port loaded. A match on another build than the current
+        # one is not a result for this tree, so it does not count as a pass.
+        kind = BINDING_KIND.get(ecosystem)
+        if kind and current is not None:
+            _package()
+            from replay.binding import judge
+            row["binding"], wrong = judge(result.get("binding"), kind, current)
+            identified = "unavailable" not in (result.get("binding") or {"x": 1})
+            if wrong:
+                row["problems"] += wrong
+                if identified:
+                    row["bindingMismatch"] = True
+                    row["replayVerdict"], row["verdict"] = row["verdict"], "fail"
+
     rules = _load(os.path.join(port_dir, "rules.json"))
     if isinstance(rules, dict):
         row["rules"] = {k: len(v) for k, v in rules.items() if isinstance(v, list) and v}
@@ -156,7 +177,7 @@ def inspect(ecosystem, port_id, port_dir, verify=False):
     return row
 
 
-def collect(root, verify=False):
+def collect(root, verify=False, current=None):
     rows = []
     for ecosystem in sorted(os.listdir(root)):
         eco_dir = os.path.join(root, ecosystem)
@@ -165,7 +186,7 @@ def collect(root, verify=False):
         for port_id in sorted(os.listdir(eco_dir)):
             port_dir = os.path.join(eco_dir, port_id)
             if os.path.isdir(port_dir) and not port_id.startswith("."):
-                rows.append(inspect(ecosystem, port_id, port_dir, verify))
+                rows.append(inspect(ecosystem, port_id, port_dir, verify, current))
     return rows
 
 
@@ -183,7 +204,36 @@ def _sum(rows):
     return total
 
 
-def build_status(rows, verified):
+def binding_status(rows, current):
+    """Per binding kind: the current build, the builds the ports ran on, and what is wrong."""
+    out = {}
+    for ecosystem, kind in BINDING_KIND.items():
+        mine = [row for row in rows if row["ecosystem"] == ecosystem]
+        if not mine:
+            continue
+        now = (current or {}).get(kind) or {}
+        builds = {}
+        for row in mine:
+            ran = row.get("binding") or {}
+            builds.setdefault(f"{ran.get('nativeSha256')}/{ran.get('packageSha256')}", []).append(row["id"])
+        problems = list(now.get("problems") or [])
+        if "missing" in now:
+            problems.append(now["missing"])
+        if len(builds) > 1:
+            problems.append(f"the {ecosystem} ports ran on {len(builds)} different builds of the binding")
+        stale = [row["id"] for row in mine if row.get("bindingMismatch")]
+        if stale:
+            problems.append(f"{len(stale)} port(s) did not run on the current build: {', '.join(stale)}")
+        out[kind] = {"ecosystem": ecosystem, "current": {k: now.get(k) for k in
+                                                       ("nativeSha256", "packageSha256", "wheelSha256", "from")
+                                                       if now.get(k)},
+                     "ranOn": [{"nativeSha256": key.split("/")[0], "packageSha256": key.split("/")[1], "ports": ids}
+                               for key, ids in sorted(builds.items(), key=lambda item: -len(item[1]))],
+                     "problems": problems, "ok": not problems}
+    return out
+
+
+def build_status(rows, verified, current=None):
     totals = {"ports": len(rows), "pass": 0, "pass-with-waivers": 0, "fail": 0, "missing": 0, "complete": 0,
               "byEcosystem": {}}
     for row in rows:
@@ -198,7 +248,7 @@ def build_status(rows, verified):
     for name, eco in totals["byEcosystem"].items():
         eco["answers"] = _sum([row for row in rows if row["ecosystem"] == name])
     return {"generatedAt": datetime.datetime.now(datetime.timezone.utc).isoformat(timespec="seconds"),
-            "verified": verified, "totals": totals, "ports": rows}
+            "verified": verified, "totals": totals, "binding": binding_status(rows, current), "ports": rows}
 
 
 def _share(part, whole):
@@ -264,6 +314,33 @@ def render_markdown(status):
     for name in answers["normalisers"]:
         per = [str(t["answers"]["normalisers"].get(name, 0)) for t in totals["byEcosystem"].values()]
         lines.append(f"| `{name}` | " + " | ".join(per) + f" | {answers['normalisers'][name]} |")
+    if status.get("binding"):
+        lines += [
+            "",
+            "## Binding",
+            "",
+            "The build each port loaded, read from the running server (`/proc/<pid>/maps`) by the replay, "
+            "against what the tree builds now. `native` is the sha256 of the addon / `_native` module; "
+            "`package` is a sha256 over the JavaScript / Python files of the package next to it. "
+            "A port that ran on another build is reported as FAIL above, whatever its replay said.",
+            "",
+            "| Binding | Current native | Current package | Ports on it | Other builds | Problems |",
+            "|---|---|---|---|---|---|",
+        ]
+        for kind, info in status["binding"].items():
+            now = info["current"]
+            on = [b for b in info["ranOn"] if b["nativeSha256"] == now.get("nativeSha256")
+                  and b["packageSha256"] == now.get("packageSha256")]
+            others = [b for b in info["ranOn"] if b not in on]
+            total = sum(len(b["ports"]) for b in info["ranOn"])
+            other = "; ".join(f"{str(b['nativeSha256'])[:12]} / {str(b['packageSha256'])[:12]}: {', '.join(b['ports'])}"
+                              for b in others) or "none"
+            lines.append(f"| {kind} ({info['ecosystem']}) | `{now.get('nativeSha256', '?')}` | "
+                         f"`{now.get('packageSha256', '?')}` | {sum(len(b['ports']) for b in on)} of {total} | "
+                         f"{other} | {'; '.join(info['problems']) or ''} |")
+        wheel = (status["binding"].get("python") or {}).get("current", {}).get("wheelSha256")
+        if wheel:
+            lines += ["", f"Wheel: `{os.path.basename(status['binding']['python']['current']['from'])}`, sha256 `{wheel}`."]
     waived = [row for row in status["ports"] if row["waivers"]]
     if waived:
         lines += ["", "## Waivers", "", "Each is a hand-written rule the replay needed; the reason is the porter's."]
@@ -294,9 +371,16 @@ def main(argv=None):
     parser.add_argument("--verify", action="store_true", help="re-run every replay (the default)")
     parser.add_argument("--trust-results", action="store_true",
                         help="read each result.json without re-running; the output is marked as not verified")
+    parser.add_argument("--bindings", help="the bindings directory whose build the ports must have run on "
+                                           "(default: the one holding --root when that is bindings/ports; "
+                                           "with another --root nothing is compared unless this is given)")
     args = parser.parse_args(argv)
     verify = not args.trust_results
-    status = build_status(collect(args.root, verify), verify)
+    _package()
+    from replay.binding import current_build
+    bindings = args.bindings or (os.path.dirname(PORTS) if os.path.abspath(args.root) == PORTS else None)
+    current = current_build(bindings) if bindings else None
+    status = build_status(collect(args.root, verify, current), verify, current)
     out = args.out or args.root
     with open(os.path.join(out, "STATUS.json"), "w", encoding="utf-8") as fh:
         json.dump(status, fh, indent=1)
@@ -308,7 +392,10 @@ def main(argv=None):
     print(f"{t['pass']}/{t['ports']} ports pass, {t['pass-with-waivers']} pass with waivers "
           f"({t['fail']} fail, {t['missing']} without a result); "
           f"wrote {os.path.join(out, 'STATUS.json')} and STATUS.md")
-    return 0
+    wrong = [f"{kind}: {problem}" for kind, info in status["binding"].items() for problem in info["problems"]]
+    for problem in wrong:
+        print(f"BINDING  {problem}", file=sys.stderr)
+    return 1 if wrong else 0
 
 
 if __name__ == "__main__":

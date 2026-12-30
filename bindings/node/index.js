@@ -854,6 +854,9 @@ class Server {
       // `initialize`; the barrier does, so piped-in input is served in order.
       if (spec.stdioClientRequests === undefined) spec.stdioClientRequests = true
       if (spec.stdioHandshakeBarrier === undefined) spec.stdioHandshakeBarrier = spec.stdioClientRequests
+      // That transport runs each request on a task of its own. Handlers start
+      // in the order the requests were read all the same, as in the official SDK.
+      if (spec.stdioOrderedDispatch === undefined) spec.stdioOrderedDispatch = spec.stdioClientRequests
     }
     this._tables = tables
     const hooks = {}

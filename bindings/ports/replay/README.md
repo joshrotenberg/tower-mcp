@@ -16,7 +16,7 @@ cd bindings/ports && python -m replay <command> ...      # same thing
 | `replay --server-json E --session S --out R [--fixture D] [--rules J] [--timeout 30]` | Runs the PORT with the same requests, compares, writes `R` | 0 pass or pass-with-waivers, 1 any unexplained difference |
 | `selftest [--keep DIR] [--http-port 8401]` | Proves the harness on the two sample servers | 0 only if every expectation holds |
 | `loc --original A --port B [--json]` | Lines added / removed between two files or directories | 0 |
-| `report.py [--trust-results] [--root DIR] [--out DIR]` | Re-runs every port's replay and writes `bindings/ports/STATUS.json` and `STATUS.md` | 0 |
+| `report.py [--verify \| --trust-results] [--root DIR] [--out DIR] [--bindings DIR]` | Re-runs every port's replay (`--verify`, the default), checks which build of the binding each port loaded, and writes `bindings/ports/STATUS.json` and `STATUS.md` | 0; 1 if a port ran on another build of the binding than the current one, or the build is older than its sources |
 
 Exit code 2 means the harness could not run (bad entry, bad `rules.json`, bad `cases.json`).
 
@@ -24,7 +24,7 @@ Three verdicts: `pass` (only built-in rules were needed), `pass-with-waivers` (a
 rule in `rules.json` was needed; each is listed with its reason), `fail`. Only `pass` counts in the
 headline number of `STATUS.md`.
 
-Tests: `cd bindings/ports/replay && python -m unittest` (standard library only; uses ports 8410 and 8411; about 90 s).
+Tests: `cd bindings/ports/replay && python -m unittest` (standard library only; uses ports 8410 and 8411; about 3 minutes).
 Selftest setup, once: `uv venv .venv && uv pip install -p .venv/bin/python fastmcp` here, and
 `npm install` in `samples/node/` (both git-ignored).
 
@@ -39,6 +39,12 @@ Selftest setup, once: `uv venv .venv && uv pip install -p .venv/bin/python fastm
   started first and the harness waits for the port to accept connections. `headers` adds HTTP headers.
 - `source` (optional, used by `check-port`): the server's source file or directory, relative to
   the entry file, for the lines-changed count.
+- `prepare` (optional): a command, as a list of strings, run from the entry's directory before
+  EVERY start of the server (each recorded run, each replay, `report.py` included), with the
+  server's environment. It is for what makes a generated port runnable from the tree as it is now;
+  the five npm ports that hold a copy of `@tower-mcp/server` refresh the copy this way
+  (`manifest/tools/sync_node_binding.mjs`), so no run can use an old one. A non-zero exit code
+  stops the run (exit code 2); its output goes to the stderr log.
 - Tokens replaced in every string of the entry and in request arguments, object keys included:
   `${FIXTURE}` (the fresh fixture copy), `${TMPDIR}` (a private temp directory), `${ENTRY_DIR}`
   (directory of the entry file).
@@ -95,12 +101,24 @@ Then the whole run is repeated in a second fresh fixture (unless `--once`), and 
 run 1 is compared with run 2 by the same comparer and built-in rules that `replay` uses. A request
 whose answers differ is marked `unstable` with the exact places that differ:
 
-- JSON carried in a text block is entered, so one changing field does not excuse the rest;
+- JSON carried in a text block is entered, so one changing field does not excuse the rest.
+  Replay compares that text character for character, so the marks are then tried on the two
+  texts exactly as replay applies them. If the texts still differ, the keys came in another order
+  or the text is spelled another way: a `jsonKeyOrder` mark is added (the text is compared with
+  the members of every object in key order; each member, and the punctuation between members, is
+  still compared as written), and if that does not make the two runs equal either, the text is
+  marked as a plain string instead (next point). So whatever differs between the runs and is
+  compared by replay ends up marked;
 - for a string, the prefix and suffix both runs share are kept and only the middle may vary. The
   middle is widened to whole tokens (`[A-Za-z0-9_.:+-]`), so a clock whose leading digits happened
   to agree is excused as a whole;
 - a number, boolean or null may take any value of the same JSON type;
 - a key present in one run only may be present or absent.
+
+The two runs are compared in the form replay compares in: fixture and temp paths as `${FIXTURE}` /
+`${TMPDIR}`, the original's install directory as `${SERVER_DIR}` (see `server-install-path`). The
+text a mark keeps around a changing value is written in that form too, and the header says so
+(`"maskForm": "server-dir"`); the recorded answers themselves are kept as received.
 
 If the two runs do not even issue the same requests (the listings changed), recording stops with
 an error. Run 2's stderr is in `<out>.run2.stderr.log`.
@@ -180,7 +198,8 @@ One JSON object per line.
 
 ```json
 {"type": "header", "formatVersion": 1, "entry": {...}, "transport": "stdio", "fixture": true, "cases": true,
- "recordedTwice": true, "casesSha256": "...", "fixtureSha256": "...", "recordedAt": "..."}
+ "recordedTwice": true, "casesSha256": "...", "fixtureSha256": "...", "recordedAt": "...",
+ "keyOrder": "as-sent", "serverDirs": ["/abs/dir/of/the/original"], "maskForm": "server-dir"}
 {"type": "exchange", "seq": 1, "label": "initialize:2025-11-25", "kind": "protocol",
  "request": {"method": "initialize", "params": {...}}, "response": {"result": {...}}, "events": [], "elapsedMs": 12.3}
 {"type": "notify", "seq": 2, "request": {"method": "notifications/initialized"}}
@@ -198,6 +217,10 @@ One JSON object per line.
   `runs` when it is not two; the footer carries `timeouts` (labels) when any request timed out.
 - `events` are the notifications (`"type": "notification"`) and server requests (`"type": "request"`)
   received while that request was pending, in arrival order.
+- `unstable` entries: `{"prefix", "suffix"}` (a string: only the middle may vary), `{"type": [...]}`
+  (any value of these JSON types), `{"absent": true}` (the key may be missing), `{"jsonKeyOrder": true}`
+  (JSON text whose keys may come in any order), `{"order": true}` (a listing changed order: recorded,
+  never excused). Marks on a text are applied before the marks inside the JSON it holds.
 - `kind` is one of `protocol`, `list`, `valid`, `invalid-missing`, `invalid-type`, `invalid-extra`,
   `invalid-shape`, `unknown-tool`, `unknown-resource`, `unknown-prompt`, `prompt-missing-arg`.
 - The fields of a line are written in sorted order; everything inside them (request parameters,
@@ -266,11 +289,22 @@ a stack trace or message that prints the server's own file (`File ".../site-pack
 line 12`) differs in that prefix. The directory comes from the entry: the directory `"source"` names
 (the directory holding it when `"source"` is a file), else the directory of the first script
 (`.py`, `.js`, `.mjs`, `.cjs`, `.ts`) among `command` and `args`; as written and with symbolic links
-resolved. `record` keeps the original's in the session header (`serverDirs`); a session recorded
-before that uses the directory its recorded entry names next to `port.json`. Each side has only its
+resolved. `record` keeps the original's in the session header (`serverDirs`). For a session recorded
+before that, replay reads `original.json` next to the port's entry (its `source`, else its first
+script); only if there is no such file does it fall back to the entry kept in the header, read as if
+it stood in that directory (that entry is how the original was started and often has no `source`,
+so on its own it names a directory only when the command line holds a script). Each side has only its
 own directory replaced, so a port that prints the ORIGINAL's directory still differs, and only a
 whole directory prefix counts (`.../pkg` in `.../pkg/server.py`, never in `.../pkg2/` or
 `.../pkg-old/`). The parent directories, the interpreter and every dependency are compared as they are.
+
+`fixture-path`, `server-install-path` and `unstable-in-original` compose: they run in that order, and
+the marks of the third are written, and tested, in the form the first two leave (`maskForm` above).
+A mark whose kept text holds the install directory (`File "<dir>/server.py", line 12, request <id>`)
+therefore still fits both sides, each with its own directory. A session without `maskForm` has marks
+cut out of the answer as it was received; replay rewrites them when it loads the session, cutting each
+one again out of the recorded answer it describes, so the directory is replaced in the mark exactly
+where it is replaced in the answer.
 
 How JSON text is spelled (indentation, the space after `:` and `,`, `\uXXXX` escapes, key order
 inside the text) is what a client reads, so it is compared: `text-json-whitespace` is opt-in (see
@@ -352,6 +386,8 @@ path for those.
                "exact": false, "normalisers": [{"name": "schema-cosmetic", "detail": "...", "differencesRemoved": 6}],
                "diffs": []}],
  "session": "...", "recordedTwice": true, "server": {...}, "original": {...}, "rules": {...}, "stderr": "...",
+ "binding": {"loaded": [{"kind": "node", "path": ".../tower-mcp.linux-x64-gnu.node", "nativeSha256": "...",
+                         "packageSha256": "...", "packageFiles": 16}]},
  "loc": {"added": 3, "removed": 4, "total": 7, "originalLines": 68, "portLines": 67, "files": [...]}}
 ```
 
@@ -359,6 +395,8 @@ path for those.
 `"timeout": true`); `summary.excludedTools` counts, and the top-level `excludedTools` lists, the tools
 `cases.json` excludes. `exact` counts requests that matched before any normaliser ran. A failing request lists every
 remaining difference as `{"path", "recorded", "port", "note"}`; `"<absent>"` marks a missing value.
+`binding` is what the server had loaded of the tower-mcp binding when the session ended (see "Which
+build a port ran on").
 `summary.pass` is true when nothing failed and at least one request passed; `summary.verdict` is
 `pass`, `pass-with-waivers` or `fail`. A request marked unstable carries `unstableInOriginal` (the
 paths). `loc` is written by `check-port`.
@@ -401,6 +439,28 @@ tool, `port.json` equal to `original.json`, a `result.json` that disagrees with 
 The headline counts `pass` only; ports that pass with waivers are counted separately and each
 waiver is listed with its reason.
 
+### Which build a port ran on
+
+A port's pass is evidence about the binding it loaded, which need not be the one in the tree: a
+generated port tree may hold a copy of the npm package, and every upstream venv holds an installed
+wheel. So before `replay` stops a server it reads `/proc/<pid>/maps` of the server's processes (the
+server's whole session, so a wrapper's children count), finds the native module of the binding
+(`tower-mcp.<platform>.node`, or `tower_mcp/_native.*`), and writes into the result its path, its
+sha256 (`nativeSha256`) and a sha256 over the package files next to it (`packageSha256`: for Node the
+files `package.json` publishes, for Python every file of the `tower_mcp` package except the native
+module and byte-code). `check-port` prints it as a `BINDING` line.
+
+`report.py` compares that with the current build: `bindings/node` as it is, and the newest wheel in
+`bindings/target/wheels`. A port of `npm` must have loaded exactly one Node build and a port of `pypi`
+exactly one Python build, equal to the current one in both hashes; otherwise the port is reported
+as FAIL with a `STALE BINDING` problem (its replay verdict is kept as `replayVerdict`), and
+`report.py` exits 1. It also exits 1 when the build itself is behind: the wheel does not hold the
+Python sources as they are, or the addon or wheel is older than the Rust sources (`bindings/core`,
+the binding's own `src`, `crates/`). The `Binding` section of `STATUS.md` lists the hashes. With
+`--trust-results` the same check is made on what each `result.json` recorded. Where there is no
+`/proc` (macOS, Windows) the build cannot be identified; that is reported as a problem of the port
+and does not fail it.
+
 ## Known limits
 
 - **Events are attributed by timing.** A notification or server request belongs to the request
@@ -427,5 +487,5 @@ Blank lines are removed from both sides, then `diff -U0` counts added and remove
 
 `replay.py` entry script, `cli.py`, `session.py` (record, replay), `transport.py` (stdio, HTTP),
 `synth.py` (arguments from schemas), `compare.py` (diff, normalisers, rules), `schema.py`,
-`loc.py`, `checkport.py`, `selftest.py`, `report.py`, `samples/` (a FastMCP and a TypeScript SDK original),
+`loc.py`, `checkport.py`, `binding.py` (which build a server loaded), `selftest.py`, `report.py`, `samples/` (a FastMCP and a TypeScript SDK original),
 `tests/`.

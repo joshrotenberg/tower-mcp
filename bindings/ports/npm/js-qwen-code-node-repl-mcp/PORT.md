@@ -14,8 +14,8 @@ Lines changed: +2 -2 (total 4; original 7043 lines, port 7043 lines)
 `./apply.sh` writes the runnable port to the git-ignored `bindings/ports/upstream/_work/js-qwen-code-node-repl-mcp-port/`:
 a `node_modules` tree that links every package of the upstream install
 (`bindings/ports/upstream/npm/qwen-code__node-repl-mcp`), except the server package (a copy with `port.patch`
-applied) and `@tower-mcp/server` (a copy of what `bindings/node` publishes plus this machine's addon). Run it
-again after the binding changes. `@modelcontextprotocol/*` is left out of the tree, so the SDK cannot be
+applied) and `@tower-mcp/server` (a copy of what `bindings/node` publishes plus this machine's addon). The
+entry's `prepare` step brings that copy up to date before every start, so a rebuild needs no rerun. `@modelcontextprotocol/*` is left out of the tree, so the SDK cannot be
 resolved from the port; the patched files import nothing else from it (`grep -r modelcontextprotocol dist`
 in the port finds nothing).
 

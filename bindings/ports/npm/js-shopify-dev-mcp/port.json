@@ -1,4 +1,6 @@
 {
+ "prepare": ["node", "${ENTRY_DIR}/../../manifest/tools/sync_node_binding.mjs",
+  "${ENTRY_DIR}/../../upstream/_work/js-shopify-dev-mcp-port/node_modules/@tower-mcp/server"],
  "command": "node",
  "args": ["${ENTRY_DIR}/../../upstream/_work/js-shopify-dev-mcp-port/node_modules/@shopify/dev-mcp/dist/index.js"],
  "env": {"HOME": "${TMPDIR}/home", "OPT_OUT_INSTRUMENTATION": "true",

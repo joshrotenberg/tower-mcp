@@ -219,6 +219,12 @@ export interface ServerOptions {
    * so that input piped in at once is served in order. Default `true`.
    */
   stdioHandshakeBarrier?: boolean
+  /**
+   * With `stdioClientRequests`: start handlers in the order their requests were read from stdin, as the
+   * official SDK does, also when several requests arrive at once. A request is passed on once the one
+   * before it has reached its handler or been answered (at most 200 ms later). Default `true`.
+   */
+  stdioOrderedDispatch?: boolean
   /** List tools, resources and prompts in the order they were registered instead of by name. Default: `McpServer` yes, `Server` no. */
   registrationOrder?: boolean
   /** With `dynamic`: the kinds (`'tools'`, `'resources'`, `'prompts'`) that can change while serving, and are advertised even when empty. Default: all for `Server`, those with a registration for `McpServer`. */

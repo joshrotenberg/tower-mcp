@@ -12,8 +12,7 @@ Lines changed: +3 -2 (total 5; original 34607 lines, port 34608 lines)
 ## Running
 
 `./apply.sh` writes the runnable port to the git-ignored `bindings/ports/upstream/_work/js-shopify-dev-mcp-port/`
-(links to the upstream install, a patched copy of the server package, a copy of the binding; run it again
-after the binding changes). `@modelcontextprotocol/*` is left out of the tree. The SDK is also inside the
+(links to the upstream install, a patched copy of the server package, a copy of the binding; the entry's `prepare` step brings that copy up to date before every start, so a rebuild needs no rerun). `@modelcontextprotocol/*` is left out of the tree. The SDK is also inside the
 bundle, so that alone proves nothing: with the constructors of the bundled `Protocol` (`dl`), `McpServer`
 (`Md`), `StdioServerTransport` (`Fd`) and Streamable HTTP transport (`Id`) patched to throw, the replay still
 passed 43/43 (a one-off check, not part of `port.patch`).

@@ -185,7 +185,9 @@ does not accept `text/event-stream` gets JSON and finds the notifications on the
 
 Requests to the client need a transport that can carry them. Over stdio they
 work (pass `stdioClientRequests: false` to the constructor for the engine's
-strictly one-at-a-time stdio transport instead). Over HTTP pass
+strictly one-at-a-time stdio transport instead). On the default one handlers
+run concurrently and start in the order their requests were read, as in the official SDK
+(`stdioOrderedDispatch: false` turns the ordering off). Over HTTP pass
 `listen({ sampling: true })`; `McpServer` does by default.
 
 ## Multi-round-trip tools and skills

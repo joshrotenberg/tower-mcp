@@ -20,8 +20,7 @@ stdio server, which is what the replay drives, runs on the binding.
 ## Running
 
 `./apply.sh` writes the runnable port to the git-ignored `bindings/ports/upstream/_work/js-react-grab-mcp-port/`
-(links to the upstream install, a patched copy of the server package, a copy of the binding; run it again
-after the binding changes). `@modelcontextprotocol/*` is left out of the tree. The SDK is also inside the
+(links to the upstream install, a patched copy of the server package, a copy of the binding; the entry's `prepare` step brings that copy up to date before every start, so a rebuild needs no rerun). `@modelcontextprotocol/*` is left out of the tree. The SDK is also inside the
 bundle, so that alone proves nothing: with the constructors of the bundled `Protocol`, `McpServer`,
 `StdioServerTransport`, `StreamableHTTPServerTransport` and `WebStandardStreamableHTTPServerTransport`
 patched to throw, the replay still passed 15/15 (a one-off check, not part of `port.patch`).

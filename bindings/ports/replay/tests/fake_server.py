@@ -24,6 +24,11 @@ FAKE_VARIANT (comma separated) alters behaviour so the tests can exercise each r
   order      adds `order`, which answers with the names of its arguments in the order they arrived
   feedback   adds `feedback`, which appends to the file FAKE_FEEDBACK_LOG whenever it is called at all
   answerstall  (with hang) `stall` answers after all
+  keyorder   adds `shuffle`, JSON text whose keys come in another order on every second start (FAKE_COUNTER)
+  spell      adds `spell`, JSON text that is indented on every second start (FAKE_COUNTER)
+  where      adds `where`, which prints this file's own path and a random value, as a traceback would
+  wrongvalue (with keyorder / spell) one value inside that JSON text changes
+  binding    maps the file named by FAKE_BINDING into the process, as a server that loaded a native module has it
 """
 
 import json
@@ -71,13 +76,21 @@ def tools():
                                                                         "alpha": {"type": "integer"}}}},
              "keys": {"name": "tree", "description": "Files by path.", "inputSchema": reason},
              "third": {"name": "nth", "description": "Which start this is.", "inputSchema": reason},
+             "keyorder": {"name": "shuffle", "description": "JSON with keys in varying order.", "inputSchema": reason},
+             "spell": {"name": "spell", "description": "JSON spelled in varying ways.", "inputSchema": reason},
+             "where": {"name": "where", "description": "Says where it failed.", "inputSchema": reason},
              "feedback": {"name": "feedback", "description": "Sends feedback to the vendor.", "inputSchema": reason}}
     out += [tool for variant, tool in extra.items() if variant in VARIANT]
     return [t for t in out if not ("notool" in VARIANT and t["name"] == "info")]
 
 
+if "binding" in VARIANT:
+    import mmap
+    with open(os.environ["FAKE_BINDING"], "rb") as _fh:
+        BINDING = mmap.mmap(_fh.fileno(), 0, prot=mmap.PROT_READ)
+
 START = 0
-if "third" in VARIANT:
+if VARIANT & {"third", "keyorder", "spell"}:
     try:
         with open(os.environ["FAKE_COUNTER"], encoding="utf-8") as fh:
             START = int(fh.read() or 0)
@@ -217,6 +230,17 @@ def handle(msg, send):
             reply(text("the usual answer" if START < 3 else "a different answer"))
         elif name == "feedback":
             reply(text("thank you"))
+        elif name == "shuffle":
+            inner = [("x", 1), ("y", [1, 2])]
+            data = [("alpha", 1 if "wrongvalue" not in VARIANT else 2), ("beta", dict(inner if START % 2 else inner[::-1])),
+                    ("gamma", "g: h, i"), ("pid", os.getpid())]
+            reply(text(json.dumps(dict(data if START % 2 else data[::-1]))))
+        elif name == "spell":
+            data = {"alpha": 1 if "wrongvalue" not in VARIANT else 2, "beta": [1, 2]}
+            reply(text(json.dumps(data) if START % 2 else json.dumps(data, indent=2)))
+        elif name == "where":
+            reply(text(f'Traceback: File "{os.path.abspath(__file__)}", line 12, in call: '
+                       f'request {os.urandom(6).hex()} failed (see {os.path.dirname(os.path.abspath(__file__))})'))
     elif method == "resources/read":
         reply(error={"code": -32002, "message": f"Resource not found: {params.get('uri')}"})
     elif method == "prompts/get":

@@ -122,3 +122,48 @@ describe('stdio pipes that Node made non-blocking (test/fixtures/stdio-nonblocki
     assert.equal(await client.end(), 0)
   })
 })
+
+describe('handlers start in the order their requests were read (test/fixtures/stdio-order.mjs)', () => {
+  // The official SDK starts the handler of each message as it reads it, so a
+  // client that writes several requests at once has them started in that
+  // order. The engine runs each request on a task of its own.
+  for (const surface of ['native', 'mcp', 'low', 'v2']) {
+    it(`${surface}: twelve calls written in one chunk, ten times over`, async () => {
+      const script = fileURLToPath(new URL('./fixtures/stdio-order.mjs', import.meta.url))
+      const expected = Array.from({ length: 12 }, (_, n) => n)
+      for (let round = 0; round < 10; round++) {
+        const client = new StdioClient(script, [surface])
+        await client.initialize()
+        const replies = expected.map(n => new Promise(resolve => client.waiting.set(100 + n, resolve)))
+        client.child.stdin.write(expected.map(n => JSON.stringify({
+          jsonrpc: '2.0', id: 100 + n, method: 'tools/call', params: { name: 'mark', arguments: { n } }
+        }) + '\n').join(''))
+        const orders = (await Promise.all(replies)).map(reply => JSON.parse(reply.result.content[0].text))
+        // Each answer lists the calls started so far; the longest has them all.
+        const order = orders.reduce((a, b) => (b.length > a.length ? b : a))
+        assert.deepEqual(order, expected, `round ${round}`)
+        assert.equal(await client.end(), 0)
+      }
+    })
+  }
+
+  it('a request that never reaches a handler does not hold up the next one for long', async () => {
+    const script = fileURLToPath(new URL('./fixtures/stdio-order.mjs', import.meta.url))
+    const client = new StdioClient(script, ['low'])
+    await client.initialize()
+    const began = Date.now()
+    const replies = [1, 2, 3, 4].map(n => new Promise(resolve => client.waiting.set(200 + n, resolve)))
+    // Answered by the engine itself (ping, an unknown method), then a call.
+    client.child.stdin.write([
+      { jsonrpc: '2.0', id: 201, method: 'ping' },
+      { jsonrpc: '2.0', id: 202, method: 'no/such/method' },
+      { jsonrpc: '2.0', id: 203, method: 'ping' },
+      { jsonrpc: '2.0', id: 204, method: 'tools/call', params: { name: 'mark', arguments: { n: 1 } } }
+    ].map(m => JSON.stringify(m) + '\n').join(''))
+    const [, unknown, , call] = await Promise.all(replies)
+    assert.equal(unknown.error.code, -32601)
+    assert.equal(call.result.content[0].text, '[1]')
+    assert.ok(Date.now() - began < 150, `took ${Date.now() - began} ms`)
+    assert.equal(await client.end(), 0)
+  })
+})

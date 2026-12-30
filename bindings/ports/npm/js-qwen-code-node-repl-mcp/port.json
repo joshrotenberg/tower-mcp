@@ -1,4 +1,6 @@
 {
+ "prepare": ["node", "${ENTRY_DIR}/../../manifest/tools/sync_node_binding.mjs",
+  "${ENTRY_DIR}/../../upstream/_work/js-qwen-code-node-repl-mcp-port/node_modules/@tower-mcp/server"],
  "command": "node",
  "args": ["${ENTRY_DIR}/../../upstream/_work/js-qwen-code-node-repl-mcp-port/node_modules/@qwen-code/node-repl-mcp/dist/index.js"],
  "env": {

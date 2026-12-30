@@ -175,10 +175,11 @@ _JSON_WS = " \t\n\r"
 _JSON_DECODER = json.JSONDecoder()
 
 
-def _json_spans(text, i=0):
-    """Where each value of the JSON `text` is written: `(start, end, children)`, with the children
-    of an object by key and of an array in order, None for a scalar. Raises ValueError or
-    IndexError on text that is not JSON."""
+def _json_spans(text, i=0, key_start=None):
+    """Where each value of the JSON `text` is written: `(start, end, children, key_start)`, with the
+    children of an object by key and of an array in order, None for a scalar; `key_start` is where
+    the key of an object member begins (None elsewhere). Raises ValueError or IndexError on text
+    that is not JSON, or that repeats a key."""
     def blank(i):
         while text[i] in _JSON_WS:
             i += 1
@@ -186,16 +187,18 @@ def _json_spans(text, i=0):
     start = i = blank(i)
     opener = text[i]
     if opener not in "{[":
-        return (start, _JSON_DECODER.raw_decode(text, i)[1], None), None
+        return (start, _JSON_DECODER.raw_decode(text, i)[1], None, key_start), None
     children, i = ({} if opener == "{" else []), blank(i + 1)
     while text[i] not in "}]":
+        member = None
         if opener == "{":
+            member = i
             key, i = _JSON_DECODER.raw_decode(text, i)
             i = blank(i)
-            if not isinstance(key, str) or text[i] != ":":
+            if not isinstance(key, str) or text[i] != ":" or key in children:
                 raise ValueError("not an object")
             i += 1
-        (child, _), i = _json_spans(text, i), None
+        (child, _), i = _json_spans(text, i, member), None
         i = blank(child[1])
         if opener == "{":
             children[key] = child
@@ -205,7 +208,32 @@ def _json_spans(text, i=0):
             i = blank(i + 1)
         elif text[i] not in "}]":
             raise ValueError("not JSON")
-    return (start, i + 1, children), None
+    return (start, i + 1, children, key_start), None
+
+
+def sort_json_keys(text):
+    """JSON `text` with the members of every object in key order and every other character kept
+    (each member as it was spelled; the punctuation between members stays where it was).
+    Text that is not one JSON object or array is returned as it is."""
+    def render(span):
+        start, end, children, _ = span
+        if not children:
+            return text[start:end]
+        spans = list(children.values()) if isinstance(children, dict) else children
+        firsts = [child[0] if child[3] is None else child[3] for child in spans]
+        members = [text[first:child[0]] + render(child) for first, child in zip(firsts, spans)]
+        gaps = [text[spans[n][1]:firsts[n + 1]] for n in range(len(spans) - 1)] + [text[spans[-1][1]:end]]
+        if isinstance(children, dict):
+            members = [member for _, member in sorted(zip(children, members), key=lambda pair: pair[0])]
+        return text[start:firsts[0]] + "".join(m + g for m, g in zip(members, gaps))
+
+    try:
+        span, _ = _json_spans(text)
+        if span[2] is None or text[span[1]:].strip():
+            return text
+        return text[:span[0]] + render(span) + text[span[1]:]
+    except (ValueError, IndexError, TypeError, RecursionError):
+        return text
 
 
 def respell(text, before, after):
@@ -221,7 +249,7 @@ def respell(text, before, after):
     edits = []
 
     def walk(span, one, two):
-        start, end, children = span
+        start, end, children, _ = span
         if isinstance(one, dict) and isinstance(two, dict) and isinstance(children, dict):
             if list(one) != list(two) or set(one) != set(children):
                 raise ValueError("members changed")
@@ -313,6 +341,47 @@ def _dir_pattern(directory):
     return re.compile(re.escape(directory) + r"(?![A-Za-z0-9_.~+@%-])")
 
 
+def _dir_patterns(directories):
+    return [_dir_pattern(d) for d in sorted(set(directories or []), key=len, reverse=True)]
+
+
+def rewrite_dirs(text, directories, cuts=()):
+    """`text` with each of `directories` (whole path prefixes only) written as ${SERVER_DIR}, and
+    the offsets `cuts` moved to where they are in the new text (one inside a rewritten directory
+    moves to its end). Returns (text, cuts)."""
+    cuts = list(cuts)
+    for pattern in _dir_patterns(directories):
+        out, pos, moved, shift = [], 0, list(cuts), 0
+        for match in pattern.finditer(text):
+            out += [text[pos:match.start()], SERVER_DIR_TOKEN]
+            pos = match.end()
+            delta = len(SERVER_DIR_TOKEN) - (match.end() - match.start())
+            for n, cut in enumerate(cuts):
+                if cut >= match.end():
+                    moved[n] += delta
+                elif cut > match.start():
+                    moved[n] = match.start() + shift + len(SERVER_DIR_TOKEN)
+            shift += delta
+        text, cuts = "".join(out) + text[pos:], moved
+    return text, cuts
+
+
+def _mask_form(ctx, key):
+    """The function that writes one side's string the way the `unstable` marks are written:
+    fixture and temp paths as ${FIXTURE} / ${TMPDIR}, then that side's own install directory as
+    ${SERVER_DIR}. `fixture-path` and `server-install-path` do the same to the whole answer, in
+    that order, before the marks are applied; doing it here again changes nothing then, and keeps
+    the marks usable when one of the two did not run."""
+    directories = (ctx.get("serverDirs") or {}).get(key)
+    path_tokens = ctx.get("pathTokens") or []
+
+    def form(text):
+        for real, token in path_tokens:
+            text = text.replace(real, token)
+        return rewrite_dirs(text, directories)[0] if directories else text
+    return form
+
+
 def n_server_install_path(ctx, a, b):
     """The directory each server's own code lives in, written as ${SERVER_DIR}.
 
@@ -323,15 +392,10 @@ def n_server_install_path(ctx, a, b):
     dirs = ctx.get("serverDirs") or {}
     hit = False
     for side, key in ((a, "recorded"), (b, "port")):
-        patterns = [_dir_pattern(d) for d in sorted(set(dirs.get(key) or []), key=len, reverse=True)]
-        if not patterns:
+        directories = dirs.get(key)
+        if not directories:
             continue
-
-        def fix(text, patterns=patterns):
-            for pattern in patterns:
-                text = pattern.sub(lambda _: SERVER_DIR_TOKEN, text)
-            return text
-        new = map_strings(side, fix, keys=True)
+        new = map_strings(side, lambda text, d=directories: rewrite_dirs(text, d)[0], keys=True)
         if new != side:
             hit = True
             side.clear(), side.update(new)
@@ -353,7 +417,11 @@ def unstable_entries(diffs):
     """Turn the differences between two runs of the ORIGINAL into the exact excuses replay may use.
 
     A string keeps the prefix and suffix both runs share; only the middle may vary. JSON carried in
-    a string is entered, so one changing field does not excuse the rest of the text.
+    a string is entered, so one changing field does not excuse the rest of the text. Replay compares
+    that text character for character, so the marks made for it are tried on the two runs the way
+    replay would apply them: if the texts still differ (the order of the keys changed, or how the
+    text is spelled), a `jsonKeyOrder` mark is added, and if that is not enough either the text is
+    marked as a plain string instead.
     """
     entries = []
     for d in diffs:
@@ -368,9 +436,13 @@ def unstable_entries(diffs):
             except ValueError:
                 inner_one = inner_two = None
             if isinstance(inner_one, (dict, list)) and type(inner_one) is type(inner_two):
-                inner = diff(inner_one, inner_two, d["path"] + ".$json", toks=[*tokens, "$json"])
-                entries += unstable_entries(inner)
-                continue
+                inner = unstable_entries(diff(inner_one, inner_two, d["path"] + ".$json", toks=[*tokens, "$json"]))
+                key_order = {"path": d["path"], "tokens": tokens, "jsonKeyOrder": True}
+                found = next((marks for marks in (inner, [key_order, *inner])
+                              if _marks_cover(marks, len(tokens), one, two)), None)
+                if found is not None:
+                    entries += found
+                    continue
             prefix = 0
             while prefix < min(len(one), len(two)) and one[prefix] == two[prefix]:
                 prefix += 1
@@ -390,30 +462,60 @@ def unstable_entries(diffs):
     return entries
 
 
-def n_unstable_in_original(ctx, a, b):
-    entries = ctx.get("unstable") or []
-    if not entries:
-        return None
+def _marks_cover(marks, depth, one, two):
+    """Do `marks` (made for the string at token depth `depth`) make the two strings equal when
+    they are applied the way replay applies them?"""
+    if any(entry.get("order") for entry in marks):
+        return False
+    local = [{**entry, "tokens": ["text", *entry["tokens"][depth:]]} for entry in marks]
+    sides = [{"text": one}, {"text": two}]
+    for side in sides:
+        apply_unstable(local, side)
+    return sides[0] == sides[1]
 
+
+def _json_depth(entry):
+    return sum(1 for token in entry["tokens"] if token == "$json")
+
+
+def apply_unstable(entries, side, form=None):
+    """Mask on one side what the marks of a session say may vary. `form` writes a string the way
+    the marks are written (see `_mask_form`); a string is tested, and left, in that form.
+
+    Marks on a text are applied before the marks inside the JSON it holds, and a mark on the whole
+    string before `jsonKeyOrder`: every one of them describes the answer of run 1 as it was."""
     def mask(entry):
         def apply(node, key):
             value = node[key]
             if entry.get("absent"):
                 del node[key]
+            elif entry.get("jsonKeyOrder"):
+                if isinstance(value, str):
+                    node[key] = sort_json_keys(value)
             elif "prefix" in entry:
                 prefix, suffix = entry["prefix"], entry["suffix"]
-                if isinstance(value, str) and len(value) >= len(prefix) + len(suffix) \
-                        and value.startswith(prefix) and value.endswith(suffix):
-                    node[key] = prefix + "<unstable>" + suffix
+                if isinstance(value, str):
+                    value = form(value) if form else value
+                    if len(value) >= len(prefix) + len(suffix) and value.startswith(prefix) \
+                            and value.endswith(suffix):
+                        node[key] = prefix + "<unstable>" + suffix
             elif _json_type(value) in entry.get("type", []):
                 node[key] = "<unstable>"
         return apply
 
-    for entry in entries:
+    ordered = sorted(entries, key=lambda e: (_json_depth(e), 1 if e.get("jsonKeyOrder") else 0))
+    for entry in ordered:
         if entry.get("order") or not entry["tokens"]:
             continue  # a listing whose order changes between runs is not excused here
-        for side in (a, b):
-            visit_path(side, entry["tokens"], mask(entry))
+        visit_path(side, entry["tokens"], mask(entry))
+
+
+def n_unstable_in_original(ctx, a, b):
+    entries = ctx.get("unstable") or []
+    if not entries:
+        return None
+    apply_unstable(entries, a, _mask_form(ctx, "recorded"))
+    apply_unstable(entries, b, _mask_form(ctx, "port"))
     return "differs between two runs of the original: " + ", ".join(e["path"] for e in entries)
 
 

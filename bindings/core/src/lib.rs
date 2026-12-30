@@ -44,6 +44,7 @@ mod stdio_gate;
 
 pub use dynamic::Dynamic;
 pub use notify::Notifier;
+pub use stdio_gate::dispatched as stdio_dispatched;
 
 pub use spec::*;
 
@@ -703,11 +704,12 @@ impl Server {
             // The two-way transport lets a handler send sampling, elicitation
             // and roots requests to the client over the pipe.
             let mut transport = tower_mcp::BidirectionalStdioTransport::new(self.router);
-            if self.spec.stdio_handshake_barrier || extras || numbers.is_some() {
+            let ordered = self.spec.stdio_ordered_dispatch;
+            if self.spec.stdio_handshake_barrier || ordered || extras || numbers.is_some() {
                 let announce = self.spec.raw_methods.as_ref().is_some_and(|raw| {
                     raw.methods.iter().any(|m| m == "notifications/initialized")
                 });
-                let (reader, writer) = stdio_gate::streams(announce);
+                let (reader, writer) = stdio_gate::streams(announce, ordered);
                 let writer = annotations_extra::Writer::new(writer, extras);
                 let writer = annotations_extra::Writer::with(writer, numbers);
                 return match unknown_tool {
@@ -729,7 +731,7 @@ impl Server {
         }
         let mut transport = StdioTransport::new(self.router);
         if extras && let Some(layer) = unknown_tool.clone() {
-            let (reader, writer) = stdio_gate::streams(false);
+            let (reader, writer) = stdio_gate::streams(false, false);
             let writer = annotations_extra::Writer::new(writer, true);
             let writer = annotations_extra::Writer::with(writer, numbers);
             return transport
@@ -739,7 +741,7 @@ impl Server {
                 .map_err(bad);
         }
         if numbers.is_some() {
-            let (reader, writer) = stdio_gate::streams(false);
+            let (reader, writer) = stdio_gate::streams(false, false);
             let writer = annotations_extra::Writer::with(writer, numbers);
             return match unknown_tool {
                 Some(layer) => {

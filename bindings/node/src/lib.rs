@@ -210,6 +210,7 @@ impl Host for NodeHost {
             let (tx, rx) = oneshot::channel();
             let id = shared.next.fetch_add(1, Ordering::Relaxed);
             let payload = args.to_string();
+            let request_id = ctx.request_id().clone();
             if let Some(last) = &shared.last {
                 *last.lock().unwrap() = Some(ctx.clone());
             }
@@ -230,6 +231,10 @@ impl Host for NodeHost {
             if !shared.send(kind_code(kind), handler, id, payload) {
                 return Err(Failure::Raised("the Node event loop has stopped".into()));
             }
+            // The call is in the queue of the JavaScript thread, behind the
+            // calls of every request read before this one: over stdio the
+            // next request may now be read (`stdioOrderedDispatch`).
+            tower_mcp_host::stdio_dispatched(&request_id);
             let answer = rx.await;
             // `resolve` already removed the call.
             guard.armed = false;

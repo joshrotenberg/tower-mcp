@@ -29,15 +29,26 @@
   "timeoutSec": 120
  },
  "original": {
+  "command": "node",
   "args": [
    "${ENTRY_DIR}/../../upstream/npm/tlaplus-mcp/node_modules/tlaplus-mcp/build/index.js"
   ],
-  "command": "node",
   "source": "../../upstream/npm/tlaplus-mcp/node_modules/tlaplus-mcp/build",
   "timeoutSec": 120
  },
  "rules": {},
  "stderr": "/home/user/tower-mcp/bindings/ports/npm/js-tlaplus-mcp/result.json.stderr.log",
+ "binding": {
+  "loaded": [
+   {
+    "kind": "node",
+    "path": "/home/user/tower-mcp/bindings/node/tower-mcp.linux-x64-gnu.node",
+    "nativeSha256": "bbdc016c4de7c883f71322a33e143321aab355b82c5e58e2114d88575ef965cd",
+    "packageSha256": "1d1232c4b82c5f40f863d7c66943cd58ff0daaf5d9e5cc84d4d664f85f3213e1",
+    "packageFiles": 16
+   }
+  ]
+ },
  "requests": [
   {
    "seq": 1,
@@ -45,8 +56,8 @@
    "method": "initialize",
    "kind": "protocol",
    "elapsedMs": {
-    "recorded": 119.1,
-    "port": 87.2
+    "recorded": 126.6,
+    "port": 95.8
    },
    "verdict": "pass",
    "exact": false,
@@ -65,8 +76,8 @@
    "method": "ping",
    "kind": "protocol",
    "elapsedMs": {
-    "recorded": 1.5,
-    "port": 0.9
+    "recorded": 1.9,
+    "port": 1.2
    },
    "verdict": "pass",
    "exact": true,
@@ -79,8 +90,8 @@
    "method": "tools/list",
    "kind": "list",
    "elapsedMs": {
-    "recorded": 3.0,
-    "port": 2.1
+    "recorded": 3.4,
+    "port": 1.8
    },
    "verdict": "pass",
    "exact": true,
@@ -93,8 +104,8 @@
    "method": "resources/list",
    "kind": "list",
    "elapsedMs": {
-    "recorded": 0.7,
-    "port": 0.7
+    "recorded": 1.0,
+    "port": 1.1
    },
    "verdict": "pass",
    "exact": true,
@@ -107,8 +118,8 @@
    "method": "resources/templates/list",
    "kind": "list",
    "elapsedMs": {
-    "recorded": 4.1,
-    "port": 0.5
+    "recorded": 0.7,
+    "port": 0.9
    },
    "verdict": "pass",
    "exact": true,
@@ -122,7 +133,7 @@
    "kind": "list",
    "elapsedMs": {
     "recorded": 1.0,
-    "port": 0.6
+    "port": 1.1
    },
    "verdict": "pass",
    "exact": true,
@@ -135,8 +146,8 @@
    "method": "tools/call",
    "kind": "valid",
    "elapsedMs": {
-    "recorded": 245.1,
-    "port": 169.8
+    "recorded": 178.9,
+    "port": 136.6
    },
    "unstableInOriginal": [
     "$.result.content[0].text.$json.rawOutput"
@@ -163,8 +174,8 @@
    "method": "tools/call",
    "kind": "valid",
    "elapsedMs": {
-    "recorded": 191.5,
-    "port": 152.0
+    "recorded": 114.9,
+    "port": 114.5
    },
    "unstableInOriginal": [
     "$.result.content[0].text.$json.rawOutput"
@@ -192,7 +203,7 @@
    "kind": "invalid-missing",
    "elapsedMs": {
     "recorded": 1.3,
-    "port": 1.3
+    "port": 1.5
    },
    "verdict": "pass",
    "exact": true,
@@ -205,7 +216,7 @@
    "method": "tools/call",
    "kind": "invalid-type",
    "elapsedMs": {
-    "recorded": 0.8,
+    "recorded": 1.1,
     "port": 1.0
    },
    "verdict": "pass",
@@ -219,8 +230,8 @@
    "method": "tools/call",
    "kind": "valid",
    "elapsedMs": {
-    "recorded": 181.6,
-    "port": 113.0
+    "recorded": 106.1,
+    "port": 119.4
    },
    "unstableInOriginal": [
     "$.result.content[0].text.$json.rawOutput"
@@ -247,8 +258,8 @@
    "method": "tools/call",
    "kind": "valid",
    "elapsedMs": {
-    "recorded": 128.9,
-    "port": 56.7
+    "recorded": 66.2,
+    "port": 62.3
    },
    "verdict": "pass",
    "exact": true,
@@ -261,8 +272,8 @@
    "method": "tools/call",
    "kind": "invalid-missing",
    "elapsedMs": {
-    "recorded": 0.7,
-    "port": 0.8
+    "recorded": 0.6,
+    "port": 1.0
    },
    "verdict": "pass",
    "exact": true,
@@ -275,8 +286,8 @@
    "method": "tools/call",
    "kind": "invalid-type",
    "elapsedMs": {
-    "recorded": 1.2,
-    "port": 1.9
+    "recorded": 0.8,
+    "port": 1.0
    },
    "verdict": "pass",
    "exact": true,
@@ -289,8 +300,8 @@
    "method": "tools/call",
    "kind": "valid",
    "elapsedMs": {
-    "recorded": 761.1,
-    "port": 604.4
+    "recorded": 486.6,
+    "port": 412.9
    },
    "unstableInOriginal": [
     "$.result.content[0].text.$json.rawOutput"
@@ -317,8 +328,8 @@
    "method": "tools/call",
    "kind": "valid",
    "elapsedMs": {
-    "recorded": 931.5,
-    "port": 669.4
+    "recorded": 551.5,
+    "port": 477.7
    },
    "unstableInOriginal": [
     "$.result.content[0].text.$json.rawOutput"
@@ -345,8 +356,8 @@
    "method": "tools/call",
    "kind": "valid",
    "elapsedMs": {
-    "recorded": 921.8,
-    "port": 445.5
+    "recorded": 464.6,
+    "port": 424.4
    },
    "unstableInOriginal": [
     "$.result.content[0].text.$json.rawOutput"
@@ -373,8 +384,8 @@
    "method": "tools/call",
    "kind": "valid",
    "elapsedMs": {
-    "recorded": 648.0,
-    "port": 390.4
+    "recorded": 434.6,
+    "port": 404.5
    },
    "unstableInOriginal": [
     "$.result.content[0].text.$json.rawOutput"
@@ -402,7 +413,7 @@
    "kind": "invalid-missing",
    "elapsedMs": {
     "recorded": 0.7,
-    "port": 1.0
+    "port": 1.2
    },
    "verdict": "pass",
    "exact": true,
@@ -415,8 +426,8 @@
    "method": "tools/call",
    "kind": "invalid-type",
    "elapsedMs": {
-    "recorded": 0.6,
-    "port": 0.9
+    "recorded": 0.9,
+    "port": 1.0
    },
    "verdict": "pass",
    "exact": true,
@@ -429,7 +440,7 @@
    "method": "tools/call",
    "kind": "unknown-tool",
    "elapsedMs": {
-    "recorded": 0.6,
+    "recorded": 0.7,
     "port": 0.7
    },
    "verdict": "pass",
@@ -443,8 +454,8 @@
    "method": "resources/read",
    "kind": "valid",
    "elapsedMs": {
-    "recorded": 1.0,
-    "port": 0.8
+    "recorded": 1.2,
+    "port": 1.0
    },
    "verdict": "pass",
    "exact": true,
@@ -457,8 +468,8 @@
    "method": "resources/read",
    "kind": "valid",
    "elapsedMs": {
-    "recorded": 0.6,
-    "port": 0.8
+    "recorded": 0.8,
+    "port": 1.0
    },
    "verdict": "pass",
    "exact": true,
@@ -472,7 +483,7 @@
    "kind": "valid",
    "elapsedMs": {
     "recorded": 0.7,
-    "port": 0.7
+    "port": 0.9
    },
    "verdict": "pass",
    "exact": true,
@@ -485,8 +496,8 @@
    "method": "resources/read",
    "kind": "unknown-resource",
    "elapsedMs": {
-    "recorded": 0.7,
-    "port": 0.7
+    "recorded": 0.9,
+    "port": 1.0
    },
    "verdict": "pass",
    "exact": true,
@@ -499,7 +510,7 @@
    "method": "prompts/get",
    "kind": "valid",
    "elapsedMs": {
-    "recorded": 1.1,
+    "recorded": 1.3,
     "port": 0.9
    },
    "verdict": "pass",
@@ -513,8 +524,8 @@
    "method": "prompts/get",
    "kind": "valid",
    "elapsedMs": {
-    "recorded": 0.5,
-    "port": 0.7
+    "recorded": 0.7,
+    "port": 0.8
    },
    "verdict": "pass",
    "exact": true,
@@ -527,8 +538,8 @@
    "method": "prompts/get",
    "kind": "prompt-missing-arg",
    "elapsedMs": {
-    "recorded": 0.6,
-    "port": 0.8
+    "recorded": 0.8,
+    "port": 1.0
    },
    "verdict": "pass",
    "exact": true,
@@ -541,8 +552,8 @@
    "method": "prompts/get",
    "kind": "valid",
    "elapsedMs": {
-    "recorded": 0.5,
-    "port": 0.6
+    "recorded": 0.7,
+    "port": 1.1
    },
    "verdict": "pass",
    "exact": true,
@@ -555,8 +566,8 @@
    "method": "prompts/get",
    "kind": "prompt-missing-arg",
    "elapsedMs": {
-    "recorded": 1.0,
-    "port": 0.6
+    "recorded": 0.7,
+    "port": 0.9
    },
    "verdict": "pass",
    "exact": true,
@@ -570,7 +581,7 @@
    "kind": "unknown-prompt",
    "elapsedMs": {
     "recorded": 0.5,
-    "port": 0.6
+    "port": 0.7
    },
    "verdict": "pass",
    "exact": true,
@@ -583,8 +594,8 @@
    "method": "ping",
    "kind": "protocol",
    "elapsedMs": {
-    "recorded": 0.3,
-    "port": 0.4
+    "recorded": 0.6,
+    "port": 0.3
    },
    "verdict": "pass",
    "exact": true,

@@ -7,10 +7,17 @@
 //! transport the same guarantee from outside: input passes through a pipe
 //! that stops after an `initialize` request until the answer to it has been
 //! written to stdout.
+//!
+//! The same pipe keeps handlers in order (`stdioOrderedDispatch`). The
+//! official SDKs start the handler of each request in the order the requests
+//! were read; with a task per request and a pool of threads, two requests
+//! written back to back can reach the host language either way round. The
+//! pipe therefore passes a request on only once the one before it has been
+//! handed to the host ([`dispatched`]) or answered, with a short bound.
 
 use std::pin::Pin;
 use std::sync::atomic::{AtomicBool, Ordering};
-use std::sync::{Arc, Mutex};
+use std::sync::{Arc, Mutex, Weak};
 use std::task::{Context, Poll, ready};
 use std::time::Duration;
 
@@ -30,6 +37,43 @@ struct Gate {
     /// True while the answer to [`INITIALIZED_PROBE`] is awaited: the writer
     /// keeps that one line from the client.
     hiding: AtomicBool,
+    /// The awaited request is an ordinary one, held for its turn only:
+    /// [`dispatched`] may release it as well as its answer.
+    turn: AtomicBool,
+}
+
+/// How long the request after an ordinary one is held when that one is
+/// neither handed to the host nor answered (a layer holds it, the client
+/// cancelled it). Bounded so that such a request delays the next one, once,
+/// and never wedges the connection.
+const TURN: Duration = Duration::from_millis(200);
+
+/// The gate of the stdio transport this process runs, for [`dispatched`].
+static CURRENT: Mutex<Option<Weak<Gate>>> = Mutex::new(None);
+
+/// Tell the gate that request `id` has been handed to the host language (its
+/// handler is queued there, behind the handlers of every request read before
+/// it). The request read after it may now pass. A no-op unless this process
+/// serves stdio with `stdioOrderedDispatch`, and for any other request than
+/// the one the gate is holding the line for.
+pub fn dispatched(id: &tower_mcp::protocol::RequestId) {
+    let Some(gate) = CURRENT.lock().unwrap().as_ref().and_then(Weak::upgrade) else {
+        return;
+    };
+    if !(gate.turn.load(Ordering::Acquire) && gate.armed.load(Ordering::Acquire)) {
+        return;
+    }
+    let id = match id {
+        tower_mcp::protocol::RequestId::Number(n) => Value::from(*n),
+        tower_mcp::protocol::RequestId::String(s) => Value::from(s.as_str()),
+        // An id of a kind this file does not know: the bound ends the wait.
+        _ => return,
+    };
+    let mine = gate.waiting.lock().unwrap().0 == id;
+    // Checked again: the wait may have moved on to the next request.
+    if mine && gate.turn.load(Ordering::Acquire) {
+        gate.release();
+    }
 }
 
 /// Id and method of the request the gate itself sends in behind the client's
@@ -69,6 +113,30 @@ fn is_probe_answer(line: &[u8]) -> bool {
 }
 
 impl Gate {
+    /// End the wait for the awaited request, once.
+    fn release(&self) {
+        if self.armed.swap(false, Ordering::AcqRel) {
+            self.released.notify_one();
+        }
+    }
+
+    /// Wait until `flag` is cleared (each clearing is followed by a
+    /// `released` notification), at most `limit`; cleared afterwards
+    /// either way. A notification left over from an earlier wait only
+    /// makes the loop look at the flag again.
+    async fn wait(&self, flag: &AtomicBool, limit: Duration) {
+        let deadline = tokio::time::Instant::now() + limit;
+        while flag.load(Ordering::Acquire) {
+            if tokio::time::timeout_at(deadline, self.released.notified())
+                .await
+                .is_err()
+            {
+                break;
+            }
+        }
+        flag.store(false, Ordering::Release);
+    }
+
     fn saw_output(&self, bytes: &[u8]) {
         let mut waiting = self.waiting.lock().unwrap();
         let (id, pending) = &mut *waiting;
@@ -81,16 +149,16 @@ impl Gate {
             });
             if answered {
                 pending.clear();
-                self.armed.store(false, Ordering::Release);
-                self.released.notify_one();
+                self.release();
                 return;
             }
         }
     }
 }
 
-/// The id of `line` if it is an `initialize` request.
-fn initialize_id(line: &[u8]) -> Option<Value> {
+/// The id of `line` if it is a request, and whether that request is
+/// `initialize`.
+fn request_id(line: &[u8]) -> Option<(Value, bool)> {
     #[derive(serde::Deserialize)]
     struct Peek<'a> {
         #[serde(borrow, default)]
@@ -99,8 +167,15 @@ fn initialize_id(line: &[u8]) -> Option<Value> {
         id: Option<Value>,
     }
     let peek: Peek = serde_json::from_slice(line).ok()?;
-    (peek.method.as_deref() == Some("initialize")).then_some(())?;
-    peek.id
+    let method = peek.method?;
+    let id = peek.id.filter(|id| id.is_number() || id.is_string())?;
+    Some((id, method == "initialize"))
+}
+
+/// The id of `line` if it is an `initialize` request.
+#[cfg(test)]
+fn initialize_id(line: &[u8]) -> Option<Value> {
+    request_id(line).and_then(|(id, initialize)| initialize.then_some(id))
 }
 
 /// Stdout written by a thread of its own, straight to the descriptor.
@@ -324,8 +399,9 @@ impl AsyncWrite for GateWriter {
             while let Some(end) = this.held.iter().position(|b| *b == b'\n') {
                 let line: Vec<u8> = this.held.drain(..=end).collect();
                 if this.gate.hiding.load(Ordering::Acquire) && is_probe_answer(&line) {
-                    this.gate.hiding.store(false, Ordering::Release);
-                    this.gate.released.notify_one();
+                    if this.gate.hiding.swap(false, Ordering::AcqRel) {
+                        this.gate.released.notify_one();
+                    }
                 } else {
                     this.passed.extend_from_slice(&line);
                 }
@@ -377,8 +453,11 @@ async fn stdin_readable() {
 /// tokio runtime; the pump task ends when stdin does or the reader is dropped.
 /// `announce`: follow the client's `notifications/initialized` with
 /// [`INITIALIZED_PROBE`] and hold further input until it is answered.
-pub(crate) fn streams(announce: bool) -> (DuplexStream, GateWriter) {
+/// `ordered`: hold what follows any request until that request has been
+/// handed to the host ([`dispatched`]) or answered, at most [`TURN`].
+pub(crate) fn streams(announce: bool, ordered: bool) -> (DuplexStream, GateWriter) {
     let gate = Arc::new(Gate::default());
+    *CURRENT.lock().unwrap() = ordered.then(|| Arc::downgrade(&gate));
     let (mut tx, rx) = tokio::io::duplex(64 * 1024);
     let pump = Arc::clone(&gate);
     tokio::spawn(async move {
@@ -400,20 +479,27 @@ pub(crate) fn streams(announce: bool) -> (DuplexStream, GateWriter) {
             if line.is_empty() {
                 break;
             }
-            let id = initialize_id(&line);
-            if let Some(id) = &id {
+            // An `initialize` request is waited for until it is answered;
+            // with `ordered`, any other request until it has had its turn.
+            let held = request_id(&line).filter(|(_, initialize)| *initialize || ordered);
+            if let Some((id, initialize)) = &held {
                 *pump.waiting.lock().unwrap() = (id.clone(), Vec::new());
+                pump.turn.store(!initialize, Ordering::Release);
                 pump.armed.store(true, Ordering::Release);
             }
             if tx.write_all(&line).await.is_err() {
                 break;
             }
-            if id.is_some() {
+            if let Some((_, initialize)) = held {
                 // Bounded: a transport that never answers must not wedge
                 // the connection for good.
-                let _ =
-                    tokio::time::timeout(Duration::from_secs(30), pump.released.notified()).await;
-                pump.armed.store(false, Ordering::Release);
+                let limit = if initialize {
+                    Duration::from_secs(30)
+                } else {
+                    TURN
+                };
+                pump.wait(&pump.armed, limit).await;
+                pump.turn.store(false, Ordering::Release);
             }
             if announce && is_initialized_notification(&line) {
                 announce = false;
@@ -424,9 +510,7 @@ pub(crate) fn streams(announce: bool) -> (DuplexStream, GateWriter) {
                 if tx.write_all(probe.as_bytes()).await.is_err() {
                     break;
                 }
-                let _ =
-                    tokio::time::timeout(Duration::from_secs(30), pump.released.notified()).await;
-                pump.hiding.store(false, Ordering::Release);
+                pump.wait(&pump.hiding, Duration::from_secs(30)).await;
             }
         }
         // Dropping `tx` is the end of input for the transport.
@@ -520,5 +604,61 @@ mod tests {
         tokio::time::timeout(Duration::from_secs(1), gate.released.notified())
             .await
             .unwrap();
+    }
+
+    #[test]
+    fn finds_the_id_of_any_request() {
+        assert_eq!(
+            request_id(br#"{"jsonrpc":"2.0","id":1,"method":"tools/call","params":{}}"#),
+            Some((Value::from(1), false))
+        );
+        assert_eq!(
+            request_id(br#"{"jsonrpc":"2.0","id":"a","method":"initialize"}"#),
+            Some((Value::from("a"), true))
+        );
+        // Not requests: a notification, an answer, an id of no valid kind.
+        assert_eq!(
+            request_id(br#"{"jsonrpc":"2.0","method":"notifications/cancelled"}"#),
+            None
+        );
+        assert_eq!(request_id(br#"{"jsonrpc":"2.0","id":1,"result":{}}"#), None);
+        assert_eq!(
+            request_id(br#"{"jsonrpc":"2.0","id":null,"method":"ping"}"#),
+            None
+        );
+    }
+
+    #[tokio::test]
+    async fn a_wait_ends_when_the_flag_is_cleared_and_not_on_a_stale_permit() {
+        let gate = Arc::new(Gate::default());
+        // A permit left by an earlier wait that ran into its bound.
+        gate.released.notify_one();
+        gate.armed.store(true, Ordering::Release);
+        let waiter = Arc::clone(&gate);
+        let wait = tokio::spawn(async move {
+            let started = std::time::Instant::now();
+            waiter.wait(&waiter.armed, Duration::from_secs(5)).await;
+            started.elapsed()
+        });
+        tokio::time::sleep(Duration::from_millis(50)).await;
+        assert!(!wait.is_finished(), "the stale permit ended the wait");
+        gate.release();
+        let waited = wait.await.unwrap();
+        assert!(waited < Duration::from_secs(2), "{waited:?}");
+        // Released once: a second release leaves no permit behind.
+        gate.release();
+        assert!(
+            tokio::time::timeout(Duration::from_millis(20), gate.released.notified())
+                .await
+                .is_err()
+        );
+    }
+
+    #[tokio::test]
+    async fn a_wait_is_bounded() {
+        let gate = Gate::default();
+        gate.armed.store(true, Ordering::Release);
+        gate.wait(&gate.armed, Duration::from_millis(20)).await;
+        assert!(!gate.armed.load(Ordering::Acquire));
     }
 }

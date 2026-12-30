@@ -3,15 +3,15 @@
  "summary": {
   "verdict": "pass",
   "pass": true,
-  "requests": 136,
-  "passed": 136,
+  "requests": 137,
+  "passed": 137,
   "failed": 0,
   "skipped": 0,
   "timeouts": 0,
-  "exact": 91,
+  "exact": 92,
   "normalisers": {
-   "fixture-path": 43,
-   "unstable-in-original": 26,
+   "fixture-path": 42,
+   "unstable-in-original": 28,
    "validation-error-text": 2
   },
   "waivers": [],
@@ -21,6 +21,11 @@
  "recordedTwice": true,
  "excludedTools": [],
  "server": {
+  "prepare": [
+   "node",
+   "${ENTRY_DIR}/../../manifest/tools/sync_node_binding.mjs",
+   "${ENTRY_DIR}/../../upstream/_work/js-playwright-mcp-port/node_modules/@tower-mcp/server"
+  ],
   "command": "node",
   "args": [
    "${ENTRY_DIR}/../../upstream/_work/js-playwright-mcp-port/node_modules/@playwright/mcp/cli.js",
@@ -41,6 +46,7 @@
   "timeoutSec": 60
  },
  "original": {
+  "command": "node",
   "args": [
    "${ENTRY_DIR}/../../upstream/npm/playwright__mcp/node_modules/@playwright/mcp/cli.js",
    "--headless",
@@ -50,18 +56,28 @@
    "--no-sandbox",
    "--allow-unrestricted-file-access"
   ],
-  "command": "node",
   "env": {
    "HOME": "${TMPDIR}/home",
-   "XDG_CACHE_HOME": "${TMPDIR}/home/.cache",
    "XDG_CONFIG_HOME": "${TMPDIR}/home/.config",
-   "XDG_DATA_HOME": "${TMPDIR}/home/.local/share"
+   "XDG_DATA_HOME": "${TMPDIR}/home/.local/share",
+   "XDG_CACHE_HOME": "${TMPDIR}/home/.cache"
   },
   "source": "../../upstream/npm/playwright__mcp/node_modules/playwright-core/lib",
   "timeoutSec": 60
  },
  "rules": {},
  "stderr": "/home/user/tower-mcp/bindings/ports/npm/js-playwright-mcp/result.json.stderr.log",
+ "binding": {
+  "loaded": [
+   {
+    "kind": "node",
+    "path": "/home/user/tower-mcp/bindings/ports/upstream/_work/js-playwright-mcp-port/node_modules/@tower-mcp/server/tower-mcp.linux-x64-gnu.node",
+    "nativeSha256": "bbdc016c4de7c883f71322a33e143321aab355b82c5e58e2114d88575ef965cd",
+    "packageSha256": "1d1232c4b82c5f40f863d7c66943cd58ff0daaf5d9e5cc84d4d664f85f3213e1",
+    "packageFiles": 16
+   }
+  ]
+ },
  "requests": [
   {
    "seq": 1,
@@ -69,8 +85,8 @@
    "method": "initialize",
    "kind": "protocol",
    "elapsedMs": {
-    "recorded": 208.0,
-    "port": 201.1
+    "recorded": 214.0,
+    "port": 209.5
    },
    "verdict": "pass",
    "exact": true,
@@ -83,8 +99,8 @@
    "method": "ping",
    "kind": "protocol",
    "elapsedMs": {
-    "recorded": 3.0,
-    "port": 1.0
+    "recorded": 1.8,
+    "port": 1.1
    },
    "verdict": "pass",
    "exact": true,
@@ -97,8 +113,8 @@
    "method": "tools/list",
    "kind": "list",
    "elapsedMs": {
-    "recorded": 5.0,
-    "port": 5.2
+    "recorded": 4.5,
+    "port": 5.4
    },
    "verdict": "pass",
    "exact": true,
@@ -111,8 +127,8 @@
    "method": "resources/list",
    "kind": "list",
    "elapsedMs": {
-    "recorded": 0.6,
-    "port": 0.9
+    "recorded": 0.4,
+    "port": 1.2
    },
    "verdict": "pass",
    "exact": true,
@@ -125,7 +141,7 @@
    "method": "resources/templates/list",
    "kind": "list",
    "elapsedMs": {
-    "recorded": 0.7,
+    "recorded": 0.3,
     "port": 0.7
    },
    "verdict": "pass",
@@ -139,8 +155,8 @@
    "method": "prompts/list",
    "kind": "list",
    "elapsedMs": {
-    "recorded": 0.5,
-    "port": 0.7
+    "recorded": 0.4,
+    "port": 0.6
    },
    "verdict": "pass",
    "exact": true,
@@ -153,8 +169,8 @@
    "method": "tools/call",
    "kind": "valid",
    "elapsedMs": {
-    "recorded": 282.1,
-    "port": 215.3
+    "recorded": 202.1,
+    "port": 207.2
    },
    "unstableInOriginal": [
     "$.result.content[0].text"
@@ -181,8 +197,8 @@
    "method": "tools/call",
    "kind": "valid",
    "elapsedMs": {
-    "recorded": 9.4,
-    "port": 7.3
+    "recorded": 7.3,
+    "port": 7.5
    },
    "verdict": "pass",
    "exact": false,
@@ -201,8 +217,8 @@
    "method": "tools/call",
    "kind": "valid",
    "elapsedMs": {
-    "recorded": 554.7,
-    "port": 547.3
+    "recorded": 550.3,
+    "port": 547.0
    },
    "unstableInOriginal": [
     "$.result.content[0].text"
@@ -229,8 +245,8 @@
    "method": "tools/call",
    "kind": "valid",
    "elapsedMs": {
-    "recorded": 535.6,
-    "port": 533.9
+    "recorded": 539.1,
+    "port": 533.3
    },
    "unstableInOriginal": [
     "$.result.content[0].text"
@@ -257,8 +273,8 @@
    "method": "tools/call",
    "kind": "valid",
    "elapsedMs": {
-    "recorded": 42.9,
-    "port": 47.1
+    "recorded": 42.8,
+    "port": 47.8
    },
    "unstableInOriginal": [
     "$.result.content[0].text"
@@ -285,8 +301,8 @@
    "method": "tools/call",
    "kind": "valid",
    "elapsedMs": {
-    "recorded": 18.6,
-    "port": 18.0
+    "recorded": 12.6,
+    "port": 13.8
    },
    "verdict": "pass",
    "exact": true,
@@ -299,8 +315,8 @@
    "method": "tools/call",
    "kind": "valid",
    "elapsedMs": {
-    "recorded": 19.0,
-    "port": 15.6
+    "recorded": 15.0,
+    "port": 15.3
    },
    "unstableInOriginal": [
     "$.result.content[0].text"
@@ -327,8 +343,8 @@
    "method": "tools/call",
    "kind": "valid",
    "elapsedMs": {
-    "recorded": 70.7,
-    "port": 59.2
+    "recorded": 48.5,
+    "port": 63.8
    },
    "verdict": "pass",
    "exact": true,
@@ -341,8 +357,8 @@
    "method": "tools/call",
    "kind": "valid",
    "elapsedMs": {
-    "recorded": 5.0,
-    "port": 5.7
+    "recorded": 4.9,
+    "port": 5.5
    },
    "verdict": "pass",
    "exact": true,
@@ -355,8 +371,8 @@
    "method": "tools/call",
    "kind": "valid",
    "elapsedMs": {
-    "recorded": 608.2,
-    "port": 605.4
+    "recorded": 606.4,
+    "port": 604.9
    },
    "unstableInOriginal": [
     "$.result.content[0].text"
@@ -383,8 +399,8 @@
    "method": "tools/call",
    "kind": "valid",
    "elapsedMs": {
-    "recorded": 510.0,
-    "port": 507.7
+    "recorded": 506.5,
+    "port": 506.9
    },
    "verdict": "pass",
    "exact": true,
@@ -397,8 +413,8 @@
    "method": "tools/call",
    "kind": "valid",
    "elapsedMs": {
-    "recorded": 519.3,
-    "port": 514.9
+    "recorded": 514.2,
+    "port": 514.2
    },
    "verdict": "pass",
    "exact": true,
@@ -411,8 +427,8 @@
    "method": "tools/call",
    "kind": "valid",
    "elapsedMs": {
-    "recorded": 26.4,
-    "port": 16.2
+    "recorded": 16.0,
+    "port": 15.2
    },
    "unstableInOriginal": [
     "$.result.content[0].text"
@@ -439,8 +455,8 @@
    "method": "tools/call",
    "kind": "valid",
    "elapsedMs": {
-    "recorded": 507.3,
-    "port": 505.3
+    "recorded": 505.0,
+    "port": 506.2
    },
    "verdict": "pass",
    "exact": false,
@@ -459,8 +475,8 @@
    "method": "tools/call",
    "kind": "valid",
    "elapsedMs": {
-    "recorded": 32.6,
-    "port": 16.4
+    "recorded": 19.1,
+    "port": 17.9
    },
    "unstableInOriginal": [
     "$.result.content[0].text"
@@ -487,8 +503,8 @@
    "method": "tools/call",
    "kind": "valid",
    "elapsedMs": {
-    "recorded": 519.8,
-    "port": 514.6
+    "recorded": 514.5,
+    "port": 514.0
    },
    "unstableInOriginal": [
     "$.result.content[0].text"
@@ -515,8 +531,8 @@
    "method": "tools/call",
    "kind": "valid",
    "elapsedMs": {
-    "recorded": 540.9,
-    "port": 529.2
+    "recorded": 528.3,
+    "port": 530.3
    },
    "unstableInOriginal": [
     "$.result.content[0].text"
@@ -543,8 +559,8 @@
    "method": "tools/call",
    "kind": "valid",
    "elapsedMs": {
-    "recorded": 10.6,
-    "port": 5.9
+    "recorded": 6.6,
+    "port": 6.4
    },
    "verdict": "pass",
    "exact": true,
@@ -557,8 +573,8 @@
    "method": "tools/call",
    "kind": "valid",
    "elapsedMs": {
-    "recorded": 7.1,
-    "port": 4.9
+    "recorded": 5.4,
+    "port": 5.5
    },
    "verdict": "pass",
    "exact": true,
@@ -571,8 +587,8 @@
    "method": "tools/call",
    "kind": "valid",
    "elapsedMs": {
-    "recorded": 11.1,
-    "port": 7.3
+    "recorded": 7.1,
+    "port": 8.0
    },
    "unstableInOriginal": [
     "$.result.content[0].text"
@@ -599,8 +615,8 @@
    "method": "tools/call",
    "kind": "valid",
    "elapsedMs": {
-    "recorded": 209.2,
-    "port": 206.2
+    "recorded": 210.3,
+    "port": 207.2
    },
    "unstableInOriginal": [
     "$.result.content[0].text"
@@ -627,8 +643,8 @@
    "method": "tools/call",
    "kind": "valid",
    "elapsedMs": {
-    "recorded": 3.9,
-    "port": 3.1
+    "recorded": 4.0,
+    "port": 4.4
    },
    "verdict": "pass",
    "exact": false,
@@ -647,8 +663,8 @@
    "method": "tools/call",
    "kind": "valid",
    "elapsedMs": {
-    "recorded": 3.8,
-    "port": 2.3
+    "recorded": 2.8,
+    "port": 3.3
    },
    "verdict": "pass",
    "exact": false,
@@ -667,8 +683,8 @@
    "method": "tools/call",
    "kind": "valid",
    "elapsedMs": {
-    "recorded": 3.1,
-    "port": 2.3
+    "recorded": 4.6,
+    "port": 3.4
    },
    "verdict": "pass",
    "exact": false,
@@ -687,8 +703,8 @@
    "method": "tools/call",
    "kind": "valid",
    "elapsedMs": {
-    "recorded": 5.3,
-    "port": 3.3
+    "recorded": 10.3,
+    "port": 4.7
    },
    "verdict": "pass",
    "exact": true,
@@ -701,8 +717,8 @@
    "method": "tools/call",
    "kind": "valid",
    "elapsedMs": {
-    "recorded": 509.7,
-    "port": 508.6
+    "recorded": 509.5,
+    "port": 508.5
    },
    "verdict": "pass",
    "exact": true,
@@ -715,8 +731,8 @@
    "method": "tools/call",
    "kind": "valid",
    "elapsedMs": {
-    "recorded": 39.8,
-    "port": 31.1
+    "recorded": 27.5,
+    "port": 36.2
    },
    "verdict": "pass",
    "exact": true,
@@ -729,8 +745,8 @@
    "method": "tools/call",
    "kind": "valid",
    "elapsedMs": {
-    "recorded": 88.9,
-    "port": 72.2
+    "recorded": 75.3,
+    "port": 74.4
    },
    "verdict": "pass",
    "exact": true,
@@ -743,8 +759,8 @@
    "method": "tools/call",
    "kind": "valid",
    "elapsedMs": {
-    "recorded": 9.9,
-    "port": 6.4
+    "recorded": 6.8,
+    "port": 6.0
    },
    "verdict": "pass",
    "exact": true,
@@ -757,8 +773,8 @@
    "method": "tools/call",
    "kind": "valid",
    "elapsedMs": {
-    "recorded": 9.1,
-    "port": 5.8
+    "recorded": 6.9,
+    "port": 4.2
    },
    "verdict": "pass",
    "exact": true,
@@ -771,8 +787,8 @@
    "method": "tools/call",
    "kind": "valid",
    "elapsedMs": {
-    "recorded": 506.5,
-    "port": 504.6
+    "recorded": 507.8,
+    "port": 505.6
    },
    "verdict": "pass",
    "exact": true,
@@ -785,8 +801,8 @@
    "method": "tools/call",
    "kind": "valid",
    "elapsedMs": {
-    "recorded": 105.9,
-    "port": 53.2
+    "recorded": 74.4,
+    "port": 57.0
    },
    "unstableInOriginal": [
     "$.result.content[0].text"
@@ -813,8 +829,8 @@
    "method": "tools/call",
    "kind": "valid",
    "elapsedMs": {
-    "recorded": 5.7,
-    "port": 3.7
+    "recorded": 4.3,
+    "port": 4.2
    },
    "verdict": "pass",
    "exact": false,
@@ -833,8 +849,8 @@
    "method": "tools/call",
    "kind": "valid",
    "elapsedMs": {
-    "recorded": 9.2,
-    "port": 4.2
+    "recorded": 4.6,
+    "port": 6.0
    },
    "verdict": "pass",
    "exact": false,
@@ -853,8 +869,8 @@
    "method": "tools/call",
    "kind": "valid",
    "elapsedMs": {
-    "recorded": 11.3,
-    "port": 7.3
+    "recorded": 7.7,
+    "port": 8.2
    },
    "verdict": "pass",
    "exact": false,
@@ -873,8 +889,8 @@
    "method": "tools/call",
    "kind": "valid",
    "elapsedMs": {
-    "recorded": 13.5,
-    "port": 7.1
+    "recorded": 7.4,
+    "port": 8.1
    },
    "verdict": "pass",
    "exact": false,
@@ -893,8 +909,8 @@
    "method": "tools/call",
    "kind": "valid",
    "elapsedMs": {
-    "recorded": 58.1,
-    "port": 28.1
+    "recorded": 29.1,
+    "port": 29.4
    },
    "unstableInOriginal": [
     "$.result.content[0].text"
@@ -921,8 +937,8 @@
    "method": "tools/call",
    "kind": "valid",
    "elapsedMs": {
-    "recorded": 53.1,
-    "port": 30.3
+    "recorded": 29.7,
+    "port": 30.4
    },
    "unstableInOriginal": [
     "$.result.content[0].text"
@@ -949,8 +965,8 @@
    "method": "tools/call",
    "kind": "valid",
    "elapsedMs": {
-    "recorded": 5.7,
-    "port": 5.0
+    "recorded": 6.0,
+    "port": 6.5
    },
    "verdict": "pass",
    "exact": false,
@@ -965,550 +981,12 @@
   },
   {
    "seq": 47,
-   "label": "tools/call:browser_close:valid:0",
+   "label": "tools/call:browser_navigate:sequence:39",
    "method": "tools/call",
    "kind": "valid",
    "elapsedMs": {
-    "recorded": 84.9,
-    "port": 65.3
-   },
-   "verdict": "pass",
-   "exact": true,
-   "normalisers": [],
-   "diffs": []
-  },
-  {
-   "seq": 48,
-   "label": "tools/call:browser_close:invalid-extra:0",
-   "method": "tools/call",
-   "kind": "invalid-extra",
-   "elapsedMs": {
-    "recorded": 274.8,
-    "port": 146.9
-   },
-   "verdict": "pass",
-   "exact": true,
-   "normalisers": [],
-   "diffs": []
-  },
-  {
-   "seq": 49,
-   "label": "tools/call:browser_close:invalid-shape:1",
-   "method": "tools/call",
-   "kind": "invalid-shape",
-   "elapsedMs": {
-    "recorded": 0.9,
-    "port": 0.8
-   },
-   "verdict": "pass",
-   "exact": false,
-   "normalisers": [
-    {
-     "name": "validation-error-text",
-     "detail": "both reject with JSON-RPC error -32603; wording differs (invalid-shape)",
-     "differencesRemoved": 1
-    }
-   ],
-   "diffs": []
-  },
-  {
-   "seq": 50,
-   "label": "tools/call:browser_resize:valid:0",
-   "method": "tools/call",
-   "kind": "valid",
-   "elapsedMs": {
-    "recorded": 273.1,
-    "port": 139.0
-   },
-   "verdict": "pass",
-   "exact": true,
-   "normalisers": [],
-   "diffs": []
-  },
-  {
-   "seq": 51,
-   "label": "tools/call:browser_resize:invalid-missing:0",
-   "method": "tools/call",
-   "kind": "invalid-missing",
-   "elapsedMs": {
-    "recorded": 1.0,
-    "port": 1.5
-   },
-   "verdict": "pass",
-   "exact": true,
-   "normalisers": [],
-   "diffs": []
-  },
-  {
-   "seq": 52,
-   "label": "tools/call:browser_resize:invalid-type:1",
-   "method": "tools/call",
-   "kind": "invalid-type",
-   "elapsedMs": {
-    "recorded": 0.7,
-    "port": 0.9
-   },
-   "verdict": "pass",
-   "exact": true,
-   "normalisers": [],
-   "diffs": []
-  },
-  {
-   "seq": 53,
-   "label": "tools/call:browser_console_messages:valid:0",
-   "method": "tools/call",
-   "kind": "valid",
-   "elapsedMs": {
-    "recorded": 2.6,
-    "port": 2.9
-   },
-   "verdict": "pass",
-   "exact": true,
-   "normalisers": [],
-   "diffs": []
-  },
-  {
-   "seq": 54,
-   "label": "tools/call:browser_console_messages:invalid-missing:0",
-   "method": "tools/call",
-   "kind": "invalid-missing",
-   "elapsedMs": {
-    "recorded": 3.1,
-    "port": 2.8
-   },
-   "verdict": "pass",
-   "exact": true,
-   "normalisers": [],
-   "diffs": []
-  },
-  {
-   "seq": 55,
-   "label": "tools/call:browser_console_messages:invalid-type:1",
-   "method": "tools/call",
-   "kind": "invalid-type",
-   "elapsedMs": {
-    "recorded": 2.4,
-    "port": 0.8
-   },
-   "verdict": "pass",
-   "exact": true,
-   "normalisers": [],
-   "diffs": []
-  },
-  {
-   "seq": 56,
-   "label": "tools/call:browser_handle_dialog:valid:0",
-   "method": "tools/call",
-   "kind": "valid",
-   "elapsedMs": {
-    "recorded": 2.1,
-    "port": 2.3
-   },
-   "verdict": "pass",
-   "exact": true,
-   "normalisers": [],
-   "diffs": []
-  },
-  {
-   "seq": 57,
-   "label": "tools/call:browser_handle_dialog:invalid-missing:0",
-   "method": "tools/call",
-   "kind": "invalid-missing",
-   "elapsedMs": {
-    "recorded": 0.7,
-    "port": 0.8
-   },
-   "verdict": "pass",
-   "exact": true,
-   "normalisers": [],
-   "diffs": []
-  },
-  {
-   "seq": 58,
-   "label": "tools/call:browser_handle_dialog:invalid-type:1",
-   "method": "tools/call",
-   "kind": "invalid-type",
-   "elapsedMs": {
-    "recorded": 0.7,
-    "port": 0.9
-   },
-   "verdict": "pass",
-   "exact": true,
-   "normalisers": [],
-   "diffs": []
-  },
-  {
-   "seq": 59,
-   "label": "tools/call:browser_emulate_media:valid:0",
-   "method": "tools/call",
-   "kind": "valid",
-   "elapsedMs": {
-    "recorded": 4.5,
-    "port": 3.2
-   },
-   "verdict": "pass",
-   "exact": true,
-   "normalisers": [],
-   "diffs": []
-  },
-  {
-   "seq": 60,
-   "label": "tools/call:browser_emulate_media:invalid-type:0",
-   "method": "tools/call",
-   "kind": "invalid-type",
-   "elapsedMs": {
-    "recorded": 0.7,
-    "port": 0.7
-   },
-   "verdict": "pass",
-   "exact": true,
-   "normalisers": [],
-   "diffs": []
-  },
-  {
-   "seq": 61,
-   "label": "tools/call:browser_emulate_media:invalid-type:1",
-   "method": "tools/call",
-   "kind": "invalid-type",
-   "elapsedMs": {
-    "recorded": 0.6,
-    "port": 2.0
-   },
-   "verdict": "pass",
-   "exact": true,
-   "normalisers": [],
-   "diffs": []
-  },
-  {
-   "seq": 62,
-   "label": "tools/call:browser_evaluate:valid:0",
-   "method": "tools/call",
-   "kind": "valid",
-   "elapsedMs": {
-    "recorded": 506.7,
-    "port": 506.5
-   },
-   "verdict": "pass",
-   "exact": true,
-   "normalisers": [],
-   "diffs": []
-  },
-  {
-   "seq": 63,
-   "label": "tools/call:browser_evaluate:valid:1",
-   "method": "tools/call",
-   "kind": "valid",
-   "elapsedMs": {
-    "recorded": 4.7,
-    "port": 4.1
-   },
-   "verdict": "pass",
-   "exact": true,
-   "normalisers": [],
-   "diffs": []
-  },
-  {
-   "seq": 64,
-   "label": "tools/call:browser_evaluate:valid:2",
-   "method": "tools/call",
-   "kind": "valid",
-   "elapsedMs": {
-    "recorded": 510.1,
-    "port": 505.4
-   },
-   "verdict": "pass",
-   "exact": true,
-   "normalisers": [],
-   "diffs": []
-  },
-  {
-   "seq": 65,
-   "label": "tools/call:browser_evaluate:invalid-missing:0",
-   "method": "tools/call",
-   "kind": "invalid-missing",
-   "elapsedMs": {
-    "recorded": 0.7,
-    "port": 0.9
-   },
-   "verdict": "pass",
-   "exact": true,
-   "normalisers": [],
-   "diffs": []
-  },
-  {
-   "seq": 66,
-   "label": "tools/call:browser_evaluate:invalid-type:1",
-   "method": "tools/call",
-   "kind": "invalid-type",
-   "elapsedMs": {
-    "recorded": 0.8,
-    "port": 0.9
-   },
-   "verdict": "pass",
-   "exact": true,
-   "normalisers": [],
-   "diffs": []
-  },
-  {
-   "seq": 67,
-   "label": "tools/call:browser_file_upload:valid:0",
-   "method": "tools/call",
-   "kind": "valid",
-   "elapsedMs": {
-    "recorded": 3.1,
-    "port": 2.6
-   },
-   "verdict": "pass",
-   "exact": true,
-   "normalisers": [],
-   "diffs": []
-  },
-  {
-   "seq": 68,
-   "label": "tools/call:browser_file_upload:invalid-type:0",
-   "method": "tools/call",
-   "kind": "invalid-type",
-   "elapsedMs": {
-    "recorded": 0.6,
-    "port": 0.7
-   },
-   "verdict": "pass",
-   "exact": true,
-   "normalisers": [],
-   "diffs": []
-  },
-  {
-   "seq": 69,
-   "label": "tools/call:browser_file_upload:invalid-extra:1",
-   "method": "tools/call",
-   "kind": "invalid-extra",
-   "elapsedMs": {
-    "recorded": 3.3,
-    "port": 2.6
-   },
-   "verdict": "pass",
-   "exact": true,
-   "normalisers": [],
-   "diffs": []
-  },
-  {
-   "seq": 70,
-   "label": "tools/call:browser_drop:valid:0",
-   "method": "tools/call",
-   "kind": "valid",
-   "elapsedMs": {
-    "recorded": 14.8,
-    "port": 12.9
-   },
-   "verdict": "pass",
-   "exact": true,
-   "normalisers": [],
-   "diffs": []
-  },
-  {
-   "seq": 71,
-   "label": "tools/call:browser_drop:invalid-missing:0",
-   "method": "tools/call",
-   "kind": "invalid-missing",
-   "elapsedMs": {
-    "recorded": 0.5,
-    "port": 0.9
-   },
-   "verdict": "pass",
-   "exact": true,
-   "normalisers": [],
-   "diffs": []
-  },
-  {
-   "seq": 72,
-   "label": "tools/call:browser_drop:invalid-type:1",
-   "method": "tools/call",
-   "kind": "invalid-type",
-   "elapsedMs": {
-    "recorded": 1.2,
-    "port": 0.8
-   },
-   "verdict": "pass",
-   "exact": true,
-   "normalisers": [],
-   "diffs": []
-  },
-  {
-   "seq": 73,
-   "label": "tools/call:browser_find:valid:0",
-   "method": "tools/call",
-   "kind": "valid",
-   "elapsedMs": {
-    "recorded": 11.9,
-    "port": 8.0
-   },
-   "verdict": "pass",
-   "exact": true,
-   "normalisers": [],
-   "diffs": []
-  },
-  {
-   "seq": 74,
-   "label": "tools/call:browser_find:invalid-type:0",
-   "method": "tools/call",
-   "kind": "invalid-type",
-   "elapsedMs": {
-    "recorded": 0.6,
-    "port": 0.8
-   },
-   "verdict": "pass",
-   "exact": true,
-   "normalisers": [],
-   "diffs": []
-  },
-  {
-   "seq": 75,
-   "label": "tools/call:browser_find:invalid-type:1",
-   "method": "tools/call",
-   "kind": "invalid-type",
-   "elapsedMs": {
-    "recorded": 0.6,
-    "port": 0.9
-   },
-   "verdict": "pass",
-   "exact": true,
-   "normalisers": [],
-   "diffs": []
-  },
-  {
-   "seq": 76,
-   "label": "tools/call:browser_fill_form:valid:0",
-   "method": "tools/call",
-   "kind": "valid",
-   "elapsedMs": {
-    "recorded": 3.2,
-    "port": 2.5
-   },
-   "verdict": "pass",
-   "exact": true,
-   "normalisers": [],
-   "diffs": []
-  },
-  {
-   "seq": 77,
-   "label": "tools/call:browser_fill_form:invalid-missing:0",
-   "method": "tools/call",
-   "kind": "invalid-missing",
-   "elapsedMs": {
-    "recorded": 0.5,
-    "port": 0.7
-   },
-   "verdict": "pass",
-   "exact": true,
-   "normalisers": [],
-   "diffs": []
-  },
-  {
-   "seq": 78,
-   "label": "tools/call:browser_fill_form:invalid-type:1",
-   "method": "tools/call",
-   "kind": "invalid-type",
-   "elapsedMs": {
-    "recorded": 0.5,
-    "port": 0.7
-   },
-   "verdict": "pass",
-   "exact": true,
-   "normalisers": [],
-   "diffs": []
-  },
-  {
-   "seq": 79,
-   "label": "tools/call:browser_press_key:valid:0",
-   "method": "tools/call",
-   "kind": "valid",
-   "elapsedMs": {
-    "recorded": 6.2,
-    "port": 4.5
-   },
-   "verdict": "pass",
-   "exact": true,
-   "normalisers": [],
-   "diffs": []
-  },
-  {
-   "seq": 80,
-   "label": "tools/call:browser_press_key:invalid-missing:0",
-   "method": "tools/call",
-   "kind": "invalid-missing",
-   "elapsedMs": {
-    "recorded": 0.4,
-    "port": 0.7
-   },
-   "verdict": "pass",
-   "exact": true,
-   "normalisers": [],
-   "diffs": []
-  },
-  {
-   "seq": 81,
-   "label": "tools/call:browser_press_key:invalid-type:1",
-   "method": "tools/call",
-   "kind": "invalid-type",
-   "elapsedMs": {
-    "recorded": 0.6,
-    "port": 0.7
-   },
-   "verdict": "pass",
-   "exact": true,
-   "normalisers": [],
-   "diffs": []
-  },
-  {
-   "seq": 82,
-   "label": "tools/call:browser_type:valid:0",
-   "method": "tools/call",
-   "kind": "valid",
-   "elapsedMs": {
-    "recorded": 3.3,
-    "port": 6.9
-   },
-   "verdict": "pass",
-   "exact": true,
-   "normalisers": [],
-   "diffs": []
-  },
-  {
-   "seq": 83,
-   "label": "tools/call:browser_type:invalid-missing:0",
-   "method": "tools/call",
-   "kind": "invalid-missing",
-   "elapsedMs": {
-    "recorded": 0.6,
-    "port": 0.9
-   },
-   "verdict": "pass",
-   "exact": true,
-   "normalisers": [],
-   "diffs": []
-  },
-  {
-   "seq": 84,
-   "label": "tools/call:browser_type:invalid-type:1",
-   "method": "tools/call",
-   "kind": "invalid-type",
-   "elapsedMs": {
-    "recorded": 0.8,
-    "port": 6.5
-   },
-   "verdict": "pass",
-   "exact": true,
-   "normalisers": [],
-   "diffs": []
-  },
-  {
-   "seq": 85,
-   "label": "tools/call:browser_navigate:valid:0",
-   "method": "tools/call",
-   "kind": "valid",
-   "elapsedMs": {
-    "recorded": 18.3,
-    "port": 17.7
+    "recorded": 7.1,
+    "port": 7.4
    },
    "verdict": "pass",
    "exact": false,
@@ -1522,13 +1000,13 @@
    "diffs": []
   },
   {
-   "seq": 86,
-   "label": "tools/call:browser_navigate:valid:1",
+   "seq": 48,
+   "label": "tools/call:browser_wait_for:sequence:40",
    "method": "tools/call",
    "kind": "valid",
    "elapsedMs": {
-    "recorded": 88.9,
-    "port": 67.5
+    "recorded": 25.1,
+    "port": 24.2
    },
    "unstableInOriginal": [
     "$.result.content[0].text"
@@ -1550,13 +1028,551 @@
    "diffs": []
   },
   {
-   "seq": 87,
-   "label": "tools/call:browser_navigate:valid:2",
+   "seq": 49,
+   "label": "tools/call:browser_close:valid:0",
    "method": "tools/call",
    "kind": "valid",
    "elapsedMs": {
-    "recorded": 52.2,
-    "port": 47.1
+    "recorded": 85.9,
+    "port": 78.2
+   },
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  },
+  {
+   "seq": 50,
+   "label": "tools/call:browser_close:invalid-extra:0",
+   "method": "tools/call",
+   "kind": "invalid-extra",
+   "elapsedMs": {
+    "recorded": 156.2,
+    "port": 153.4
+   },
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  },
+  {
+   "seq": 51,
+   "label": "tools/call:browser_close:invalid-shape:1",
+   "method": "tools/call",
+   "kind": "invalid-shape",
+   "elapsedMs": {
+    "recorded": 1.2,
+    "port": 0.6
+   },
+   "verdict": "pass",
+   "exact": false,
+   "normalisers": [
+    {
+     "name": "validation-error-text",
+     "detail": "both reject with JSON-RPC error -32603; wording differs (invalid-shape)",
+     "differencesRemoved": 1
+    }
+   ],
+   "diffs": []
+  },
+  {
+   "seq": 52,
+   "label": "tools/call:browser_resize:valid:0",
+   "method": "tools/call",
+   "kind": "valid",
+   "elapsedMs": {
+    "recorded": 169.5,
+    "port": 147.1
+   },
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  },
+  {
+   "seq": 53,
+   "label": "tools/call:browser_resize:invalid-missing:0",
+   "method": "tools/call",
+   "kind": "invalid-missing",
+   "elapsedMs": {
+    "recorded": 1.0,
+    "port": 1.6
+   },
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  },
+  {
+   "seq": 54,
+   "label": "tools/call:browser_resize:invalid-type:1",
+   "method": "tools/call",
+   "kind": "invalid-type",
+   "elapsedMs": {
+    "recorded": 0.9,
+    "port": 1.0
+   },
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  },
+  {
+   "seq": 55,
+   "label": "tools/call:browser_console_messages:valid:0",
+   "method": "tools/call",
+   "kind": "valid",
+   "elapsedMs": {
+    "recorded": 3.5,
+    "port": 3.0
+   },
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  },
+  {
+   "seq": 56,
+   "label": "tools/call:browser_console_messages:invalid-missing:0",
+   "method": "tools/call",
+   "kind": "invalid-missing",
+   "elapsedMs": {
+    "recorded": 3.1,
+    "port": 3.2
+   },
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  },
+  {
+   "seq": 57,
+   "label": "tools/call:browser_console_messages:invalid-type:1",
+   "method": "tools/call",
+   "kind": "invalid-type",
+   "elapsedMs": {
+    "recorded": 0.9,
+    "port": 1.2
+   },
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  },
+  {
+   "seq": 58,
+   "label": "tools/call:browser_handle_dialog:valid:0",
+   "method": "tools/call",
+   "kind": "valid",
+   "elapsedMs": {
+    "recorded": 2.7,
+    "port": 2.6
+   },
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  },
+  {
+   "seq": 59,
+   "label": "tools/call:browser_handle_dialog:invalid-missing:0",
+   "method": "tools/call",
+   "kind": "invalid-missing",
+   "elapsedMs": {
+    "recorded": 0.8,
+    "port": 1.0
+   },
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  },
+  {
+   "seq": 60,
+   "label": "tools/call:browser_handle_dialog:invalid-type:1",
+   "method": "tools/call",
+   "kind": "invalid-type",
+   "elapsedMs": {
+    "recorded": 0.9,
+    "port": 1.1
+   },
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  },
+  {
+   "seq": 61,
+   "label": "tools/call:browser_emulate_media:valid:0",
+   "method": "tools/call",
+   "kind": "valid",
+   "elapsedMs": {
+    "recorded": 3.3,
+    "port": 3.5
+   },
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  },
+  {
+   "seq": 62,
+   "label": "tools/call:browser_emulate_media:invalid-type:0",
+   "method": "tools/call",
+   "kind": "invalid-type",
+   "elapsedMs": {
+    "recorded": 0.8,
+    "port": 1.0
+   },
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  },
+  {
+   "seq": 63,
+   "label": "tools/call:browser_emulate_media:invalid-type:1",
+   "method": "tools/call",
+   "kind": "invalid-type",
+   "elapsedMs": {
+    "recorded": 0.7,
+    "port": 1.0
+   },
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  },
+  {
+   "seq": 64,
+   "label": "tools/call:browser_evaluate:valid:0",
+   "method": "tools/call",
+   "kind": "valid",
+   "elapsedMs": {
+    "recorded": 506.7,
+    "port": 506.5
+   },
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  },
+  {
+   "seq": 65,
+   "label": "tools/call:browser_evaluate:valid:1",
+   "method": "tools/call",
+   "kind": "valid",
+   "elapsedMs": {
+    "recorded": 4.6,
+    "port": 4.7
+   },
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  },
+  {
+   "seq": 66,
+   "label": "tools/call:browser_evaluate:valid:2",
+   "method": "tools/call",
+   "kind": "valid",
+   "elapsedMs": {
+    "recorded": 506.1,
+    "port": 506.1
+   },
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  },
+  {
+   "seq": 67,
+   "label": "tools/call:browser_evaluate:invalid-missing:0",
+   "method": "tools/call",
+   "kind": "invalid-missing",
+   "elapsedMs": {
+    "recorded": 0.8,
+    "port": 1.0
+   },
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  },
+  {
+   "seq": 68,
+   "label": "tools/call:browser_evaluate:invalid-type:1",
+   "method": "tools/call",
+   "kind": "invalid-type",
+   "elapsedMs": {
+    "recorded": 0.8,
+    "port": 1.1
+   },
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  },
+  {
+   "seq": 69,
+   "label": "tools/call:browser_file_upload:valid:0",
+   "method": "tools/call",
+   "kind": "valid",
+   "elapsedMs": {
+    "recorded": 2.6,
+    "port": 3.0
+   },
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  },
+  {
+   "seq": 70,
+   "label": "tools/call:browser_file_upload:invalid-type:0",
+   "method": "tools/call",
+   "kind": "invalid-type",
+   "elapsedMs": {
+    "recorded": 0.7,
+    "port": 1.1
+   },
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  },
+  {
+   "seq": 71,
+   "label": "tools/call:browser_file_upload:invalid-extra:1",
+   "method": "tools/call",
+   "kind": "invalid-extra",
+   "elapsedMs": {
+    "recorded": 2.5,
+    "port": 3.4
+   },
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  },
+  {
+   "seq": 72,
+   "label": "tools/call:browser_drop:valid:0",
+   "method": "tools/call",
+   "kind": "valid",
+   "elapsedMs": {
+    "recorded": 13.2,
+    "port": 13.5
+   },
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  },
+  {
+   "seq": 73,
+   "label": "tools/call:browser_drop:invalid-missing:0",
+   "method": "tools/call",
+   "kind": "invalid-missing",
+   "elapsedMs": {
+    "recorded": 0.6,
+    "port": 1.2
+   },
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  },
+  {
+   "seq": 74,
+   "label": "tools/call:browser_drop:invalid-type:1",
+   "method": "tools/call",
+   "kind": "invalid-type",
+   "elapsedMs": {
+    "recorded": 0.6,
+    "port": 1.0
+   },
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  },
+  {
+   "seq": 75,
+   "label": "tools/call:browser_find:valid:0",
+   "method": "tools/call",
+   "kind": "valid",
+   "elapsedMs": {
+    "recorded": 7.2,
+    "port": 7.9
+   },
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  },
+  {
+   "seq": 76,
+   "label": "tools/call:browser_find:invalid-type:0",
+   "method": "tools/call",
+   "kind": "invalid-type",
+   "elapsedMs": {
+    "recorded": 0.7,
+    "port": 1.1
+   },
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  },
+  {
+   "seq": 77,
+   "label": "tools/call:browser_find:invalid-type:1",
+   "method": "tools/call",
+   "kind": "invalid-type",
+   "elapsedMs": {
+    "recorded": 0.7,
+    "port": 1.2
+   },
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  },
+  {
+   "seq": 78,
+   "label": "tools/call:browser_fill_form:valid:0",
+   "method": "tools/call",
+   "kind": "valid",
+   "elapsedMs": {
+    "recorded": 2.8,
+    "port": 3.0
+   },
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  },
+  {
+   "seq": 79,
+   "label": "tools/call:browser_fill_form:invalid-missing:0",
+   "method": "tools/call",
+   "kind": "invalid-missing",
+   "elapsedMs": {
+    "recorded": 0.7,
+    "port": 0.9
+   },
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  },
+  {
+   "seq": 80,
+   "label": "tools/call:browser_fill_form:invalid-type:1",
+   "method": "tools/call",
+   "kind": "invalid-type",
+   "elapsedMs": {
+    "recorded": 0.6,
+    "port": 1.1
+   },
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  },
+  {
+   "seq": 81,
+   "label": "tools/call:browser_press_key:valid:0",
+   "method": "tools/call",
+   "kind": "valid",
+   "elapsedMs": {
+    "recorded": 4.4,
+    "port": 4.2
+   },
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  },
+  {
+   "seq": 82,
+   "label": "tools/call:browser_press_key:invalid-missing:0",
+   "method": "tools/call",
+   "kind": "invalid-missing",
+   "elapsedMs": {
+    "recorded": 0.9,
+    "port": 0.9
+   },
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  },
+  {
+   "seq": 83,
+   "label": "tools/call:browser_press_key:invalid-type:1",
+   "method": "tools/call",
+   "kind": "invalid-type",
+   "elapsedMs": {
+    "recorded": 0.8,
+    "port": 0.9
+   },
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  },
+  {
+   "seq": 84,
+   "label": "tools/call:browser_type:valid:0",
+   "method": "tools/call",
+   "kind": "valid",
+   "elapsedMs": {
+    "recorded": 2.6,
+    "port": 2.8
+   },
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  },
+  {
+   "seq": 85,
+   "label": "tools/call:browser_type:invalid-missing:0",
+   "method": "tools/call",
+   "kind": "invalid-missing",
+   "elapsedMs": {
+    "recorded": 0.8,
+    "port": 1.0
+   },
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  },
+  {
+   "seq": 86,
+   "label": "tools/call:browser_type:invalid-type:1",
+   "method": "tools/call",
+   "kind": "invalid-type",
+   "elapsedMs": {
+    "recorded": 0.9,
+    "port": 1.1
+   },
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  },
+  {
+   "seq": 87,
+   "label": "tools/call:browser_navigate:valid:0",
+   "method": "tools/call",
+   "kind": "valid",
+   "elapsedMs": {
+    "recorded": 25.7,
+    "port": 26.1
    },
    "unstableInOriginal": [
     "$.result.content[0].text"
@@ -1579,40 +1595,12 @@
   },
   {
    "seq": 88,
-   "label": "tools/call:browser_navigate:invalid-missing:0",
-   "method": "tools/call",
-   "kind": "invalid-missing",
-   "elapsedMs": {
-    "recorded": 1.1,
-    "port": 0.8
-   },
-   "verdict": "pass",
-   "exact": true,
-   "normalisers": [],
-   "diffs": []
-  },
-  {
-   "seq": 89,
-   "label": "tools/call:browser_navigate:invalid-type:1",
-   "method": "tools/call",
-   "kind": "invalid-type",
-   "elapsedMs": {
-    "recorded": 1.3,
-    "port": 0.8
-   },
-   "verdict": "pass",
-   "exact": true,
-   "normalisers": [],
-   "diffs": []
-  },
-  {
-   "seq": 90,
-   "label": "tools/call:browser_navigate_back:valid:0",
+   "label": "tools/call:browser_navigate:valid:1",
    "method": "tools/call",
    "kind": "valid",
    "elapsedMs": {
-    "recorded": 61.4,
-    "port": 29.4
+    "recorded": 35.5,
+    "port": 34.7
    },
    "unstableInOriginal": [
     "$.result.content[0].text"
@@ -1634,13 +1622,13 @@
    "diffs": []
   },
   {
-   "seq": 91,
-   "label": "tools/call:browser_navigate_back:invalid-extra:0",
+   "seq": 89,
+   "label": "tools/call:browser_navigate:invalid-missing:0",
    "method": "tools/call",
-   "kind": "invalid-extra",
+   "kind": "invalid-missing",
    "elapsedMs": {
-    "recorded": 12.3,
-    "port": 6.9
+    "recorded": 0.6,
+    "port": 0.9
    },
    "verdict": "pass",
    "exact": true,
@@ -1648,12 +1636,77 @@
    "diffs": []
   },
   {
+   "seq": 90,
+   "label": "tools/call:browser_navigate:invalid-type:1",
+   "method": "tools/call",
+   "kind": "invalid-type",
+   "elapsedMs": {
+    "recorded": 0.7,
+    "port": 0.8
+   },
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  },
+  {
+   "seq": 91,
+   "label": "tools/call:browser_navigate_back:valid:0",
+   "method": "tools/call",
+   "kind": "valid",
+   "elapsedMs": {
+    "recorded": 32.1,
+    "port": 29.5
+   },
+   "unstableInOriginal": [
+    "$.result.content[0].text"
+   ],
+   "verdict": "pass",
+   "exact": false,
+   "normalisers": [
+    {
+     "name": "fixture-path",
+     "detail": "fixture / temp directory paths written as ${FIXTURE} / ${TMPDIR}",
+     "differencesRemoved": 0
+    },
+    {
+     "name": "unstable-in-original",
+     "detail": "differs between two runs of the original: $.result.content[0].text",
+     "differencesRemoved": 1
+    }
+   ],
+   "diffs": []
+  },
+  {
    "seq": 92,
+   "label": "tools/call:browser_navigate_back:invalid-extra:0",
+   "method": "tools/call",
+   "kind": "invalid-extra",
+   "elapsedMs": {
+    "recorded": 30.0,
+    "port": 26.2
+   },
+   "unstableInOriginal": [
+    "$.result.content[0].text"
+   ],
+   "verdict": "pass",
+   "exact": false,
+   "normalisers": [
+    {
+     "name": "unstable-in-original",
+     "detail": "differs between two runs of the original: $.result.content[0].text",
+     "differencesRemoved": 1
+    }
+   ],
+   "diffs": []
+  },
+  {
+   "seq": 93,
    "label": "tools/call:browser_navigate_back:invalid-shape:1",
    "method": "tools/call",
    "kind": "invalid-shape",
    "elapsedMs": {
-    "recorded": 0.9,
+    "recorded": 0.6,
     "port": 0.8
    },
    "verdict": "pass",
@@ -1668,33 +1721,13 @@
    "diffs": []
   },
   {
-   "seq": 93,
+   "seq": 94,
    "label": "tools/call:browser_network_requests:valid:0",
    "method": "tools/call",
    "kind": "valid",
    "elapsedMs": {
-    "recorded": 11.0,
-    "port": 4.4
-   },
-   "verdict": "pass",
-   "exact": false,
-   "normalisers": [
-    {
-     "name": "fixture-path",
-     "detail": "fixture / temp directory paths written as ${FIXTURE} / ${TMPDIR}",
-     "differencesRemoved": 1
-    }
-   ],
-   "diffs": []
-  },
-  {
-   "seq": 94,
-   "label": "tools/call:browser_network_requests:valid:1",
-   "method": "tools/call",
-   "kind": "valid",
-   "elapsedMs": {
-    "recorded": 2.9,
-    "port": 2.2
+    "recorded": 2.5,
+    "port": 3.0
    },
    "verdict": "pass",
    "exact": true,
@@ -1703,32 +1736,26 @@
   },
   {
    "seq": 95,
-   "label": "tools/call:browser_network_requests:invalid-missing:0",
+   "label": "tools/call:browser_network_requests:valid:1",
    "method": "tools/call",
-   "kind": "invalid-missing",
+   "kind": "valid",
    "elapsedMs": {
-    "recorded": 5.4,
-    "port": 2.1
+    "recorded": 2.5,
+    "port": 4.1
    },
    "verdict": "pass",
-   "exact": false,
-   "normalisers": [
-    {
-     "name": "fixture-path",
-     "detail": "fixture / temp directory paths written as ${FIXTURE} / ${TMPDIR}",
-     "differencesRemoved": 1
-    }
-   ],
+   "exact": true,
+   "normalisers": [],
    "diffs": []
   },
   {
    "seq": 96,
-   "label": "tools/call:browser_network_requests:invalid-type:1",
+   "label": "tools/call:browser_network_requests:invalid-missing:0",
    "method": "tools/call",
-   "kind": "invalid-type",
+   "kind": "invalid-missing",
    "elapsedMs": {
-    "recorded": 1.0,
-    "port": 1.0
+    "recorded": 2.5,
+    "port": 3.0
    },
    "verdict": "pass",
    "exact": true,
@@ -1737,12 +1764,26 @@
   },
   {
    "seq": 97,
+   "label": "tools/call:browser_network_requests:invalid-type:1",
+   "method": "tools/call",
+   "kind": "invalid-type",
+   "elapsedMs": {
+    "recorded": 0.7,
+    "port": 1.0
+   },
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  },
+  {
+   "seq": 98,
    "label": "tools/call:browser_network_request:valid:0",
    "method": "tools/call",
    "kind": "valid",
    "elapsedMs": {
-    "recorded": 3.2,
-    "port": 2.8
+    "recorded": 2.9,
+    "port": 3.2
    },
    "verdict": "pass",
    "exact": false,
@@ -1756,27 +1797,13 @@
    "diffs": []
   },
   {
-   "seq": 98,
+   "seq": 99,
    "label": "tools/call:browser_network_request:valid:1",
    "method": "tools/call",
    "kind": "valid",
    "elapsedMs": {
-    "recorded": 2.4,
-    "port": 4.0
-   },
-   "verdict": "pass",
-   "exact": true,
-   "normalisers": [],
-   "diffs": []
-  },
-  {
-   "seq": 99,
-   "label": "tools/call:browser_network_request:invalid-missing:0",
-   "method": "tools/call",
-   "kind": "invalid-missing",
-   "elapsedMs": {
-    "recorded": 0.5,
-    "port": 0.9
+    "recorded": 2.3,
+    "port": 2.7
    },
    "verdict": "pass",
    "exact": true,
@@ -1785,12 +1812,12 @@
   },
   {
    "seq": 100,
-   "label": "tools/call:browser_network_request:invalid-type:1",
+   "label": "tools/call:browser_network_request:invalid-missing:0",
    "method": "tools/call",
-   "kind": "invalid-type",
+   "kind": "invalid-missing",
    "elapsedMs": {
-    "recorded": 1.0,
-    "port": 4.5
+    "recorded": 0.8,
+    "port": 1.0
    },
    "verdict": "pass",
    "exact": true,
@@ -1799,12 +1826,26 @@
   },
   {
    "seq": 101,
+   "label": "tools/call:browser_network_request:invalid-type:1",
+   "method": "tools/call",
+   "kind": "invalid-type",
+   "elapsedMs": {
+    "recorded": 0.7,
+    "port": 1.1
+   },
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  },
+  {
+   "seq": 102,
    "label": "tools/call:browser_run_code_unsafe:valid:0",
    "method": "tools/call",
    "kind": "valid",
    "elapsedMs": {
-    "recorded": 617.3,
-    "port": 613.9
+    "recorded": 566.0,
+    "port": 561.8
    },
    "unstableInOriginal": [
     "$.result.content[0].text"
@@ -1826,27 +1867,13 @@
    "diffs": []
   },
   {
-   "seq": 102,
+   "seq": 103,
    "label": "tools/call:browser_run_code_unsafe:valid:1",
    "method": "tools/call",
    "kind": "valid",
    "elapsedMs": {
-    "recorded": 2.5,
-    "port": 1.7
-   },
-   "verdict": "pass",
-   "exact": true,
-   "normalisers": [],
-   "diffs": []
-  },
-  {
-   "seq": 103,
-   "label": "tools/call:browser_run_code_unsafe:invalid-type:0",
-   "method": "tools/call",
-   "kind": "invalid-type",
-   "elapsedMs": {
-    "recorded": 0.7,
-    "port": 0.9
+    "recorded": 1.3,
+    "port": 1.8
    },
    "verdict": "pass",
    "exact": true,
@@ -1855,12 +1882,12 @@
   },
   {
    "seq": 104,
-   "label": "tools/call:browser_run_code_unsafe:invalid-type:1",
+   "label": "tools/call:browser_run_code_unsafe:invalid-type:0",
    "method": "tools/call",
    "kind": "invalid-type",
    "elapsedMs": {
-    "recorded": 0.7,
-    "port": 1.5
+    "recorded": 2.6,
+    "port": 1.1
    },
    "verdict": "pass",
    "exact": true,
@@ -1869,12 +1896,12 @@
   },
   {
    "seq": 105,
-   "label": "tools/call:browser_take_screenshot:valid:0",
+   "label": "tools/call:browser_run_code_unsafe:invalid-type:1",
    "method": "tools/call",
-   "kind": "valid",
+   "kind": "invalid-type",
    "elapsedMs": {
-    "recorded": 41.8,
-    "port": 39.1
+    "recorded": 0.7,
+    "port": 1.2
    },
    "verdict": "pass",
    "exact": true,
@@ -1883,12 +1910,12 @@
   },
   {
    "seq": 106,
-   "label": "tools/call:browser_take_screenshot:invalid-missing:0",
+   "label": "tools/call:browser_take_screenshot:valid:0",
    "method": "tools/call",
-   "kind": "invalid-missing",
+   "kind": "valid",
    "elapsedMs": {
-    "recorded": 19.4,
-    "port": 48.9
+    "recorded": 24.8,
+    "port": 24.5
    },
    "verdict": "pass",
    "exact": true,
@@ -1897,12 +1924,12 @@
   },
   {
    "seq": 107,
-   "label": "tools/call:browser_take_screenshot:invalid-type:1",
+   "label": "tools/call:browser_take_screenshot:invalid-missing:0",
    "method": "tools/call",
-   "kind": "invalid-type",
+   "kind": "invalid-missing",
    "elapsedMs": {
-    "recorded": 0.6,
-    "port": 0.9
+    "recorded": 23.4,
+    "port": 19.5
    },
    "verdict": "pass",
    "exact": true,
@@ -1911,32 +1938,26 @@
   },
   {
    "seq": 108,
-   "label": "tools/call:browser_snapshot:valid:0",
+   "label": "tools/call:browser_take_screenshot:invalid-type:1",
    "method": "tools/call",
-   "kind": "valid",
+   "kind": "invalid-type",
    "elapsedMs": {
-    "recorded": 11.5,
-    "port": 18.3
+    "recorded": 0.8,
+    "port": 1.1
    },
    "verdict": "pass",
-   "exact": false,
-   "normalisers": [
-    {
-     "name": "fixture-path",
-     "detail": "fixture / temp directory paths written as ${FIXTURE} / ${TMPDIR}",
-     "differencesRemoved": 1
-    }
-   ],
+   "exact": true,
+   "normalisers": [],
    "diffs": []
   },
   {
    "seq": 109,
-   "label": "tools/call:browser_snapshot:valid:1",
+   "label": "tools/call:browser_snapshot:valid:0",
    "method": "tools/call",
    "kind": "valid",
    "elapsedMs": {
-    "recorded": 6.5,
-    "port": 5.2
+    "recorded": 7.0,
+    "port": 7.3
    },
    "verdict": "pass",
    "exact": false,
@@ -1951,26 +1972,32 @@
   },
   {
    "seq": 110,
+   "label": "tools/call:browser_snapshot:valid:1",
+   "method": "tools/call",
+   "kind": "valid",
+   "elapsedMs": {
+    "recorded": 5.9,
+    "port": 5.9
+   },
+   "verdict": "pass",
+   "exact": false,
+   "normalisers": [
+    {
+     "name": "fixture-path",
+     "detail": "fixture / temp directory paths written as ${FIXTURE} / ${TMPDIR}",
+     "differencesRemoved": 1
+    }
+   ],
+   "diffs": []
+  },
+  {
+   "seq": 111,
    "label": "tools/call:browser_snapshot:invalid-type:0",
    "method": "tools/call",
    "kind": "invalid-type",
    "elapsedMs": {
     "recorded": 0.8,
-    "port": 6.0
-   },
-   "verdict": "pass",
-   "exact": true,
-   "normalisers": [],
-   "diffs": []
-  },
-  {
-   "seq": 111,
-   "label": "tools/call:browser_snapshot:invalid-type:1",
-   "method": "tools/call",
-   "kind": "invalid-type",
-   "elapsedMs": {
-    "recorded": 0.6,
-    "port": 0.9
+    "port": 1.0
    },
    "verdict": "pass",
    "exact": true,
@@ -1979,40 +2006,26 @@
   },
   {
    "seq": 112,
-   "label": "tools/call:browser_click:valid:0",
+   "label": "tools/call:browser_snapshot:invalid-type:1",
    "method": "tools/call",
-   "kind": "valid",
+   "kind": "invalid-type",
    "elapsedMs": {
-    "recorded": 553.8,
-    "port": 558.1
+    "recorded": 0.7,
+    "port": 1.2
    },
-   "unstableInOriginal": [
-    "$.result.content[0].text"
-   ],
    "verdict": "pass",
-   "exact": false,
-   "normalisers": [
-    {
-     "name": "fixture-path",
-     "detail": "fixture / temp directory paths written as ${FIXTURE} / ${TMPDIR}",
-     "differencesRemoved": 0
-    },
-    {
-     "name": "unstable-in-original",
-     "detail": "differs between two runs of the original: $.result.content[0].text",
-     "differencesRemoved": 1
-    }
-   ],
+   "exact": true,
+   "normalisers": [],
    "diffs": []
   },
   {
    "seq": 113,
-   "label": "tools/call:browser_click:valid:1",
+   "label": "tools/call:browser_click:valid:0",
    "method": "tools/call",
    "kind": "valid",
    "elapsedMs": {
-    "recorded": 541.5,
-    "port": 540.7
+    "recorded": 536.2,
+    "port": 538.1
    },
    "unstableInOriginal": [
     "$.result.content[0].text"
@@ -2035,40 +2048,12 @@
   },
   {
    "seq": 114,
-   "label": "tools/call:browser_click:invalid-missing:0",
-   "method": "tools/call",
-   "kind": "invalid-missing",
-   "elapsedMs": {
-    "recorded": 1.1,
-    "port": 0.9
-   },
-   "verdict": "pass",
-   "exact": true,
-   "normalisers": [],
-   "diffs": []
-  },
-  {
-   "seq": 115,
-   "label": "tools/call:browser_click:invalid-type:1",
-   "method": "tools/call",
-   "kind": "invalid-type",
-   "elapsedMs": {
-    "recorded": 1.3,
-    "port": 1.0
-   },
-   "verdict": "pass",
-   "exact": true,
-   "normalisers": [],
-   "diffs": []
-  },
-  {
-   "seq": 116,
-   "label": "tools/call:browser_drag:valid:0",
+   "label": "tools/call:browser_click:valid:1",
    "method": "tools/call",
    "kind": "valid",
    "elapsedMs": {
-    "recorded": 614.0,
-    "port": 598.3
+    "recorded": 536.1,
+    "port": 540.4
    },
    "unstableInOriginal": [
     "$.result.content[0].text"
@@ -2090,7 +2075,63 @@
    "diffs": []
   },
   {
+   "seq": 115,
+   "label": "tools/call:browser_click:invalid-missing:0",
+   "method": "tools/call",
+   "kind": "invalid-missing",
+   "elapsedMs": {
+    "recorded": 0.8,
+    "port": 1.0
+   },
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  },
+  {
+   "seq": 116,
+   "label": "tools/call:browser_click:invalid-type:1",
+   "method": "tools/call",
+   "kind": "invalid-type",
+   "elapsedMs": {
+    "recorded": 0.7,
+    "port": 1.1
+   },
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  },
+  {
    "seq": 117,
+   "label": "tools/call:browser_drag:valid:0",
+   "method": "tools/call",
+   "kind": "valid",
+   "elapsedMs": {
+    "recorded": 602.7,
+    "port": 602.1
+   },
+   "unstableInOriginal": [
+    "$.result.content[0].text"
+   ],
+   "verdict": "pass",
+   "exact": false,
+   "normalisers": [
+    {
+     "name": "fixture-path",
+     "detail": "fixture / temp directory paths written as ${FIXTURE} / ${TMPDIR}",
+     "differencesRemoved": 0
+    },
+    {
+     "name": "unstable-in-original",
+     "detail": "differs between two runs of the original: $.result.content[0].text",
+     "differencesRemoved": 1
+    }
+   ],
+   "diffs": []
+  },
+  {
+   "seq": 118,
    "label": "tools/call:browser_drag:invalid-missing:0",
    "method": "tools/call",
    "kind": "invalid-missing",
@@ -2104,172 +2145,12 @@
    "diffs": []
   },
   {
-   "seq": 118,
+   "seq": 119,
    "label": "tools/call:browser_drag:invalid-type:1",
    "method": "tools/call",
    "kind": "invalid-type",
    "elapsedMs": {
-    "recorded": 0.9,
-    "port": 0.9
-   },
-   "verdict": "pass",
-   "exact": true,
-   "normalisers": [],
-   "diffs": []
-  },
-  {
-   "seq": 119,
-   "label": "tools/call:browser_hover:valid:0",
-   "method": "tools/call",
-   "kind": "valid",
-   "elapsedMs": {
-    "recorded": 50.5,
-    "port": 40.1
-   },
-   "unstableInOriginal": [
-    "$.result.content[0].text"
-   ],
-   "verdict": "pass",
-   "exact": false,
-   "normalisers": [
-    {
-     "name": "fixture-path",
-     "detail": "fixture / temp directory paths written as ${FIXTURE} / ${TMPDIR}",
-     "differencesRemoved": 0
-    },
-    {
-     "name": "unstable-in-original",
-     "detail": "differs between two runs of the original: $.result.content[0].text",
-     "differencesRemoved": 1
-    }
-   ],
-   "diffs": []
-  },
-  {
-   "seq": 120,
-   "label": "tools/call:browser_hover:invalid-missing:0",
-   "method": "tools/call",
-   "kind": "invalid-missing",
-   "elapsedMs": {
-    "recorded": 0.5,
-    "port": 0.9
-   },
-   "verdict": "pass",
-   "exact": true,
-   "normalisers": [],
-   "diffs": []
-  },
-  {
-   "seq": 121,
-   "label": "tools/call:browser_hover:invalid-type:1",
-   "method": "tools/call",
-   "kind": "invalid-type",
-   "elapsedMs": {
-    "recorded": 0.5,
-    "port": 2.3
-   },
-   "verdict": "pass",
-   "exact": true,
-   "normalisers": [],
-   "diffs": []
-  },
-  {
-   "seq": 122,
-   "label": "tools/call:browser_select_option:valid:0",
-   "method": "tools/call",
-   "kind": "valid",
-   "elapsedMs": {
-    "recorded": 20.9,
-    "port": 23.9
-   },
-   "unstableInOriginal": [
-    "$.result.content[0].text"
-   ],
-   "verdict": "pass",
-   "exact": false,
-   "normalisers": [
-    {
-     "name": "fixture-path",
-     "detail": "fixture / temp directory paths written as ${FIXTURE} / ${TMPDIR}",
-     "differencesRemoved": 0
-    },
-    {
-     "name": "unstable-in-original",
-     "detail": "differs between two runs of the original: $.result.content[0].text",
-     "differencesRemoved": 1
-    }
-   ],
-   "diffs": []
-  },
-  {
-   "seq": 123,
-   "label": "tools/call:browser_select_option:valid:1",
-   "method": "tools/call",
-   "kind": "valid",
-   "elapsedMs": {
-    "recorded": 5006.9,
-    "port": 5009.5
-   },
-   "verdict": "pass",
-   "exact": true,
-   "normalisers": [],
-   "diffs": []
-  },
-  {
-   "seq": 124,
-   "label": "tools/call:browser_select_option:invalid-missing:0",
-   "method": "tools/call",
-   "kind": "invalid-missing",
-   "elapsedMs": {
-    "recorded": 0.6,
-    "port": 1.1
-   },
-   "verdict": "pass",
-   "exact": true,
-   "normalisers": [],
-   "diffs": []
-  },
-  {
-   "seq": 125,
-   "label": "tools/call:browser_select_option:invalid-type:1",
-   "method": "tools/call",
-   "kind": "invalid-type",
-   "elapsedMs": {
     "recorded": 0.8,
-    "port": 1.1
-   },
-   "verdict": "pass",
-   "exact": true,
-   "normalisers": [],
-   "diffs": []
-  },
-  {
-   "seq": 126,
-   "label": "tools/call:browser_tabs:valid:0",
-   "method": "tools/call",
-   "kind": "valid",
-   "elapsedMs": {
-    "recorded": 4.4,
-    "port": 3.6
-   },
-   "verdict": "pass",
-   "exact": false,
-   "normalisers": [
-    {
-     "name": "fixture-path",
-     "detail": "fixture / temp directory paths written as ${FIXTURE} / ${TMPDIR}",
-     "differencesRemoved": 1
-    }
-   ],
-   "diffs": []
-  },
-  {
-   "seq": 127,
-   "label": "tools/call:browser_tabs:valid:1",
-   "method": "tools/call",
-   "kind": "valid",
-   "elapsedMs": {
-    "recorded": 0.5,
     "port": 0.8
    },
    "verdict": "pass",
@@ -2278,8 +2159,36 @@
    "diffs": []
   },
   {
-   "seq": 128,
-   "label": "tools/call:browser_tabs:invalid-missing:0",
+   "seq": 120,
+   "label": "tools/call:browser_hover:valid:0",
+   "method": "tools/call",
+   "kind": "valid",
+   "elapsedMs": {
+    "recorded": 35.3,
+    "port": 37.3
+   },
+   "unstableInOriginal": [
+    "$.result.content[0].text"
+   ],
+   "verdict": "pass",
+   "exact": false,
+   "normalisers": [
+    {
+     "name": "fixture-path",
+     "detail": "fixture / temp directory paths written as ${FIXTURE} / ${TMPDIR}",
+     "differencesRemoved": 0
+    },
+    {
+     "name": "unstable-in-original",
+     "detail": "differs between two runs of the original: $.result.content[0].text",
+     "differencesRemoved": 1
+    }
+   ],
+   "diffs": []
+  },
+  {
+   "seq": 121,
+   "label": "tools/call:browser_hover:invalid-missing:0",
    "method": "tools/call",
    "kind": "invalid-missing",
    "elapsedMs": {
@@ -2292,13 +2201,13 @@
    "diffs": []
   },
   {
-   "seq": 129,
-   "label": "tools/call:browser_tabs:invalid-type:1",
+   "seq": 122,
+   "label": "tools/call:browser_hover:invalid-type:1",
    "method": "tools/call",
    "kind": "invalid-type",
    "elapsedMs": {
     "recorded": 0.5,
-    "port": 0.9
+    "port": 1.1
    },
    "verdict": "pass",
    "exact": true,
@@ -2306,13 +2215,13 @@
    "diffs": []
   },
   {
-   "seq": 130,
-   "label": "tools/call:browser_wait_for:valid:0",
+   "seq": 123,
+   "label": "tools/call:browser_select_option:valid:0",
    "method": "tools/call",
    "kind": "valid",
    "elapsedMs": {
-    "recorded": 10.0,
-    "port": 8.3
+    "recorded": 14.3,
+    "port": 16.0
    },
    "unstableInOriginal": [
     "$.result.content[0].text"
@@ -2334,13 +2243,117 @@
    "diffs": []
   },
   {
-   "seq": 131,
-   "label": "tools/call:browser_wait_for:valid:1",
+   "seq": 124,
+   "label": "tools/call:browser_select_option:valid:1",
    "method": "tools/call",
    "kind": "valid",
    "elapsedMs": {
-    "recorded": 106.5,
-    "port": 106.3
+    "recorded": 5006.6,
+    "port": 5009.9
+   },
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  },
+  {
+   "seq": 125,
+   "label": "tools/call:browser_select_option:invalid-missing:0",
+   "method": "tools/call",
+   "kind": "invalid-missing",
+   "elapsedMs": {
+    "recorded": 0.9,
+    "port": 1.2
+   },
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  },
+  {
+   "seq": 126,
+   "label": "tools/call:browser_select_option:invalid-type:1",
+   "method": "tools/call",
+   "kind": "invalid-type",
+   "elapsedMs": {
+    "recorded": 1.0,
+    "port": 1.1
+   },
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  },
+  {
+   "seq": 127,
+   "label": "tools/call:browser_tabs:valid:0",
+   "method": "tools/call",
+   "kind": "valid",
+   "elapsedMs": {
+    "recorded": 4.7,
+    "port": 4.0
+   },
+   "verdict": "pass",
+   "exact": false,
+   "normalisers": [
+    {
+     "name": "fixture-path",
+     "detail": "fixture / temp directory paths written as ${FIXTURE} / ${TMPDIR}",
+     "differencesRemoved": 1
+    }
+   ],
+   "diffs": []
+  },
+  {
+   "seq": 128,
+   "label": "tools/call:browser_tabs:valid:1",
+   "method": "tools/call",
+   "kind": "valid",
+   "elapsedMs": {
+    "recorded": 0.7,
+    "port": 1.2
+   },
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  },
+  {
+   "seq": 129,
+   "label": "tools/call:browser_tabs:invalid-missing:0",
+   "method": "tools/call",
+   "kind": "invalid-missing",
+   "elapsedMs": {
+    "recorded": 0.8,
+    "port": 0.8
+   },
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  },
+  {
+   "seq": 130,
+   "label": "tools/call:browser_tabs:invalid-type:1",
+   "method": "tools/call",
+   "kind": "invalid-type",
+   "elapsedMs": {
+    "recorded": 0.8,
+    "port": 0.8
+   },
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  },
+  {
+   "seq": 131,
+   "label": "tools/call:browser_wait_for:valid:0",
+   "method": "tools/call",
+   "kind": "valid",
+   "elapsedMs": {
+    "recorded": 7.2,
+    "port": 8.1
    },
    "unstableInOriginal": [
     "$.result.content[0].text"
@@ -2363,11 +2376,39 @@
   },
   {
    "seq": 132,
+   "label": "tools/call:browser_wait_for:valid:1",
+   "method": "tools/call",
+   "kind": "valid",
+   "elapsedMs": {
+    "recorded": 106.3,
+    "port": 106.5
+   },
+   "unstableInOriginal": [
+    "$.result.content[0].text"
+   ],
+   "verdict": "pass",
+   "exact": false,
+   "normalisers": [
+    {
+     "name": "fixture-path",
+     "detail": "fixture / temp directory paths written as ${FIXTURE} / ${TMPDIR}",
+     "differencesRemoved": 0
+    },
+    {
+     "name": "unstable-in-original",
+     "detail": "differs between two runs of the original: $.result.content[0].text",
+     "differencesRemoved": 1
+    }
+   ],
+   "diffs": []
+  },
+  {
+   "seq": 133,
    "label": "tools/call:browser_wait_for:invalid-type:0",
    "method": "tools/call",
    "kind": "invalid-type",
    "elapsedMs": {
-    "recorded": 0.9,
+    "recorded": 0.8,
     "port": 1.0
    },
    "verdict": "pass",
@@ -2376,7 +2417,7 @@
    "diffs": []
   },
   {
-   "seq": 133,
+   "seq": 134,
    "label": "tools/call:browser_wait_for:invalid-type:1",
    "method": "tools/call",
    "kind": "invalid-type",
@@ -2390,27 +2431,13 @@
    "diffs": []
   },
   {
-   "seq": 134,
+   "seq": 135,
    "label": "tools/call:unknown-tool",
    "method": "tools/call",
    "kind": "unknown-tool",
    "elapsedMs": {
     "recorded": 0.6,
-    "port": 0.8
-   },
-   "verdict": "pass",
-   "exact": true,
-   "normalisers": [],
-   "diffs": []
-  },
-  {
-   "seq": 135,
-   "label": "resources/read:unknown-resource",
-   "method": "resources/read",
-   "kind": "unknown-resource",
-   "elapsedMs": {
-    "recorded": 0.4,
-    "port": 0.7
+    "port": 0.6
    },
    "verdict": "pass",
    "exact": true,
@@ -2419,12 +2446,12 @@
   },
   {
    "seq": 136,
-   "label": "prompts/get:unknown-prompt",
-   "method": "prompts/get",
-   "kind": "unknown-prompt",
+   "label": "resources/read:unknown-resource",
+   "method": "resources/read",
+   "kind": "unknown-resource",
    "elapsedMs": {
     "recorded": 0.4,
-    "port": 0.7
+    "port": 0.5
    },
    "verdict": "pass",
    "exact": true,
@@ -2433,11 +2460,25 @@
   },
   {
    "seq": 137,
+   "label": "prompts/get:unknown-prompt",
+   "method": "prompts/get",
+   "kind": "unknown-prompt",
+   "elapsedMs": {
+    "recorded": 0.4,
+    "port": 0.6
+   },
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  },
+  {
+   "seq": 138,
    "label": "ping:last",
    "method": "ping",
    "kind": "protocol",
    "elapsedMs": {
-    "recorded": 0.6,
+    "recorded": 0.5,
     "port": 0.4
    },
    "verdict": "pass",

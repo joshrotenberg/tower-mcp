@@ -15,7 +15,7 @@ Lines changed: +2 -2 (total 4; original 89601 lines, port 89601 lines)
 ## Running
 
 `./apply.sh` writes the runnable port to the git-ignored `bindings/ports/upstream/_work/js-chrome-devtools-mcp-port/`
-(a patched copy of the server package, a copy of the binding; run it again after the binding changes).
+(a patched copy of the server package, a copy of the binding; the entry's `prepare` step brings that copy up to date before every start, so a rebuild needs no rerun).
 The bundle still contains the SDK classes (other code in `third_party/index.js` is used), so its absence
 from `node_modules` proves nothing: with the constructors of the bundle's `McpServer`, `Server`, its
 `Protocol` base, `StdioServerTransport`, the per-request HTTP transport and `serveStdio` made to throw, the

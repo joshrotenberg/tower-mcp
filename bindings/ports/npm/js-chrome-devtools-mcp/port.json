@@ -1,4 +1,6 @@
 {
+ "prepare": ["node", "${ENTRY_DIR}/../../manifest/tools/sync_node_binding.mjs",
+  "${ENTRY_DIR}/../../upstream/_work/js-chrome-devtools-mcp-port/node_modules/@tower-mcp/server"],
  "command": "node",
  "args": ["${ENTRY_DIR}/../../upstream/_work/js-chrome-devtools-mcp-port/node_modules/chrome-devtools-mcp/out/Default/gen/src/bin/chrome-devtools-mcp.js",
   "--headless", "--isolated", "--no-usage-statistics", "--chrome-arg=--no-sandbox"],

@@ -24,7 +24,7 @@ what the replay drives, runs on the binding.
 
 `./apply.sh` writes the runnable port to the git-ignored `bindings/ports/upstream/_work/js-playwright-mcp-port/`
 (a patched copy of `playwright-core`, an unchanged copy of `@playwright/mcp` so that its `cli.js` loads
-that copy, a link to `playwright`, a copy of the binding; run it again after the binding changes). The SDK is inside `utilsBundle.js`, so its absence
+that copy, a link to `playwright`, a copy of the binding; the entry's `prepare` step brings that copy up to date before every start, so a rebuild needs no rerun). The SDK is inside `utilsBundle.js`, so its absence
 from `node_modules` proves nothing: with `Server` and `StdioServerTransport` of the server module replaced by
 classes whose constructors throw, the replay still passed 136/136 (a one-off check, not part of `port.patch`).
 
@@ -37,12 +37,15 @@ temporary `HOME`.
 ## Cases
 
 All 25 tools have hand-written cases with at least one successful valid call (refs come from a snapshot) and
-invalid calls. The opening sequence of 39 calls works through the fixture page: click, type, select, fill a
-form, drag, a dialog, a file chooser, tabs, screenshots. `browser_close` then closes the browser and the
+invalid calls. The opening sequence of 41 calls works through the fixture page: click, type, select, fill a
+form, drag, a dialog, a file chooser, tabs, screenshots. It ends with a navigation to a file that does not
+exist, followed by a wait for the browser's error page: a navigation started before that page is there is
+sometimes interrupted by it, in the original as well (1 of 30 runs on a busy machine), and every ref after
+that counts one frame less (`f4eN` where `f5eN` was recorded). `browser_close` then closes the browser and the
 remaining cases run in a second one. The server asks the client for `roots/list` on the first tool call; the
 harness answers with the fixture directory. No network, no credentials.
 
-File names with timestamps and timings make 26 answers differ between the two recordings of the original;
+File names with timestamps and timings make 28 answers differ between the two recordings of the original;
 the harness compares those without the unstable parts.
 
 ## Rules

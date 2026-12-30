@@ -1,4 +1,6 @@
 {
+ "prepare": ["node", "${ENTRY_DIR}/../../manifest/tools/sync_node_binding.mjs",
+  "${ENTRY_DIR}/../../upstream/_work/js-playwright-mcp-port/node_modules/@tower-mcp/server"],
  "command": "node",
  "args": ["${ENTRY_DIR}/../../upstream/_work/js-playwright-mcp-port/node_modules/@playwright/mcp/cli.js",
   "--headless", "--isolated", "--browser", "chrome", "--no-sandbox", "--allow-unrestricted-file-access"],

@@ -480,3 +480,18 @@ Worked around in `bindings/core` and the Node package; nothing in `crates/` was 
   connections on Node, about 5% on the FastMCP-shaped Python surface). Proposal: typed error kinds
   on `JsonRpcError` (or distinct codes in `data`) for the three refusals, and a serialization switch
   for `isError` on `CallToolResult`.
+- **Requests read back to back can reach their handlers in either order.**
+  `BidirectionalStdioTransport` spawns a task per request on the multi-threaded runtime, so two
+  requests a client writes in one go start in whatever order the workers pick them up. The
+  TypeScript SDK starts each handler as it reads the message, in order; a server whose handlers
+  share state (a browser page, a queue) therefore behaves differently when a client pipelines.
+  Measured with a tool that records the order its calls started, eight calls in one write: out of
+  order in 60 of 60 runs before, 0 of 60 with the workaround. Workaround: spec field
+  `stdioOrderedDispatch` (default on for Node over stdio); the pipe `bindings/core` already puts in
+  front of the transport (`stdio_gate.rs`) passes a request on only once the one before it has been
+  handed to the host (`tower_mcp_host::stdio_dispatched`, called by the addon right after it has
+  queued the call for the JavaScript thread) or answered, at most 200 ms later. Requests still run
+  concurrently; only their start is in order. It costs one wake-up of the pump task per request.
+  Proposal: an option on the transport to call the service for each request, up to its first
+  suspension, before the next message is read (or simply to preserve arrival order on dispatch).
+  Test: `bindings/node/test/fixtures/stdio-order.mjs`.

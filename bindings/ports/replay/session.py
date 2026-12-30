@@ -6,12 +6,13 @@ import hashlib
 import json
 import os
 import shutil
+import subprocess
 import tempfile
 import time
 
-from . import synth
+from . import binding, synth
 from .compare import (LIST_METHODS, RulesError, _unknown_tool_shape, compare, in_scope, load_rules,
-                      map_strings, skip_reason, unstable_entries)
+                      map_strings, rewrite_dirs, skip_reason, unstable_entries, visit_path)
 from .transport import HttpTransport, ServerExited, StdioTransport, Timeout
 
 FORMAT_VERSION = 1
@@ -71,9 +72,12 @@ def load_entry(path):
     if not isinstance(entry, dict) or not (entry.get("command") or entry.get("url")):
         raise HarnessError(f"{path}: a server entry needs \"command\" (stdio) or \"url\" (streamable HTTP)")
     unknown = set(entry) - {"command", "args", "env", "cwd", "url", "headers", "readyTimeoutSec",
-                            "timeoutSec", "comment", "source"}
+                            "timeoutSec", "comment", "source", "prepare"}
     if unknown:
         raise HarnessError(f"{path}: unknown keys {sorted(unknown)}")
+    prepare = entry.get("prepare")
+    if prepare is not None and not (isinstance(prepare, list) and prepare and all(isinstance(a, str) for a in prepare)):
+        raise HarnessError(f"{path}: \"prepare\" must be a command as a list of strings")
     return entry
 
 
@@ -142,6 +146,9 @@ def refuse_leaks(lines, secrets, out_path):
             "configuration). Remove the source or unset the variable, then record again.")
 
 
+PREPARE_TIMEOUT = 600
+
+
 def start_server(entry, sandbox, stderr_path):
     entry = sandbox.expand(entry)
     env = scrubbed_environment()
@@ -152,6 +159,18 @@ def start_server(entry, sandbox, stderr_path):
     cwd = os.path.join(sandbox.entry_dir, cwd) if cwd else sandbox.fixture
     args = [str(a) for a in entry.get("args", [])]
     open(stderr_path, "wb").close()
+    if entry.get("prepare"):
+        # Run before every start, from the entry's directory: what makes the server runnable
+        # from the tree as it is now (a generated port that copies a package refreshes the copy).
+        # Part of starting the server, so no run can skip it.
+        with open(stderr_path, "ab") as log:
+            try:
+                done = subprocess.run(entry["prepare"], cwd=sandbox.entry_dir, env=env, stdin=subprocess.DEVNULL,
+                                      stdout=log, stderr=log, timeout=PREPARE_TIMEOUT, check=False)
+            except (OSError, subprocess.TimeoutExpired) as exc:
+                raise HarnessError(f"\"prepare\" could not run: {type(exc).__name__}: {exc}") from None
+        if done.returncode != 0:
+            raise HarnessError(f"\"prepare\" failed with exit code {done.returncode}; see {stderr_path}")
     if entry.get("url"):
         return HttpTransport(entry["url"], entry.get("command"), args, env, cwd, stderr_path,
                              ready_timeout=float(entry.get("readyTimeoutSec", 30)),
@@ -450,8 +469,16 @@ def _line_ctx(line, shared, path_tokens):
             "unknownTool": shared.get("unknownTool"), "serverDirs": shared.get("serverDirs")}
 
 
-def mark_unstable(first, second):
-    """Compare two runs of the ORIGINAL; mark what differs on the lines of the first. Returns the count."""
+MASK_FORM = "server-dir"
+
+
+def mark_unstable(first, second, dirs=None):
+    """Compare two runs of the ORIGINAL; mark what differs on the lines of the first. Returns the count.
+
+    `dirs` is where the original's own code is installed (`server_dirs`). With it the two answers
+    are compared with that directory written as ${SERVER_DIR}, as replay will compare them, so the
+    text a mark keeps around a changing value is in the form replay tests it in (header
+    `"maskForm": "server-dir"`)."""
     one = [l for l in first if l["type"] == "exchange"]
     two = [l for l in second if l["type"] == "exchange"]
     if [l["label"] for l in one] != [l["label"] for l in two]:
@@ -465,7 +492,8 @@ def mark_unstable(first, second):
         # Judged without the marks of an earlier run, so each run adds its own evidence.
         verdict = compare({**line["response"], "events": line.get("events", [])},
                           {**again["response"], "events": again.get("events", [])},
-                          {**_line_ctx(line, shared, []), "unstable": None}, tokens=True)
+                          {**_line_ctx(line, shared, []), "unstable": None,
+                           "serverDirs": {"recorded": dirs or [], "port": dirs or []}}, tokens=True)
         if verdict["verdict"] == "fail":
             found = unstable_entries([d for d in verdict["diffs"] if "tokens" in d])
             line["unstable"] = merge_unstable(line.get("unstable"), found)
@@ -480,7 +508,7 @@ def merge_unstable(known, found):
     the prefix and suffix all runs agree on are the shorter of each.
     """
     def kind(entry):
-        return next((k for k in ("order", "absent", "prefix", "type") if k in entry), None)
+        return next((k for k in ("order", "absent", "jsonKeyOrder", "prefix", "type") if k in entry), None)
 
     merged = [dict(e) for e in known or []]
     for entry in found:
@@ -493,6 +521,44 @@ def merge_unstable(known, found):
         elif kind(entry) == "type":
             same["type"] = sorted(set(same["type"]) | set(entry["type"]))
     return merged
+
+
+def upgrade_marks(lines, dirs):
+    """Rewrite the `unstable` marks of a session recorded before `maskForm` into that form.
+
+    Such marks hold the answer of run 1 as it was received, the original's install directory
+    included, while replay tests them after `server-install-path` has written that directory as
+    ${SERVER_DIR} on both sides: the text kept around a changing value could then match neither
+    side. Each mark is cut again out of the recorded answer it describes, rewritten as a whole, so
+    a directory is replaced in the mark exactly where it is replaced in the answer."""
+    if not dirs:
+        return
+
+    def form(text):
+        return rewrite_dirs(text, dirs)[0]
+
+    def token(value):
+        if isinstance(value, str):
+            return value if value == "$json" else form(value)
+        return [form(part) if isinstance(part, str) else part for part in value] if isinstance(value, list) else value
+
+    for line in lines:
+        answer = None
+        for entry in line.get("unstable") or []:
+            if "prefix" in entry:
+                if answer is None:
+                    answer = copy.deepcopy({**line["response"], "events": line.get("events", [])})
+                values = []
+                visit_path(answer, entry["tokens"], lambda node, key: values.append(node[key]))
+                value, prefix, suffix = (values or [None])[0], entry["prefix"], entry["suffix"]
+                if isinstance(value, str) and len(value) >= len(prefix) + len(suffix) \
+                        and value.startswith(prefix) and value.endswith(suffix):
+                    text, (head, tail) = rewrite_dirs(value, dirs, [len(prefix), len(value) - len(suffix)])
+                    entry["prefix"], entry["suffix"] = text[:head], text[max(tail, head):]
+                else:
+                    entry["prefix"], entry["suffix"] = form(prefix), form(suffix)
+            entry["tokens"] = [token(t) for t in entry["tokens"]]
+            entry["path"] = form(entry["path"])
 
 
 def timeout_mismatches(first, second, run):
@@ -516,6 +582,8 @@ def record(entry_path, out_path, fixture=None, cases_path=None, timeout=30.0, lo
     timeout = float(entry.get("timeoutSec", timeout))
     stderr_path = out_path + ".stderr.log"
     rec = _record_once(entry, entry_path, cases, fixture, timeout, stderr_path, log)
+    # Where the original's own code is: its answers may print that path.
+    dirs = server_dirs(entry, os.path.dirname(os.path.abspath(entry_path)))
     done = 1
     for run in range(2, runs + 1):
         if rec.failures:
@@ -523,7 +591,7 @@ def record(entry_path, out_path, fixture=None, cases_path=None, timeout=30.0, lo
         again = _record_once(entry, entry_path, cases, fixture, timeout, f"{out_path}.run{run}.stderr.log",
                              lambda text: None)
         refuse_leaks(again.lines, secrets, out_path)
-        mark_unstable(rec.lines, again.lines)
+        mark_unstable(rec.lines, again.lines, dirs)
         rec.failures += timeout_mismatches(rec.lines, again.lines, run)
         done = run
     unstable = sum(1 for line in rec.lines if line.get("unstable"))
@@ -534,8 +602,8 @@ def record(entry_path, out_path, fixture=None, cases_path=None, timeout=30.0, lo
               "casesSha256": tree_digest(cases_path), "fixtureSha256": tree_digest(fixture),
               "recordedAt": datetime.datetime.now(datetime.timezone.utc).isoformat(timespec="seconds")}
     header["keyOrder"] = "as-sent"
-    # Where the original's own code was when it was recorded: its answers may print that path.
-    header["serverDirs"] = server_dirs(entry, os.path.dirname(os.path.abspath(entry_path)))
+    header["serverDirs"] = dirs
+    header["maskForm"] = MASK_FORM  # the unstable marks are written with ${SERVER_DIR}
     if done != 2:
         header["runs"] = done
     if excluded:
@@ -720,6 +788,26 @@ def check_skip_rules(rules, lines, shared):
                              "marked unstable in the session may be skipped")
 
 
+def recorded_server_dirs(header, entry_dir):
+    """Where the ORIGINAL's own code was when the session was recorded.
+
+    The session header says (`serverDirs`). A session recorded before that was kept is answered
+    from `original.json` next to the port's entry, which names the original's `source`; without
+    that file, from the entry kept in the header (which often has no `source`, only a command),
+    read as if it stood in the same directory."""
+    recorded = header.get("serverDirs")
+    if isinstance(recorded, list):
+        return recorded
+    try:
+        with open(os.path.join(entry_dir, "original.json"), encoding="utf-8") as fh:
+            original = json.load(fh)
+    except (OSError, ValueError):
+        original = None
+    if not isinstance(original, dict):
+        original = header.get("entry") if isinstance(header.get("entry"), dict) else {}
+    return server_dirs(original, entry_dir)
+
+
 def replay(entry_path, session_path, out_path, fixture=None, rules_path=None, timeout=30.0):
     entry = load_entry(entry_path)
     header, lines = load_session(session_path)
@@ -732,15 +820,14 @@ def replay(entry_path, session_path, out_path, fixture=None, rules_path=None, ti
     check_skip_rules(rules, lines, shared)
     timeout = float(entry.get("timeoutSec", timeout))
     sandbox = Sandbox(fixture, entry_path)
-    # The original's directory as recorded, or (a session recorded before that was kept) where
-    # its entry puts it on this machine; original.json sits next to port.json.
-    recorded_dirs = header.get("serverDirs")
-    if not isinstance(recorded_dirs, list):
-        recorded_dirs = server_dirs(header.get("entry") or {}, sandbox.entry_dir)
+    recorded_dirs = recorded_server_dirs(header, sandbox.entry_dir)
+    if header.get("maskForm") != MASK_FORM:
+        upgrade_marks(lines, recorded_dirs)
     shared["serverDirs"] = {"recorded": recorded_dirs, "port": server_dirs(entry, sandbox.entry_dir)}
     stderr_path = out_path + ".stderr.log"
     answers = []
     transport = None
+    loaded = None
     try:
         transport = start_server(entry, sandbox, stderr_path)
         client = Client(transport, sandbox, timeout)
@@ -764,6 +851,10 @@ def replay(entry_path, session_path, out_path, fixture=None, rules_path=None, ti
             if method in LIST_METHODS and isinstance(outcome.get("result"), dict):
                 cursors[method] = outcome["result"].get("nextCursor")
             answers.append((line, outcome, events, elapsed))
+        # Before the server is stopped: which build of the binding it has loaded.
+        proc = getattr(transport, "proc", None)
+        loaded = binding.loaded(proc.pid) if proc is not None and proc.poll() is None else \
+            {"loaded": [], "note": "the server was not running at the end of the session"}
     finally:
         if transport is not None:
             transport.close()
@@ -792,6 +883,7 @@ def replay(entry_path, session_path, out_path, fixture=None, rules_path=None, ti
         "original": header.get("entry"),
         "rules": raw_rules or {},
         "stderr": stderr_path,
+        "binding": loaded,
         "requests": requests,
     }
     with open(out_path, "w", encoding="utf-8") as fh:

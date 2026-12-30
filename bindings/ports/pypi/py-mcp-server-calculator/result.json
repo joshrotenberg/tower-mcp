@@ -47,6 +47,17 @@
  },
  "rules": {},
  "stderr": "/home/user/tower-mcp/bindings/ports/pypi/py-mcp-server-calculator/result.json.stderr.log",
+ "binding": {
+  "loaded": [
+   {
+    "kind": "python",
+    "path": "/home/user/tower-mcp/bindings/ports/upstream/pypi/mcp-server-calculator/.venv/lib/python3.13/site-packages/tower_mcp/_native.abi3.so",
+    "nativeSha256": "3ccd7d330c359a33d491530e2a77c5bcec0c5bac3baafc1b9a463b06a29f988e",
+    "packageSha256": "1c0f1671f37fb62a5fb2f4feac5e98796e723afd73879166365761089517644a",
+    "packageFiles": 67
+   }
+  ]
+ },
  "requests": [
   {
    "seq": 1,
@@ -55,7 +66,7 @@
    "kind": "protocol",
    "elapsedMs": {
     "recorded": 345.1,
-    "port": 48.8
+    "port": 49.1
    },
    "verdict": "pass",
    "exact": false,
@@ -123,7 +134,7 @@
    "kind": "list",
    "elapsedMs": {
     "recorded": 1.4,
-    "port": 0.2
+    "port": 0.3
    },
    "verdict": "pass",
    "exact": true,
@@ -151,7 +162,7 @@
    "kind": "valid",
    "elapsedMs": {
     "recorded": 2.4,
-    "port": 0.9
+    "port": 0.8
    },
    "verdict": "pass",
    "exact": true,
@@ -221,7 +232,7 @@
    "kind": "valid",
    "elapsedMs": {
     "recorded": 1.5,
-    "port": 0.7
+    "port": 0.6
    },
    "verdict": "pass",
    "exact": true,
@@ -235,7 +246,7 @@
    "kind": "valid",
    "elapsedMs": {
     "recorded": 2.3,
-    "port": 0.6
+    "port": 0.7
    },
    "verdict": "pass",
    "exact": true,
@@ -249,7 +260,7 @@
    "kind": "valid",
    "elapsedMs": {
     "recorded": 1.4,
-    "port": 0.9
+    "port": 0.6
    },
    "verdict": "pass",
    "exact": true,
@@ -263,7 +274,7 @@
    "kind": "invalid-missing",
    "elapsedMs": {
     "recorded": 1.5,
-    "port": 0.6
+    "port": 4.0
    },
    "verdict": "pass",
    "exact": true,
@@ -277,7 +288,7 @@
    "kind": "invalid-type",
    "elapsedMs": {
     "recorded": 1.7,
-    "port": 0.5
+    "port": 0.3
    },
    "verdict": "pass",
    "exact": true,
@@ -291,7 +302,7 @@
    "kind": "unknown-tool",
    "elapsedMs": {
     "recorded": 1.5,
-    "port": 0.3
+    "port": 0.1
    },
    "verdict": "pass",
    "exact": true,
@@ -305,7 +316,7 @@
    "kind": "unknown-resource",
    "elapsedMs": {
     "recorded": 1.5,
-    "port": 0.3
+    "port": 0.1
    },
    "verdict": "pass",
    "exact": true,
@@ -333,7 +344,7 @@
    "kind": "protocol",
    "elapsedMs": {
     "recorded": 1.1,
-    "port": 0.3
+    "port": 0.2
    },
    "verdict": "pass",
    "exact": true,
