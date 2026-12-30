@@ -107,8 +107,9 @@ fn initialize_id(line: &[u8]) -> Option<Value> {
 ///
 /// The host language's runtime may switch the pipe to non-blocking (Node does
 /// when `process.stdout` is touched). `tokio::io::Stdout` then loses whatever
-/// does not fit into the pipe at once; this waits for room instead.
-#[cfg(unix)]
+/// does not fit into the pipe at once; this waits for room instead. The
+/// thread is also where a line from outside the transport is slotted in
+/// (`inject`), on every platform.
 mod out {
     use std::io;
     use std::pin::Pin;
@@ -146,6 +147,15 @@ mod out {
         flushing: Option<oneshot::Receiver<()>>,
     }
 
+    #[cfg(not(unix))]
+    fn write_all(bytes: &[u8]) -> io::Result<()> {
+        use std::io::Write;
+        let mut stdout = io::stdout().lock();
+        stdout.write_all(bytes)?;
+        stdout.flush()
+    }
+
+    #[cfg(unix)]
     fn write_all(mut bytes: &[u8]) -> io::Result<()> {
         while !bytes.is_empty() {
             // SAFETY: the pointer and length describe `bytes`.
@@ -254,10 +264,7 @@ mod out {
     }
 }
 
-#[cfg(unix)]
 use out::{Stdout, stdout};
-#[cfg(not(unix))]
-use tokio::io::{Stdout, stdout};
 
 /// Send the notification `method` straight to the stdio client, past the
 /// engine. The engine delivers `notifications/resources/updated` only for
@@ -266,19 +273,11 @@ use tokio::io::{Stdout, stdout};
 /// subscriptions itself (see `RawMethodsSpec`) decides alone who is told.
 /// False when this process does not serve stdio through the gate.
 pub(crate) fn notify(method: &str, params: &Value) -> bool {
-    #[cfg(unix)]
-    {
-        let mut frame = serde_json::json!({ "jsonrpc": "2.0", "method": method });
-        if !params.is_null() {
-            frame["params"] = params.clone();
-        }
-        serde_json::to_vec(&frame).is_ok_and(out::inject)
+    let mut frame = serde_json::json!({ "jsonrpc": "2.0", "method": method });
+    if !params.is_null() {
+        frame["params"] = params.clone();
     }
-    #[cfg(not(unix))]
-    {
-        let _ = (method, params);
-        false
-    }
+    serde_json::to_vec(&frame).is_ok_and(out::inject)
 }
 
 /// Stdout, watched for the answer the gate waits for.
