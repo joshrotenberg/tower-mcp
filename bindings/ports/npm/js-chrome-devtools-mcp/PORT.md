@@ -4,10 +4,7 @@ Port of `chrome-devtools-mcp` 1.17.0 (npm tarball, https://github.com/ChromeDevT
 BSD-3-Clause, `LICENSE` kept) from `@modelcontextprotocol/sdk` 2.x (compiled into `third_party/index.js`) to
 `@tower-mcp/server/v2`.
 
-**Verdict: fail (165 of 166 requests match).** `tools/list` differs: the server lists every tool with
-`annotations.category` (38 tools) and six with `annotations.conditions`, and the engine's typed
-`ToolAnnotations` drops members it does not know. That needs the engine (`bindings/ENGINE_PROPOSALS.md`,
-"What the bundled browser servers needed"); it is not worked around and not waived.
+**Verdict: pass (166 of 166 requests match).**
 
 The package ships compiled JavaScript with its dependencies bundled, so the port is a patch: the import of
 `McpServer`, `ProtocolError` and `ProtocolErrorCode` in `src/index.js` and of `StdioServerTransport` in
@@ -19,8 +16,12 @@ Lines changed: +2 -2 (total 4; original 89601 lines, port 89601 lines)
 
 `./apply.sh` writes the runnable port to the git-ignored `bindings/ports/upstream/_work/js-chrome-devtools-mcp-port/`
 (a patched copy of the server package, a copy of the binding; run it again after the binding changes).
-The bundle still contains the SDK classes (other code in `third_party/index.js` is used), but the two
-patched imports were the only places the server took `McpServer` and the stdio transport from.
+The bundle still contains the SDK classes (other code in `third_party/index.js` is used), so its absence
+from `node_modules` proves nothing: with the constructors of the bundle's `McpServer`, `Server`, its
+`Protocol` base, `StdioServerTransport`, the per-request HTTP transport and `serveStdio` made to throw, the
+replay still passed 166/166 (a one-off check, not part of `port.patch`). `ToolHandler.js` keeps taking the
+`ProtocolError` class and its codes from the bundle (an error type, not a server; the binding goes by its
+`code`).
 
 Needs the system Chrome. Entries: `--headless --isolated --no-usage-statistics --chrome-arg=--no-sandbox`,
 `CHROME_DEVTOOLS_MCP_NO_UPDATE_CHECKS=1`.
@@ -40,6 +41,10 @@ from. No network, no credentials.
 - `oninitialized` when the client's `notifications/initialized` arrives (the server asks for `roots/list`
   there), not at the next request: `bindings/core/src/stdio_gate.rs`.
 - A `roots/list` request without a `params` member, as the SDK writes it.
+- `annotations.category` (all 38 tools) and `annotations.conditions` (6) in `tools/list`. The engine's
+  typed `ToolAnnotations` drops members it does not know; `bindings/core/src/annotations_extra.rs` carries
+  them through the engine in the definition's `_meta` and puts them back in the message that is written
+  (stdio and HTTP).
 
 ## Rules
 

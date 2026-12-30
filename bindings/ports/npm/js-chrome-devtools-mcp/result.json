@@ -1,14 +1,14 @@
 {
  "formatVersion": 1,
  "summary": {
-  "verdict": "fail",
-  "pass": false,
+  "verdict": "pass",
+  "pass": true,
   "requests": 166,
-  "passed": 165,
-  "failed": 1,
+  "passed": 166,
+  "failed": 0,
   "skipped": 0,
   "timeouts": 0,
-  "exact": 128,
+  "exact": 129,
   "normalisers": {
    "fixture-path": 36,
    "unstable-in-original": 3,
@@ -68,7 +68,7 @@
    "kind": "protocol",
    "elapsedMs": {
     "recorded": 186.5,
-    "port": 143.3
+    "port": 143.4
    },
    "verdict": "pass",
    "exact": true,
@@ -82,7 +82,7 @@
    "kind": "protocol",
    "elapsedMs": {
     "recorded": 3.8,
-    "port": 1.3
+    "port": 1.9
    },
    "verdict": "pass",
    "exact": true,
@@ -96,7 +96,7 @@
    "kind": "protocol",
    "elapsedMs": {
     "recorded": 4.1,
-    "port": 0.3
+    "port": 0.4
    },
    "verdict": "pass",
    "exact": true,
@@ -110,245 +110,12 @@
    "kind": "list",
    "elapsedMs": {
     "recorded": 15.2,
-    "port": 2.7
+    "port": 5.0
    },
-   "verdict": "fail",
-   "exact": false,
+   "verdict": "pass",
+   "exact": true,
    "normalisers": [],
-   "diffs": [
-    {
-     "path": "$.result.tools[name=click].annotations.category",
-     "recorded": "input",
-     "port": "<absent>"
-    },
-    {
-     "path": "$.result.tools[name=close_page].annotations.category",
-     "recorded": "navigation",
-     "port": "<absent>"
-    },
-    {
-     "path": "$.result.tools[name=drag].annotations.category",
-     "recorded": "input",
-     "port": "<absent>"
-    },
-    {
-     "path": "$.result.tools[name=emulate].annotations.category",
-     "recorded": "emulation",
-     "port": "<absent>"
-    },
-    {
-     "path": "$.result.tools[name=evaluate_script].annotations.category",
-     "recorded": "debugging",
-     "port": "<absent>"
-    },
-    {
-     "path": "$.result.tools[name=evaluate_script].annotations.conditions",
-     "recorded": [
-      "javascriptEvaluation"
-     ],
-     "port": "<absent>"
-    },
-    {
-     "path": "$.result.tools[name=fill].annotations.category",
-     "recorded": "input",
-     "port": "<absent>"
-    },
-    {
-     "path": "$.result.tools[name=fill_form].annotations.category",
-     "recorded": "input",
-     "port": "<absent>"
-    },
-    {
-     "path": "$.result.tools[name=get_console_message].annotations.category",
-     "recorded": "debugging",
-     "port": "<absent>"
-    },
-    {
-     "path": "$.result.tools[name=get_css_styles].annotations.category",
-     "recorded": "debugging",
-     "port": "<absent>"
-    },
-    {
-     "path": "$.result.tools[name=get_devtools_comments].annotations.category",
-     "recorded": "debugging",
-     "port": "<absent>"
-    },
-    {
-     "path": "$.result.tools[name=get_devtools_comments].annotations.conditions",
-     "recorded": [
-      "devtoolsComments"
-     ],
-     "port": "<absent>"
-    },
-    {
-     "path": "$.result.tools[name=get_network_request].annotations.category",
-     "recorded": "network",
-     "port": "<absent>"
-    },
-    {
-     "path": "$.result.tools[name=handle_dialog].annotations.category",
-     "recorded": "input",
-     "port": "<absent>"
-    },
-    {
-     "path": "$.result.tools[name=hover].annotations.category",
-     "recorded": "input",
-     "port": "<absent>"
-    },
-    {
-     "path": "$.result.tools[name=lighthouse_audit].annotations.category",
-     "recorded": "debugging",
-     "port": "<absent>"
-    },
-    {
-     "path": "$.result.tools[name=list_console_messages].annotations.category",
-     "recorded": "debugging",
-     "port": "<absent>"
-    },
-    {
-     "path": "$.result.tools[name=list_network_requests].annotations.category",
-     "recorded": "network",
-     "port": "<absent>"
-    },
-    {
-     "path": "$.result.tools[name=list_pages].annotations.category",
-     "recorded": "navigation",
-     "port": "<absent>"
-    },
-    {
-     "path": "$.result.tools[name=navigate_page].annotations.category",
-     "recorded": "navigation",
-     "port": "<absent>"
-    },
-    {
-     "path": "$.result.tools[name=new_page].annotations.category",
-     "recorded": "navigation",
-     "port": "<absent>"
-    },
-    {
-     "path": "$.result.tools[name=open_devtools].annotations.category",
-     "recorded": "debugging",
-     "port": "<absent>"
-    },
-    {
-     "path": "$.result.tools[name=open_devtools].annotations.conditions",
-     "recorded": [
-      "devtoolsComments"
-     ],
-     "port": "<absent>"
-    },
-    {
-     "path": "$.result.tools[name=performance_analyze_custom_track].annotations.category",
-     "recorded": "performance",
-     "port": "<absent>"
-    },
-    {
-     "path": "$.result.tools[name=performance_analyze_insight].annotations.category",
-     "recorded": "performance",
-     "port": "<absent>"
-    },
-    {
-     "path": "$.result.tools[name=performance_start_trace].annotations.category",
-     "recorded": "performance",
-     "port": "<absent>"
-    },
-    {
-     "path": "$.result.tools[name=performance_stop_trace].annotations.category",
-     "recorded": "performance",
-     "port": "<absent>"
-    },
-    {
-     "path": "$.result.tools[name=press_key].annotations.category",
-     "recorded": "input",
-     "port": "<absent>"
-    },
-    {
-     "path": "$.result.tools[name=resize_page].annotations.category",
-     "recorded": "emulation",
-     "port": "<absent>"
-    },
-    {
-     "path": "$.result.tools[name=resolve_devtools_comment].annotations.category",
-     "recorded": "debugging",
-     "port": "<absent>"
-    },
-    {
-     "path": "$.result.tools[name=resolve_devtools_comment].annotations.conditions",
-     "recorded": [
-      "devtoolsComments"
-     ],
-     "port": "<absent>"
-    },
-    {
-     "path": "$.result.tools[name=reveal_in_devtools].annotations.category",
-     "recorded": "debugging",
-     "port": "<absent>"
-    },
-    {
-     "path": "$.result.tools[name=reveal_in_devtools].annotations.conditions",
-     "recorded": [
-      "devtoolsComments"
-     ],
-     "port": "<absent>"
-    },
-    {
-     "path": "$.result.tools[name=screencast_start].annotations.category",
-     "recorded": "debugging",
-     "port": "<absent>"
-    },
-    {
-     "path": "$.result.tools[name=screencast_stop].annotations.category",
-     "recorded": "debugging",
-     "port": "<absent>"
-    },
-    {
-     "path": "$.result.tools[name=select_page].annotations.category",
-     "recorded": "navigation",
-     "port": "<absent>"
-    },
-    {
-     "path": "$.result.tools[name=set_logpoints].annotations.category",
-     "recorded": "debugging",
-     "port": "<absent>"
-    },
-    {
-     "path": "$.result.tools[name=set_logpoints].annotations.conditions",
-     "recorded": [
-      "javascriptEvaluation"
-     ],
-     "port": "<absent>"
-    },
-    {
-     "path": "$.result.tools[name=take_heapsnapshot].annotations.category",
-     "recorded": "memory",
-     "port": "<absent>"
-    },
-    {
-     "path": "$.result.tools[name=take_screenshot].annotations.category",
-     "recorded": "debugging",
-     "port": "<absent>"
-    },
-    {
-     "path": "$.result.tools[name=take_snapshot].annotations.category",
-     "recorded": "debugging",
-     "port": "<absent>"
-    },
-    {
-     "path": "$.result.tools[name=type_text].annotations.category",
-     "recorded": "input",
-     "port": "<absent>"
-    },
-    {
-     "path": "$.result.tools[name=upload_file].annotations.category",
-     "recorded": "input",
-     "port": "<absent>"
-    },
-    {
-     "path": "$.result.tools[name=wait_for].annotations.category",
-     "recorded": "navigation",
-     "port": "<absent>"
-    }
-   ]
+   "diffs": []
   },
   {
    "seq": 6,
@@ -357,7 +124,7 @@
    "kind": "list",
    "elapsedMs": {
     "recorded": 0.6,
-    "port": 1.8
+    "port": 0.9
    },
    "verdict": "pass",
    "exact": true,
@@ -371,7 +138,7 @@
    "kind": "list",
    "elapsedMs": {
     "recorded": 0.7,
-    "port": 0.7
+    "port": 1.1
    },
    "verdict": "pass",
    "exact": true,
@@ -385,7 +152,7 @@
    "kind": "list",
    "elapsedMs": {
     "recorded": 0.5,
-    "port": 0.6
+    "port": 0.9
    },
    "verdict": "pass",
    "exact": true,
@@ -399,7 +166,7 @@
    "kind": "valid",
    "elapsedMs": {
     "recorded": 837.8,
-    "port": 667.5
+    "port": 610.7
    },
    "verdict": "pass",
    "exact": false,
@@ -419,7 +186,7 @@
    "kind": "valid",
    "elapsedMs": {
     "recorded": 19.4,
-    "port": 9.5
+    "port": 8.8
    },
    "verdict": "pass",
    "exact": false,
@@ -439,7 +206,7 @@
    "kind": "valid",
    "elapsedMs": {
     "recorded": 277.0,
-    "port": 157.1
+    "port": 157.5
    },
    "verdict": "pass",
    "exact": false,
@@ -459,7 +226,7 @@
    "kind": "valid",
    "elapsedMs": {
     "recorded": 76.4,
-    "port": 55.8
+    "port": 53.5
    },
    "verdict": "pass",
    "exact": true,
@@ -473,7 +240,7 @@
    "kind": "valid",
    "elapsedMs": {
     "recorded": 4.1,
-    "port": 11.1
+    "port": 5.1
    },
    "verdict": "pass",
    "exact": false,
@@ -493,7 +260,7 @@
    "kind": "valid",
    "elapsedMs": {
     "recorded": 210.1,
-    "port": 208.6
+    "port": 211.1
    },
    "verdict": "pass",
    "exact": true,
@@ -507,7 +274,7 @@
    "kind": "valid",
    "elapsedMs": {
     "recorded": 16.5,
-    "port": 18.1
+    "port": 18.0
    },
    "verdict": "pass",
    "exact": true,
@@ -521,7 +288,7 @@
    "kind": "valid",
    "elapsedMs": {
     "recorded": 99.7,
-    "port": 88.2
+    "port": 92.6
    },
    "unstableInOriginal": [
     "$.result.content[0].text"
@@ -549,7 +316,7 @@
    "kind": "valid",
    "elapsedMs": {
     "recorded": 21.8,
-    "port": 14.6
+    "port": 12.2
    },
    "verdict": "pass",
    "exact": false,
@@ -569,7 +336,7 @@
    "kind": "valid",
    "elapsedMs": {
     "recorded": 83.4,
-    "port": 53.8
+    "port": 68.0
    },
    "verdict": "pass",
    "exact": false,
@@ -589,7 +356,7 @@
    "kind": "valid",
    "elapsedMs": {
     "recorded": 258.5,
-    "port": 241.4
+    "port": 247.0
    },
    "verdict": "pass",
    "exact": true,
@@ -603,7 +370,7 @@
    "kind": "valid",
    "elapsedMs": {
     "recorded": 256.4,
-    "port": 239.5
+    "port": 242.4
    },
    "verdict": "pass",
    "exact": false,
@@ -623,7 +390,7 @@
    "kind": "valid",
    "elapsedMs": {
     "recorded": 1.4,
-    "port": 1.8
+    "port": 1.9
    },
    "verdict": "pass",
    "exact": true,
@@ -637,7 +404,7 @@
    "kind": "invalid-missing",
    "elapsedMs": {
     "recorded": 0.9,
-    "port": 1.5
+    "port": 1.8
    },
    "verdict": "pass",
    "exact": true,
@@ -651,7 +418,7 @@
    "kind": "invalid-type",
    "elapsedMs": {
     "recorded": 1.2,
-    "port": 1.0
+    "port": 1.4
    },
    "verdict": "pass",
    "exact": true,
@@ -665,7 +432,7 @@
    "kind": "valid",
    "elapsedMs": {
     "recorded": 15.0,
-    "port": 11.5
+    "port": 17.3
    },
    "verdict": "pass",
    "exact": false,
@@ -699,7 +466,7 @@
    "kind": "invalid-missing",
    "elapsedMs": {
     "recorded": 0.7,
-    "port": 1.0
+    "port": 0.8
    },
    "verdict": "pass",
    "exact": true,
@@ -713,7 +480,7 @@
    "kind": "invalid-type",
    "elapsedMs": {
     "recorded": 0.7,
-    "port": 1.0
+    "port": 1.1
    },
    "verdict": "pass",
    "exact": true,
@@ -727,7 +494,7 @@
    "kind": "valid",
    "elapsedMs": {
     "recorded": 386.4,
-    "port": 339.1
+    "port": 346.6
    },
    "verdict": "pass",
    "exact": false,
@@ -747,7 +514,7 @@
    "kind": "invalid-missing",
    "elapsedMs": {
     "recorded": 0.7,
-    "port": 1.2
+    "port": 1.4
    },
    "verdict": "pass",
    "exact": true,
@@ -761,7 +528,7 @@
    "kind": "invalid-type",
    "elapsedMs": {
     "recorded": 0.7,
-    "port": 1.1
+    "port": 1.3
    },
    "verdict": "pass",
    "exact": true,
@@ -775,7 +542,7 @@
    "kind": "valid",
    "elapsedMs": {
     "recorded": 18.7,
-    "port": 13.8
+    "port": 14.7
    },
    "verdict": "pass",
    "exact": true,
@@ -789,7 +556,7 @@
    "kind": "valid",
    "elapsedMs": {
     "recorded": 10.2,
-    "port": 9.7
+    "port": 7.9
    },
    "verdict": "pass",
    "exact": true,
@@ -803,7 +570,7 @@
    "kind": "invalid-missing",
    "elapsedMs": {
     "recorded": 1.3,
-    "port": 1.0
+    "port": 1.1
    },
    "verdict": "pass",
    "exact": true,
@@ -817,7 +584,7 @@
    "kind": "invalid-type",
    "elapsedMs": {
     "recorded": 0.9,
-    "port": 1.2
+    "port": 2.6
    },
    "verdict": "pass",
    "exact": true,
@@ -831,7 +598,7 @@
    "kind": "valid",
    "elapsedMs": {
     "recorded": 208.5,
-    "port": 208.1
+    "port": 207.6
    },
    "verdict": "pass",
    "exact": true,
@@ -845,7 +612,7 @@
    "kind": "valid",
    "elapsedMs": {
     "recorded": 215.8,
-    "port": 208.2
+    "port": 211.7
    },
    "verdict": "pass",
    "exact": true,
@@ -859,7 +626,7 @@
    "kind": "valid",
    "elapsedMs": {
     "recorded": 209.4,
-    "port": 205.9
+    "port": 210.2
    },
    "verdict": "pass",
    "exact": true,
@@ -873,7 +640,7 @@
    "kind": "valid",
    "elapsedMs": {
     "recorded": 4.4,
-    "port": 4.4
+    "port": 4.9
    },
    "verdict": "pass",
    "exact": true,
@@ -887,7 +654,7 @@
    "kind": "valid",
    "elapsedMs": {
     "recorded": 231.9,
-    "port": 225.9
+    "port": 226.9
    },
    "verdict": "pass",
    "exact": true,
@@ -915,7 +682,7 @@
    "kind": "invalid-type",
    "elapsedMs": {
     "recorded": 0.9,
-    "port": 1.0
+    "port": 1.2
    },
    "verdict": "pass",
    "exact": true,
@@ -929,7 +696,7 @@
    "kind": "valid",
    "elapsedMs": {
     "recorded": 246.7,
-    "port": 237.2
+    "port": 249.1
    },
    "verdict": "pass",
    "exact": true,
@@ -943,7 +710,7 @@
    "kind": "valid",
    "elapsedMs": {
     "recorded": 247.8,
-    "port": 226.4
+    "port": 237.9
    },
    "verdict": "pass",
    "exact": false,
@@ -963,7 +730,7 @@
    "kind": "invalid-missing",
    "elapsedMs": {
     "recorded": 1.5,
-    "port": 0.9
+    "port": 1.4
    },
    "verdict": "pass",
    "exact": true,
@@ -977,7 +744,7 @@
    "kind": "invalid-type",
    "elapsedMs": {
     "recorded": 0.9,
-    "port": 0.9
+    "port": 1.5
    },
    "verdict": "pass",
    "exact": true,
@@ -991,7 +758,7 @@
    "kind": "valid",
    "elapsedMs": {
     "recorded": 336.5,
-    "port": 308.0
+    "port": 325.6
    },
    "verdict": "pass",
    "exact": false,
@@ -1011,7 +778,7 @@
    "kind": "invalid-missing",
    "elapsedMs": {
     "recorded": 1.2,
-    "port": 1.1
+    "port": 1.6
    },
    "verdict": "pass",
    "exact": true,
@@ -1025,7 +792,7 @@
    "kind": "invalid-type",
    "elapsedMs": {
     "recorded": 0.7,
-    "port": 1.1
+    "port": 1.6
    },
    "verdict": "pass",
    "exact": true,
@@ -1039,7 +806,7 @@
    "kind": "valid",
    "elapsedMs": {
     "recorded": 4.0,
-    "port": 4.0
+    "port": 4.9
    },
    "verdict": "pass",
    "exact": true,
@@ -1053,7 +820,7 @@
    "kind": "valid",
    "elapsedMs": {
     "recorded": 2.7,
-    "port": 1.8
+    "port": 2.9
    },
    "verdict": "pass",
    "exact": true,
@@ -1067,7 +834,7 @@
    "kind": "valid",
    "elapsedMs": {
     "recorded": 1.8,
-    "port": 1.8
+    "port": 2.3
    },
    "verdict": "pass",
    "exact": true,
@@ -1095,7 +862,7 @@
    "kind": "invalid-type",
    "elapsedMs": {
     "recorded": 0.7,
-    "port": 1.3
+    "port": 1.4
    },
    "verdict": "pass",
    "exact": true,
@@ -1109,7 +876,7 @@
    "kind": "valid",
    "elapsedMs": {
     "recorded": 24.0,
-    "port": 14.8
+    "port": 19.5
    },
    "verdict": "pass",
    "exact": true,
@@ -1123,7 +890,7 @@
    "kind": "invalid-missing",
    "elapsedMs": {
     "recorded": 0.9,
-    "port": 0.9
+    "port": 1.2
    },
    "verdict": "pass",
    "exact": true,
@@ -1137,7 +904,7 @@
    "kind": "invalid-type",
    "elapsedMs": {
     "recorded": 1.2,
-    "port": 0.9
+    "port": 1.0
    },
    "verdict": "pass",
    "exact": true,
@@ -1151,7 +918,7 @@
    "kind": "valid",
    "elapsedMs": {
     "recorded": 2.4,
-    "port": 2.1
+    "port": 2.8
    },
    "verdict": "pass",
    "exact": true,
@@ -1165,7 +932,7 @@
    "kind": "invalid-missing",
    "elapsedMs": {
     "recorded": 0.7,
-    "port": 0.9
+    "port": 1.3
    },
    "verdict": "pass",
    "exact": true,
@@ -1179,7 +946,7 @@
    "kind": "invalid-type",
    "elapsedMs": {
     "recorded": 1.0,
-    "port": 0.9
+    "port": 1.2
    },
    "verdict": "pass",
    "exact": true,
@@ -1193,7 +960,7 @@
    "kind": "valid",
    "elapsedMs": {
     "recorded": 5.4,
-    "port": 4.0
+    "port": 5.5
    },
    "verdict": "pass",
    "exact": false,
@@ -1213,7 +980,7 @@
    "kind": "valid",
    "elapsedMs": {
     "recorded": 1.7,
-    "port": 1.4
+    "port": 1.6
    },
    "verdict": "pass",
    "exact": true,
@@ -1227,7 +994,7 @@
    "kind": "invalid-missing",
    "elapsedMs": {
     "recorded": 0.9,
-    "port": 0.8
+    "port": 1.3
    },
    "verdict": "pass",
    "exact": true,
@@ -1241,7 +1008,7 @@
    "kind": "invalid-type",
    "elapsedMs": {
     "recorded": 1.2,
-    "port": 0.9
+    "port": 1.5
    },
    "verdict": "pass",
    "exact": true,
@@ -1255,7 +1022,7 @@
    "kind": "valid",
    "elapsedMs": {
     "recorded": 1.4,
-    "port": 1.5
+    "port": 2.5
    },
    "verdict": "pass",
    "exact": true,
@@ -1269,7 +1036,7 @@
    "kind": "invalid-missing",
    "elapsedMs": {
     "recorded": 0.9,
-    "port": 1.0
+    "port": 1.4
    },
    "verdict": "pass",
    "exact": true,
@@ -1283,7 +1050,7 @@
    "kind": "invalid-type",
    "elapsedMs": {
     "recorded": 1.6,
-    "port": 0.8
+    "port": 1.1
    },
    "verdict": "pass",
    "exact": true,
@@ -1297,7 +1064,7 @@
    "kind": "valid",
    "elapsedMs": {
     "recorded": 257.1,
-    "port": 251.6
+    "port": 250.3
    },
    "verdict": "pass",
    "exact": true,
@@ -1311,7 +1078,7 @@
    "kind": "invalid-missing",
    "elapsedMs": {
     "recorded": 0.6,
-    "port": 1.0
+    "port": 1.2
    },
    "verdict": "pass",
    "exact": true,
@@ -1325,7 +1092,7 @@
    "kind": "invalid-type",
    "elapsedMs": {
     "recorded": 0.7,
-    "port": 1.0
+    "port": 2.0
    },
    "verdict": "pass",
    "exact": true,
@@ -1339,7 +1106,7 @@
    "kind": "valid",
    "elapsedMs": {
     "recorded": 1808.5,
-    "port": 1547.6
+    "port": 1682.4
    },
    "unstableInOriginal": [
     "$.result.content[0].text"
@@ -1367,7 +1134,7 @@
    "kind": "invalid-missing",
    "elapsedMs": {
     "recorded": 0.7,
-    "port": 0.9
+    "port": 1.1
    },
    "verdict": "pass",
    "exact": true,
@@ -1381,7 +1148,7 @@
    "kind": "invalid-type",
    "elapsedMs": {
     "recorded": 1.0,
-    "port": 0.8
+    "port": 1.5
    },
    "verdict": "pass",
    "exact": true,
@@ -1395,7 +1162,7 @@
    "kind": "valid",
    "elapsedMs": {
     "recorded": 20.8,
-    "port": 14.5
+    "port": 14.2
    },
    "verdict": "pass",
    "exact": true,
@@ -1409,7 +1176,7 @@
    "kind": "valid",
    "elapsedMs": {
     "recorded": 3.1,
-    "port": 1.8
+    "port": 2.3
    },
    "verdict": "pass",
    "exact": true,
@@ -1423,7 +1190,7 @@
    "kind": "valid",
    "elapsedMs": {
     "recorded": 5.5,
-    "port": 1.7
+    "port": 2.6
    },
    "verdict": "pass",
    "exact": true,
@@ -1437,7 +1204,7 @@
    "kind": "invalid-missing",
    "elapsedMs": {
     "recorded": 0.8,
-    "port": 0.9
+    "port": 1.0
    },
    "verdict": "pass",
    "exact": true,
@@ -1451,7 +1218,7 @@
    "kind": "invalid-type",
    "elapsedMs": {
     "recorded": 0.9,
-    "port": 0.9
+    "port": 1.8
    },
    "verdict": "pass",
    "exact": true,
@@ -1465,7 +1232,7 @@
    "kind": "valid",
    "elapsedMs": {
     "recorded": 2.1,
-    "port": 2.8
+    "port": 3.8
    },
    "verdict": "pass",
    "exact": false,
@@ -1485,7 +1252,7 @@
    "kind": "valid",
    "elapsedMs": {
     "recorded": 1.4,
-    "port": 1.9
+    "port": 2.0
    },
    "verdict": "pass",
    "exact": true,
@@ -1499,7 +1266,7 @@
    "kind": "invalid-missing",
    "elapsedMs": {
     "recorded": 0.7,
-    "port": 1.0
+    "port": 0.7
    },
    "verdict": "pass",
    "exact": true,
@@ -1513,7 +1280,7 @@
    "kind": "invalid-type",
    "elapsedMs": {
     "recorded": 0.7,
-    "port": 0.9
+    "port": 1.2
    },
    "verdict": "pass",
    "exact": true,
@@ -1527,7 +1294,7 @@
    "kind": "valid",
    "elapsedMs": {
     "recorded": 4.0,
-    "port": 2.3
+    "port": 2.7
    },
    "verdict": "pass",
    "exact": false,
@@ -1547,7 +1314,7 @@
    "kind": "invalid-extra",
    "elapsedMs": {
     "recorded": 2.1,
-    "port": 1.1
+    "port": 1.0
    },
    "verdict": "pass",
    "exact": true,
@@ -1561,7 +1328,7 @@
    "kind": "invalid-shape",
    "elapsedMs": {
     "recorded": 1.2,
-    "port": 0.7
+    "port": 1.1
    },
    "verdict": "pass",
    "exact": false,
@@ -1581,7 +1348,7 @@
    "kind": "valid",
    "elapsedMs": {
     "recorded": 137.4,
-    "port": 123.6
+    "port": 137.2
    },
    "verdict": "pass",
    "exact": false,
@@ -1601,7 +1368,7 @@
    "kind": "valid",
    "elapsedMs": {
     "recorded": 149.7,
-    "port": 118.1
+    "port": 127.7
    },
    "verdict": "pass",
    "exact": false,
@@ -1621,7 +1388,7 @@
    "kind": "valid",
    "elapsedMs": {
     "recorded": 144.5,
-    "port": 117.3
+    "port": 128.9
    },
    "verdict": "pass",
    "exact": false,
@@ -1641,7 +1408,7 @@
    "kind": "valid",
    "elapsedMs": {
     "recorded": 136.4,
-    "port": 119.4
+    "port": 129.4
    },
    "verdict": "pass",
    "exact": false,
@@ -1661,7 +1428,7 @@
    "kind": "invalid-missing",
    "elapsedMs": {
     "recorded": 1.2,
-    "port": 0.8
+    "port": 1.0
    },
    "verdict": "pass",
    "exact": true,
@@ -1675,7 +1442,7 @@
    "kind": "invalid-type",
    "elapsedMs": {
     "recorded": 0.8,
-    "port": 0.8
+    "port": 1.3
    },
    "verdict": "pass",
    "exact": true,
@@ -1689,7 +1456,7 @@
    "kind": "valid",
    "elapsedMs": {
     "recorded": 171.1,
-    "port": 140.3
+    "port": 172.5
    },
    "verdict": "pass",
    "exact": false,
@@ -1709,7 +1476,7 @@
    "kind": "valid",
    "elapsedMs": {
     "recorded": 219.3,
-    "port": 135.8
+    "port": 168.4
    },
    "verdict": "pass",
    "exact": false,
@@ -1729,7 +1496,7 @@
    "kind": "invalid-missing",
    "elapsedMs": {
     "recorded": 0.6,
-    "port": 0.9
+    "port": 1.3
    },
    "verdict": "pass",
    "exact": true,
@@ -1743,7 +1510,7 @@
    "kind": "invalid-type",
    "elapsedMs": {
     "recorded": 4.1,
-    "port": 0.9
+    "port": 1.4
    },
    "verdict": "pass",
    "exact": true,
@@ -1757,7 +1524,7 @@
    "kind": "valid",
    "elapsedMs": {
     "recorded": 1070.3,
-    "port": 542.3
+    "port": 825.3
    },
    "verdict": "pass",
    "exact": false,
@@ -1791,7 +1558,7 @@
    "kind": "invalid-type",
    "elapsedMs": {
     "recorded": 0.8,
-    "port": 2.0
+    "port": 0.9
    },
    "verdict": "pass",
    "exact": true,
@@ -1805,7 +1572,7 @@
    "kind": "valid",
    "elapsedMs": {
     "recorded": 2.7,
-    "port": 2.2
+    "port": 2.6
    },
    "verdict": "pass",
    "exact": true,
@@ -1819,7 +1586,7 @@
    "kind": "valid",
    "elapsedMs": {
     "recorded": 4.3,
-    "port": 3.7
+    "port": 4.3
    },
    "verdict": "pass",
    "exact": true,
@@ -1833,7 +1600,7 @@
    "kind": "invalid-missing",
    "elapsedMs": {
     "recorded": 1.0,
-    "port": 0.9
+    "port": 1.2
    },
    "verdict": "pass",
    "exact": true,
@@ -1847,7 +1614,7 @@
    "kind": "invalid-type",
    "elapsedMs": {
     "recorded": 1.0,
-    "port": 0.8
+    "port": 1.2
    },
    "verdict": "pass",
    "exact": true,
@@ -1861,7 +1628,7 @@
    "kind": "valid",
    "elapsedMs": {
     "recorded": 6.2,
-    "port": 3.7
+    "port": 5.1
    },
    "verdict": "pass",
    "exact": true,
@@ -1875,7 +1642,7 @@
    "kind": "invalid-missing",
    "elapsedMs": {
     "recorded": 2.9,
-    "port": 1.3
+    "port": 1.1
    },
    "verdict": "pass",
    "exact": true,
@@ -1889,7 +1656,7 @@
    "kind": "invalid-type",
    "elapsedMs": {
     "recorded": 0.8,
-    "port": 0.8
+    "port": 1.2
    },
    "verdict": "pass",
    "exact": true,
@@ -1903,7 +1670,7 @@
    "kind": "valid",
    "elapsedMs": {
     "recorded": 176.0,
-    "port": 142.5
+    "port": 162.6
    },
    "verdict": "pass",
    "exact": true,
@@ -1917,7 +1684,7 @@
    "kind": "invalid-missing",
    "elapsedMs": {
     "recorded": 0.6,
-    "port": 1.0
+    "port": 1.4
    },
    "verdict": "pass",
    "exact": true,
@@ -1931,7 +1698,7 @@
    "kind": "invalid-type",
    "elapsedMs": {
     "recorded": 2.8,
-    "port": 1.0
+    "port": 1.6
    },
    "verdict": "pass",
    "exact": true,
@@ -1945,7 +1712,7 @@
    "kind": "valid",
    "elapsedMs": {
     "recorded": 297.3,
-    "port": 269.6
+    "port": 264.0
    },
    "unstableInOriginal": [
     "$.result.content[0].text"
@@ -1973,7 +1740,7 @@
    "kind": "valid",
    "elapsedMs": {
     "recorded": 3.3,
-    "port": 4.2
+    "port": 3.3
    },
    "verdict": "pass",
    "exact": true,
@@ -1987,7 +1754,7 @@
    "kind": "invalid-missing",
    "elapsedMs": {
     "recorded": 0.5,
-    "port": 0.8
+    "port": 0.9
    },
    "verdict": "pass",
    "exact": true,
@@ -2001,7 +1768,7 @@
    "kind": "invalid-type",
    "elapsedMs": {
     "recorded": 0.7,
-    "port": 0.8
+    "port": 1.1
    },
    "verdict": "pass",
    "exact": true,
@@ -2015,7 +1782,7 @@
    "kind": "valid",
    "elapsedMs": {
     "recorded": 222.5,
-    "port": 208.9
+    "port": 209.8
    },
    "verdict": "pass",
    "exact": true,
@@ -2029,7 +1796,7 @@
    "kind": "valid",
    "elapsedMs": {
     "recorded": 220.5,
-    "port": 213.4
+    "port": 212.9
    },
    "verdict": "pass",
    "exact": false,
@@ -2049,7 +1816,7 @@
    "kind": "invalid-missing",
    "elapsedMs": {
     "recorded": 0.7,
-    "port": 0.9
+    "port": 1.0
    },
    "verdict": "pass",
    "exact": true,
@@ -2063,7 +1830,7 @@
    "kind": "invalid-type",
    "elapsedMs": {
     "recorded": 3.1,
-    "port": 0.8
+    "port": 1.1
    },
    "verdict": "pass",
    "exact": true,
@@ -2077,7 +1844,7 @@
    "kind": "valid",
    "elapsedMs": {
     "recorded": 81.6,
-    "port": 26.5
+    "port": 32.7
    },
    "verdict": "pass",
    "exact": false,
@@ -2097,7 +1864,7 @@
    "kind": "invalid-missing",
    "elapsedMs": {
     "recorded": 0.8,
-    "port": 0.8
+    "port": 1.0
    },
    "verdict": "pass",
    "exact": true,
@@ -2111,7 +1878,7 @@
    "kind": "invalid-type",
    "elapsedMs": {
     "recorded": 0.7,
-    "port": 0.8
+    "port": 1.0
    },
    "verdict": "pass",
    "exact": true,
@@ -2125,7 +1892,7 @@
    "kind": "valid",
    "elapsedMs": {
     "recorded": 32.2,
-    "port": 5.3
+    "port": 5.9
    },
    "verdict": "pass",
    "exact": true,
@@ -2153,7 +1920,7 @@
    "kind": "invalid-type",
    "elapsedMs": {
     "recorded": 0.7,
-    "port": 0.8
+    "port": 1.0
    },
    "verdict": "pass",
    "exact": true,
@@ -2167,7 +1934,7 @@
    "kind": "valid",
    "elapsedMs": {
     "recorded": 129.4,
-    "port": 86.5
+    "port": 83.5
    },
    "verdict": "pass",
    "exact": true,
@@ -2181,7 +1948,7 @@
    "kind": "valid",
    "elapsedMs": {
     "recorded": 79.2,
-    "port": 46.5
+    "port": 51.1
    },
    "verdict": "pass",
    "exact": true,
@@ -2195,7 +1962,7 @@
    "kind": "invalid-missing",
    "elapsedMs": {
     "recorded": 0.7,
-    "port": 0.9
+    "port": 1.6
    },
    "verdict": "pass",
    "exact": true,
@@ -2209,7 +1976,7 @@
    "kind": "invalid-type",
    "elapsedMs": {
     "recorded": 0.8,
-    "port": 1.2
+    "port": 1.0
    },
    "verdict": "pass",
    "exact": true,
@@ -2223,7 +1990,7 @@
    "kind": "valid",
    "elapsedMs": {
     "recorded": 9.3,
-    "port": 9.6
+    "port": 6.7
    },
    "verdict": "pass",
    "exact": false,
@@ -2243,7 +2010,7 @@
    "kind": "invalid-missing",
    "elapsedMs": {
     "recorded": 1.0,
-    "port": 0.8
+    "port": 0.9
    },
    "verdict": "pass",
    "exact": true,
@@ -2271,7 +2038,7 @@
    "kind": "valid",
    "elapsedMs": {
     "recorded": 12.1,
-    "port": 6.3
+    "port": 6.8
    },
    "verdict": "pass",
    "exact": false,
@@ -2291,7 +2058,7 @@
    "kind": "valid",
    "elapsedMs": {
     "recorded": 3.4,
-    "port": 2.6
+    "port": 3.0
    },
    "verdict": "pass",
    "exact": true,
@@ -2319,7 +2086,7 @@
    "kind": "invalid-type",
    "elapsedMs": {
     "recorded": 0.9,
-    "port": 0.6
+    "port": 1.1
    },
    "verdict": "pass",
    "exact": true,
@@ -2333,7 +2100,7 @@
    "kind": "valid",
    "elapsedMs": {
     "recorded": 3.1,
-    "port": 2.4
+    "port": 2.6
    },
    "verdict": "pass",
    "exact": false,
@@ -2353,7 +2120,7 @@
    "kind": "valid",
    "elapsedMs": {
     "recorded": 9.4,
-    "port": 10.8
+    "port": 8.0
    },
    "verdict": "pass",
    "exact": false,
@@ -2373,7 +2140,7 @@
    "kind": "valid",
    "elapsedMs": {
     "recorded": 4.3,
-    "port": 2.7
+    "port": 3.1
    },
    "verdict": "pass",
    "exact": true,
@@ -2387,7 +2154,7 @@
    "kind": "invalid-missing",
    "elapsedMs": {
     "recorded": 1.2,
-    "port": 1.7
+    "port": 0.8
    },
    "verdict": "pass",
    "exact": true,
@@ -2401,7 +2168,7 @@
    "kind": "invalid-type",
    "elapsedMs": {
     "recorded": 1.0,
-    "port": 0.7
+    "port": 0.8
    },
    "verdict": "pass",
    "exact": true,
@@ -2415,7 +2182,7 @@
    "kind": "valid",
    "elapsedMs": {
     "recorded": 7.1,
-    "port": 5.0
+    "port": 3.7
    },
    "verdict": "pass",
    "exact": true,
@@ -2429,7 +2196,7 @@
    "kind": "invalid-missing",
    "elapsedMs": {
     "recorded": 2.5,
-    "port": 0.9
+    "port": 1.0
    },
    "verdict": "pass",
    "exact": true,
@@ -2443,7 +2210,7 @@
    "kind": "invalid-type",
    "elapsedMs": {
     "recorded": 0.7,
-    "port": 0.8
+    "port": 0.9
    },
    "verdict": "pass",
    "exact": true,
@@ -2457,7 +2224,7 @@
    "kind": "valid",
    "elapsedMs": {
     "recorded": 740.7,
-    "port": 617.5
+    "port": 641.9
    },
    "verdict": "pass",
    "exact": false,
@@ -2477,7 +2244,7 @@
    "kind": "invalid-missing",
    "elapsedMs": {
     "recorded": 1.2,
-    "port": 0.9
+    "port": 1.0
    },
    "verdict": "pass",
    "exact": true,
@@ -2491,7 +2258,7 @@
    "kind": "invalid-type",
    "elapsedMs": {
     "recorded": 1.3,
-    "port": 0.9
+    "port": 1.0
    },
    "verdict": "pass",
    "exact": true,
@@ -2505,7 +2272,7 @@
    "kind": "valid",
    "elapsedMs": {
     "recorded": 31.6,
-    "port": 37.0
+    "port": 19.3
    },
    "verdict": "pass",
    "exact": false,
@@ -2525,7 +2292,7 @@
    "kind": "valid",
    "elapsedMs": {
     "recorded": 58.1,
-    "port": 40.4
+    "port": 39.2
    },
    "verdict": "pass",
    "exact": true,
@@ -2539,7 +2306,7 @@
    "kind": "invalid-missing",
    "elapsedMs": {
     "recorded": 0.6,
-    "port": 3.0
+    "port": 1.0
    },
    "verdict": "pass",
    "exact": true,
@@ -2553,7 +2320,7 @@
    "kind": "invalid-type",
    "elapsedMs": {
     "recorded": 0.7,
-    "port": 1.0
+    "port": 1.8
    },
    "verdict": "pass",
    "exact": true,
@@ -2567,7 +2334,7 @@
    "kind": "valid",
    "elapsedMs": {
     "recorded": 25.2,
-    "port": 15.3
+    "port": 13.7
    },
    "verdict": "pass",
    "exact": false,
@@ -2587,7 +2354,7 @@
    "kind": "valid",
    "elapsedMs": {
     "recorded": 14.3,
-    "port": 7.4
+    "port": 8.1
    },
    "verdict": "pass",
    "exact": false,
@@ -2607,7 +2374,7 @@
    "kind": "invalid-missing",
    "elapsedMs": {
     "recorded": 1.1,
-    "port": 0.8
+    "port": 0.9
    },
    "verdict": "pass",
    "exact": true,
@@ -2621,7 +2388,7 @@
    "kind": "invalid-type",
    "elapsedMs": {
     "recorded": 0.6,
-    "port": 0.8
+    "port": 1.0
    },
    "verdict": "pass",
    "exact": true,
@@ -2635,7 +2402,7 @@
    "kind": "valid",
    "elapsedMs": {
     "recorded": 213.8,
-    "port": 211.0
+    "port": 211.9
    },
    "verdict": "pass",
    "exact": true,
@@ -2649,7 +2416,7 @@
    "kind": "valid",
    "elapsedMs": {
     "recorded": 233.6,
-    "port": 210.8
+    "port": 210.6
    },
    "verdict": "pass",
    "exact": true,
@@ -2663,7 +2430,7 @@
    "kind": "invalid-missing",
    "elapsedMs": {
     "recorded": 0.8,
-    "port": 0.9
+    "port": 1.2
    },
    "verdict": "pass",
    "exact": true,
@@ -2677,7 +2444,7 @@
    "kind": "invalid-type",
    "elapsedMs": {
     "recorded": 0.8,
-    "port": 0.9
+    "port": 1.1
    },
    "verdict": "pass",
    "exact": true,
@@ -2691,7 +2458,7 @@
    "kind": "valid",
    "elapsedMs": {
     "recorded": 14.3,
-    "port": 12.0
+    "port": 14.5
    },
    "verdict": "pass",
    "exact": false,
@@ -2711,7 +2478,7 @@
    "kind": "valid",
    "elapsedMs": {
     "recorded": 7.0,
-    "port": 3.2
+    "port": 3.5
    },
    "verdict": "pass",
    "exact": true,
@@ -2725,7 +2492,7 @@
    "kind": "invalid-missing",
    "elapsedMs": {
     "recorded": 0.7,
-    "port": 2.4
+    "port": 1.1
    },
    "verdict": "pass",
    "exact": true,
@@ -2739,7 +2506,7 @@
    "kind": "invalid-type",
    "elapsedMs": {
     "recorded": 0.7,
-    "port": 0.8
+    "port": 0.9
    },
    "verdict": "pass",
    "exact": true,
@@ -2753,7 +2520,7 @@
    "kind": "valid",
    "elapsedMs": {
     "recorded": 33.1,
-    "port": 25.3
+    "port": 26.5
    },
    "verdict": "pass",
    "exact": false,
@@ -2773,7 +2540,7 @@
    "kind": "valid",
    "elapsedMs": {
     "recorded": 306.7,
-    "port": 304.8
+    "port": 305.1
    },
    "verdict": "pass",
    "exact": true,
@@ -2787,7 +2554,7 @@
    "kind": "invalid-missing",
    "elapsedMs": {
     "recorded": 0.6,
-    "port": 1.0
+    "port": 1.1
    },
    "verdict": "pass",
    "exact": true,
@@ -2801,7 +2568,7 @@
    "kind": "invalid-type",
    "elapsedMs": {
     "recorded": 1.1,
-    "port": 0.9
+    "port": 1.4
    },
    "verdict": "pass",
    "exact": true,
@@ -2843,7 +2610,7 @@
    "kind": "unknown-prompt",
    "elapsedMs": {
     "recorded": 0.3,
-    "port": 0.7
+    "port": 0.8
    },
    "verdict": "pass",
    "exact": true,
