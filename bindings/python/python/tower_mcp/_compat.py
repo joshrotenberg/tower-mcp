@@ -1240,7 +1240,8 @@ def _content_models_output(tp):
     names = []
 
     def schema(tp):
-        if isinstance(tp, type):
+        # On Python 3.10 `list[X]` is itself an instance of `type`.
+        if isinstance(tp, type) and getattr(tp, "__origin__", None) is None:
             if tp is _NoneType:
                 return {"type": "null"}
             if tp.__name__ in _mcp_schema.DEFS and (hasattr(tp, "_content") or hasattr(tp, "model_dump")):

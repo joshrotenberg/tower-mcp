@@ -145,6 +145,7 @@ jobs:
       - uses: actions/setup-node@v7
         with:
           node-version: "22"
+      - uses: astral-sh/setup-uv@v7
       - name: Build the Python package into a venv
         working-directory: bindings/python
         run: |
@@ -155,6 +156,12 @@ jobs:
       - name: Python unit tests
         working-directory: bindings/python
         run: .venv/bin/python -m unittest discover -s tests
+      - name: Python unit tests with pydantic, on the oldest supported Python
+        working-directory: bindings/python
+        run: |
+          uv venv -p 3.10 .venv310
+          uv pip install --python .venv310/bin/python pydantic
+          PYTHONPATH=python .venv310/bin/python -m unittest discover -s tests
       - name: Conformance, Python (2025-11-25, 2025-06-18, 2026-07-28)
         run: bindings/python/conformance/run.sh
       - name: Build the Node addon

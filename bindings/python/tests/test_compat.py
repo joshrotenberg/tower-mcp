@@ -946,6 +946,10 @@ class AgainstPydantic(unittest.TestCase):
     def test_output_schemas(self):
         for conv in (_compat.FastMCPConventions(), _compat.SDKConventions()):
             for tp in RETURNS:
+                if tp is Movie and sys.version_info < (3, 12):
+                    # pydantic refuses `typing.TypedDict` before Python 3.12 (it wants
+                    # typing_extensions'), so there is nothing to agree with here.
+                    continue
                 own, theirs = self.both(lambda: conv.output(tp))
                 # The SDK keeps pydantic's generated titles and its `$defs`; the
                 # standard-library path writes the same schema inline, untitled.

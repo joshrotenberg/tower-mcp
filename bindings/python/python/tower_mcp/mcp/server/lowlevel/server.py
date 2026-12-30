@@ -2,7 +2,9 @@
 
 from typing import TypeVar
 
-LifespanResultT = TypeVar("LifespanResultT", default=object)
-RequestT = TypeVar("RequestT", default=object)
+# A TypeVar default needs Python 3.13; the package supports 3.10 and later,
+# and these names are only ever used in annotations.
+LifespanResultT = TypeVar("LifespanResultT")
+RequestT = TypeVar("RequestT")
 
 __all__ = ["LifespanResultT", "RequestT"]
