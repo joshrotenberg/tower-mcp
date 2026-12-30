@@ -1,0 +1,81 @@
+diff -ruN a/mcp_server_fetch/allowlist.py b/mcp_server_fetch/allowlist.py
+--- a/mcp_server_fetch/allowlist.py
++++ b/mcp_server_fetch/allowlist.py
+@@ -25,7 +25,7 @@
+ from collections.abc import Awaitable, Callable, Iterable
+ 
+ import httpx
+-from mcp.server.mcpserver.exceptions import ToolError
++from tower_mcp.mcpserver.exceptions import ToolError
+ 
+ 
+ def normalize_allowed_host(entry: str) -> str:
+diff -ruN a/mcp_server_fetch/server.py b/mcp_server_fetch/server.py
+--- a/mcp_server_fetch/server.py
++++ b/mcp_server_fetch/server.py
+@@ -44,11 +44,11 @@
+ from urllib.parse import urlparse, urlsplit, urlunparse, urlunsplit
+ 
+ import httpx
+-from mcp.server import MCPServer, ServerRequestContext
+-from mcp.server.context import CallNext, HandlerResult, ServerMiddleware
+-from mcp.server.mcpserver.exceptions import ToolError
+-from mcp.shared.exceptions import MCPError
+-from mcp.types import INVALID_PARAMS, ToolAnnotations
++from tower_mcp.mcpserver import MCPServer, ServerRequestContext
++from tower_mcp.mcpserver.context import CallNext, HandlerResult, ServerMiddleware
++from tower_mcp.mcpserver.exceptions import ToolError
++from tower_mcp.mcpserver.exceptions import MCPError
++from tower_mcp.types import INVALID_PARAMS, ToolAnnotations
+ from protego import Protego
+ from pydantic import AnyUrl, Field, TypeAdapter, ValidationError
+ 
+diff -ruN a/mcp_server_fetch/transport.py b/mcp_server_fetch/transport.py
+--- a/mcp_server_fetch/transport.py
++++ b/mcp_server_fetch/transport.py
+@@ -18,11 +18,7 @@
+ from collections.abc import Mapping
+ from urllib.parse import urlsplit
+ 
+-import uvicorn
+-from mcp.server.mcpserver import MCPServer
+-from starlette.datastructures import Headers
+-from starlette.responses import PlainTextResponse
+-from starlette.types import ASGIApp, Receive, Scope, Send
++from tower_mcp.mcpserver import MCPServer
+ 
+ TRANSPORTS = ("stdio", "streamable-http")
+ DEFAULT_HOST = "127.0.0.1"
+@@ -57,29 +53,13 @@
+     return hostname in LOCALHOST_NAMES
+ 
+ 
+-class LocalhostOriginMiddleware:
+-    """Answer an HTTP request from any other Origin with 403 before `app` sees it."""
+-
+-    def __init__(self, app: ASGIApp) -> None:
+-        self.app = app
+-
+-    async def __call__(self, scope: Scope, receive: Receive, send: Send) -> None:
+-        if scope["type"] == "http" and not origin_allowed(
+-            Headers(scope=scope).get("origin")
+-        ):
+-            response = PlainTextResponse("Invalid Origin header", status_code=403)
+-            await response(scope, receive, send)
+-            return
+-        await self.app(scope, receive, send)
+-
+-
+ async def run(server: MCPServer, transport: str) -> None:
+     """Serve `server` on `transport` until it is stopped."""
+     if transport == "streamable-http":
+         host, port = http_endpoint()
+-        app = LocalhostOriginMiddleware(server.streamable_http_app(host=host))
+-        config = uvicorn.Config(app, host=host, port=port)
+-        await uvicorn.Server(config).serve()
++        # The engine serves /mcp itself and makes the localhost Origin check
++        # that `origin_allowed` describes.
++        await server.run_http_async(host=host, port=port)
+     else:
+         # Both eras (#4853): the SDK's dual-era loop lets the client's first
+         # request decide. `initialize` gets the 2025-11-25 handshake;

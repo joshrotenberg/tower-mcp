@@ -1,0 +1,13 @@
+{
+ "command": "${ENTRY_DIR}/../../upstream/pypi/markitdown-mcp/.venv/bin/python",
+ "args": [
+  "${FIXTURE}/with_site.py",
+  "8712",
+  "${FIXTURE}/site",
+  "${ENTRY_DIR}/../../upstream/pypi/markitdown-mcp/.venv/bin/markitdown-mcp"
+ ],
+ "env": {
+  "HOME": "${TMPDIR}/home"
+ },
+ "source": "../../upstream/pypi/markitdown-mcp/.venv/lib/python3.13/site-packages/markitdown_mcp"
+}

@@ -1,0 +1,85 @@
+{
+ "convert_to_markdown": {
+  "auto": false,
+  "cases": [
+   {
+    "args": {
+     "uri": "file://${FIXTURE}/page.html"
+    },
+    "note": "local HTML"
+   },
+   {
+    "args": {
+     "uri": "file://${FIXTURE}/hello.txt"
+    },
+    "note": "local text"
+   },
+   {
+    "args": {
+     "uri": "file://${FIXTURE}/sample.pdf"
+    },
+    "note": "local PDF"
+   },
+   {
+    "args": {
+     "uri": "data:text/plain;base64,SGVsbG8sIHJlcGxheSE="
+    },
+    "note": "data URI"
+   },
+   {
+    "args": {
+     "uri": "data:text/html,%3Ch1%3ETitle%3C%2Fh1%3E%3Cp%3Ebody%3C%2Fp%3E"
+    },
+    "note": "data URI, HTML"
+   },
+   {
+    "args": {
+     "uri": "file://${FIXTURE}/missing.txt"
+    },
+    "note": "OSError -> ToolError"
+   },
+   {
+    "args": {
+     "uri": "ftp://example.invalid/x"
+    },
+    "note": "unsupported scheme -> ToolError"
+   },
+   {
+    "args": {
+     "uri": "http://127.0.0.1:8719/nothing"
+    },
+    "note": "connection refused -> ToolError"
+   },
+   {
+    "args": {
+     "uri": "http://127.0.0.1:8712/page.html"
+    },
+    "note": "HTML over HTTP from the fixture site"
+   },
+   {
+    "args": {
+     "uri": "http://127.0.0.1:8712/sample.pdf"
+    },
+    "note": "PDF over HTTP"
+   },
+   {
+    "args": {
+     "uri": "http://127.0.0.1:8712/table.csv"
+    },
+    "note": "CSV over HTTP"
+   },
+   {
+    "args": {
+     "uri": "http://127.0.0.1:8712/missing.html"
+    },
+    "note": "HTTP 404 -> ToolError"
+   },
+   {
+    "args": {
+     "uri": "file://${FIXTURE}/site/table.csv"
+    },
+    "note": "local CSV"
+   }
+  ]
+ }
+}

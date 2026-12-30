@@ -1,0 +1,16 @@
+Tool 'get_current_time' failed: "Error executing tool get_current_time: Invalid timezone: 'Mars/Olympus' is not a known IANA timezone name"
+Tool 'get_current_time' failed: 'Error executing tool get_current_time: Missing required argument: timezone'
+Tool 'get_current_time' rejected arguments: ['timezone']
+Tool 'convert_time' failed: 'Error executing tool convert_time: Invalid time: 02:30 does not exist in America/New_York on 2026-03-08 (skipped by a clock change)'
+Tool 'convert_time' failed: 'Error executing tool convert_time: Invalid time format. Expected HH:MM, HH:MM:SS or HH:MM:SS.ffffff (1 to 6 fractional digits) [24-hour format]'
+Tool 'convert_time' failed: "Error executing tool convert_time: Invalid date: '2026-02-30' is not a calendar date. Expected YYYY-MM-DD"
+Tool 'convert_time' failed: "Error executing tool convert_time: Invalid timezone: 'Nowhere/Zone' is not a known IANA timezone name"
+Tool 'convert_time' failed: 'Error executing tool convert_time: Missing required argument: target_timezone'
+Tool 'convert_time' rejected arguments: ['time']
+Tool 'convert_time' rejected arguments: ['time']
+Tool 'get_time_ago' failed: 'Error executing tool get_time_ago: Time offset out of range: the result would be before year 1'
+Tool 'get_time_ago' rejected arguments: ['days_ago']
+Tool 'get_time_ago' rejected arguments: ['hours_ago']
+Tool 'get_time_ago' rejected arguments: ['timezone']
+Tool 'get_time_ago' rejected arguments: ['days_ago']
+Resource 'replay://no-such-resource' failed: 'Unknown resource: replay://no-such-resource'

@@ -1,0 +1,139 @@
+diff -ruN a/duckduckgo_mcp_server/server.py b/duckduckgo_mcp_server/server.py
+--- a/duckduckgo_mcp_server/server.py
++++ b/duckduckgo_mcp_server/server.py
+@@ -1,4 +1,5 @@
+-from mcp.server.mcpserver import MCPServer, Context
++from tower_mcp.mcpserver import MCPServer, Context
++import pydantic  # noqa: F401  (the SDK validated arguments with pydantic; importing it keeps its error texts)
+ from starlette.requests import Request
+ from starlette.responses import JSONResponse, Response
+ import httpx
+@@ -1437,7 +1438,7 @@
+ 
+ 
+ def _build_transport_security(allowed_hosts, allowed_origins, disable):
+-    """Build TransportSecuritySettings for HTTP transports, or None to keep defaults.
++    """Build the engine's Host/Origin options for HTTP transports, or None to keep defaults.
+ 
+     Returns None when nothing is configured (so the SDK's secure localhost default is
+     preserved). When an allow-list is given, DNS rebinding protection stays on but the
+@@ -1447,10 +1448,9 @@
+     """
+     if not (allowed_hosts or allowed_origins or disable):
+         return None
+-    from mcp.server.transport_security import TransportSecuritySettings
+-
+-    return TransportSecuritySettings(
+-        enable_dns_rebinding_protection=not disable,
++    return dict(
++        disable_host_validation=disable,
++        disable_origin_validation=disable,
+         allowed_hosts=list(allowed_hosts or []),
+         allowed_origins=list(allowed_origins or []),
+     )
+@@ -1618,11 +1618,6 @@
+ 
+ def main():
+     global fetcher, searcher
+-    from starlette.applications import Starlette
+-    from starlette.middleware.cors import CORSMiddleware
+-    from starlette.routing import BaseRoute, Route
+-    import uvicorn
+-
+     parser = argparse.ArgumentParser(description="DuckDuckGo MCP Server")
+     parser.add_argument(
+         "--transport",
+@@ -1924,80 +1919,23 @@
+                 file=sys.stderr,
+             )
+ 
+-        # SSE and Streamable HTTP app setup
+-        sse_app = mcp.sse_app(
+-            host=host, sse_path=SSE_PATH, transport_security=transport_security
+-        )
+-        http_app = mcp.streamable_http_app(
+-            host=host,
+-            streamable_http_path=STREAMABLE_HTTP_PATH,
+-            transport_security=transport_security,
+-        )
+-
+-        # Create combined routes with proper deduplication
+-        combined_routes: list[BaseRoute] = []
+-        added_routes: set[tuple[str, tuple[str, ...]]] = set()
+-
+-        def _route_key(route: Route) -> tuple[str, tuple[str, ...]]:
+-            methods = tuple(sorted(route.methods or ["GET"]))
+-            return (route.path, methods)
+-
+-        for app_routes in [
+-            sse_app.routes if "sse" in transports else [],
+-            http_app.routes if "streamable-http" in transports else [],
+-        ]:
+-            for route in app_routes:
+-                if isinstance(route, Route):
+-                    key = _route_key(route)
+-                    if key not in added_routes:
+-                        combined_routes.append(route)
+-                        added_routes.add(key)
+-                else:
+-                    combined_routes.append(route)
+-
+-        # Combine lifespan contexts when both transports are active
+-        sse_lifespan = sse_app.router.lifespan_context
+-        http_lifespan = http_app.router.lifespan_context
+-
+-        if "streamable-http" in transports and "sse" in transports:
+-            from contextlib import asynccontextmanager
+-
+-            @asynccontextmanager
+-            async def _combined_lifespan(app):
+-                async with sse_lifespan(app):
+-                    async with http_lifespan(app):
+-                        yield
+-
+-            lifespan = _combined_lifespan
+-        elif "streamable-http" in transports:
+-            lifespan = http_lifespan
+-        else:
+-            lifespan = sse_lifespan
+-
+-        app = Starlette(routes=combined_routes, lifespan=lifespan)
+-
+-        # Add CORS middleware for browser-based MCP clients
+-        app.add_middleware(
+-            CORSMiddleware,
+-            allow_origins=["*"],
+-            allow_methods=["*"],
+-            allow_headers=["*"],
+-            expose_headers=["Mcp-Session-Id"],
+-        )
++        # The engine serves streamable HTTP itself; it has no SSE transport, and
++        # neither the CORS headers nor the /health route of the original.
++        if "sse" in transports:
++            parser.error("the sse transport is not available in this port; use streamable-http")
+ 
++        print("Starting DuckDuckGo MCP Server with streamable-http transport")
+         print(
+-            f"Starting DuckDuckGo MCP Server with {' and '.join(transports)} transport"
++            f"Streamable HTTP endpoint: http://{host}:{port}{STREAMABLE_HTTP_PATH}"
+         )
+-        if "sse" in transports:
+-            print(
+-                f"SSE endpoint: http://{host}:{port}{SSE_PATH}"
+-            )
+-        if "streamable-http" in transports:
+-            print(
+-                f"Streamable HTTP endpoint: http://{host}:{port}{STREAMABLE_HTTP_PATH}"
+-            )
+ 
+-        uvicorn.run(app, host=host, port=port)
++        mcp.run(
++            transport="streamable-http",
++            host=host,
++            port=port,
++            streamable_http_path=STREAMABLE_HTTP_PATH,
++            **(transport_security or {}),
++        )
+ 
+ 
+ if __name__ == "__main__":

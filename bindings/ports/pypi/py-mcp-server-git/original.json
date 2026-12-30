@@ -1,0 +1,13 @@
+{
+ "command": "sh",
+ "args": [
+  "${FIXTURE}/setup_repo.sh",
+  "${ENTRY_DIR}/../../upstream/pypi/mcp-server-git/.venv/bin/mcp-server-git",
+  "-r",
+  "${FIXTURE}/repo"
+ ],
+ "env": {
+  "HOME": "${TMPDIR}/home"
+ },
+ "source": "../../upstream/pypi/mcp-server-git/.venv/lib/python3.13/site-packages/mcp_server_git"
+}

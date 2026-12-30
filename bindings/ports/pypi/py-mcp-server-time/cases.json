@@ -1,0 +1,27 @@
+{
+  "get_current_time": [
+    {"args": {"timezone": "Asia/Tokyo"}, "note": "clock: datetime differs between runs"},
+    {"args": {"timezone": "America/New_York"}},
+    {"args": {"timezone": "Mars/Olympus"}, "note": "unknown zone -> ToolError"},
+    {"args": {"timezone": ""}, "note": "empty zone -> ToolError"}
+  ],
+  "convert_time": {"auto": false, "cases": [
+    {"args": {"source_timezone": "America/New_York", "time": "16:30", "target_timezone": "Asia/Tokyo", "date": "2027-03-15"}, "note": "fixed date: deterministic"},
+    {"args": {"source_timezone": "Europe/London", "time": "09:15:30", "target_timezone": "Asia/Kolkata", "date": "2026-07-01"}},
+    {"args": {"time": "23:59:59.123456", "target_timezone": "Pacific/Auckland", "date": "2026-01-01"}, "note": "default source"},
+    {"args": {"source_timezone": "Asia/Kathmandu", "time": "12:00", "target_timezone": "America/St_Johns", "date": "2026-06-15"}, "note": "fractional offsets"},
+    {"args": {"source_timezone": "America/New_York", "time": "01:30", "target_timezone": "UTC", "date": "2026-11-01"}, "note": "ambiguous time (DST fold)"},
+    {"args": {"source_timezone": "America/New_York", "time": "02:30", "target_timezone": "UTC", "date": "2026-03-08"}, "note": "non-existent time (DST gap)"},
+    {"args": {"source_timezone": "UTC", "time": "25:00", "target_timezone": "UTC", "date": "2026-01-01"}, "note": "bad time -> ToolError"},
+    {"args": {"source_timezone": "UTC", "time": "12:00", "target_timezone": "UTC", "date": "2026-02-30"}, "note": "bad date -> ToolError"},
+    {"args": {"source_timezone": "Nowhere/Zone", "time": "12:00", "target_timezone": "UTC", "date": "2026-01-01"}, "note": "bad zone -> ToolError"},
+    {"args": {"source_timezone": "UTC", "time": "12:00", "target_timezone": "", "date": "2026-01-01"}, "note": "empty zone -> ToolError"},
+    {"args": {"source_timezone": "UTC", "time": "12:00", "target_timezone": "Asia/Tokyo"}, "note": "today's date: clock"}
+  ]},
+  "get_time_ago": [
+    {"args": {"timezone": "Europe/Paris", "days_ago": 3, "hours_ago": 2, "minutes_ago": 1, "seconds_ago": 30}, "note": "clock"},
+    {"args": {"days_ago": 4000000}, "note": "out of range -> ToolError"},
+    {"args": {"days_ago": -1}, "note": "ge=0 -> validation error"},
+    {"args": {"hours_ago": "2"}, "note": "strict int -> validation error"}
+  ]
+}
