@@ -151,6 +151,15 @@ def _newest(paths, suffixes):
     return newest
 
 
+# Text of the checks rustc compiles into a build with debug assertions, and into no release build.
+DEBUG_MARK = b"unsafe precondition(s) violated"
+
+
+def debug_problem(content, command):
+    """The problem to report when a compiled module is a debug build: several times slower, not to ship."""
+    return [f"the module is a debug build: run `{command}`"] if DEBUG_MARK in content else []
+
+
 def current_build(bindings_dir):
     """What `bindings/node` and the newest wheel in `bindings/target/wheels` hold now, and whether
     either is older than the sources it is built from. Keys `node` and `python`; each is
@@ -170,6 +179,8 @@ def current_build(bindings_dir):
                            os.path.join(node_dir, "build.rs")], (".rs", ".toml", ".lock"))
         if sources > os.path.getmtime(path):
             entry["problems"].append("the addon is older than its Rust sources: run `npm run build` in bindings/node")
+        with open(path, "rb") as addon:
+            entry["problems"] += debug_problem(addon.read(), "npm run build")
         out["node"] = entry
     else:
         out["node"] = {"missing": "bindings/node has no built addon (npm run build)"}
@@ -184,7 +195,9 @@ def current_build(bindings_dir):
             members = [n for n in archive.namelist() if n.startswith("tower_mcp/") and not n.endswith("/")]
             native = [n for n in members if PYTHON_NATIVE.match(n.split("/")[-1]) and n.count("/") == 1]
             if native:
-                entry["nativeSha256"] = _sha([archive.read(native[0])])
+                content = archive.read(native[0])
+                entry["nativeSha256"] = _sha([content])
+                entry["problems"] += debug_problem(content, "maturin build --release")
             files = [(n[len("tower_mcp/"):], (lambda n=n: archive.read(n))) for n in members
                      if _python_member(n[len("tower_mcp/"):])]
             entry["packageSha256"], entry["packageFiles"] = _tree_sha(files), len(files)

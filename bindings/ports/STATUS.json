@@ -1,5 +1,5 @@
 {
- "generatedAt": "2026-12-30T16:08:30+00:00",
+ "generatedAt": "2026-12-30T16:24:54+00:00",
  "verified": true,
  "totals": {
   "ports": 40,
@@ -112,14 +112,14 @@
   "python": {
    "ecosystem": "pypi",
    "current": {
-    "nativeSha256": "61741eec5a349c366b6576cc972760295d5d410871346f7c0494ec5c72aeeb7c",
+    "nativeSha256": "e1c7a0de0f54c037cc2a887acd02ecaa7e32f31476cf7a1ac40b2ab24d546e7c",
     "packageSha256": "f25f3128ed385ed715c7ea89903a16a629e2bbe619b2aef599ff486f1318c6f9",
-    "wheelSha256": "7549080de8523bac4095335dcfae52c1ab465f95172c3ab6865e2f22f4807598",
+    "wheelSha256": "c2dc01742d75445214579a566cdc7ebcefaf523ea4e1725dd1f1cc36b831af2d",
     "from": "/home/user/tower-mcp/bindings/target/wheels/tower_mcp-0.1.0-cp310-abi3-manylinux_2_38_x86_64.whl"
    },
    "ranOn": [
     {
-     "nativeSha256": "61741eec5a349c366b6576cc972760295d5d410871346f7c0494ec5c72aeeb7c",
+     "nativeSha256": "e1c7a0de0f54c037cc2a887acd02ecaa7e32f31476cf7a1ac40b2ab24d546e7c",
      "packageSha256": "f25f3128ed385ed715c7ea89903a16a629e2bbe619b2aef599ff486f1318c6f9",
      "ports": [
       "py-awslabs-aws-documentation-mcp-server",
@@ -752,7 +752,7 @@
    "problems": [],
    "verified": true,
    "binding": {
-    "nativeSha256": "61741eec5a349c366b6576cc972760295d5d410871346f7c0494ec5c72aeeb7c",
+    "nativeSha256": "e1c7a0de0f54c037cc2a887acd02ecaa7e32f31476cf7a1ac40b2ab24d546e7c",
     "packageSha256": "f25f3128ed385ed715c7ea89903a16a629e2bbe619b2aef599ff486f1318c6f9",
     "path": "/home/user/tower-mcp/bindings/ports/upstream/pypi/awslabs.aws-documentation-mcp-server/.venv/lib/python3.13/site-packages/tower_mcp/_native.abi3.so"
    }
@@ -782,7 +782,7 @@
    "problems": [],
    "verified": true,
    "binding": {
-    "nativeSha256": "61741eec5a349c366b6576cc972760295d5d410871346f7c0494ec5c72aeeb7c",
+    "nativeSha256": "e1c7a0de0f54c037cc2a887acd02ecaa7e32f31476cf7a1ac40b2ab24d546e7c",
     "packageSha256": "f25f3128ed385ed715c7ea89903a16a629e2bbe619b2aef599ff486f1318c6f9",
     "path": "/home/user/tower-mcp/bindings/ports/upstream/pypi/awslabs.aws-iac-mcp-server/.venv/lib/python3.13/site-packages/tower_mcp/_native.abi3.so"
    }
@@ -814,7 +814,7 @@
    "problems": [],
    "verified": true,
    "binding": {
-    "nativeSha256": "61741eec5a349c366b6576cc972760295d5d410871346f7c0494ec5c72aeeb7c",
+    "nativeSha256": "e1c7a0de0f54c037cc2a887acd02ecaa7e32f31476cf7a1ac40b2ab24d546e7c",
     "packageSha256": "f25f3128ed385ed715c7ea89903a16a629e2bbe619b2aef599ff486f1318c6f9",
     "path": "/home/user/tower-mcp/bindings/ports/upstream/pypi/basic-memory/.venv/lib/python3.13/site-packages/tower_mcp/_native.abi3.so"
    }
@@ -844,7 +844,7 @@
    "problems": [],
    "verified": true,
    "binding": {
-    "nativeSha256": "61741eec5a349c366b6576cc972760295d5d410871346f7c0494ec5c72aeeb7c",
+    "nativeSha256": "e1c7a0de0f54c037cc2a887acd02ecaa7e32f31476cf7a1ac40b2ab24d546e7c",
     "packageSha256": "f25f3128ed385ed715c7ea89903a16a629e2bbe619b2aef599ff486f1318c6f9",
     "path": "/home/user/tower-mcp/bindings/ports/upstream/pypi/chroma-mcp/.venv/lib/python3.13/site-packages/tower_mcp/_native.abi3.so"
    }
@@ -876,7 +876,7 @@
    "problems": [],
    "verified": true,
    "binding": {
-    "nativeSha256": "61741eec5a349c366b6576cc972760295d5d410871346f7c0494ec5c72aeeb7c",
+    "nativeSha256": "e1c7a0de0f54c037cc2a887acd02ecaa7e32f31476cf7a1ac40b2ab24d546e7c",
     "packageSha256": "f25f3128ed385ed715c7ea89903a16a629e2bbe619b2aef599ff486f1318c6f9",
     "path": "/home/user/tower-mcp/bindings/ports/upstream/pypi/code-review-graph/.venv/lib/python3.13/site-packages/tower_mcp/_native.abi3.so"
    }
@@ -906,7 +906,7 @@
    "problems": [],
    "verified": true,
    "binding": {
-    "nativeSha256": "61741eec5a349c366b6576cc972760295d5d410871346f7c0494ec5c72aeeb7c",
+    "nativeSha256": "e1c7a0de0f54c037cc2a887acd02ecaa7e32f31476cf7a1ac40b2ab24d546e7c",
     "packageSha256": "f25f3128ed385ed715c7ea89903a16a629e2bbe619b2aef599ff486f1318c6f9",
     "path": "/home/user/tower-mcp/bindings/ports/upstream/pypi/dbt-mcp/.venv/lib/python3.13/site-packages/tower_mcp/_native.abi3.so"
    }
@@ -935,7 +935,7 @@
    "problems": [],
    "verified": true,
    "binding": {
-    "nativeSha256": "61741eec5a349c366b6576cc972760295d5d410871346f7c0494ec5c72aeeb7c",
+    "nativeSha256": "e1c7a0de0f54c037cc2a887acd02ecaa7e32f31476cf7a1ac40b2ab24d546e7c",
     "packageSha256": "f25f3128ed385ed715c7ea89903a16a629e2bbe619b2aef599ff486f1318c6f9",
     "path": "/home/user/tower-mcp/bindings/ports/upstream/pypi/duckduckgo-mcp-server/.venv/lib/python3.13/site-packages/tower_mcp/_native.abi3.so"
    }
@@ -965,7 +965,7 @@
    "problems": [],
    "verified": true,
    "binding": {
-    "nativeSha256": "61741eec5a349c366b6576cc972760295d5d410871346f7c0494ec5c72aeeb7c",
+    "nativeSha256": "e1c7a0de0f54c037cc2a887acd02ecaa7e32f31476cf7a1ac40b2ab24d546e7c",
     "packageSha256": "f25f3128ed385ed715c7ea89903a16a629e2bbe619b2aef599ff486f1318c6f9",
     "path": "/home/user/tower-mcp/bindings/ports/upstream/pypi/excel-mcp-server/.venv/lib/python3.13/site-packages/tower_mcp/_native.abi3.so"
    }
@@ -995,7 +995,7 @@
    "problems": [],
    "verified": true,
    "binding": {
-    "nativeSha256": "61741eec5a349c366b6576cc972760295d5d410871346f7c0494ec5c72aeeb7c",
+    "nativeSha256": "e1c7a0de0f54c037cc2a887acd02ecaa7e32f31476cf7a1ac40b2ab24d546e7c",
     "packageSha256": "f25f3128ed385ed715c7ea89903a16a629e2bbe619b2aef599ff486f1318c6f9",
     "path": "/home/user/tower-mcp/bindings/ports/upstream/pypi/jupyter-mcp-server/.venv/lib/python3.13/site-packages/tower_mcp/_native.abi3.so"
    }
@@ -1023,7 +1023,7 @@
    "problems": [],
    "verified": true,
    "binding": {
-    "nativeSha256": "61741eec5a349c366b6576cc972760295d5d410871346f7c0494ec5c72aeeb7c",
+    "nativeSha256": "e1c7a0de0f54c037cc2a887acd02ecaa7e32f31476cf7a1ac40b2ab24d546e7c",
     "packageSha256": "f25f3128ed385ed715c7ea89903a16a629e2bbe619b2aef599ff486f1318c6f9",
     "path": "/home/user/tower-mcp/bindings/ports/upstream/pypi/markitdown-mcp/.venv/lib/python3.13/site-packages/tower_mcp/_native.abi3.so"
    }
@@ -1053,7 +1053,7 @@
    "problems": [],
    "verified": true,
    "binding": {
-    "nativeSha256": "61741eec5a349c366b6576cc972760295d5d410871346f7c0494ec5c72aeeb7c",
+    "nativeSha256": "e1c7a0de0f54c037cc2a887acd02ecaa7e32f31476cf7a1ac40b2ab24d546e7c",
     "packageSha256": "f25f3128ed385ed715c7ea89903a16a629e2bbe619b2aef599ff486f1318c6f9",
     "path": "/home/user/tower-mcp/bindings/ports/upstream/pypi/mcp-brasil/.venv/lib/python3.13/site-packages/tower_mcp/_native.abi3.so"
    }
@@ -1083,7 +1083,7 @@
    "problems": [],
    "verified": true,
    "binding": {
-    "nativeSha256": "61741eec5a349c366b6576cc972760295d5d410871346f7c0494ec5c72aeeb7c",
+    "nativeSha256": "e1c7a0de0f54c037cc2a887acd02ecaa7e32f31476cf7a1ac40b2ab24d546e7c",
     "packageSha256": "f25f3128ed385ed715c7ea89903a16a629e2bbe619b2aef599ff486f1318c6f9",
     "path": "/home/user/tower-mcp/bindings/ports/upstream/pypi/mcp-clickhouse/.venv/lib/python3.13/site-packages/tower_mcp/_native.abi3.so"
    }
@@ -1112,7 +1112,7 @@
    "problems": [],
    "verified": true,
    "binding": {
-    "nativeSha256": "61741eec5a349c366b6576cc972760295d5d410871346f7c0494ec5c72aeeb7c",
+    "nativeSha256": "e1c7a0de0f54c037cc2a887acd02ecaa7e32f31476cf7a1ac40b2ab24d546e7c",
     "packageSha256": "f25f3128ed385ed715c7ea89903a16a629e2bbe619b2aef599ff486f1318c6f9",
     "path": "/home/user/tower-mcp/bindings/ports/upstream/pypi/mcp-server-calculator/.venv/lib/python3.13/site-packages/tower_mcp/_native.abi3.so"
    }
@@ -1142,7 +1142,7 @@
    "problems": [],
    "verified": true,
    "binding": {
-    "nativeSha256": "61741eec5a349c366b6576cc972760295d5d410871346f7c0494ec5c72aeeb7c",
+    "nativeSha256": "e1c7a0de0f54c037cc2a887acd02ecaa7e32f31476cf7a1ac40b2ab24d546e7c",
     "packageSha256": "f25f3128ed385ed715c7ea89903a16a629e2bbe619b2aef599ff486f1318c6f9",
     "path": "/home/user/tower-mcp/bindings/ports/upstream/pypi/mcp-server-fetch/.venv/lib/python3.13/site-packages/tower_mcp/_native.abi3.so"
    }
@@ -1172,7 +1172,7 @@
    "problems": [],
    "verified": true,
    "binding": {
-    "nativeSha256": "61741eec5a349c366b6576cc972760295d5d410871346f7c0494ec5c72aeeb7c",
+    "nativeSha256": "e1c7a0de0f54c037cc2a887acd02ecaa7e32f31476cf7a1ac40b2ab24d546e7c",
     "packageSha256": "f25f3128ed385ed715c7ea89903a16a629e2bbe619b2aef599ff486f1318c6f9",
     "path": "/home/user/tower-mcp/bindings/ports/upstream/pypi/mcp-server-git/.venv/lib/python3.13/site-packages/tower_mcp/_native.abi3.so"
    }
@@ -1201,7 +1201,7 @@
    "problems": [],
    "verified": true,
    "binding": {
-    "nativeSha256": "61741eec5a349c366b6576cc972760295d5d410871346f7c0494ec5c72aeeb7c",
+    "nativeSha256": "e1c7a0de0f54c037cc2a887acd02ecaa7e32f31476cf7a1ac40b2ab24d546e7c",
     "packageSha256": "f25f3128ed385ed715c7ea89903a16a629e2bbe619b2aef599ff486f1318c6f9",
     "path": "/home/user/tower-mcp/bindings/ports/upstream/pypi/mcp-server-time/.venv/lib/python3.13/site-packages/tower_mcp/_native.abi3.so"
    }
@@ -1232,7 +1232,7 @@
    "problems": [],
    "verified": true,
    "binding": {
-    "nativeSha256": "61741eec5a349c366b6576cc972760295d5d410871346f7c0494ec5c72aeeb7c",
+    "nativeSha256": "e1c7a0de0f54c037cc2a887acd02ecaa7e32f31476cf7a1ac40b2ab24d546e7c",
     "packageSha256": "f25f3128ed385ed715c7ea89903a16a629e2bbe619b2aef599ff486f1318c6f9",
     "path": "/home/user/tower-mcp/bindings/ports/upstream/pypi/office-powerpoint-mcp-server/.venv/lib/python3.13/site-packages/tower_mcp/_native.abi3.so"
    }
@@ -1263,7 +1263,7 @@
    "problems": [],
    "verified": true,
    "binding": {
-    "nativeSha256": "61741eec5a349c366b6576cc972760295d5d410871346f7c0494ec5c72aeeb7c",
+    "nativeSha256": "e1c7a0de0f54c037cc2a887acd02ecaa7e32f31476cf7a1ac40b2ab24d546e7c",
     "packageSha256": "f25f3128ed385ed715c7ea89903a16a629e2bbe619b2aef599ff486f1318c6f9",
     "path": "/home/user/tower-mcp/bindings/ports/upstream/pypi/office-word-mcp-server/.venv/lib/python3.13/site-packages/tower_mcp/_native.abi3.so"
    }
@@ -1292,7 +1292,7 @@
    "problems": [],
    "verified": true,
    "binding": {
-    "nativeSha256": "61741eec5a349c366b6576cc972760295d5d410871346f7c0494ec5c72aeeb7c",
+    "nativeSha256": "e1c7a0de0f54c037cc2a887acd02ecaa7e32f31476cf7a1ac40b2ab24d546e7c",
     "packageSha256": "f25f3128ed385ed715c7ea89903a16a629e2bbe619b2aef599ff486f1318c6f9",
     "path": "/home/user/tower-mcp/bindings/ports/upstream/pypi/postgres-mcp/.venv/lib/python3.13/site-packages/tower_mcp/_native.abi3.so"
    }
@@ -1323,7 +1323,7 @@
    "problems": [],
    "verified": true,
    "binding": {
-    "nativeSha256": "61741eec5a349c366b6576cc972760295d5d410871346f7c0494ec5c72aeeb7c",
+    "nativeSha256": "e1c7a0de0f54c037cc2a887acd02ecaa7e32f31476cf7a1ac40b2ab24d546e7c",
     "packageSha256": "f25f3128ed385ed715c7ea89903a16a629e2bbe619b2aef599ff486f1318c6f9",
     "path": "/home/user/tower-mcp/bindings/ports/upstream/pypi/serena-agent/.venv/lib/python3.13/site-packages/tower_mcp/_native.abi3.so"
    }

@@ -26,5 +26,6 @@ module-name = "tower_mcp._native"
 python-source = "python"
 manifest-path = "Cargo.toml"
 features = ["pyo3/extension-module"]
+profile = "release"
 strip = true
 exclude = ["**/__pycache__/**", "**/*.pyc"]
