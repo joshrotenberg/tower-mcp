@@ -190,6 +190,9 @@ describe('McpServer of SDK 1.x (test/fixtures/sdk-v1.mjs)', () => {
   it('sends logging notifications from the server and from extra.sendNotification', async () => {
     client.notifications.length = 0
     assert.equal(text(await call('log', {})), 'logged')
+    // Over stdio the engine may write a notification just after the answer
+    // (bindings/ENGINE_PROPOSALS.md), so wait for both instead of asserting the order.
+    for (let i = 0; i < 100 && client.notifications.length < 2; i++) await new Promise(resolve => setTimeout(resolve, 10))
     assert.deepEqual(client.notifications.map(n => n.params), [{ level: 'info', data: 'hello' }, { level: 'warning', data: { a: 1 } }])
   })
 

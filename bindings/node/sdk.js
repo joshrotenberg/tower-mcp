@@ -164,7 +164,9 @@ class UriTemplate {
       if (end === -1) throw new Error('Unclosed template expression')
       const expr = template.slice(i + 1, end)
       const operator = OPERATORS.find(op => expr.startsWith(op)) || ''
-      const names = expr.slice(operator.length).split(',').map(name => name.replace('*', '').trim()).filter(Boolean)
+      // A name may end in the explode modifier.
+      const names = expr.slice(operator.length).split(',')
+        .map(name => name.trim()).map(name => name.endsWith('*') ? name.slice(0, -1) : name).filter(Boolean)
       this.parts.push({ name: names[0], operator, names, exploded: expr.includes('*') })
       i = end + 1
     }
@@ -238,7 +240,7 @@ class UriTemplate {
     const result = {}
     this._names.forEach(({ name, exploded }, i) => {
       const value = found[i + 1]
-      result[name.replace('*', '')] = exploded && value.includes(',') ? value.split(',') : value
+      result[name] = exploded && value.includes(',') ? value.split(',') : value
     })
     return result
   }

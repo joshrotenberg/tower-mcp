@@ -110,8 +110,16 @@ export declare class Context {
   readonly canSample: boolean
   /** The client can answer `elicitation/create`. */
   readonly canElicit: boolean
-  /** Always `undefined`: sessions belong to the engine. */
-  readonly sessionId: undefined
+  /** The engine's key for the session of this request; `undefined` where there is none (stdio, stateless). Not the `Mcp-Session-Id` header. */
+  readonly sessionId: string | undefined
+  /** The capabilities the client declared in `initialize`. */
+  readonly clientCapabilities: { [name: string]: unknown } | null
+  /** Protocol version, client info and capabilities a 2026-07-28 client sends with each request. */
+  readonly perRequestMeta: { [key: string]: unknown } | null
+  /** Who the transport authenticated (`listen({ auth })`), or `null`. */
+  readonly auth: AuthIdentity | null
+  /** `auth` in the shape of the official SDK's `extra.authInfo`; `undefined` without auth. The raw token is not kept: `token` is `''`. */
+  readonly authInfo: { token: string, clientId: string, scopes: string[], extra: AuthIdentity } | undefined
   /** Aborts when the client cancels the request or disconnects. */
   readonly signal: AbortSignal
 
@@ -133,6 +141,8 @@ export declare class Context {
   encodeState(state: unknown): string
   /** Verify and decode a token; without an argument, the request's own. */
   decodeState(token?: string): unknown
+  /** What an `mrtr` tool returns to ask the client for more input: `requests` by key, and state to get back (signed when `requestStateKey` is set). */
+  inputRequired(requests: { [key: string]: InputRequest }, state?: unknown): InputRequired
 
   /** `sampling/createMessage`: `params` is the request's params. */
   sample(params: object): Promise<any>
@@ -148,6 +158,25 @@ export declare class Context {
   /** The official SDK's `extra.sendNotification`: progress, message and the list/resource change notifications. */
   sendNotification(notification: { method: string, params?: object }): Promise<void>
 }
+
+/** The identity the engine's auth layer established for a request. */
+export interface AuthIdentity {
+  subject?: string
+  client_id?: string
+  scopes?: string[]
+  claims?: { [name: string]: unknown }
+  token_type?: string
+  [key: string]: unknown
+}
+
+/** One entry of `inputRequests` (2026-07-28): a request the client answers before calling again. */
+export type InputRequest = { method: string, params?: object }
+/** `elicitation/create` as an input request. */
+export declare function elicitRequest(message: string, requestedSchema?: JsonSchema, extra?: object): InputRequest
+/** `sampling/createMessage` as an input request. `maxTokens` defaults to 1024. */
+export declare function sampleRequest(messages: object[], extra?: object): InputRequest
+/** `roots/list` as an input request. */
+export declare function rootsRequest(): InputRequest
 
 /** The official SDK's name for the handler context. */
 export type RequestHandlerExtra = Context
@@ -181,10 +210,21 @@ export interface ServerOptions {
   resourcesListChanged?: boolean
   resourceSubscriptions?: boolean
   /**
-   * Over stdio, let handlers send requests to the client (sampling, elicitation, roots).
-   * Default: on when a handler's own source calls `elicit`, `sample`, `listRoots`, `request` or `sendRequest`.
+   * Over stdio, let handlers send requests to the client (sampling, elicitation, roots). Default `true`.
+   * `false` selects the engine's one-way stdio transport, which answers requests strictly one at a time.
    */
   stdioClientRequests?: boolean
+  /**
+   * With `stdioClientRequests`: hold back what follows `initialize` on stdin until it has been answered,
+   * so that input piped in at once is served in order. Default `true`.
+   */
+  stdioHandshakeBarrier?: boolean
+  /** List tools, resources and prompts in the order they were registered instead of by name. Default: `McpServer` yes, `Server` no. */
+  registrationOrder?: boolean
+  /** With `dynamic`: the kinds (`'tools'`, `'resources'`, `'prompts'`) that can change while serving, and are advertised even when empty. Default: all for `Server`, those with a registration for `McpServer`. */
+  dynamicKinds?: Array<'tools' | 'resources' | 'prompts'>
+  /** The text of the `isError` result for a call to an unknown tool (`{name}` is replaced). Without it the engine answers with a JSON-RPC error. */
+  unknownToolResult?: string
   /** Protocol extensions to declare: identifier to settings. */
   extensions?: { [identifier: string]: unknown }
   /** Accepted for the official SDK's signature; capabilities follow from what is registered. */
@@ -301,8 +341,10 @@ export interface ListenOptions {
   path?: string
   /** Engine threads. Default: the number of cores, at most 4. */
   workers?: number
-  /** Allow handlers to send requests to the client (sampling, elicitation) over HTTP. */
+  /** Allow handlers to send requests to the client (sampling, elicitation) over HTTP. Default: `McpServer` yes, `Server` no. */
   sampling?: boolean
+  /** Authenticate requests: bearer tokens, API keys, JWT or OAuth resource-server metadata. See bindings/core/AUTH.md. */
+  auth?: { type: string, [key: string]: unknown }
   /** Answer POSTs with SSE (`true`) or plain JSON where possible (`false`, the default). */
   sseResponses?: boolean
   disableOriginValidation?: boolean
@@ -332,7 +374,11 @@ export interface Listening {
   url: string | undefined
   /** Settles when the transport has stopped: stdin closed, `close()`, or an error (rejects). */
   closed: Promise<void>
-  /** Stop serving and release the engine's threads. */
+  /**
+   * Stop serving and release the engine's threads. A listening server is
+   * never garbage-collected (the engine holds its handlers), so it runs until
+   * this is called or the process ends.
+   */
   close(): Promise<void>
 }
 
@@ -383,6 +429,11 @@ export declare class Server {
   /** Register the `completion/complete` handler. Without one, `completable()` arguments and `ResourceTemplate` callbacks answer. */
   completion(handler: (params: CompleteParams, ctx: Context) => MaybePromise<string[] | { completion: { values: string[], total?: number, hasMore?: boolean } }>): this
 
+  /** Serve a skill (SEP-2640): its `SKILL.md` and files, as resources under `skill://<path>/`. Before `listen()`. */
+  skill(path: string, skillMd: string, files?: { [name: string]: string | Uint8Array }, options?: { listed?: boolean }): this
+  /** Serve every skill found under a directory. Before `listen()`. */
+  skillsDir(path: string): this
+
   /** Start serving; resolves once the listener is bound. */
   listen(options?: ListenOptions): Promise<Listening>
   /** `connect(new StdioServerTransport())` starts the stdio transport. Anything else is refused: use `listen()`. */
@@ -401,9 +452,13 @@ export declare class Server {
 }
 
 /**
- * `Server` with the official SDK's defaults: every throw from a tool is an
- * `isError` result carrying the error's message, and logging and resource
- * subscriptions are advertised only when asked for.
+ * `Server` with the official SDK's (1.x) defaults: every throw from a tool,
+ * a call to an unknown tool and invalid arguments are `isError` results,
+ * lists are in registration order, completion results carry `total` and
+ * `hasMore`, handlers may ask the client over HTTP, and logging and resource
+ * subscriptions are advertised only when asked for. For the SDK's exact
+ * behaviour, including the low-level `Server`, import from
+ * `@tower-mcp/server/sdk/...` instead.
  */
 export declare class McpServer extends Server {}
 
@@ -455,6 +510,9 @@ declare const api: {
   ErrorCode: typeof ErrorCode
   InputRequired: typeof InputRequired
   completable: typeof completable
+  elicitRequest: typeof elicitRequest
+  sampleRequest: typeof sampleRequest
+  rootsRequest: typeof rootsRequest
   engineVersion: string
   version: string
 }

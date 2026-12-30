@@ -25,50 +25,61 @@ only if you register a handler with a zod schema.
 
 ## Coming from `@modelcontextprotocol/sdk`
 
-`McpServer` takes the same registrations, so a server ports by changing its
-imports and replacing the transport and HTTP framework code with `listen()`:
+Change the imports. Every module path of the SDK has the same path here:
 
 ```diff
 -import { McpServer, ResourceTemplate } from '@modelcontextprotocol/sdk/server/mcp.js'
 -import { StdioServerTransport } from '@modelcontextprotocol/sdk/server/stdio.js'
-+import { McpServer, ResourceTemplate, StdioServerTransport } from '@tower-mcp/server'
+-import { CallToolRequestSchema, McpError, ErrorCode } from '@modelcontextprotocol/sdk/types.js'
++import { McpServer, ResourceTemplate } from '@tower-mcp/server/sdk/server/mcp.js'
++import { StdioServerTransport } from '@tower-mcp/server/sdk/server/stdio.js'
++import { CallToolRequestSchema, McpError, ErrorCode } from '@tower-mcp/server/sdk/types.js'
  import { z } from 'zod'
 
  const server = new McpServer({ name: 'demo', version: '1.0.0' })
-
- server.registerTool('add', {
-   description: 'Add two numbers',
-   inputSchema: { a: z.number(), b: z.number() }
- }, async ({ a, b }) => ({ content: [{ type: 'text', text: String(a + b) }] }))
-
- await server.connect(new StdioServerTransport())       // unchanged
+ server.registerTool('add', { inputSchema: { a: z.number(), b: z.number() } },
+   async ({ a, b }) => ({ content: [{ type: 'text', text: String(a + b) }] }))
+ await server.connect(new StdioServerTransport())
 ```
 
-For streamable HTTP, delete the Express app, the `StreamableHTTPServerTransport`
-and the session map, and write:
+For SDK 2.x, `@modelcontextprotocol/server` becomes `@tower-mcp/server/v2`,
+`@modelcontextprotocol/server/stdio` becomes `@tower-mcp/server/v2/stdio` and
+`@modelcontextprotocol/node` becomes `@tower-mcp/server/v2/node`.
 
-```js
-await server.listen({ port: 3000, path: '/mcp' })
-```
+These modules are the SDK's server API written on the engine: `McpServer`
+(`registerTool` / `registerResource` / `registerPrompt`, and in 1.x `tool()` /
+`resource()` / `prompt()`), the low-level `Server` with
+`setRequestHandler(ListToolsRequestSchema, ...)`, `ResourceTemplate`,
+`UriTemplate`, `completable`, `McpError` / `ProtocolError`, the request
+schemas (as names for their methods), and the transports. Lists, results and
+errors come out as the SDK produces them: registration order, the SDK's JSON
+Schema for zod 3 and zod 4 schemas, `isError` results for tool failures (and a
+JSON-RPC error for an unknown tool in 2.x), `MCP error -32602: ...` texts,
+`structuredContent`, `_meta`, annotations and titles. A recorded session of the
+SDK replays against the port; `test/port-sample` is such a port, checked with
+`python3 bindings/ports/replay/replay.py check-port bindings/node/test/port-sample`.
 
-What carries over unchanged:
+What differs:
 
-| Official SDK | Here |
-|---|---|
-| `registerTool(name, config, cb)`, `tool(name, [description], [shape], [annotations], cb)` | same; zod raw shapes and object schemas (zod 3 and 4) become JSON Schema the way the SDK makes it, and arguments are parsed with zod before the callback |
-| `registerResource` / `resource`, fixed URIs and `ResourceTemplate` | same; `complete` callbacks answer `completion/complete`. A template's `list` callback is not used |
-| `registerPrompt` / `prompt`, `completable()` | same |
-| callback `extra`: `signal`, `requestId`, `_meta`, `sendNotification`, `sendRequest` | the context object answers to these names |
-| a throw from a tool becomes `isError: true` with the error's message | same for `McpServer` |
-| `McpError`, `ErrorCode` | exported |
-| handles returned by registrations (`enable`, `disable`, `update`, `remove`) | before `listen()`; after it with `new McpServer(info, { dynamic: true })` |
-| `server.sendToolListChanged()`, `sendLoggingMessage()`, `sendResourceUpdated()` | over HTTP, to every session |
-| `connect(new StdioServerTransport())` | starts the engine's stdio transport |
+- HTTP. The engine listens itself, so the Express (or other) app, the session
+  map and `transport.handleRequest(req, res)` go away:
+  `await server.connect(new StreamableHTTPServerTransport({ port: 3000, path: '/mcp' }))`.
+  The object also takes the engine's HTTP options (`auth`, `allowedOrigins`, ...).
+- `initialize`, `ping`, `logging/setLevel`, `resources/subscribe` and
+  cancellation are answered by the engine; handlers set for them are not called.
+  `setNotificationHandler` handlers are not called either, except
+  `notifications/initialized` (and `oninitialized`), which run when the first
+  request after the handshake arrives.
+- `server.createMessage()`, `elicitInput()`, `listRoots()` and notifications
+  work inside handlers and, once a request has been received, outside them.
+- The `resources` capability is written as `{ subscribe: false, listChanged }`.
+- Not there: experimental tasks, the client half of the SDK, OAuth routers
+  (`listen({ auth })` replaces the resource-server part), `InMemoryTransport`.
 
-What does not: `connect()` with any other transport (use `listen()`), the
-low-level `server.server.setRequestHandler(...)`, `server.server.elicitInput()`
-/ `createMessage()` outside a handler (inside one, use `extra.sendRequest` or
-`ctx.elicit` / `ctx.sample`), experimental tasks, and OAuth helper routers.
+The main export has its own, shorter API (`Server`, below). Its `McpServer`
+takes the same registrations and SDK 1.x defaults but keeps the registrations
+in the engine (paginated lists, the engine's own lookup and validation), so
+its lists change only through `dynamic: true`. Use the `/sdk` modules to port.
 
 ## Tools
 
@@ -92,11 +103,10 @@ A handler may be sync or async and may return:
 | a number, boolean or array | its JSON as text |
 
 Errors: a thrown `Error` (or `ToolError`) becomes a result with `isError: true`
-and the message as text. In resource, prompt and completion handlers an error
-with an integer `code` (for example `McpError`) becomes a JSON-RPC error with
-that code, message and `data`; any other throw is an internal error. In tool
-handlers the engine reports every failure as an `isError` result, so a coded
-error's code appears in the text.
+and the message as text. An error with an integer `code` (for example
+`McpError`) becomes a JSON-RPC error with that code, message and `data`, in
+every kind of handler. (`McpServer` follows the official SDK instead: every
+throw from a tool is an `isError` result.)
 
 ## Resources and prompts
 
@@ -130,11 +140,32 @@ The last argument of every handler:
 | `ctx.clientInfo`, `ctx.requestId`, `ctx.requestMeta`, `ctx.progressToken` | about the request |
 | `ctx.inputResponses`, `ctx.requestState`, `ctx.encodeState(v)`, `ctx.decodeState()` | multi-round-trip requests (2026-07-28); see `InputRequired` and `mrtr: true` |
 
-Requests to the client need a transport that can carry them: over HTTP pass
-`listen({ sampling: true })`. Over stdio it is automatic when a handler's own
-source calls `elicit`, `sample`, `listRoots`, `request` or `sendRequest`; if
-the call sits in a helper function, pass `stdioClientRequests: true` to the
-constructor.
+`ctx.auth` is who the transport authenticated (`listen({ auth })`, see
+`bindings/core/AUTH.md`), `ctx.clientCapabilities` what the client declared.
+
+Requests to the client need a transport that can carry them. Over stdio they
+work (pass `stdioClientRequests: false` to the constructor for the engine's
+strictly one-at-a-time stdio transport instead). Over HTTP pass
+`listen({ sampling: true })`; `McpServer` does by default.
+
+## Multi-round-trip tools and skills
+
+A tool registered with `mrtr: true` may ask the client for input and be called
+again with the answers (protocol 2026-07-28):
+
+```js
+import { elicitRequest } from '@tower-mcp/server'
+
+server.tool('confirm', { description: 'Asks first.', mrtr: true }, (args, ctx) => {
+  const answer = ctx.inputResponses && ctx.inputResponses.ok
+  if (!answer) return ctx.inputRequired({ ok: elicitRequest('Go ahead?', { type: 'object', properties: {} }) }, { step: 1 })
+  return `answered ${answer.action}`          // ctx.decodeState() is { step: 1 }
+})
+```
+
+`sampleRequest(messages)` and `rootsRequest()` build the other two kinds.
+`server.skill(path, skillMd, files)` and `server.skillsDir(dir)` serve skills
+as `skill://` resources.
 
 ## `listen(options)`
 
@@ -146,7 +177,8 @@ constructor.
 
 It resolves to `{ port, host, url, close(), closed }`. `closed` settles when
 the transport stops; over stdio that is when stdin closes, and the process then
-exits by itself.
+exits by itself. A listening server is not garbage-collected: it runs
+until `close()` or the end of the process.
 
 Handlers run on the Node main thread; everything else runs on the engine's own
 threads (`workers`, default the number of cores up to 4, or

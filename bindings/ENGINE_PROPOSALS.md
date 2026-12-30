@@ -169,3 +169,44 @@ from the handlers. Three are worked around in `bindings/core/src/compat.rs`
 - **`roots/list` is sent with `"params": {}`** through `request_raw`; the SDK
   sends no `params`. Harmless for clients, visible in a strict comparison of
   server-to-client requests. Proposal: omit `params` when the value is null.
+
+## What the official TypeScript SDK's API needed from the engine (from `node-conformance`)
+
+`@tower-mcp/server/sdk/*` and `/v2` serve the SDK's `McpServer` and low-level
+`Server` on the engine, and a recorded session of the SDK replays against them
+(`bindings/node/test/port-sample`). Five things are worked around outside the
+engine.
+
+- **A handler for a whole method.** The SDK's low-level `Server` answers
+  `tools/list`, `tools/call`, `resources/*`, `prompts/*` and
+  `completion/complete` with one handler per method, and its lists are
+  computed per request. The router has no such hook. Worked around:
+  `rawMethods` in the spec, a layer (`bindings/core/src/compat.rs`) that
+  rewrites those requests into a call of one hidden tool and maps its
+  `structuredContent` back into the typed response. Cost: a JSON round trip
+  through the typed result (unknown fields survive only where the types have a
+  catch-all), and pagination, subscriptions and `tools/call` validation are
+  the handler's business. Proposal: `McpRouter::method_handler(method, service)`
+  taking `(params: Value, RequestContext) -> Result<Value, JsonRpcError>`.
+- **A JSON-RPC error from a tool** (the proposal above, "Let a tool handler
+  fail with a JSON-RPC error"). Worked around the same way in both directions:
+  the host returns a result marked in `_meta` (`io.tower-mcp/rpcError`) and
+  the layer turns it into the error (`rpcErrors` / `toolRpcErrors`).
+- **Capabilities of empty dynamic registries** (the proposal above). Worked
+  around: `dynamicKinds` attaches only the registries that are wanted.
+- **The response can overtake a notification on bidirectional stdio.**
+  `BidirectionalStdioTransport` writes notifications from its select loop and
+  each response from the request's own task, so a notification sent just
+  before a handler returns can reach the client after the result (seen as a
+  flaky "progress before the result" test). Worked around in the Node addon:
+  an answer that follows a notification of the same call is delayed 2 ms.
+  Proposal: write responses through the same queue as notifications.
+- **The handshake barrier on bidirectional stdio** (the first proposal above).
+  Worked around for Node and available to Python: `stdioHandshakeBarrier`,
+  a pump in front of the transport (`bindings/core/src/stdio_gate.rs`) that
+  holds stdin back after `initialize` until its response has been written.
+
+Not worked around: `initialize` always writes `resources.subscribe` (the SDK
+omits it when false), and `RequestContext` has no accessor for the
+`Mcp-Session-Id` (the SDK's `extra.sessionId`; the binding returns the
+engine's internal session key).
