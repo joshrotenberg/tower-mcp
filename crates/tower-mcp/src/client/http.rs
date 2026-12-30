@@ -503,7 +503,8 @@ pub struct HttpClientTransport {
     initialize_reply_seen: bool,
     /// The initialize reply supplied the protocol version for this session.
     initialize_version_negotiated: bool,
-    /// The last SSE event ID received, for stream resumption.
+    /// Resume cursor shared by GET and POST streams. An explicit empty ID
+    /// clears it at the end of the block, even if the block carries no data.
     last_event_id: Arc<RwLock<Option<String>>>,
     /// Server-requested retry delay from SSE `retry:` field.
     sse_retry_delay: Arc<RwLock<Option<Duration>>>,
@@ -2464,7 +2465,7 @@ async fn pump_post_sse(response: reqwest::Response, ctx: PostSseContext) {
     while let Some(result) = stream.next().await {
         match result {
             Ok(bytes) => {
-                let events = match parser.feed(&bytes) {
+                let events = match parser.feed_blocks(&bytes, true) {
                     Ok(events) => events,
                     Err(e) => {
                         // A single event exceeded the cap: stop reading
@@ -2481,10 +2482,8 @@ async fn pump_post_sse(response: reqwest::Response, ctx: PostSseContext) {
                         return;
                     }
                 };
-                for event in events {
-                    if let Some(ref id) = event.id {
-                        *last_event_id.write().await = Some(id.clone());
-                    }
+                for mut event in events {
+                    event.apply_cursor(&last_event_id).await;
                     if let Some(retry_ms) = event.retry {
                         *sse_retry_delay.write().await = Some(Duration::from_millis(retry_ms));
                         had_retry = true;
@@ -2818,7 +2817,7 @@ async fn sse_stream_loop(params: SseLoopParams) -> std::result::Result<(), Liste
                 chunk = stream.next() => {
                     match chunk {
                         Some(Ok(bytes)) => {
-                            let events = match parser.feed(&bytes) {
+                            let events = match parser.feed_blocks(&bytes, true) {
                                 Ok(events) => events,
                                 Err(e) => {
                                     // A single event exceeded the cap;
@@ -2830,10 +2829,8 @@ async fn sse_stream_loop(params: SseLoopParams) -> std::result::Result<(), Liste
                                     return Ok(());
                                 }
                             };
-                            for event in events {
-                                if let Some(ref id) = event.id {
-                                    *last_event_id.write().await = Some(id.clone());
-                                }
+                            for mut event in events {
+                                event.apply_cursor(&last_event_id).await;
                                 if let Some(retry_ms) = event.retry {
                                     *sse_retry_delay.write().await = Some(Duration::from_millis(retry_ms));
                                 }
@@ -3187,6 +3184,8 @@ fn extract_json_messages(body: &str) -> Vec<String> {
     let looks_like_sse = trimmed.starts_with("event:")
         || trimmed.starts_with("data:")
         || trimmed.starts_with("id:")
+        || trimmed.starts_with("id\n")
+        || trimmed.starts_with("id\r")
         || trimmed.starts_with(':');
 
     if looks_like_sse {
@@ -3203,12 +3202,21 @@ fn extract_json_messages(body: &str) -> Vec<String> {
 /// A parsed SSE event.
 #[derive(Debug)]
 struct SseEvent {
-    /// Event ID (from `id:` line), if present. String per SSE spec.
+    /// None preserves the cursor, an empty string clears it, any other ID replaces it.
     id: Option<String>,
     /// Event data (from `data:` lines, joined with newlines).
     data: String,
     /// Server-requested retry delay in milliseconds (from `retry:` line).
     retry: Option<u64>,
+}
+
+impl SseEvent {
+    /// Both readers apply completed blocks in wire order, including ID-only blocks.
+    async fn apply_cursor(&mut self, cursor: &RwLock<Option<String>>) {
+        if let Some(id) = self.id.take() {
+            *cursor.write().await = (!id.is_empty()).then_some(id);
+        }
+    }
 }
 
 /// The UTF-8 byte order mark, stripped once from the start of a stream.
@@ -3284,6 +3292,12 @@ impl SseParser {
     /// single in-progress event exceed the configured limit. The parser
     /// should not be fed further after an error.
     fn feed(&mut self, chunk: &[u8]) -> Result<Vec<SseEvent>> {
+        self.feed_blocks(chunk, false)
+    }
+
+    // GET and POST readers need cursor-only control records in wire order.
+    // Data-only consumers keep the original feed contract.
+    fn feed_blocks(&mut self, chunk: &[u8], include_cursor: bool) -> Result<Vec<SseEvent>> {
         let mut chunk = chunk;
         if self.pending_cr && !chunk.is_empty() {
             self.pending_cr = false;
@@ -3326,14 +3340,26 @@ impl SseParser {
             }
             let line = String::from_utf8_lossy(&self.buffer[start..end]).into_owned();
             start = next;
-            self.process_line(&line, &mut events);
+            self.process_line(&line, &mut events, include_cursor);
+            // A complete ID line can remain buffered until the blank line.
+            // Check it here too, even when the terminator is in this chunk.
+            if let Some(id) = &self.current_id {
+                let size = self.data_len + id.len();
+                if size > self.max_event_size {
+                    return Err(Error::SseEventTooLarge {
+                        size,
+                        limit: self.max_event_size,
+                    });
+                }
+            }
         }
         self.buffer.drain(..start);
 
         // Everything still buffered belongs to a single unfinished event
         // (or an unfinished line of one). Cap it so a server that never
         // terminates an event can't grow the buffers without bound.
-        let buffered = self.buffer.len() + self.data_len;
+        let buffered =
+            self.buffer.len() + self.data_len + self.current_id.as_ref().map_or(0, String::len);
         if buffered > self.max_event_size {
             return Err(Error::SseEventTooLarge {
                 size: buffered,
@@ -3346,10 +3372,13 @@ impl SseParser {
 
     /// Apply one complete, decoded line to the event in progress, pushing
     /// the event onto `events` when the line ends it.
-    fn process_line(&mut self, line: &str, events: &mut Vec<SseEvent>) {
+    fn process_line(&mut self, line: &str, events: &mut Vec<SseEvent>, include_cursor: bool) {
         if line.is_empty() {
             // Empty line = end of event
-            if !self.current_data.is_empty() || self.current_retry.is_some() {
+            if !self.current_data.is_empty()
+                || self.current_retry.is_some()
+                || (include_cursor && self.current_id.is_some())
+            {
                 events.push(SseEvent {
                     id: self.current_id.take(),
                     data: self.current_data.join("\n"),
@@ -3360,10 +3389,13 @@ impl SseParser {
             }
             self.current_id = None;
             self.current_retry = None;
+        } else if line == "id" {
+            self.current_id = Some(String::new());
         } else if let Some(value) = line.strip_prefix("id:") {
-            let trimmed = value.trim();
-            if !trimmed.is_empty() {
-                self.current_id = Some(trimmed.to_string());
+            // Drop just the one optional space. A NUL invalidates the entire
+            // field, leaving any earlier ID in this block intact.
+            if !value.contains('\0') {
+                self.current_id = Some(value.strip_prefix(' ').unwrap_or(value).to_owned());
             }
         } else if let Some(value) = line.strip_prefix("data:") {
             let data = value.trim().to_string();
@@ -4056,6 +4088,183 @@ mod tests {
             vec![json.to_string()],
             "a BOM must not hide an SSE body"
         );
+    }
+
+    #[test]
+    fn cursor_only_blocks_survive_chunk_boundaries() {
+        let wire = b"id: old\r\n\r\nid\r\n\r\nid:  next \r\n\r\nid: incomplete\r\n";
+        for split in 0..=wire.len() {
+            let mut parser = SseParser::new();
+            let mut blocks = parser.feed_blocks(&wire[..split], true).unwrap();
+            blocks.extend(parser.feed_blocks(&wire[split..], true).unwrap());
+            let ids: Vec<_> = blocks.iter().map(|e| e.id.as_deref()).collect();
+            assert_eq!(
+                ids,
+                [Some("old"), Some(""), Some(" next ")],
+                "split {split}"
+            );
+            assert!(blocks.iter().all(|e| e.data.is_empty()));
+        }
+        assert_eq!(extract_json_messages("id\n\ndata: {}\n\n"), ["{}"]);
+    }
+
+    #[test]
+    fn cursor_fields_respect_the_buffer_limit() {
+        let mut parser = SseParser::with_limit(8);
+        parser.feed_blocks(b"id: abc\n", true).unwrap();
+        assert!(matches!(
+            parser.feed_blocks(b"data: ", true),
+            Err(Error::SseEventTooLarge { size: 9, limit: 8 })
+        ));
+        let mut parser = SseParser::with_limit(8);
+        assert!(matches!(
+            parser.feed_blocks(b"id: 123456789\n\n", true),
+            Err(Error::SseEventTooLarge { size: 9, limit: 8 })
+        ));
+    }
+
+    #[test]
+    fn cursor_transitions_split_at_every_byte() {
+        // Within one event the last valid id wins. A NUL invalidates
+        // only that field. Ignore the whole block until its blank line.
+        let mut failures = Vec::new();
+        for (field, want) in [
+            ("id:", None),
+            ("id", None),
+            ("id: new", Some("new")),
+            ("id: x\0y", Some("old")),
+            (": ping", Some("old")),
+        ] {
+            let wire = format!("id: old\r\n{field}\r\ndata: A\r\n\r\n");
+            let mut bad = 0;
+            for split in 0..=wire.len() {
+                let events = feed_split(&mut SseParser::new(), wire.as_bytes(), split);
+                assert_eq!(events.len(), 1);
+                assert_eq!(events[0].data, "A");
+                let got = events[0].id.as_deref().filter(|id| !id.is_empty());
+                bad += usize::from(got != want);
+            }
+            if bad != 0 {
+                failures.push((field, bad, wire.len() + 1));
+            }
+        }
+        assert!(failures.is_empty(), "{failures:?}");
+    }
+
+    #[tokio::test]
+    async fn cursor_transitions_on_the_wire() {
+        use tokio::io::{AsyncBufReadExt, AsyncWriteExt, BufReader};
+        use tokio::net::{TcpListener, TcpStream};
+
+        async fn accept(server: &TcpListener, verb: &str) -> (TcpStream, Option<String>) {
+            let (mut socket, _) = server.accept().await.unwrap();
+            let mut lines = BufReader::new(&mut socket).lines();
+            let line = lines.next_line().await.unwrap().unwrap();
+            assert!(line.starts_with(verb), "{line}");
+            let mut id = None;
+            while let Some(line) = lines.next_line().await.unwrap() {
+                if line.is_empty() {
+                    break;
+                }
+                if let Some((key, val)) = line.split_once(':')
+                    && key.eq_ignore_ascii_case("last-event-id")
+                {
+                    id = Some(val.trim().to_owned());
+                }
+            }
+            (socket, id)
+        }
+
+        async fn observe(verb: &'static str, block: &str) -> Option<String> {
+            let server = TcpListener::bind("127.0.0.1:0").await.unwrap();
+            let url = format!("http://{}/mcp", server.local_addr().unwrap());
+            let client = reqwest::Client::builder().no_proxy().build().unwrap();
+            let (tx, mut rx) = mpsc::channel(8);
+            let cursor = Arc::new(RwLock::new(Some("old".to_owned())));
+            let connected = Arc::new(AtomicBool::new(true));
+            let listener = SseLoopParams {
+                url: url.clone(),
+                client: client.clone(),
+                session_id: "trial".into(),
+                replacement: false,
+                protocol_version: watch::channel(None).1,
+                tx: tx.clone(),
+                last_event_id: cursor.clone(),
+                sse_retry_delay: Arc::new(RwLock::new(None)),
+                reconnect_signal: Arc::new(Notify::new()),
+                connected: connected.clone(),
+                config: HttpClientConfig {
+                    sse_reconnect_delay: Duration::from_millis(1),
+                    ..Default::default()
+                },
+                #[cfg(feature = "oauth-client")]
+                token_provider: None,
+            };
+            let background = tokio::spawn(async move {
+                if verb == "POST" {
+                    let response = client.post(url).send().await.unwrap();
+                    pump_post_sse(
+                        response,
+                        PostSseContext {
+                            tx,
+                            reply_id: None,
+                            is_subscription: false,
+                            is_modern_request: false,
+                            last_event_id: cursor,
+                            sse_retry_delay: Arc::new(RwLock::new(None)),
+                            sse_reconnect_signal: Arc::new(Notify::new()),
+                            sse_listener_alive: Arc::new(AtomicBool::new(false)),
+                            max_sse_event_size: 8192,
+                        },
+                    )
+                    .await;
+                }
+                sse_stream_loop(listener).await.is_ok()
+            });
+            let (mut first, id) = accept(&server, verb).await;
+            if verb == "GET" {
+                assert_eq!(id.as_deref(), Some("old"));
+            }
+            let answer = format!(
+                "HTTP/1.1 200 OK\r\nContent-Type: text/event-stream\r\nConnection: close\r\nContent-Length: {}\r\n\r\n{}",
+                block.len(),
+                block
+            );
+            first.write_all(answer.as_bytes()).await.unwrap();
+            drop(first);
+            let (mut next, observed) = accept(&server, "GET").await;
+            connected.store(false, Ordering::Release);
+            next.write_all(b"HTTP/1.1 200 OK\r\nContent-Length: 0\r\nConnection: close\r\n\r\n")
+                .await
+                .unwrap();
+            assert!(background.await.unwrap());
+            assert!(rx.try_recv().is_err(), "unexpected application event");
+            observed
+        }
+
+        let mut failures = Vec::new();
+        for verb in ["GET", "POST"] {
+            for (tail, want) in [
+                ("id:\n\n", None),
+                ("id\r\n\r\n", None),
+                ("id: new\n\n", Some("new")),
+                ("id: new\n", Some("old")),
+                ("id: new\nretry: 1\n\n", Some("new")),
+                ("id:\nretry: 1\n\n", None),
+                ("id: x\0y\n\n", Some("old")),
+                (": ping\n\n", Some("old")),
+                ("id: old\n\nid:\n\n", None),
+                ("id:\n\nid: new\n\n", Some("new")),
+            ] {
+                let got = tokio::time::timeout(Duration::from_secs(4), observe(verb, tail))
+                    .await
+                    .unwrap();
+                if got.as_deref() != want {
+                    failures.push((verb, tail, got, want));
+                }
+            }
+        }
+        assert!(failures.is_empty(), "{failures:?}");
     }
 
     #[test]
