@@ -1,0 +1,139 @@
+{
+ "search_product_docs": [
+  {
+   "args": {
+    "query": "incremental models"
+   },
+   "note": "live docs.getdbt.com"
+  }
+ ],
+ "get_product_doc_pages": [
+  {
+   "args": {
+    "paths": [
+     "/docs/build/incremental-models"
+    ],
+    "query": "unique_key"
+   },
+   "note": "live docs.getdbt.com"
+  }
+ ],
+ "build": [
+  {
+   "args": {},
+   "note": "first: loads the seed and builds everything"
+  },
+  {
+   "args": {
+    "node_selection": "one"
+   }
+  }
+ ],
+ "compile": [
+  {
+   "args": {
+    "node_selection": "two"
+   }
+  }
+ ],
+ "list": [
+  {
+   "args": {
+    "resource_type": [
+     "model"
+    ]
+   }
+  },
+  {
+   "args": {
+    "node_selection": "+two"
+   }
+  },
+  {
+   "args": {
+    "resource_type": [
+     "seed",
+     "test"
+    ]
+   }
+  }
+ ],
+ "run": [
+  {
+   "args": {
+    "node_selection": "two",
+    "is_full_refresh": true
+   }
+  },
+  {
+   "args": {
+    "node_selection": "one",
+    "vars": "{\"k\": 1}"
+   },
+   "note": "JSON object in a string for a `str | None` parameter: the SDK decodes it and then refuses the dict"
+  },
+  {
+   "args": {
+    "node_selection": "one",
+    "vars": "k: 1"
+   }
+  }
+ ],
+ "test": [
+  {
+   "args": {
+    "node_selection": "one"
+   }
+  }
+ ],
+ "show": [
+  {
+   "args": {
+    "sql_query": "select id, name from {{ ref('one') }} order by id",
+    "limit": 5
+   }
+  },
+  {
+   "args": {
+    "sql_query": "select 42 as answer"
+   }
+  }
+ ],
+ "clone": [
+  {
+   "args": {
+    "state_path": "${FIXTURE}/target"
+   },
+   "note": "clones against the project's own state"
+  }
+ ],
+ "get_lineage_dev": [
+  {
+   "args": {
+    "unique_id": "model.fixture.two"
+   }
+  },
+  {
+   "args": {
+    "unique_id": "model.fixture.one",
+    "depth": 1,
+    "types": [
+     "Model",
+     "Seed"
+    ]
+   }
+  }
+ ],
+ "get_node_details_dev": [
+  {
+   "args": {
+    "node_id": "model.fixture.one"
+   }
+  },
+  {
+   "args": {
+    "node_id": "two"
+   }
+  }
+ ]
+}

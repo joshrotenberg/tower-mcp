@@ -1,0 +1,18 @@
+{
+ "command": "/home/user/tower-mcp/bindings/ports/upstream/pypi/postgres-mcp/.venv/bin/python",
+ "args": [
+  "-c",
+  "from postgres_mcp import main; main()",
+  "--access-mode=unrestricted",
+  "postgresql://postgres@127.0.0.1:8301/replay_pg"
+ ],
+ "env": {
+  "HOME": "/home/user/tower-mcp/bindings/ports/upstream/_work/py-postgres-mcp/home",
+  "XDG_CONFIG_HOME": "/home/user/tower-mcp/bindings/ports/upstream/_work/py-postgres-mcp/home/.config",
+  "XDG_DATA_HOME": "/home/user/tower-mcp/bindings/ports/upstream/_work/py-postgres-mcp/home/.local/share",
+  "XDG_CACHE_HOME": "/home/user/tower-mcp/bindings/ports/upstream/_work/py-postgres-mcp/home/.cache",
+  "PYTHONPATH": "${ENTRY_DIR}/../../upstream/_work/py-postgres-mcp-port",
+  "TOWER_MCP_SERVER_VERSION": "1.30.0"
+ },
+ "source": "../../upstream/_work/py-postgres-mcp-port"
+}

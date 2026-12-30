@@ -1,0 +1,10 @@
+name: fixture
+version: "1.0"
+profile: fixture
+model-paths: ["models"]
+seed-paths: ["seeds"]
+models:
+  fixture:
+    +materialized: table
+flags:
+  send_anonymous_usage_stats: false

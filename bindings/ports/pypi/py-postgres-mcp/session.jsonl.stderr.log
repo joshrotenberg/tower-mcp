@@ -1,0 +1,494 @@
+[12/30/26 00:40:52] INFO     Starting PostgreSQL MCP Server in     server.py:642
+                             UNRESTRICTED mode                                  
+                    INFO     Successfully connected to database    server.py:655
+                             and initialized connection pool                    
+                    INFO     Processing request of type            server.py:733
+                             PingRequest                                        
+                    INFO     Processing request of type            server.py:733
+                             ListToolsRequest                                   
+                    INFO     Processing request of type            server.py:733
+                             ListResourcesRequest                               
+                    INFO     Processing request of type            server.py:733
+                             ListResourceTemplatesRequest                       
+                    INFO     Processing request of type            server.py:733
+                             ListPromptsRequest                                 
+                    INFO     Processing request of type            server.py:733
+                             CallToolRequest                                    
+                    INFO     Processing request of type            server.py:733
+                             CallToolRequest                                    
+                    WARNING  Failed to validate request: 30       session.py:383
+                             validation errors for ClientRequest                
+                             PingRequest.method                                 
+                               Input should be 'ping'                           
+                             [type=literal_error,                               
+                             input_value='tools/call',                          
+                             input_type=str]                                    
+                                 For further information visit                  
+                             https://errors.pydantic.dev/2.14/v/l               
+                             iteral_error                                       
+                             InitializeRequest.method                           
+                               Input should be 'initialize'                     
+                             [type=literal_error,                               
+                             input_value='tools/call',                          
+                             input_type=str]                                    
+                                 For further information visit                  
+                             https://errors.pydantic.dev/2.14/v/l               
+                             iteral_error                                       
+                             InitializeRequest.params.protocolVer               
+                             sion                                               
+                               Field required [type=missing,                    
+                             input_value={'name': 'list_schemas',               
+                             ...essToken': 'replay-10'}},                       
+                             input_type=dict]                                   
+                                 For further information visit                  
+                             https://errors.pydantic.dev/2.14/v/m               
+                             issing                                             
+                             InitializeRequest.params.capabilitie               
+                             s                                                  
+                               Field required [type=missing,                    
+                             input_value={'name': 'list_schemas',               
+                             ...essToken': 'replay-10'}},                       
+                             input_type=dict]                                   
+                                 For further information visit                  
+                             https://errors.pydantic.dev/2.14/v/m               
+                             issing                                             
+                             InitializeRequest.params.clientInfo                
+                               Field required [type=missing,                    
+                             input_value={'name': 'list_schemas',               
+                             ...essToken': 'replay-10'}},                       
+                             input_type=dict]                                   
+                                 For further information visit                  
+                             https://errors.pydantic.dev/2.14/v/m               
+                             issing                                             
+                             CompleteRequest.method                             
+                               Input should be                                  
+                             'completion/complete'                              
+                             [type=literal_error,                               
+                             input_value='tools/call',                          
+                             input_type=str]                                    
+                                 For further information visit                  
+                             https://errors.pydantic.dev/2.14/v/l               
+                             iteral_error                                       
+                             CompleteRequest.params.ref                         
+                               Field required [type=missing,                    
+                             input_value={'name': 'list_schemas',               
+                             ...essToken': 'replay-10'}},                       
+                             input_type=dict]                                   
+                                 For further information visit                  
+                             https://errors.pydantic.dev/2.14/v/m               
+                             issing                                             
+                             CompleteRequest.params.argument                    
+                               Field required [type=missing,                    
+                             input_value={'name': 'list_schemas',               
+                             ...essToken': 'replay-10'}},                       
+                             input_type=dict]                                   
+                                 For further information visit                  
+                             https://errors.pydantic.dev/2.14/v/m               
+                             issing                                             
+                             SetLevelRequest.method                             
+                               Input should be 'logging/setLevel'               
+                             [type=literal_error,                               
+                             input_value='tools/call',                          
+                             input_type=str]                                    
+                                 For further information visit                  
+                             https://errors.pydantic.dev/2.14/v/l               
+                             iteral_error                                       
+                             SetLevelRequest.params.level                       
+                               Field required [type=missing,                    
+                             input_value={'name': 'list_schemas',               
+                             ...essToken': 'replay-10'}},                       
+                             input_type=dict]                                   
+                                 For further information visit                  
+                             https://errors.pydantic.dev/2.14/v/m               
+                             issing                                             
+                             GetPromptRequest.method                            
+                               Input should be 'prompts/get'                    
+                             [type=literal_error,                               
+                             input_value='tools/call',                          
+                             input_type=str]                                    
+                                 For further information visit                  
+                             https://errors.pydantic.dev/2.14/v/l               
+                             iteral_error                                       
+                             GetPromptRequest.params.arguments                  
+                               Input should be a valid dictionary               
+                             [type=dict_type,                                   
+                             input_value='not-an-object',                       
+                             input_type=str]                                    
+                                 For further information visit                  
+                             https://errors.pydantic.dev/2.14/v/d               
+                             ict_type                                           
+                             ListPromptsRequest.method                          
+                               Input should be 'prompts/list'                   
+                             [type=literal_error,                               
+                             input_value='tools/call',                          
+                             input_type=str]                                    
+                                 For further information visit                  
+                             https://errors.pydantic.dev/2.14/v/l               
+                             iteral_error                                       
+                             ListResourcesRequest.method                        
+                               Input should be 'resources/list'                 
+                             [type=literal_error,                               
+                             input_value='tools/call',                          
+                             input_type=str]                                    
+                                 For further information visit                  
+                             https://errors.pydantic.dev/2.14/v/l               
+                             iteral_error                                       
+                             ListResourceTemplatesRequest.method                
+                               Input should be                                  
+                             'resources/templates/list'                         
+                             [type=literal_error,                               
+                             input_value='tools/call',                          
+                             input_type=str]                                    
+                                 For further information visit                  
+                             https://errors.pydantic.dev/2.14/v/l               
+                             iteral_error                                       
+                             ReadResourceRequest.method                         
+                               Input should be 'resources/read'                 
+                             [type=literal_error,                               
+                             input_value='tools/call',                          
+                             input_type=str]                                    
+                                 For further information visit                  
+                             https://errors.pydantic.dev/2.14/v/l               
+                             iteral_error                                       
+                             ReadResourceRequest.params.uri                     
+                               Field required [type=missing,                    
+                             input_value={'name': 'list_schemas',               
+                             ...essToken': 'replay-10'}},                       
+                             input_type=dict]                                   
+                                 For further information visit                  
+                             https://errors.pydantic.dev/2.14/v/m               
+                             issing                                             
+                             SubscribeRequest.method                            
+                               Input should be                                  
+                             'resources/subscribe'                              
+                             [type=literal_error,                               
+                             input_value='tools/call',                          
+                             input_type=str]                                    
+                                 For further information visit                  
+                             https://errors.pydantic.dev/2.14/v/l               
+                             iteral_error                                       
+                             SubscribeRequest.params.uri                        
+                               Field required [type=missing,                    
+                             input_value={'name': 'list_schemas',               
+                             ...essToken': 'replay-10'}},                       
+                             input_type=dict]                                   
+                                 For further information visit                  
+                             https://errors.pydantic.dev/2.14/v/m               
+                             issing                                             
+                             UnsubscribeRequest.method                          
+                               Input should be                                  
+                             'resources/unsubscribe'                            
+                             [type=literal_error,                               
+                             input_value='tools/call',                          
+                             input_type=str]                                    
+                                 For further information visit                  
+                             https://errors.pydantic.dev/2.14/v/l               
+                             iteral_error                                       
+                             UnsubscribeRequest.params.uri                      
+                               Field required [type=missing,                    
+                             input_value={'name': 'list_schemas',               
+                             ...essToken': 'replay-10'}},                       
+                             input_type=dict]                                   
+                                 For further information visit                  
+                             https://errors.pydantic.dev/2.14/v/m               
+                             issing                                             
+                             CallToolRequest.params.arguments                   
+                               Input should be a valid dictionary               
+                             [type=dict_type,                                   
+                             input_value='not-an-object',                       
+                             input_type=str]                                    
+                                 For further information visit                  
+                             https://errors.pydantic.dev/2.14/v/d               
+                             ict_type                                           
+                             ListToolsRequest.method                            
+                               Input should be 'tools/list'                     
+                             [type=literal_error,                               
+                             input_value='tools/call',                          
+                             input_type=str]                                    
+                                 For further information visit                  
+                             https://errors.pydantic.dev/2.14/v/l               
+                             iteral_error                                       
+                             GetTaskRequest.method                              
+                               Input should be 'tasks/get'                      
+                             [type=literal_error,                               
+                             input_value='tools/call',                          
+                             input_type=str]                                    
+                                 For further information visit                  
+                             https://errors.pydantic.dev/2.14/v/l               
+                             iteral_error                                       
+                             GetTaskRequest.params.taskId                       
+                               Field required [type=missing,                    
+                             input_value={'name': 'list_schemas',               
+                             ...essToken': 'replay-10'}},                       
+                             input_type=dict]                                   
+                                 For further information visit                  
+                             https://errors.pydantic.dev/2.14/v/m               
+                             issing                                             
+                             GetTaskPayloadRequest.method                       
+                               Input should be 'tasks/result'                   
+                             [type=literal_error,                               
+                             input_value='tools/call',                          
+                             input_type=str]                                    
+                                 For further information visit                  
+                             https://errors.pydantic.dev/2.14/v/l               
+                             iteral_error                                       
+                             GetTaskPayloadRequest.params.taskId                
+                               Field required [type=missing,                    
+                             input_value={'name': 'list_schemas',               
+                             ...essToken': 'replay-10'}},                       
+                             input_type=dict]                                   
+                                 For further information visit                  
+                             https://errors.pydantic.dev/2.14/v/m               
+                             issing                                             
+                             ListTasksRequest.method                            
+                               Input should be 'tasks/list'                     
+                             [type=literal_error,                               
+                             input_value='tools/call',                          
+                             input_type=str]                                    
+                                 For further information visit                  
+                             https://errors.pydantic.dev/2.14/v/l               
+                             iteral_error                                       
+                             CancelTaskRequest.method                           
+                               Input should be 'tasks/cancel'                   
+                             [type=literal_error,                               
+                             input_value='tools/call',                          
+                             input_type=str]                                    
+                                 For further information visit                  
+                             https://errors.pydantic.dev/2.14/v/l               
+                             iteral_error                                       
+                             CancelTaskRequest.params.taskId                    
+                               Field required [type=missing,                    
+                             input_value={'name': 'list_schemas',               
+                             ...essToken': 'replay-10'}},                       
+                             input_type=dict]                                   
+                                 For further information visit                  
+                             https://errors.pydantic.dev/2.14/v/m               
+                             issing                                             
+                    INFO     Processing request of type            server.py:733
+                             CallToolRequest                                    
+                    INFO     Processing request of type            server.py:733
+                             CallToolRequest                                    
+                    INFO     Processing request of type            server.py:733
+                             CallToolRequest                                    
+                    INFO     Processing request of type            server.py:733
+                             CallToolRequest                                    
+                    INFO     Processing request of type            server.py:733
+                             CallToolRequest                                    
+                    INFO     Processing request of type            server.py:733
+                             CallToolRequest                                    
+                    INFO     Processing request of type            server.py:733
+                             CallToolRequest                                    
+                    INFO     Processing request of type            server.py:733
+                             CallToolRequest                                    
+                    INFO     Processing request of type            server.py:733
+                             CallToolRequest                                    
+[12/30/26 00:40:53] INFO     Processing request of type            server.py:733
+                             CallToolRequest                                    
+                    INFO     Processing request of type            server.py:733
+                             CallToolRequest                                    
+                    INFO     Processing request of type            server.py:733
+                             CallToolRequest                                    
+                    INFO     Processing request of type            server.py:733
+                             CallToolRequest                                    
+                    INFO     Processing request of type            server.py:733
+                             CallToolRequest                                    
+                    INFO     Processing request of type            server.py:733
+                             CallToolRequest                                    
+                    INFO     Processing request of type            server.py:733
+                             CallToolRequest                                    
+                    INFO     Processing request of type            server.py:733
+                             CallToolRequest                                    
+                    INFO     Processing request of type            server.py:733
+                             CallToolRequest                                    
+                    INFO     Processing request of type            server.py:733
+                             CallToolRequest                                    
+                    INFO     Processing request of type            server.py:733
+                             CallToolRequest                                    
+                    INFO     Processing request of type            server.py:733
+                             CallToolRequest                                    
+                    INFO     Processing request of type            server.py:733
+                             CallToolRequest                                    
+                    INFO     Processing request of type            server.py:733
+                             CallToolRequest                                    
+                    ERROR    Error executing query (EXPLAIN    sql_driver.py:480
+                             (FORMAT JSON) select * from                        
+                             shop.nope): relation "shop.nope"                   
+                             does not exist                                     
+                             LINE 1: EXPLAIN (FORMAT JSON)                      
+                             select * from shop.nope                            
+                                                                                
+                                        ^                                       
+                    INFO     Processing request of type            server.py:733
+                             CallToolRequest                                    
+                    ERROR    Error executing query (EXPLAIN    sql_driver.py:480
+                             (FORMAT JSON) replay): syntax                      
+                             error at or near "replay"                          
+                             LINE 1: EXPLAIN (FORMAT JSON)                      
+                             replay                                             
+                                                           ^                    
+                    INFO     Processing request of type            server.py:733
+                             CallToolRequest                                    
+                    ERROR    Error executing query (EXPLAIN    sql_driver.py:480
+                             (FORMAT JSON) replay): syntax                      
+                             error at or near "replay"                          
+                             LINE 1: EXPLAIN (FORMAT JSON)                      
+                             replay                                             
+                                                           ^                    
+                    INFO     Processing request of type            server.py:733
+                             CallToolRequest                                    
+                    INFO     Processing request of type            server.py:733
+                             CallToolRequest                                    
+                    INFO     Processing request of type            server.py:733
+                             CallToolRequest                                    
+                    INFO     Processing request of type            server.py:733
+                             CallToolRequest                                    
+                    INFO     Processing request of type            server.py:733
+                             CallToolRequest                                    
+                    INFO     Processing request of type            server.py:733
+                             CallToolRequest                                    
+                    INFO     Processing request of type            server.py:733
+                             CallToolRequest                                    
+[12/30/26 00:40:54] INFO     Processing request of type            server.py:733
+                             CallToolRequest                                    
+                    INFO     Processing request of type            server.py:733
+                             CallToolRequest                                    
+                    INFO     Processing request of type            server.py:733
+                             CallToolRequest                                    
+                    INFO     Processing request of type            server.py:733
+                             CallToolRequest                                    
+                    INFO     Processing request of type            server.py:733
+                             CallToolRequest                                    
+                    INFO     Processing request of type            server.py:733
+                             CallToolRequest                                    
+                    INFO     Processing request of type            server.py:733
+                             CallToolRequest                                    
+                    INFO     Processing request of type            server.py:733
+                             CallToolRequest                                    
+                    INFO     Processing request of type            server.py:733
+                             CallToolRequest                                    
+                    INFO     Processing request of type            server.py:733
+                             CallToolRequest                                    
+                    INFO     Processing request of type            server.py:733
+                             CallToolRequest                                    
+                    INFO     Processing request of type            server.py:733
+                             CallToolRequest                                    
+                    INFO     Processing request of type            server.py:733
+                             CallToolRequest                                    
+                    INFO     Processing request of type            server.py:733
+                             CallToolRequest                                    
+                    INFO     Processing request of type            server.py:733
+                             CallToolRequest                                    
+                    INFO     Processing request of type            server.py:733
+                             CallToolRequest                                    
+                    INFO     Processing request of type            server.py:733
+                             CallToolRequest                                    
+                    INFO     Processing request of type            server.py:733
+                             CallToolRequest                                    
+                    INFO     Processing request of type            server.py:733
+                             CallToolRequest                                    
+                    INFO     Processing request of type            server.py:733
+                             CallToolRequest                                    
+                    WARNING  Extension                   top_queries_calc.py:175
+                             pg_stat_statements is not                          
+                             installed                                          
+                    INFO     Processing request of type            server.py:733
+                             CallToolRequest                                    
+                    WARNING  Extension                   top_queries_calc.py:108
+                             pg_stat_statements is not                          
+                             installed                                          
+[12/30/26 00:40:55] INFO     Processing request of type            server.py:733
+                             CallToolRequest                                    
+                    INFO     Processing request of type            server.py:733
+                             CallToolRequest                                    
+                    WARNING  Extension                   top_queries_calc.py:175
+                             pg_stat_statements is not                          
+                             installed                                          
+                    INFO     Processing request of type            server.py:733
+                             CallToolRequest                                    
+                    INFO     Processing request of type            server.py:733
+                             CallToolRequest                                    
+                    INFO     Processing request of type            server.py:733
+                             CallToolRequest                                    
+                    INFO     Processing request of type            server.py:733
+                             CallToolRequest                                    
+                    INFO     Processing request of type            server.py:733
+                             CallToolRequest                                    
+                    INFO     Processing request of type            server.py:733
+                             CallToolRequest                                    
+                    INFO     Processing request of type            server.py:733
+                             CallToolRequest                                    
+                    ERROR    Error executing query (select *   sql_driver.py:480
+                             from shop.nope): relation                          
+                             "shop.nope" does not exist                         
+                             LINE 1: select * from shop.nope                    
+                                                   ^                            
+                    ERROR    Error executing query: relation       server.py:430
+                             "shop.nope" does not exist                         
+                             LINE 1: select * from shop.nope                    
+                                                   ^                            
+                    INFO     Processing request of type            server.py:733
+                             CallToolRequest                                    
+                    ERROR    Error executing query (selec 1):  sql_driver.py:480
+                             syntax error at or near "selec"                    
+                             LINE 1: selec 1                                    
+                                     ^                                          
+                    ERROR    Error executing query: syntax error   server.py:430
+                             at or near "selec"                                 
+                             LINE 1: selec 1                                    
+                                     ^                                          
+                    INFO     Processing request of type            server.py:733
+                             CallToolRequest                                    
+                    INFO     Processing request of type            server.py:733
+                             CallToolRequest                                    
+                    ERROR    Error executing query (all):      sql_driver.py:480
+                             syntax error at or near "all"                      
+                             LINE 1: all                                        
+                                     ^                                          
+                    ERROR    Error executing query: syntax error   server.py:430
+                             at or near "all"                                   
+                             LINE 1: all                                        
+                                     ^                                          
+                    INFO     Processing request of type            server.py:733
+                             CallToolRequest                                    
+                    ERROR    Error executing query (all):      sql_driver.py:480
+                             syntax error at or near "all"                      
+                             LINE 1: all                                        
+                                     ^                                          
+                    ERROR    Error executing query: syntax error   server.py:430
+                             at or near "all"                                   
+                             LINE 1: all                                        
+                                     ^                                          
+                    INFO     Processing request of type            server.py:733
+                             CallToolRequest                                    
+                    INFO     Processing request of type            server.py:733
+                             CallToolRequest                                    
+                    INFO     Processing request of type            server.py:733
+                             CallToolRequest                                    
+                    WARNING  Tool '__replay_no_such_tool__' not    server.py:494
+                             listed, no validation will be                      
+                             performed                                          
+                    INFO     Processing request of type            server.py:733
+                             ReadResourceRequest                                
+                    INFO     Processing request of type            server.py:733
+                             GetPromptRequest                                   
+                    ERROR    Error getting prompt                 server.py:1112
+                             __replay_no_such_prompt__                          
+                             ╭─ Traceback (most recent call las─╮               
+                             │ /home/user/tower-mcp/bindings/po │               
+                             │ rts/upstream/pypi/postgres-mcp/. │               
+                             │ venv/lib/python3.13/site-package │               
+                             │ s/mcp/server/fastmcp/server.py:1 │               
+                             │ 103 in get_prompt                │               
+                             │                                  │               
+                             │   1100 │   │   try:              │               
+                             │   1101 │   │   │   prompt = self │               
+                             │   1102 │   │   │   if not prompt │               
+                             │ ❱ 1103 │   │   │   │   raise Val │               
+                             │   1104 │   │   │                 │               
+                             │   1105 │   │   │   messages = aw │               
+                             │   1106                           │               
+                             ╰──────────────────────────────────╯               
+                             ValueError: Unknown prompt:                        
+                             __replay_no_such_prompt__                          
+                    INFO     Processing request of type            server.py:733
+                             PingRequest                                        

@@ -1,0 +1,16 @@
+version: 2
+models:
+  - name: one
+    description: The first two colors.
+    columns:
+      - name: id
+        description: Color id.
+        data_tests:
+          - not_null
+          - unique
+  - name: two
+    description: Derived from one.
+    columns:
+      - name: id
+        data_tests:
+          - not_null

@@ -1,0 +1,22 @@
+{
+ "command": "/home/user/tower-mcp/bindings/ports/upstream/pypi/dbt-mcp/.venv/bin/dbt-mcp",
+ "args": [],
+ "env": {
+  "HOME": "/home/user/tower-mcp/bindings/ports/upstream/_work/py-dbt-mcp/home",
+  "XDG_CONFIG_HOME": "/home/user/tower-mcp/bindings/ports/upstream/_work/py-dbt-mcp/home/.config",
+  "XDG_DATA_HOME": "/home/user/tower-mcp/bindings/ports/upstream/_work/py-dbt-mcp/home/.local/share",
+  "XDG_CACHE_HOME": "/home/user/tower-mcp/bindings/ports/upstream/_work/py-dbt-mcp/home/.cache",
+  "DBT_PROJECT_DIR": "${FIXTURE}",
+  "DBT_PROFILES_DIR": "${FIXTURE}",
+  "DBT_PATH": "/home/user/tower-mcp/bindings/ports/upstream/pypi/dbt-mcp/.venv/bin/dbt",
+  "DISABLE_SEMANTIC_LAYER": "true",
+  "DISABLE_DISCOVERY": "true",
+  "DISABLE_ADMIN_API": "true",
+  "DISABLE_SQL": "true",
+  "DISABLE_REMOTE": "true",
+  "DBT_SEND_ANONYMOUS_USAGE_STATS": "false",
+  "DO_NOT_TRACK": "1"
+ },
+ "source": "../../upstream/_work/py-dbt-mcp-orig",
+ "timeoutSec": 120
+}

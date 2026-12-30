@@ -1,0 +1,11 @@
+{
+ "command": "/home/user/tower-mcp/bindings/ports/upstream/pypi/mcp-server-calculator/.venv/bin/mcp-server-calculator",
+ "args": [],
+ "env": {
+  "HOME": "/home/user/tower-mcp/bindings/ports/upstream/_work/py-mcp-server-calculator/home",
+  "XDG_CONFIG_HOME": "/home/user/tower-mcp/bindings/ports/upstream/_work/py-mcp-server-calculator/home/.config",
+  "XDG_DATA_HOME": "/home/user/tower-mcp/bindings/ports/upstream/_work/py-mcp-server-calculator/home/.local/share",
+  "XDG_CACHE_HOME": "/home/user/tower-mcp/bindings/ports/upstream/_work/py-mcp-server-calculator/home/.cache"
+ },
+ "source": "/home/user/tower-mcp/bindings/ports/upstream/pypi/mcp-server-calculator/.venv/lib/python3.13/site-packages/mcp_server_calculator"
+}

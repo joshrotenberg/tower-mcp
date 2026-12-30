@@ -1,0 +1,142 @@
+diff -ruN orig/ppt_mcp_server.py port/ppt_mcp_server.py
+--- orig/ppt_mcp_server.py
++++ port/ppt_mcp_server.py
+@@ -6,7 +6,7 @@
+ import os
+ import argparse
+ from typing import Dict, Any
+-from mcp.server.fastmcp import FastMCP
++from tower_mcp.mcp.server.fastmcp import FastMCP
+ 
+ # import utils  # Currently unused
+ from tools import (
+diff -ruN orig/tools/chart_tools.py port/tools/chart_tools.py
+--- orig/tools/chart_tools.py
++++ port/tools/chart_tools.py
+@@ -4,7 +4,7 @@
+ """
+ 
+ from typing import Dict, List, Optional, Any
+-from mcp.types import ToolAnnotations
++from tower_mcp.mcp.types import ToolAnnotations
+ from pptx.chart.data import ChartData
+ 
+ def register_chart_tools(app, presentations, get_current_presentation_id, validate_parameters, 
+diff -ruN orig/tools/connector_tools.py port/tools/connector_tools.py
+--- orig/tools/connector_tools.py
++++ port/tools/connector_tools.py
+@@ -4,7 +4,7 @@
+ """
+ 
+ from typing import Dict, List, Optional, Any
+-from mcp.types import ToolAnnotations
++from tower_mcp.mcp.types import ToolAnnotations
+ from pptx.util import Inches, Pt
+ from pptx.enum.shapes import MSO_CONNECTOR
+ from pptx.dml.color import RGBColor
+diff -ruN orig/tools/content_tools.py port/tools/content_tools.py
+--- orig/tools/content_tools.py
++++ port/tools/content_tools.py
+@@ -3,8 +3,8 @@
+ Handles slides, text, images, and content manipulation.
+ """
+ from typing import Dict, List, Optional, Any, Union
+-from mcp.server.fastmcp import FastMCP
+-from mcp.types import ToolAnnotations
++from tower_mcp.mcp.server.fastmcp import FastMCP
++from tower_mcp.mcp.types import ToolAnnotations
+ import utils as ppt_utils
+ import tempfile
+ import base64
+diff -ruN orig/tools/hyperlink_tools.py port/tools/hyperlink_tools.py
+--- orig/tools/hyperlink_tools.py
++++ port/tools/hyperlink_tools.py
+@@ -4,7 +4,7 @@
+ """
+ 
+ from typing import Dict, List, Optional, Any
+-from mcp.types import ToolAnnotations
++from tower_mcp.mcp.types import ToolAnnotations
+ 
+ def register_hyperlink_tools(app, presentations, get_current_presentation_id, validate_parameters, 
+                           is_positive, is_non_negative, is_in_range, is_valid_rgb):
+diff -ruN orig/tools/master_tools.py port/tools/master_tools.py
+--- orig/tools/master_tools.py
++++ port/tools/master_tools.py
+@@ -4,7 +4,7 @@
+ """
+ 
+ from typing import Dict, List, Optional, Any
+-from mcp.types import ToolAnnotations
++from tower_mcp.mcp.types import ToolAnnotations
+ 
+ def register_master_tools(app, presentations, get_current_presentation_id, validate_parameters, 
+                           is_positive, is_non_negative, is_in_range, is_valid_rgb):
+diff -ruN orig/tools/presentation_tools.py port/tools/presentation_tools.py
+--- orig/tools/presentation_tools.py
++++ port/tools/presentation_tools.py
+@@ -4,8 +4,8 @@
+ """
+ from typing import Dict, List, Optional, Any
+ import os
+-from mcp.server.fastmcp import FastMCP
+-from mcp.types import ToolAnnotations
++from tower_mcp.mcp.server.fastmcp import FastMCP
++from tower_mcp.mcp.types import ToolAnnotations
+ import utils as ppt_utils
+ 
+ 
+diff -ruN orig/tools/professional_tools.py port/tools/professional_tools.py
+--- orig/tools/professional_tools.py
++++ port/tools/professional_tools.py
+@@ -3,8 +3,8 @@
+ Handles themes, effects, fonts, and advanced formatting.
+ """
+ from typing import Dict, List, Optional, Any
+-from mcp.server.fastmcp import FastMCP
+-from mcp.types import ToolAnnotations
++from tower_mcp.mcp.server.fastmcp import FastMCP
++from tower_mcp.mcp.types import ToolAnnotations
+ import utils as ppt_utils
+ 
+ 
+diff -ruN orig/tools/structural_tools.py port/tools/structural_tools.py
+--- orig/tools/structural_tools.py
++++ port/tools/structural_tools.py
+@@ -3,8 +3,8 @@
+ Handles tables, shapes, and charts.
+ """
+ from typing import Dict, List, Optional, Any
+-from mcp.server.fastmcp import FastMCP
+-from mcp.types import ToolAnnotations
++from tower_mcp.mcp.server.fastmcp import FastMCP
++from tower_mcp.mcp.types import ToolAnnotations
+ import utils as ppt_utils
+ 
+ 
+diff -ruN orig/tools/template_tools.py port/tools/template_tools.py
+--- orig/tools/template_tools.py
++++ port/tools/template_tools.py
+@@ -4,8 +4,8 @@
+ and advanced features like dynamic sizing, auto-wrapping, and visual effects.
+ """
+ from typing import Dict, List, Optional, Any
+-from mcp.server.fastmcp import FastMCP
+-from mcp.types import ToolAnnotations
++from tower_mcp.mcp.server.fastmcp import FastMCP
++from tower_mcp.mcp.types import ToolAnnotations
+ import utils.template_utils as template_utils
+ 
+ 
+diff -ruN orig/tools/transition_tools.py port/tools/transition_tools.py
+--- orig/tools/transition_tools.py
++++ port/tools/transition_tools.py
+@@ -4,7 +4,7 @@
+ """
+ 
+ from typing import Dict, List, Optional, Any
+-from mcp.types import ToolAnnotations
++from tower_mcp.mcp.types import ToolAnnotations
+ 
+ def register_transition_tools(app, presentations, get_current_presentation_id, validate_parameters, 
+                           is_positive, is_non_negative, is_in_range, is_valid_rgb):
