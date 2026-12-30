@@ -1,0 +1,1379 @@
+{
+ "formatVersion": 1,
+ "summary": {
+  "verdict": "pass",
+  "pass": true,
+  "requests": 60,
+  "passed": 60,
+  "failed": 0,
+  "skipped": 0,
+  "timeouts": 0,
+  "exact": 9,
+  "normalisers": {
+   "default-isError-false": 31,
+   "framework-fingerprint": 26,
+   "server-info": 1,
+   "unstable-in-original": 2,
+   "validation-error-text": 18
+  },
+  "waivers": [],
+  "excludedTools": 0
+ },
+ "session": "/home/user/tower-mcp/bindings/ports/pypi/py-awslabs-aws-iac-mcp-server/session.jsonl",
+ "recordedTwice": true,
+ "excludedTools": [],
+ "server": {
+  "command": "python3",
+  "args": [
+   "${ENTRY_DIR}/knowledge/run.py",
+   "${ENTRY_DIR}/../../upstream/pypi/awslabs.aws-iac-mcp-server/.venv/bin/python",
+   "-m",
+   "awslabs.aws_iac_mcp_server.server"
+  ],
+  "env": {
+   "TOWER_MCP_SERVER_VERSION": "3.4.18",
+   "PYTHONPATH": "${ENTRY_DIR}/../../upstream/_work/py-awslabs-aws-iac-mcp-server-port",
+   "HOME": "${ENTRY_DIR}/../../upstream/_work/py-awslabs-aws-iac-mcp-server/home",
+   "AWS_ACCESS_KEY_ID": "replay",
+   "AWS_SECRET_ACCESS_KEY": "replay",
+   "AWS_SESSION_TOKEN": "",
+   "AWS_EC2_METADATA_DISABLED": "true"
+  },
+  "source": "../../upstream/_work/py-awslabs-aws-iac-mcp-server-port/awslabs"
+ },
+ "original": {
+  "args": [
+   "${ENTRY_DIR}/knowledge/run.py",
+   "${ENTRY_DIR}/../../upstream/pypi/awslabs.aws-iac-mcp-server/.venv/bin/awslabs.aws-iac-mcp-server"
+  ],
+  "command": "python3",
+  "env": {
+   "AWS_ACCESS_KEY_ID": "replay",
+   "AWS_EC2_METADATA_DISABLED": "true",
+   "AWS_SECRET_ACCESS_KEY": "replay",
+   "AWS_SESSION_TOKEN": "",
+   "HOME": "${ENTRY_DIR}/../../upstream/_work/py-awslabs-aws-iac-mcp-server/home"
+  },
+  "source": "../../upstream/pypi/awslabs.aws-iac-mcp-server/.venv/lib/python3.13/site-packages/awslabs"
+ },
+ "rules": {},
+ "stderr": "/home/user/tower-mcp/bindings/ports/pypi/py-awslabs-aws-iac-mcp-server/result.json.stderr.log",
+ "requests": [
+  {
+   "seq": 1,
+   "label": "initialize:2025-11-25",
+   "method": "initialize",
+   "kind": "protocol",
+   "elapsedMs": {
+    "recorded": 1141.9,
+    "port": 603.1
+   },
+   "verdict": "pass",
+   "exact": false,
+   "normalisers": [
+    {
+     "name": "framework-fingerprint",
+     "detail": "ignored: capabilities.extensions[io.modelcontextprotocol/ui] without any ui:// resource",
+     "differencesRemoved": 1
+    },
+    {
+     "name": "server-info",
+     "detail": "port advertises more: capabilities.resources.subscribe (false -> true), capabilities.resources.listChanged (false -> true), capabilities.prompts.listChanged (false -> true)",
+     "differencesRemoved": 3
+    }
+   ],
+   "diffs": []
+  },
+  {
+   "seq": 3,
+   "label": "logging/setLevel",
+   "method": "logging/setLevel",
+   "kind": "protocol",
+   "elapsedMs": {
+    "recorded": 1.4,
+    "port": 2.7
+   },
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  },
+  {
+   "seq": 4,
+   "label": "ping:first",
+   "method": "ping",
+   "kind": "protocol",
+   "elapsedMs": {
+    "recorded": 0.8,
+    "port": 0.2
+   },
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  },
+  {
+   "seq": 5,
+   "label": "tools/list",
+   "method": "tools/list",
+   "kind": "list",
+   "elapsedMs": {
+    "recorded": 3.2,
+    "port": 0.6
+   },
+   "verdict": "pass",
+   "exact": false,
+   "normalisers": [
+    {
+     "name": "framework-fingerprint",
+     "detail": "ignored: _meta.fastmcp, x-fastmcp-wrap-result",
+     "differencesRemoved": 17
+    }
+   ],
+   "diffs": []
+  },
+  {
+   "seq": 6,
+   "label": "resources/list",
+   "method": "resources/list",
+   "kind": "list",
+   "elapsedMs": {
+    "recorded": 1.8,
+    "port": 0.3
+   },
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  },
+  {
+   "seq": 7,
+   "label": "resources/templates/list",
+   "method": "resources/templates/list",
+   "kind": "list",
+   "elapsedMs": {
+    "recorded": 1.7,
+    "port": 0.3
+   },
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  },
+  {
+   "seq": 8,
+   "label": "prompts/list",
+   "method": "prompts/list",
+   "kind": "list",
+   "elapsedMs": {
+    "recorded": 1.4,
+    "port": 0.2
+   },
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  },
+  {
+   "seq": 9,
+   "label": "tools/call:validate_cloudformation_template:valid:0",
+   "method": "tools/call",
+   "kind": "valid",
+   "elapsedMs": {
+    "recorded": 154.2,
+    "port": 170.9
+   },
+   "verdict": "pass",
+   "exact": false,
+   "normalisers": [
+    {
+     "name": "default-isError-false",
+     "detail": "isError: false is the default; one side spells it out",
+     "differencesRemoved": 1
+    },
+    {
+     "name": "framework-fingerprint",
+     "detail": "ignored: _meta.fastmcp",
+     "differencesRemoved": 1
+    }
+   ],
+   "diffs": []
+  },
+  {
+   "seq": 10,
+   "label": "tools/call:validate_cloudformation_template:valid:1",
+   "method": "tools/call",
+   "kind": "valid",
+   "elapsedMs": {
+    "recorded": 142.6,
+    "port": 155.5
+   },
+   "verdict": "pass",
+   "exact": false,
+   "normalisers": [
+    {
+     "name": "default-isError-false",
+     "detail": "isError: false is the default; one side spells it out",
+     "differencesRemoved": 1
+    },
+    {
+     "name": "framework-fingerprint",
+     "detail": "ignored: _meta.fastmcp",
+     "differencesRemoved": 1
+    }
+   ],
+   "diffs": []
+  },
+  {
+   "seq": 11,
+   "label": "tools/call:validate_cloudformation_template:valid:2",
+   "method": "tools/call",
+   "kind": "valid",
+   "elapsedMs": {
+    "recorded": 157.0,
+    "port": 347.5
+   },
+   "verdict": "pass",
+   "exact": false,
+   "normalisers": [
+    {
+     "name": "default-isError-false",
+     "detail": "isError: false is the default; one side spells it out",
+     "differencesRemoved": 1
+    },
+    {
+     "name": "framework-fingerprint",
+     "detail": "ignored: _meta.fastmcp",
+     "differencesRemoved": 1
+    }
+   ],
+   "diffs": []
+  },
+  {
+   "seq": 12,
+   "label": "tools/call:validate_cloudformation_template:valid:3",
+   "method": "tools/call",
+   "kind": "valid",
+   "elapsedMs": {
+    "recorded": 2.0,
+    "port": 1.0
+   },
+   "verdict": "pass",
+   "exact": false,
+   "normalisers": [
+    {
+     "name": "default-isError-false",
+     "detail": "isError: false is the default; one side spells it out",
+     "differencesRemoved": 1
+    },
+    {
+     "name": "framework-fingerprint",
+     "detail": "ignored: _meta.fastmcp",
+     "differencesRemoved": 1
+    }
+   ],
+   "diffs": []
+  },
+  {
+   "seq": 13,
+   "label": "tools/call:validate_cloudformation_template:valid:4",
+   "method": "tools/call",
+   "kind": "valid",
+   "elapsedMs": {
+    "recorded": 1.5,
+    "port": 0.5
+   },
+   "verdict": "pass",
+   "exact": false,
+   "normalisers": [
+    {
+     "name": "default-isError-false",
+     "detail": "isError: false is the default; one side spells it out",
+     "differencesRemoved": 1
+    },
+    {
+     "name": "framework-fingerprint",
+     "detail": "ignored: _meta.fastmcp",
+     "differencesRemoved": 1
+    }
+   ],
+   "diffs": []
+  },
+  {
+   "seq": 14,
+   "label": "tools/call:validate_cloudformation_template:valid:5",
+   "method": "tools/call",
+   "kind": "valid",
+   "elapsedMs": {
+    "recorded": 132.6,
+    "port": 129.4
+   },
+   "verdict": "pass",
+   "exact": false,
+   "normalisers": [
+    {
+     "name": "default-isError-false",
+     "detail": "isError: false is the default; one side spells it out",
+     "differencesRemoved": 1
+    },
+    {
+     "name": "framework-fingerprint",
+     "detail": "ignored: _meta.fastmcp",
+     "differencesRemoved": 1
+    }
+   ],
+   "diffs": []
+  },
+  {
+   "seq": 15,
+   "label": "tools/call:validate_cloudformation_template:valid:6",
+   "method": "tools/call",
+   "kind": "valid",
+   "elapsedMs": {
+    "recorded": 114.0,
+    "port": 115.2
+   },
+   "verdict": "pass",
+   "exact": false,
+   "normalisers": [
+    {
+     "name": "default-isError-false",
+     "detail": "isError: false is the default; one side spells it out",
+     "differencesRemoved": 1
+    },
+    {
+     "name": "framework-fingerprint",
+     "detail": "ignored: _meta.fastmcp",
+     "differencesRemoved": 1
+    }
+   ],
+   "diffs": []
+  },
+  {
+   "seq": 16,
+   "label": "tools/call:validate_cloudformation_template:invalid-missing:0",
+   "method": "tools/call",
+   "kind": "invalid-missing",
+   "elapsedMs": {
+    "recorded": 2.9,
+    "port": 2.5
+   },
+   "verdict": "pass",
+   "exact": false,
+   "normalisers": [
+    {
+     "name": "validation-error-text",
+     "detail": "both reject with isError: true; wording differs (invalid-missing)",
+     "differencesRemoved": 1
+    }
+   ],
+   "diffs": []
+  },
+  {
+   "seq": 17,
+   "label": "tools/call:validate_cloudformation_template:invalid-type:1",
+   "method": "tools/call",
+   "kind": "invalid-type",
+   "elapsedMs": {
+    "recorded": 2.6,
+    "port": 0.4
+   },
+   "verdict": "pass",
+   "exact": false,
+   "normalisers": [
+    {
+     "name": "validation-error-text",
+     "detail": "both reject with isError: true; wording differs (invalid-type)",
+     "differencesRemoved": 1
+    }
+   ],
+   "diffs": []
+  },
+  {
+   "seq": 18,
+   "label": "tools/call:check_cloudformation_template_compliance:valid:0",
+   "method": "tools/call",
+   "kind": "valid",
+   "elapsedMs": {
+    "recorded": 21.1,
+    "port": 23.4
+   },
+   "verdict": "pass",
+   "exact": false,
+   "normalisers": [
+    {
+     "name": "default-isError-false",
+     "detail": "isError: false is the default; one side spells it out",
+     "differencesRemoved": 1
+    },
+    {
+     "name": "framework-fingerprint",
+     "detail": "ignored: _meta.fastmcp",
+     "differencesRemoved": 1
+    }
+   ],
+   "diffs": []
+  },
+  {
+   "seq": 19,
+   "label": "tools/call:check_cloudformation_template_compliance:valid:1",
+   "method": "tools/call",
+   "kind": "valid",
+   "elapsedMs": {
+    "recorded": 26.5,
+    "port": 28.7
+   },
+   "verdict": "pass",
+   "exact": false,
+   "normalisers": [
+    {
+     "name": "default-isError-false",
+     "detail": "isError: false is the default; one side spells it out",
+     "differencesRemoved": 1
+    },
+    {
+     "name": "framework-fingerprint",
+     "detail": "ignored: _meta.fastmcp",
+     "differencesRemoved": 1
+    }
+   ],
+   "diffs": []
+  },
+  {
+   "seq": 20,
+   "label": "tools/call:check_cloudformation_template_compliance:valid:2",
+   "method": "tools/call",
+   "kind": "valid",
+   "elapsedMs": {
+    "recorded": 16.8,
+    "port": 17.7
+   },
+   "verdict": "pass",
+   "exact": false,
+   "normalisers": [
+    {
+     "name": "default-isError-false",
+     "detail": "isError: false is the default; one side spells it out",
+     "differencesRemoved": 1
+    },
+    {
+     "name": "framework-fingerprint",
+     "detail": "ignored: _meta.fastmcp",
+     "differencesRemoved": 1
+    }
+   ],
+   "diffs": []
+  },
+  {
+   "seq": 21,
+   "label": "tools/call:check_cloudformation_template_compliance:valid:3",
+   "method": "tools/call",
+   "kind": "valid",
+   "elapsedMs": {
+    "recorded": 2.2,
+    "port": 0.8
+   },
+   "verdict": "pass",
+   "exact": false,
+   "normalisers": [
+    {
+     "name": "default-isError-false",
+     "detail": "isError: false is the default; one side spells it out",
+     "differencesRemoved": 1
+    },
+    {
+     "name": "framework-fingerprint",
+     "detail": "ignored: _meta.fastmcp",
+     "differencesRemoved": 1
+    }
+   ],
+   "diffs": []
+  },
+  {
+   "seq": 22,
+   "label": "tools/call:check_cloudformation_template_compliance:valid:4",
+   "method": "tools/call",
+   "kind": "valid",
+   "elapsedMs": {
+    "recorded": 8.7,
+    "port": 7.0
+   },
+   "verdict": "pass",
+   "exact": false,
+   "normalisers": [
+    {
+     "name": "default-isError-false",
+     "detail": "isError: false is the default; one side spells it out",
+     "differencesRemoved": 1
+    },
+    {
+     "name": "framework-fingerprint",
+     "detail": "ignored: _meta.fastmcp",
+     "differencesRemoved": 1
+    }
+   ],
+   "diffs": []
+  },
+  {
+   "seq": 23,
+   "label": "tools/call:check_cloudformation_template_compliance:invalid-missing:0",
+   "method": "tools/call",
+   "kind": "invalid-missing",
+   "elapsedMs": {
+    "recorded": 3.1,
+    "port": 0.3
+   },
+   "verdict": "pass",
+   "exact": false,
+   "normalisers": [
+    {
+     "name": "validation-error-text",
+     "detail": "both reject with isError: true; wording differs (invalid-missing)",
+     "differencesRemoved": 1
+    }
+   ],
+   "diffs": []
+  },
+  {
+   "seq": 24,
+   "label": "tools/call:check_cloudformation_template_compliance:invalid-type:1",
+   "method": "tools/call",
+   "kind": "invalid-type",
+   "elapsedMs": {
+    "recorded": 3.2,
+    "port": 0.4
+   },
+   "verdict": "pass",
+   "exact": false,
+   "normalisers": [
+    {
+     "name": "validation-error-text",
+     "detail": "both reject with isError: true; wording differs (invalid-type)",
+     "differencesRemoved": 1
+    }
+   ],
+   "diffs": []
+  },
+  {
+   "seq": 25,
+   "label": "tools/call:troubleshoot_cloudformation_deployment:valid:0",
+   "method": "tools/call",
+   "kind": "valid",
+   "elapsedMs": {
+    "recorded": 688.4,
+    "port": 866.2
+   },
+   "unstableInOriginal": [
+    "$.result.content[0].text",
+    "$.result.structuredContent.result"
+   ],
+   "verdict": "pass",
+   "exact": false,
+   "normalisers": [
+    {
+     "name": "unstable-in-original",
+     "detail": "differs between two runs of the original: $.result.content[0].text, $.result.structuredContent.result",
+     "differencesRemoved": 2
+    },
+    {
+     "name": "default-isError-false",
+     "detail": "isError: false is the default; one side spells it out",
+     "differencesRemoved": 1
+    },
+    {
+     "name": "framework-fingerprint",
+     "detail": "ignored: _meta.fastmcp",
+     "differencesRemoved": 1
+    }
+   ],
+   "diffs": []
+  },
+  {
+   "seq": 26,
+   "label": "tools/call:troubleshoot_cloudformation_deployment:valid:1",
+   "method": "tools/call",
+   "kind": "valid",
+   "elapsedMs": {
+    "recorded": 955.8,
+    "port": 851.5
+   },
+   "unstableInOriginal": [
+    "$.result.content[0].text",
+    "$.result.structuredContent.result"
+   ],
+   "verdict": "pass",
+   "exact": false,
+   "normalisers": [
+    {
+     "name": "unstable-in-original",
+     "detail": "differs between two runs of the original: $.result.content[0].text, $.result.structuredContent.result",
+     "differencesRemoved": 2
+    },
+    {
+     "name": "default-isError-false",
+     "detail": "isError: false is the default; one side spells it out",
+     "differencesRemoved": 1
+    },
+    {
+     "name": "framework-fingerprint",
+     "detail": "ignored: _meta.fastmcp",
+     "differencesRemoved": 1
+    }
+   ],
+   "diffs": []
+  },
+  {
+   "seq": 27,
+   "label": "tools/call:troubleshoot_cloudformation_deployment:invalid-missing:0",
+   "method": "tools/call",
+   "kind": "invalid-missing",
+   "elapsedMs": {
+    "recorded": 3.3,
+    "port": 0.4
+   },
+   "verdict": "pass",
+   "exact": false,
+   "normalisers": [
+    {
+     "name": "validation-error-text",
+     "detail": "both reject with isError: true; wording differs (invalid-missing)",
+     "differencesRemoved": 1
+    }
+   ],
+   "diffs": []
+  },
+  {
+   "seq": 28,
+   "label": "tools/call:troubleshoot_cloudformation_deployment:invalid-type:1",
+   "method": "tools/call",
+   "kind": "invalid-type",
+   "elapsedMs": {
+    "recorded": 3.3,
+    "port": 0.5
+   },
+   "verdict": "pass",
+   "exact": false,
+   "normalisers": [
+    {
+     "name": "validation-error-text",
+     "detail": "both reject with isError: true; wording differs (invalid-type)",
+     "differencesRemoved": 1
+    }
+   ],
+   "diffs": []
+  },
+  {
+   "seq": 29,
+   "label": "tools/call:get_cloudformation_pre_deploy_validation_instructions:valid:0",
+   "method": "tools/call",
+   "kind": "valid",
+   "elapsedMs": {
+    "recorded": 3.6,
+    "port": 1.9
+   },
+   "verdict": "pass",
+   "exact": false,
+   "normalisers": [
+    {
+     "name": "default-isError-false",
+     "detail": "isError: false is the default; one side spells it out",
+     "differencesRemoved": 1
+    },
+    {
+     "name": "framework-fingerprint",
+     "detail": "ignored: _meta.fastmcp",
+     "differencesRemoved": 1
+    }
+   ],
+   "diffs": []
+  },
+  {
+   "seq": 30,
+   "label": "tools/call:get_cloudformation_pre_deploy_validation_instructions:invalid-extra:0",
+   "method": "tools/call",
+   "kind": "invalid-extra",
+   "elapsedMs": {
+    "recorded": 3.1,
+    "port": 0.4
+   },
+   "verdict": "pass",
+   "exact": false,
+   "normalisers": [
+    {
+     "name": "validation-error-text",
+     "detail": "both reject with isError: true; wording differs (invalid-extra)",
+     "differencesRemoved": 1
+    }
+   ],
+   "diffs": []
+  },
+  {
+   "seq": 31,
+   "label": "tools/call:get_cloudformation_pre_deploy_validation_instructions:invalid-shape:1",
+   "method": "tools/call",
+   "kind": "invalid-shape",
+   "elapsedMs": {
+    "recorded": 2.0,
+    "port": 0.3
+   },
+   "verdict": "pass",
+   "exact": false,
+   "normalisers": [
+    {
+     "name": "validation-error-text",
+     "detail": "both reject with JSON-RPC error -32602; wording differs (invalid-shape)",
+     "differencesRemoved": 1
+    }
+   ],
+   "diffs": []
+  },
+  {
+   "seq": 32,
+   "label": "tools/call:search_cdk_documentation:valid:0",
+   "method": "tools/call",
+   "kind": "valid",
+   "elapsedMs": {
+    "recorded": 71.2,
+    "port": 9.4
+   },
+   "verdict": "pass",
+   "exact": false,
+   "normalisers": [
+    {
+     "name": "default-isError-false",
+     "detail": "isError: false is the default; one side spells it out",
+     "differencesRemoved": 1
+    },
+    {
+     "name": "framework-fingerprint",
+     "detail": "ignored: _meta.fastmcp",
+     "differencesRemoved": 1
+    }
+   ],
+   "diffs": []
+  },
+  {
+   "seq": 33,
+   "label": "tools/call:search_cdk_documentation:valid:1",
+   "method": "tools/call",
+   "kind": "valid",
+   "elapsedMs": {
+    "recorded": 70.1,
+    "port": 8.1
+   },
+   "verdict": "pass",
+   "exact": false,
+   "normalisers": [
+    {
+     "name": "default-isError-false",
+     "detail": "isError: false is the default; one side spells it out",
+     "differencesRemoved": 1
+    },
+    {
+     "name": "framework-fingerprint",
+     "detail": "ignored: _meta.fastmcp",
+     "differencesRemoved": 1
+    }
+   ],
+   "diffs": []
+  },
+  {
+   "seq": 34,
+   "label": "tools/call:search_cdk_documentation:invalid-missing:0",
+   "method": "tools/call",
+   "kind": "invalid-missing",
+   "elapsedMs": {
+    "recorded": 3.2,
+    "port": 0.4
+   },
+   "verdict": "pass",
+   "exact": false,
+   "normalisers": [
+    {
+     "name": "validation-error-text",
+     "detail": "both reject with isError: true; wording differs (invalid-missing)",
+     "differencesRemoved": 1
+    }
+   ],
+   "diffs": []
+  },
+  {
+   "seq": 35,
+   "label": "tools/call:search_cdk_documentation:invalid-type:1",
+   "method": "tools/call",
+   "kind": "invalid-type",
+   "elapsedMs": {
+    "recorded": 3.2,
+    "port": 0.4
+   },
+   "verdict": "pass",
+   "exact": false,
+   "normalisers": [
+    {
+     "name": "validation-error-text",
+     "detail": "both reject with isError: true; wording differs (invalid-type)",
+     "differencesRemoved": 1
+    }
+   ],
+   "diffs": []
+  },
+  {
+   "seq": 36,
+   "label": "tools/call:search_cloudformation_documentation:valid:0",
+   "method": "tools/call",
+   "kind": "valid",
+   "elapsedMs": {
+    "recorded": 72.5,
+    "port": 8.1
+   },
+   "verdict": "pass",
+   "exact": false,
+   "normalisers": [
+    {
+     "name": "default-isError-false",
+     "detail": "isError: false is the default; one side spells it out",
+     "differencesRemoved": 1
+    },
+    {
+     "name": "framework-fingerprint",
+     "detail": "ignored: _meta.fastmcp",
+     "differencesRemoved": 1
+    }
+   ],
+   "diffs": []
+  },
+  {
+   "seq": 37,
+   "label": "tools/call:search_cloudformation_documentation:valid:1",
+   "method": "tools/call",
+   "kind": "valid",
+   "elapsedMs": {
+    "recorded": 68.1,
+    "port": 6.6
+   },
+   "verdict": "pass",
+   "exact": false,
+   "normalisers": [
+    {
+     "name": "default-isError-false",
+     "detail": "isError: false is the default; one side spells it out",
+     "differencesRemoved": 1
+    },
+    {
+     "name": "framework-fingerprint",
+     "detail": "ignored: _meta.fastmcp",
+     "differencesRemoved": 1
+    }
+   ],
+   "diffs": []
+  },
+  {
+   "seq": 38,
+   "label": "tools/call:search_cloudformation_documentation:invalid-missing:0",
+   "method": "tools/call",
+   "kind": "invalid-missing",
+   "elapsedMs": {
+    "recorded": 3.1,
+    "port": 0.4
+   },
+   "verdict": "pass",
+   "exact": false,
+   "normalisers": [
+    {
+     "name": "validation-error-text",
+     "detail": "both reject with isError: true; wording differs (invalid-missing)",
+     "differencesRemoved": 1
+    }
+   ],
+   "diffs": []
+  },
+  {
+   "seq": 39,
+   "label": "tools/call:search_cloudformation_documentation:invalid-type:1",
+   "method": "tools/call",
+   "kind": "invalid-type",
+   "elapsedMs": {
+    "recorded": 2.9,
+    "port": 0.4
+   },
+   "verdict": "pass",
+   "exact": false,
+   "normalisers": [
+    {
+     "name": "validation-error-text",
+     "detail": "both reject with isError: true; wording differs (invalid-type)",
+     "differencesRemoved": 1
+    }
+   ],
+   "diffs": []
+  },
+  {
+   "seq": 40,
+   "label": "tools/call:search_cdk_samples_and_constructs:valid:0",
+   "method": "tools/call",
+   "kind": "valid",
+   "elapsedMs": {
+    "recorded": 121.4,
+    "port": 8.5
+   },
+   "verdict": "pass",
+   "exact": false,
+   "normalisers": [
+    {
+     "name": "default-isError-false",
+     "detail": "isError: false is the default; one side spells it out",
+     "differencesRemoved": 1
+    },
+    {
+     "name": "framework-fingerprint",
+     "detail": "ignored: _meta.fastmcp",
+     "differencesRemoved": 1
+    }
+   ],
+   "diffs": []
+  },
+  {
+   "seq": 41,
+   "label": "tools/call:search_cdk_samples_and_constructs:valid:1",
+   "method": "tools/call",
+   "kind": "valid",
+   "elapsedMs": {
+    "recorded": 65.2,
+    "port": 10.1
+   },
+   "verdict": "pass",
+   "exact": false,
+   "normalisers": [
+    {
+     "name": "default-isError-false",
+     "detail": "isError: false is the default; one side spells it out",
+     "differencesRemoved": 1
+    },
+    {
+     "name": "framework-fingerprint",
+     "detail": "ignored: _meta.fastmcp",
+     "differencesRemoved": 1
+    }
+   ],
+   "diffs": []
+  },
+  {
+   "seq": 42,
+   "label": "tools/call:search_cdk_samples_and_constructs:valid:2",
+   "method": "tools/call",
+   "kind": "valid",
+   "elapsedMs": {
+    "recorded": 63.3,
+    "port": 18.7
+   },
+   "verdict": "pass",
+   "exact": false,
+   "normalisers": [
+    {
+     "name": "default-isError-false",
+     "detail": "isError: false is the default; one side spells it out",
+     "differencesRemoved": 1
+    },
+    {
+     "name": "framework-fingerprint",
+     "detail": "ignored: _meta.fastmcp",
+     "differencesRemoved": 1
+    }
+   ],
+   "diffs": []
+  },
+  {
+   "seq": 43,
+   "label": "tools/call:search_cdk_samples_and_constructs:valid:3",
+   "method": "tools/call",
+   "kind": "valid",
+   "elapsedMs": {
+    "recorded": 69.7,
+    "port": 18.3
+   },
+   "verdict": "pass",
+   "exact": false,
+   "normalisers": [
+    {
+     "name": "default-isError-false",
+     "detail": "isError: false is the default; one side spells it out",
+     "differencesRemoved": 1
+    },
+    {
+     "name": "framework-fingerprint",
+     "detail": "ignored: _meta.fastmcp",
+     "differencesRemoved": 1
+    }
+   ],
+   "diffs": []
+  },
+  {
+   "seq": 44,
+   "label": "tools/call:search_cdk_samples_and_constructs:invalid-missing:0",
+   "method": "tools/call",
+   "kind": "invalid-missing",
+   "elapsedMs": {
+    "recorded": 3.0,
+    "port": 0.3
+   },
+   "verdict": "pass",
+   "exact": false,
+   "normalisers": [
+    {
+     "name": "validation-error-text",
+     "detail": "both reject with isError: true; wording differs (invalid-missing)",
+     "differencesRemoved": 1
+    }
+   ],
+   "diffs": []
+  },
+  {
+   "seq": 45,
+   "label": "tools/call:search_cdk_samples_and_constructs:invalid-type:1",
+   "method": "tools/call",
+   "kind": "invalid-type",
+   "elapsedMs": {
+    "recorded": 3.0,
+    "port": 0.4
+   },
+   "verdict": "pass",
+   "exact": false,
+   "normalisers": [
+    {
+     "name": "validation-error-text",
+     "detail": "both reject with isError: true; wording differs (invalid-type)",
+     "differencesRemoved": 1
+    }
+   ],
+   "diffs": []
+  },
+  {
+   "seq": 46,
+   "label": "tools/call:cdk_best_practices:valid:0",
+   "method": "tools/call",
+   "kind": "valid",
+   "elapsedMs": {
+    "recorded": 10.5,
+    "port": 9.1
+   },
+   "verdict": "pass",
+   "exact": false,
+   "normalisers": [
+    {
+     "name": "default-isError-false",
+     "detail": "isError: false is the default; one side spells it out",
+     "differencesRemoved": 1
+    },
+    {
+     "name": "framework-fingerprint",
+     "detail": "ignored: _meta.fastmcp",
+     "differencesRemoved": 1
+    }
+   ],
+   "diffs": []
+  },
+  {
+   "seq": 47,
+   "label": "tools/call:cdk_best_practices:invalid-extra:0",
+   "method": "tools/call",
+   "kind": "invalid-extra",
+   "elapsedMs": {
+    "recorded": 10.3,
+    "port": 0.4
+   },
+   "verdict": "pass",
+   "exact": false,
+   "normalisers": [
+    {
+     "name": "validation-error-text",
+     "detail": "both reject with isError: true; wording differs (invalid-extra)",
+     "differencesRemoved": 1
+    }
+   ],
+   "diffs": []
+  },
+  {
+   "seq": 48,
+   "label": "tools/call:cdk_best_practices:invalid-shape:1",
+   "method": "tools/call",
+   "kind": "invalid-shape",
+   "elapsedMs": {
+    "recorded": 1.4,
+    "port": 0.2
+   },
+   "verdict": "pass",
+   "exact": false,
+   "normalisers": [
+    {
+     "name": "validation-error-text",
+     "detail": "both reject with JSON-RPC error -32602; wording differs (invalid-shape)",
+     "differencesRemoved": 1
+    }
+   ],
+   "diffs": []
+  },
+  {
+   "seq": 49,
+   "label": "tools/call:read_iac_documentation_page:valid:0",
+   "method": "tools/call",
+   "kind": "valid",
+   "elapsedMs": {
+    "recorded": 59.9,
+    "port": 3.0
+   },
+   "verdict": "pass",
+   "exact": false,
+   "normalisers": [
+    {
+     "name": "default-isError-false",
+     "detail": "isError: false is the default; one side spells it out",
+     "differencesRemoved": 1
+    }
+   ],
+   "diffs": []
+  },
+  {
+   "seq": 50,
+   "label": "tools/call:read_iac_documentation_page:valid:1",
+   "method": "tools/call",
+   "kind": "valid",
+   "elapsedMs": {
+    "recorded": 66.0,
+    "port": 2.6
+   },
+   "verdict": "pass",
+   "exact": false,
+   "normalisers": [
+    {
+     "name": "default-isError-false",
+     "detail": "isError: false is the default; one side spells it out",
+     "differencesRemoved": 1
+    }
+   ],
+   "diffs": []
+  },
+  {
+   "seq": 51,
+   "label": "tools/call:read_iac_documentation_page:valid:2",
+   "method": "tools/call",
+   "kind": "valid",
+   "elapsedMs": {
+    "recorded": 62.1,
+    "port": 2.6
+   },
+   "verdict": "pass",
+   "exact": false,
+   "normalisers": [
+    {
+     "name": "default-isError-false",
+     "detail": "isError: false is the default; one side spells it out",
+     "differencesRemoved": 1
+    }
+   ],
+   "diffs": []
+  },
+  {
+   "seq": 52,
+   "label": "tools/call:read_iac_documentation_page:valid:3",
+   "method": "tools/call",
+   "kind": "valid",
+   "elapsedMs": {
+    "recorded": 65.3,
+    "port": 2.2
+   },
+   "verdict": "pass",
+   "exact": false,
+   "normalisers": [
+    {
+     "name": "default-isError-false",
+     "detail": "isError: false is the default; one side spells it out",
+     "differencesRemoved": 1
+    }
+   ],
+   "diffs": []
+  },
+  {
+   "seq": 53,
+   "label": "tools/call:read_iac_documentation_page:valid:4",
+   "method": "tools/call",
+   "kind": "valid",
+   "elapsedMs": {
+    "recorded": 65.7,
+    "port": 2.3
+   },
+   "verdict": "pass",
+   "exact": false,
+   "normalisers": [
+    {
+     "name": "default-isError-false",
+     "detail": "isError: false is the default; one side spells it out",
+     "differencesRemoved": 1
+    }
+   ],
+   "diffs": []
+  },
+  {
+   "seq": 54,
+   "label": "tools/call:read_iac_documentation_page:valid:5",
+   "method": "tools/call",
+   "kind": "valid",
+   "elapsedMs": {
+    "recorded": 66.4,
+    "port": 2.2
+   },
+   "verdict": "pass",
+   "exact": false,
+   "normalisers": [
+    {
+     "name": "default-isError-false",
+     "detail": "isError: false is the default; one side spells it out",
+     "differencesRemoved": 1
+    }
+   ],
+   "diffs": []
+  },
+  {
+   "seq": 55,
+   "label": "tools/call:read_iac_documentation_page:valid:6",
+   "method": "tools/call",
+   "kind": "valid",
+   "elapsedMs": {
+    "recorded": 65.9,
+    "port": 2.2
+   },
+   "verdict": "pass",
+   "exact": false,
+   "normalisers": [
+    {
+     "name": "default-isError-false",
+     "detail": "isError: false is the default; one side spells it out",
+     "differencesRemoved": 1
+    }
+   ],
+   "diffs": []
+  },
+  {
+   "seq": 56,
+   "label": "tools/call:read_iac_documentation_page:invalid-type:0",
+   "method": "tools/call",
+   "kind": "invalid-type",
+   "elapsedMs": {
+    "recorded": 28.6,
+    "port": 3.7
+   },
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  },
+  {
+   "seq": 57,
+   "label": "tools/call:read_iac_documentation_page:invalid-extra:1",
+   "method": "tools/call",
+   "kind": "invalid-extra",
+   "elapsedMs": {
+    "recorded": 10.3,
+    "port": 0.3
+   },
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  },
+  {
+   "seq": 58,
+   "label": "tools/call:unknown-tool",
+   "method": "tools/call",
+   "kind": "unknown-tool",
+   "elapsedMs": {
+    "recorded": 2.2,
+    "port": 0.2
+   },
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  },
+  {
+   "seq": 59,
+   "label": "resources/read:unknown-resource",
+   "method": "resources/read",
+   "kind": "unknown-resource",
+   "elapsedMs": {
+    "recorded": 2.3,
+    "port": 0.2
+   },
+   "verdict": "pass",
+   "exact": false,
+   "normalisers": [
+    {
+     "name": "validation-error-text",
+     "detail": "both reject with JSON-RPC error -32002; wording differs (unknown-resource)",
+     "differencesRemoved": 1
+    }
+   ],
+   "diffs": []
+  },
+  {
+   "seq": 60,
+   "label": "prompts/get:unknown-prompt",
+   "method": "prompts/get",
+   "kind": "unknown-prompt",
+   "elapsedMs": {
+    "recorded": 1.6,
+    "port": 0.2
+   },
+   "verdict": "pass",
+   "exact": false,
+   "normalisers": [
+    {
+     "name": "validation-error-text",
+     "detail": "both reject with JSON-RPC error 0; wording differs (unknown-prompt)",
+     "differencesRemoved": 1
+    }
+   ],
+   "diffs": []
+  },
+  {
+   "seq": 61,
+   "label": "ping:last",
+   "method": "ping",
+   "kind": "protocol",
+   "elapsedMs": {
+    "recorded": 1.4,
+    "port": 0.2
+   },
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  }
+ ],
+ "loc": {
+  "added": 8,
+  "removed": 8,
+  "originalLines": 6253,
+  "portLines": 6253,
+  "files": [
+   {
+    "file": "aws_iac_mcp_server/client/aws_knowledge_client.py",
+    "added": 3,
+    "removed": 3,
+    "status": "changed"
+   },
+   {
+    "file": "aws_iac_mcp_server/client/mcp_proxy.py",
+    "added": 3,
+    "removed": 3,
+    "status": "changed"
+   },
+   {
+    "file": "aws_iac_mcp_server/server.py",
+    "added": 2,
+    "removed": 2,
+    "status": "changed"
+   }
+  ],
+  "total": 16
+ }
+}

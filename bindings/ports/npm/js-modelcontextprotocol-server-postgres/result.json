@@ -1,0 +1,413 @@
+{
+ "formatVersion": 1,
+ "summary": {
+  "verdict": "pass",
+  "pass": true,
+  "requests": 22,
+  "passed": 22,
+  "failed": 0,
+  "skipped": 0,
+  "timeouts": 0,
+  "exact": 16,
+  "normalisers": {
+   "default-isError-false": 5,
+   "server-info": 1
+  },
+  "waivers": [],
+  "excludedTools": 0
+ },
+ "session": "/home/user/tower-mcp/bindings/ports/npm/js-modelcontextprotocol-server-postgres/session.jsonl",
+ "recordedTwice": true,
+ "excludedTools": [],
+ "server": {
+  "command": "node",
+  "args": [
+   "${ENTRY_DIR}/index.js",
+   "postgresql://postgres@127.0.0.1:8301/postgres"
+  ],
+  "env": {
+   "HOME": "/home/user/tower-mcp/bindings/ports/upstream/_work/js-modelcontextprotocol-server-postgres/home",
+   "XDG_CONFIG_HOME": "/home/user/tower-mcp/bindings/ports/upstream/_work/js-modelcontextprotocol-server-postgres/home/.config",
+   "XDG_DATA_HOME": "/home/user/tower-mcp/bindings/ports/upstream/_work/js-modelcontextprotocol-server-postgres/home/.local/share",
+   "XDG_CACHE_HOME": "/home/user/tower-mcp/bindings/ports/upstream/_work/js-modelcontextprotocol-server-postgres/home/.cache"
+  },
+  "source": "index.js"
+ },
+ "original": {
+  "args": [
+   "${ENTRY_DIR}/../../upstream/npm/modelcontextprotocol__server-postgres/node_modules/@modelcontextprotocol/server-postgres/dist/index.js",
+   "postgresql://postgres@127.0.0.1:8301/postgres"
+  ],
+  "command": "node",
+  "env": {
+   "HOME": "/home/user/tower-mcp/bindings/ports/upstream/_work/js-modelcontextprotocol-server-postgres/home",
+   "XDG_CACHE_HOME": "/home/user/tower-mcp/bindings/ports/upstream/_work/js-modelcontextprotocol-server-postgres/home/.cache",
+   "XDG_CONFIG_HOME": "/home/user/tower-mcp/bindings/ports/upstream/_work/js-modelcontextprotocol-server-postgres/home/.config",
+   "XDG_DATA_HOME": "/home/user/tower-mcp/bindings/ports/upstream/_work/js-modelcontextprotocol-server-postgres/home/.local/share"
+  },
+  "source": "../../upstream/npm/modelcontextprotocol__server-postgres/node_modules/@modelcontextprotocol/server-postgres/dist/index.js"
+ },
+ "rules": {},
+ "stderr": "/home/user/tower-mcp/bindings/ports/npm/js-modelcontextprotocol-server-postgres/result.json.stderr.log",
+ "requests": [
+  {
+   "seq": 1,
+   "label": "initialize:2025-11-25",
+   "method": "initialize",
+   "kind": "protocol",
+   "elapsedMs": {
+    "recorded": 67.0,
+    "port": 107.5
+   },
+   "verdict": "pass",
+   "exact": false,
+   "normalisers": [
+    {
+     "name": "server-info",
+     "detail": "port advertises more: capabilities.tools.listChanged, capabilities.resources.subscribe, capabilities.resources.listChanged",
+     "differencesRemoved": 3
+    }
+   ],
+   "diffs": []
+  },
+  {
+   "seq": 3,
+   "label": "ping:first",
+   "method": "ping",
+   "kind": "protocol",
+   "elapsedMs": {
+    "recorded": 0.7,
+    "port": 0.9
+   },
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  },
+  {
+   "seq": 4,
+   "label": "tools/list",
+   "method": "tools/list",
+   "kind": "list",
+   "elapsedMs": {
+    "recorded": 0.7,
+    "port": 1.2
+   },
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  },
+  {
+   "seq": 5,
+   "label": "resources/list",
+   "method": "resources/list",
+   "kind": "list",
+   "elapsedMs": {
+    "recorded": 13.5,
+    "port": 16.3
+   },
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  },
+  {
+   "seq": 6,
+   "label": "resources/templates/list",
+   "method": "resources/templates/list",
+   "kind": "list",
+   "elapsedMs": {
+    "recorded": 0.6,
+    "port": 0.6
+   },
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  },
+  {
+   "seq": 7,
+   "label": "prompts/list",
+   "method": "prompts/list",
+   "kind": "list",
+   "elapsedMs": {
+    "recorded": 0.6,
+    "port": 0.5
+   },
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  },
+  {
+   "seq": 8,
+   "label": "tools/call:query:valid:0",
+   "method": "tools/call",
+   "kind": "valid",
+   "elapsedMs": {
+    "recorded": 2.1,
+    "port": 2.0
+   },
+   "verdict": "pass",
+   "exact": false,
+   "normalisers": [
+    {
+     "name": "default-isError-false",
+     "detail": "isError: false is the default; one side spells it out",
+     "differencesRemoved": 1
+    }
+   ],
+   "diffs": []
+  },
+  {
+   "seq": 9,
+   "label": "tools/call:query:valid:1",
+   "method": "tools/call",
+   "kind": "valid",
+   "elapsedMs": {
+    "recorded": 1.6,
+    "port": 1.8
+   },
+   "verdict": "pass",
+   "exact": false,
+   "normalisers": [
+    {
+     "name": "default-isError-false",
+     "detail": "isError: false is the default; one side spells it out",
+     "differencesRemoved": 1
+    }
+   ],
+   "diffs": []
+  },
+  {
+   "seq": 10,
+   "label": "tools/call:query:valid:2",
+   "method": "tools/call",
+   "kind": "valid",
+   "elapsedMs": {
+    "recorded": 2.2,
+    "port": 3.9
+   },
+   "verdict": "pass",
+   "exact": false,
+   "normalisers": [
+    {
+     "name": "default-isError-false",
+     "detail": "isError: false is the default; one side spells it out",
+     "differencesRemoved": 1
+    }
+   ],
+   "diffs": []
+  },
+  {
+   "seq": 11,
+   "label": "tools/call:query:valid:3",
+   "method": "tools/call",
+   "kind": "valid",
+   "elapsedMs": {
+    "recorded": 1.4,
+    "port": 1.6
+   },
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  },
+  {
+   "seq": 12,
+   "label": "tools/call:query:valid:4",
+   "method": "tools/call",
+   "kind": "valid",
+   "elapsedMs": {
+    "recorded": 1.0,
+    "port": 6.0
+   },
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  },
+  {
+   "seq": 13,
+   "label": "tools/call:query:valid:5",
+   "method": "tools/call",
+   "kind": "valid",
+   "elapsedMs": {
+    "recorded": 1.2,
+    "port": 1.1
+   },
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  },
+  {
+   "seq": 14,
+   "label": "tools/call:query:valid:6",
+   "method": "tools/call",
+   "kind": "valid",
+   "elapsedMs": {
+    "recorded": 1.5,
+    "port": 1.5
+   },
+   "verdict": "pass",
+   "exact": false,
+   "normalisers": [
+    {
+     "name": "default-isError-false",
+     "detail": "isError: false is the default; one side spells it out",
+     "differencesRemoved": 1
+    }
+   ],
+   "diffs": []
+  },
+  {
+   "seq": 15,
+   "label": "tools/call:query:valid:7",
+   "method": "tools/call",
+   "kind": "valid",
+   "elapsedMs": {
+    "recorded": 0.9,
+    "port": 1.1
+   },
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  },
+  {
+   "seq": 16,
+   "label": "tools/call:query:valid:8",
+   "method": "tools/call",
+   "kind": "valid",
+   "elapsedMs": {
+    "recorded": 1.0,
+    "port": 1.1
+   },
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  },
+  {
+   "seq": 17,
+   "label": "tools/call:query:invalid-type:0",
+   "method": "tools/call",
+   "kind": "invalid-type",
+   "elapsedMs": {
+    "recorded": 0.9,
+    "port": 1.0
+   },
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  },
+  {
+   "seq": 18,
+   "label": "tools/call:query:invalid-extra:1",
+   "method": "tools/call",
+   "kind": "invalid-extra",
+   "elapsedMs": {
+    "recorded": 1.1,
+    "port": 1.2
+   },
+   "verdict": "pass",
+   "exact": false,
+   "normalisers": [
+    {
+     "name": "default-isError-false",
+     "detail": "isError: false is the default; one side spells it out",
+     "differencesRemoved": 1
+    }
+   ],
+   "diffs": []
+  },
+  {
+   "seq": 19,
+   "label": "tools/call:unknown-tool",
+   "method": "tools/call",
+   "kind": "unknown-tool",
+   "elapsedMs": {
+    "recorded": 0.5,
+    "port": 0.5
+   },
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  },
+  {
+   "seq": 20,
+   "label": "resources/read:postgres://postgres@127.0.0.1:8301/t/schema",
+   "method": "resources/read",
+   "kind": "valid",
+   "elapsedMs": {
+    "recorded": 4.6,
+    "port": 12.3
+   },
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  },
+  {
+   "seq": 21,
+   "label": "resources/read:unknown-resource",
+   "method": "resources/read",
+   "kind": "unknown-resource",
+   "elapsedMs": {
+    "recorded": 0.4,
+    "port": 0.5
+   },
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  },
+  {
+   "seq": 22,
+   "label": "prompts/get:unknown-prompt",
+   "method": "prompts/get",
+   "kind": "unknown-prompt",
+   "elapsedMs": {
+    "recorded": 0.4,
+    "port": 0.5
+   },
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  },
+  {
+   "seq": 23,
+   "label": "ping:last",
+   "method": "ping",
+   "kind": "protocol",
+   "elapsedMs": {
+    "recorded": 0.5,
+    "port": 0.2
+   },
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  }
+ ],
+ "loc": {
+  "added": 4,
+  "removed": 3,
+  "originalLines": 113,
+  "portLines": 114,
+  "files": [
+   {
+    "file": "index.js",
+    "added": 4,
+    "removed": 3,
+    "status": "changed"
+   }
+  ],
+  "total": 7
+ }
+}

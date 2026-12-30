@@ -1,0 +1,109 @@
+{
+ "execute_sql": [
+  {
+   "args": {
+    "sql": "select id, name, email from customers order by id"
+   }
+  },
+  {
+   "args": {
+    "sql": "select c.name, count(*) as n, sum(o.total) as total from orders o join customers c on c.id = o.customer_id group by c.name order by c.name"
+   }
+  },
+  {
+   "args": {
+    "sql": "insert into orders (customer_id, total, status) values (2, 5.25, 'new'); select count(*) as n from orders"
+   },
+   "note": "two statements, one writes (the fixture is a fresh copy per run)"
+  },
+  {
+   "args": {
+    "sql": "update customers set email = 'cy@example.com' where id = 3"
+   }
+  },
+  {
+   "args": {
+    "sql": "select * from big_orders order by id"
+   },
+   "note": "a view"
+  },
+  {
+   "args": {
+    "sql": "select * from no_such_table"
+   },
+   "note": "SQLite error"
+  },
+  {
+   "args": {
+    "sql": "select 1 as one, 'x' as s, null as n, 1.5 as f"
+   }
+  }
+ ],
+ "search_objects": [
+  {
+   "args": {
+    "object_type": "table"
+   }
+  },
+  {
+   "args": {
+    "detail_level": "summary",
+    "object_type": "table",
+    "pattern": "cust%"
+   }
+  },
+  {
+   "args": {
+    "detail_level": "full",
+    "object_type": "table",
+    "pattern": "orders"
+   }
+  },
+  {
+   "args": {
+    "detail_level": "full",
+    "object_type": "column",
+    "schema": "main",
+    "table": "customers"
+   }
+  },
+  {
+   "args": {
+    "object_type": "column",
+    "pattern": "%id"
+   }
+  },
+  {
+   "args": {
+    "detail_level": "full",
+    "object_type": "index",
+    "schema": "main",
+    "table": "orders"
+   }
+  },
+  {
+   "args": {
+    "object_type": "view"
+   }
+  },
+  {
+   "args": {
+    "limit": 1,
+    "object_type": "table"
+   },
+   "note": "truncated"
+  },
+  {
+   "args": {
+    "object_type": "procedure"
+   },
+   "note": "SQLite has none"
+  },
+  {
+   "args": {
+    "object_type": "table",
+    "schema": "nope"
+   }
+  }
+ ]
+}

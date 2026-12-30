@@ -1,0 +1,953 @@
+{
+ "formatVersion": 1,
+ "summary": {
+  "verdict": "pass",
+  "pass": true,
+  "requests": 44,
+  "passed": 44,
+  "failed": 0,
+  "skipped": 0,
+  "timeouts": 0,
+  "exact": 20,
+  "normalisers": {
+   "default-isError-false": 13,
+   "empty-prompt-arguments": 1,
+   "framework-fingerprint": 16,
+   "server-info": 1,
+   "validation-error-text": 8
+  },
+  "waivers": [],
+  "excludedTools": 0
+ },
+ "session": "/home/user/tower-mcp/bindings/ports/pypi/py-mcp-clickhouse/session.jsonl",
+ "recordedTwice": true,
+ "excludedTools": [],
+ "server": {
+  "command": "${ENTRY_DIR}/../../upstream/pypi/mcp-clickhouse/.venv/bin/python",
+  "args": [
+   "-m",
+   "mcp_clickhouse.main"
+  ],
+  "env": {
+   "PYTHONPATH": "${ENTRY_DIR}/../../upstream/_work/py-mcp-clickhouse-port",
+   "HOME": "${ENTRY_DIR}/../../upstream/_work/py-mcp-clickhouse/home",
+   "CLICKHOUSE_ENABLED": "true",
+   "CHDB_ENABLED": "true",
+   "CHDB_DATA_PATH": ":memory:",
+   "CLICKHOUSE_HOST": "127.0.0.1",
+   "CLICKHOUSE_PORT": "8762",
+   "CLICKHOUSE_USER": "default",
+   "CLICKHOUSE_PASSWORD": "",
+   "CLICKHOUSE_SECURE": "false",
+   "CLICKHOUSE_CONNECT_TIMEOUT": "2"
+  },
+  "source": "../../upstream/_work/py-mcp-clickhouse-port/mcp_clickhouse"
+ },
+ "original": {
+  "args": [],
+  "command": "${ENTRY_DIR}/../../upstream/pypi/mcp-clickhouse/.venv/bin/mcp-clickhouse",
+  "env": {
+   "CHDB_DATA_PATH": ":memory:",
+   "CHDB_ENABLED": "true",
+   "CLICKHOUSE_CONNECT_TIMEOUT": "2",
+   "CLICKHOUSE_ENABLED": "true",
+   "CLICKHOUSE_HOST": "127.0.0.1",
+   "CLICKHOUSE_PASSWORD": "",
+   "CLICKHOUSE_PORT": "8762",
+   "CLICKHOUSE_SECURE": "false",
+   "CLICKHOUSE_USER": "default",
+   "HOME": "${ENTRY_DIR}/../../upstream/_work/py-mcp-clickhouse/home"
+  },
+  "source": "../../upstream/pypi/mcp-clickhouse/.venv/lib/python3.13/site-packages/mcp_clickhouse"
+ },
+ "rules": {},
+ "stderr": "/home/user/tower-mcp/bindings/ports/pypi/py-mcp-clickhouse/result.json.stderr.log",
+ "requests": [
+  {
+   "seq": 1,
+   "label": "initialize:2025-11-25",
+   "method": "initialize",
+   "kind": "protocol",
+   "elapsedMs": {
+    "recorded": 1563.6,
+    "port": 338.2
+   },
+   "verdict": "pass",
+   "exact": false,
+   "normalisers": [
+    {
+     "name": "framework-fingerprint",
+     "detail": "ignored: capabilities.extensions[io.modelcontextprotocol/ui] without any ui:// resource",
+     "differencesRemoved": 1
+    },
+    {
+     "name": "server-info",
+     "detail": "port advertises more: capabilities.resources.subscribe (false -> true)",
+     "differencesRemoved": 1
+    }
+   ],
+   "diffs": []
+  },
+  {
+   "seq": 3,
+   "label": "logging/setLevel",
+   "method": "logging/setLevel",
+   "kind": "protocol",
+   "elapsedMs": {
+    "recorded": 2.0,
+    "port": 0.2
+   },
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  },
+  {
+   "seq": 4,
+   "label": "ping:first",
+   "method": "ping",
+   "kind": "protocol",
+   "elapsedMs": {
+    "recorded": 0.9,
+    "port": 0.2
+   },
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  },
+  {
+   "seq": 5,
+   "label": "tools/list",
+   "method": "tools/list",
+   "kind": "list",
+   "elapsedMs": {
+    "recorded": 3.0,
+    "port": 3.3
+   },
+   "verdict": "pass",
+   "exact": false,
+   "normalisers": [
+    {
+     "name": "framework-fingerprint",
+     "detail": "ignored: _meta.fastmcp, x-fastmcp-wrap-result",
+     "differencesRemoved": 8
+    }
+   ],
+   "diffs": []
+  },
+  {
+   "seq": 6,
+   "label": "resources/list",
+   "method": "resources/list",
+   "kind": "list",
+   "elapsedMs": {
+    "recorded": 3.2,
+    "port": 0.2
+   },
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  },
+  {
+   "seq": 7,
+   "label": "resources/templates/list",
+   "method": "resources/templates/list",
+   "kind": "list",
+   "elapsedMs": {
+    "recorded": 1.1,
+    "port": 0.2
+   },
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  },
+  {
+   "seq": 8,
+   "label": "prompts/list",
+   "method": "prompts/list",
+   "kind": "list",
+   "elapsedMs": {
+    "recorded": 3.1,
+    "port": 0.2
+   },
+   "verdict": "pass",
+   "exact": false,
+   "normalisers": [
+    {
+     "name": "framework-fingerprint",
+     "detail": "ignored: _meta.fastmcp",
+     "differencesRemoved": 1
+    },
+    {
+     "name": "empty-prompt-arguments",
+     "detail": "a prompt with no arguments: one side writes arguments: [], the other omits the key",
+     "differencesRemoved": 1
+    }
+   ],
+   "diffs": []
+  },
+  {
+   "seq": 9,
+   "label": "tools/call:run_chdb_select_query:sequence:0",
+   "method": "tools/call",
+   "kind": "valid",
+   "elapsedMs": {
+    "recorded": 6.1,
+    "port": 6.7
+   },
+   "verdict": "pass",
+   "exact": false,
+   "normalisers": [
+    {
+     "name": "default-isError-false",
+     "detail": "isError: false is the default; one side spells it out",
+     "differencesRemoved": 1
+    },
+    {
+     "name": "framework-fingerprint",
+     "detail": "ignored: _meta.fastmcp",
+     "differencesRemoved": 1
+    }
+   ],
+   "diffs": []
+  },
+  {
+   "seq": 10,
+   "label": "tools/call:run_chdb_select_query:sequence:1",
+   "method": "tools/call",
+   "kind": "valid",
+   "elapsedMs": {
+    "recorded": 9.6,
+    "port": 6.9
+   },
+   "verdict": "pass",
+   "exact": false,
+   "normalisers": [
+    {
+     "name": "default-isError-false",
+     "detail": "isError: false is the default; one side spells it out",
+     "differencesRemoved": 1
+    },
+    {
+     "name": "framework-fingerprint",
+     "detail": "ignored: _meta.fastmcp",
+     "differencesRemoved": 1
+    }
+   ],
+   "diffs": []
+  },
+  {
+   "seq": 11,
+   "label": "tools/call:list_databases:valid:0",
+   "method": "tools/call",
+   "kind": "valid",
+   "elapsedMs": {
+    "recorded": 234.5,
+    "port": 20.5
+   },
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  },
+  {
+   "seq": 12,
+   "label": "tools/call:list_databases:invalid-extra:0",
+   "method": "tools/call",
+   "kind": "invalid-extra",
+   "elapsedMs": {
+    "recorded": 2.8,
+    "port": 0.3
+   },
+   "verdict": "pass",
+   "exact": false,
+   "normalisers": [
+    {
+     "name": "validation-error-text",
+     "detail": "both reject with isError: true; wording differs (invalid-extra)",
+     "differencesRemoved": 1
+    }
+   ],
+   "diffs": []
+  },
+  {
+   "seq": 13,
+   "label": "tools/call:list_databases:invalid-shape:1",
+   "method": "tools/call",
+   "kind": "invalid-shape",
+   "elapsedMs": {
+    "recorded": 1.1,
+    "port": 0.2
+   },
+   "verdict": "pass",
+   "exact": false,
+   "normalisers": [
+    {
+     "name": "validation-error-text",
+     "detail": "both reject with JSON-RPC error -32602; wording differs (invalid-shape)",
+     "differencesRemoved": 1
+    }
+   ],
+   "diffs": []
+  },
+  {
+   "seq": 14,
+   "label": "tools/call:list_tables:valid:0",
+   "method": "tools/call",
+   "kind": "valid",
+   "elapsedMs": {
+    "recorded": 299.6,
+    "port": 5.5
+   },
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  },
+  {
+   "seq": 15,
+   "label": "tools/call:list_tables:valid:1",
+   "method": "tools/call",
+   "kind": "valid",
+   "elapsedMs": {
+    "recorded": 193.5,
+    "port": 6.2
+   },
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  },
+  {
+   "seq": 16,
+   "label": "tools/call:list_tables:valid:2",
+   "method": "tools/call",
+   "kind": "valid",
+   "elapsedMs": {
+    "recorded": 188.0,
+    "port": 5.4
+   },
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  },
+  {
+   "seq": 17,
+   "label": "tools/call:list_tables:valid:3",
+   "method": "tools/call",
+   "kind": "valid",
+   "elapsedMs": {
+    "recorded": 188.4,
+    "port": 5.3
+   },
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  },
+  {
+   "seq": 18,
+   "label": "tools/call:list_tables:invalid-missing:0",
+   "method": "tools/call",
+   "kind": "invalid-missing",
+   "elapsedMs": {
+    "recorded": 2.5,
+    "port": 0.4
+   },
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  },
+  {
+   "seq": 19,
+   "label": "tools/call:list_tables:invalid-type:1",
+   "method": "tools/call",
+   "kind": "invalid-type",
+   "elapsedMs": {
+    "recorded": 3.3,
+    "port": 0.4
+   },
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  },
+  {
+   "seq": 20,
+   "label": "tools/call:run_query:valid:0",
+   "method": "tools/call",
+   "kind": "valid",
+   "elapsedMs": {
+    "recorded": 6.0,
+    "port": 3.7
+   },
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  },
+  {
+   "seq": 21,
+   "label": "tools/call:run_query:valid:1",
+   "method": "tools/call",
+   "kind": "valid",
+   "elapsedMs": {
+    "recorded": 10.7,
+    "port": 3.3
+   },
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  },
+  {
+   "seq": 22,
+   "label": "tools/call:run_query:valid:2",
+   "method": "tools/call",
+   "kind": "valid",
+   "elapsedMs": {
+    "recorded": 4.9,
+    "port": 3.3
+   },
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  },
+  {
+   "seq": 23,
+   "label": "tools/call:run_query:valid:3",
+   "method": "tools/call",
+   "kind": "valid",
+   "elapsedMs": {
+    "recorded": 2.3,
+    "port": 0.6
+   },
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  },
+  {
+   "seq": 24,
+   "label": "tools/call:run_query:valid:4",
+   "method": "tools/call",
+   "kind": "valid",
+   "elapsedMs": {
+    "recorded": 4.7,
+    "port": 3.5
+   },
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  },
+  {
+   "seq": 25,
+   "label": "tools/call:run_query:valid:5",
+   "method": "tools/call",
+   "kind": "valid",
+   "elapsedMs": {
+    "recorded": 4.5,
+    "port": 3.7
+   },
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  },
+  {
+   "seq": 26,
+   "label": "tools/call:run_query:invalid-missing:0",
+   "method": "tools/call",
+   "kind": "invalid-missing",
+   "elapsedMs": {
+    "recorded": 2.8,
+    "port": 0.3
+   },
+   "verdict": "pass",
+   "exact": false,
+   "normalisers": [
+    {
+     "name": "validation-error-text",
+     "detail": "both reject with isError: true; wording differs (invalid-missing)",
+     "differencesRemoved": 1
+    }
+   ],
+   "diffs": []
+  },
+  {
+   "seq": 27,
+   "label": "tools/call:run_query:invalid-type:1",
+   "method": "tools/call",
+   "kind": "invalid-type",
+   "elapsedMs": {
+    "recorded": 2.4,
+    "port": 0.4
+   },
+   "verdict": "pass",
+   "exact": false,
+   "normalisers": [
+    {
+     "name": "validation-error-text",
+     "detail": "both reject with isError: true; wording differs (invalid-type)",
+     "differencesRemoved": 1
+    }
+   ],
+   "diffs": []
+  },
+  {
+   "seq": 28,
+   "label": "tools/call:run_chdb_select_query:valid:0",
+   "method": "tools/call",
+   "kind": "valid",
+   "elapsedMs": {
+    "recorded": 12.0,
+    "port": 7.2
+   },
+   "verdict": "pass",
+   "exact": false,
+   "normalisers": [
+    {
+     "name": "default-isError-false",
+     "detail": "isError: false is the default; one side spells it out",
+     "differencesRemoved": 1
+    },
+    {
+     "name": "framework-fingerprint",
+     "detail": "ignored: _meta.fastmcp",
+     "differencesRemoved": 1
+    }
+   ],
+   "diffs": []
+  },
+  {
+   "seq": 29,
+   "label": "tools/call:run_chdb_select_query:valid:1",
+   "method": "tools/call",
+   "kind": "valid",
+   "elapsedMs": {
+    "recorded": 4.3,
+    "port": 2.6
+   },
+   "verdict": "pass",
+   "exact": false,
+   "normalisers": [
+    {
+     "name": "default-isError-false",
+     "detail": "isError: false is the default; one side spells it out",
+     "differencesRemoved": 1
+    },
+    {
+     "name": "framework-fingerprint",
+     "detail": "ignored: _meta.fastmcp",
+     "differencesRemoved": 1
+    }
+   ],
+   "diffs": []
+  },
+  {
+   "seq": 30,
+   "label": "tools/call:run_chdb_select_query:valid:2",
+   "method": "tools/call",
+   "kind": "valid",
+   "elapsedMs": {
+    "recorded": 4.0,
+    "port": 3.0
+   },
+   "verdict": "pass",
+   "exact": false,
+   "normalisers": [
+    {
+     "name": "default-isError-false",
+     "detail": "isError: false is the default; one side spells it out",
+     "differencesRemoved": 1
+    },
+    {
+     "name": "framework-fingerprint",
+     "detail": "ignored: _meta.fastmcp",
+     "differencesRemoved": 1
+    }
+   ],
+   "diffs": []
+  },
+  {
+   "seq": 31,
+   "label": "tools/call:run_chdb_select_query:valid:3",
+   "method": "tools/call",
+   "kind": "valid",
+   "elapsedMs": {
+    "recorded": 4.0,
+    "port": 2.9
+   },
+   "verdict": "pass",
+   "exact": false,
+   "normalisers": [
+    {
+     "name": "default-isError-false",
+     "detail": "isError: false is the default; one side spells it out",
+     "differencesRemoved": 1
+    },
+    {
+     "name": "framework-fingerprint",
+     "detail": "ignored: _meta.fastmcp",
+     "differencesRemoved": 1
+    }
+   ],
+   "diffs": []
+  },
+  {
+   "seq": 32,
+   "label": "tools/call:run_chdb_select_query:valid:4",
+   "method": "tools/call",
+   "kind": "valid",
+   "elapsedMs": {
+    "recorded": 3.3,
+    "port": 2.2
+   },
+   "verdict": "pass",
+   "exact": false,
+   "normalisers": [
+    {
+     "name": "default-isError-false",
+     "detail": "isError: false is the default; one side spells it out",
+     "differencesRemoved": 1
+    },
+    {
+     "name": "framework-fingerprint",
+     "detail": "ignored: _meta.fastmcp",
+     "differencesRemoved": 1
+    }
+   ],
+   "diffs": []
+  },
+  {
+   "seq": 33,
+   "label": "tools/call:run_chdb_select_query:valid:5",
+   "method": "tools/call",
+   "kind": "valid",
+   "elapsedMs": {
+    "recorded": 3.9,
+    "port": 2.5
+   },
+   "verdict": "pass",
+   "exact": false,
+   "normalisers": [
+    {
+     "name": "default-isError-false",
+     "detail": "isError: false is the default; one side spells it out",
+     "differencesRemoved": 1
+    },
+    {
+     "name": "framework-fingerprint",
+     "detail": "ignored: _meta.fastmcp",
+     "differencesRemoved": 1
+    }
+   ],
+   "diffs": []
+  },
+  {
+   "seq": 34,
+   "label": "tools/call:run_chdb_select_query:valid:6",
+   "method": "tools/call",
+   "kind": "valid",
+   "elapsedMs": {
+    "recorded": 3.8,
+    "port": 2.5
+   },
+   "verdict": "pass",
+   "exact": false,
+   "normalisers": [
+    {
+     "name": "default-isError-false",
+     "detail": "isError: false is the default; one side spells it out",
+     "differencesRemoved": 1
+    },
+    {
+     "name": "framework-fingerprint",
+     "detail": "ignored: _meta.fastmcp",
+     "differencesRemoved": 1
+    }
+   ],
+   "diffs": []
+  },
+  {
+   "seq": 35,
+   "label": "tools/call:run_chdb_select_query:valid:7",
+   "method": "tools/call",
+   "kind": "valid",
+   "elapsedMs": {
+    "recorded": 3.3,
+    "port": 2.1
+   },
+   "verdict": "pass",
+   "exact": false,
+   "normalisers": [
+    {
+     "name": "default-isError-false",
+     "detail": "isError: false is the default; one side spells it out",
+     "differencesRemoved": 1
+    },
+    {
+     "name": "framework-fingerprint",
+     "detail": "ignored: _meta.fastmcp",
+     "differencesRemoved": 1
+    }
+   ],
+   "diffs": []
+  },
+  {
+   "seq": 36,
+   "label": "tools/call:run_chdb_select_query:valid:8",
+   "method": "tools/call",
+   "kind": "valid",
+   "elapsedMs": {
+    "recorded": 3.2,
+    "port": 1.3
+   },
+   "verdict": "pass",
+   "exact": false,
+   "normalisers": [
+    {
+     "name": "default-isError-false",
+     "detail": "isError: false is the default; one side spells it out",
+     "differencesRemoved": 1
+    },
+    {
+     "name": "framework-fingerprint",
+     "detail": "ignored: _meta.fastmcp",
+     "differencesRemoved": 1
+    }
+   ],
+   "diffs": []
+  },
+  {
+   "seq": 37,
+   "label": "tools/call:run_chdb_select_query:valid:9",
+   "method": "tools/call",
+   "kind": "valid",
+   "elapsedMs": {
+    "recorded": 2.0,
+    "port": 0.8
+   },
+   "verdict": "pass",
+   "exact": false,
+   "normalisers": [
+    {
+     "name": "default-isError-false",
+     "detail": "isError: false is the default; one side spells it out",
+     "differencesRemoved": 1
+    },
+    {
+     "name": "framework-fingerprint",
+     "detail": "ignored: _meta.fastmcp",
+     "differencesRemoved": 1
+    }
+   ],
+   "diffs": []
+  },
+  {
+   "seq": 38,
+   "label": "tools/call:run_chdb_select_query:valid:10",
+   "method": "tools/call",
+   "kind": "valid",
+   "elapsedMs": {
+    "recorded": 3.1,
+    "port": 1.8
+   },
+   "verdict": "pass",
+   "exact": false,
+   "normalisers": [
+    {
+     "name": "default-isError-false",
+     "detail": "isError: false is the default; one side spells it out",
+     "differencesRemoved": 1
+    },
+    {
+     "name": "framework-fingerprint",
+     "detail": "ignored: _meta.fastmcp",
+     "differencesRemoved": 1
+    }
+   ],
+   "diffs": []
+  },
+  {
+   "seq": 39,
+   "label": "tools/call:run_chdb_select_query:invalid-missing:0",
+   "method": "tools/call",
+   "kind": "invalid-missing",
+   "elapsedMs": {
+    "recorded": 2.7,
+    "port": 0.4
+   },
+   "verdict": "pass",
+   "exact": false,
+   "normalisers": [
+    {
+     "name": "validation-error-text",
+     "detail": "both reject with isError: true; wording differs (invalid-missing)",
+     "differencesRemoved": 1
+    }
+   ],
+   "diffs": []
+  },
+  {
+   "seq": 40,
+   "label": "tools/call:run_chdb_select_query:invalid-type:1",
+   "method": "tools/call",
+   "kind": "invalid-type",
+   "elapsedMs": {
+    "recorded": 2.6,
+    "port": 0.4
+   },
+   "verdict": "pass",
+   "exact": false,
+   "normalisers": [
+    {
+     "name": "validation-error-text",
+     "detail": "both reject with isError: true; wording differs (invalid-type)",
+     "differencesRemoved": 1
+    }
+   ],
+   "diffs": []
+  },
+  {
+   "seq": 41,
+   "label": "tools/call:unknown-tool",
+   "method": "tools/call",
+   "kind": "unknown-tool",
+   "elapsedMs": {
+    "recorded": 1.7,
+    "port": 0.3
+   },
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  },
+  {
+   "seq": 42,
+   "label": "resources/read:unknown-resource",
+   "method": "resources/read",
+   "kind": "unknown-resource",
+   "elapsedMs": {
+    "recorded": 1.5,
+    "port": 0.3
+   },
+   "verdict": "pass",
+   "exact": false,
+   "normalisers": [
+    {
+     "name": "validation-error-text",
+     "detail": "both reject with JSON-RPC error -32602; wording differs (unknown-resource)",
+     "differencesRemoved": 1
+    }
+   ],
+   "diffs": []
+  },
+  {
+   "seq": 43,
+   "label": "prompts/get:chdb_initial_prompt:valid:0",
+   "method": "prompts/get",
+   "kind": "valid",
+   "elapsedMs": {
+    "recorded": 2.0,
+    "port": 4.3
+   },
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  },
+  {
+   "seq": 44,
+   "label": "prompts/get:unknown-prompt",
+   "method": "prompts/get",
+   "kind": "unknown-prompt",
+   "elapsedMs": {
+    "recorded": 1.6,
+    "port": 0.2
+   },
+   "verdict": "pass",
+   "exact": false,
+   "normalisers": [
+    {
+     "name": "validation-error-text",
+     "detail": "both reject with JSON-RPC error -32602; wording differs (unknown-prompt)",
+     "differencesRemoved": 1
+    }
+   ],
+   "diffs": []
+  },
+  {
+   "seq": 45,
+   "label": "ping:last",
+   "method": "ping",
+   "kind": "protocol",
+   "elapsedMs": {
+    "recorded": 1.1,
+    "port": 0.1
+   },
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  }
+ ],
+ "loc": {
+  "added": 12,
+  "removed": 13,
+  "originalLines": 3765,
+  "portLines": 3764,
+  "files": [
+   {
+    "file": "auth.py",
+    "added": 1,
+    "removed": 3,
+    "status": "changed"
+   },
+   {
+    "file": "clients.py",
+    "added": 2,
+    "removed": 2,
+    "status": "changed"
+   },
+   {
+    "file": "main.py",
+    "added": 2,
+    "removed": 0,
+    "status": "changed"
+   },
+   {
+    "file": "mcp_server.py",
+    "added": 4,
+    "removed": 4,
+    "status": "changed"
+   },
+   {
+    "file": "metadata.py",
+    "added": 1,
+    "removed": 1,
+    "status": "changed"
+   },
+   {
+    "file": "queries.py",
+    "added": 1,
+    "removed": 1,
+    "status": "changed"
+   },
+   {
+    "file": "transport.py",
+    "added": 1,
+    "removed": 2,
+    "status": "changed"
+   }
+  ],
+  "total": 25
+ }
+}

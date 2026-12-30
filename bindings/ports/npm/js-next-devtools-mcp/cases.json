@@ -1,0 +1,81 @@
+{
+ "browser_eval": [
+  {
+   "args": {},
+   "note": "agent-browser is not installed here"
+  },
+  {
+   "args": {
+    "task": "open localhost:3000 and check for console errors"
+   }
+  }
+ ],
+ "nextjs_docs": [
+  {
+   "args": {},
+   "note": "cwd is a project with next 16.5.3 installed"
+  },
+  {
+   "args": {
+    "topic": "use cache"
+   }
+  },
+  {
+   "args": {
+    "project_path": "${FIXTURE}/declared",
+    "topic": "middleware"
+   },
+   "note": "next declared (^15), not installed"
+  },
+  {
+   "args": {
+    "project_path": "${FIXTURE}/empty"
+   },
+   "note": "no next at all"
+  }
+ ],
+ "nextjs_index": [
+  {
+   "args": {},
+   "note": "no dev server is running"
+  },
+  {
+   "args": {
+    "port": 8859
+   },
+   "note": "nothing listens there"
+  },
+  {
+   "args": {
+    "port": "8859"
+   },
+   "note": "port as a string"
+  }
+ ],
+ "nextjs_call": [
+  {
+   "args": {
+    "port": 8859,
+    "toolName": "get_errors"
+   },
+   "note": "nothing listens there"
+  },
+  {
+   "args": {
+    "port": "8859",
+    "toolName": "get_routes",
+    "args": {
+     "x": 1
+    }
+   }
+  },
+  {
+   "args": {
+    "port": 8859,
+    "toolName": "x",
+    "args": "not-an-object"
+   },
+   "note": "rejected by the server's own zod check"
+  }
+ ]
+}

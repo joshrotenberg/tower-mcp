@@ -1,0 +1,14 @@
+--- a/src/index.js	2026-12-30 00:34:31.418733549 +0000
++++ b/src/index.js	2026-12-30 00:34:31.426768810 +0000
+@@ -1,8 +1,8 @@
+ #!/usr/bin/env node
+ 
+-import { Server } from "@modelcontextprotocol/sdk/server/index.js";
+-import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js";
+-import { ListToolsRequestSchema, CallToolRequestSchema } from "@modelcontextprotocol/sdk/types.js";
++import { Server } from "@tower-mcp/server/sdk/server/index.js";
++import { StdioServerTransport } from "@tower-mcp/server/sdk/server/stdio.js";
++import { ListToolsRequestSchema, CallToolRequestSchema } from "@tower-mcp/server/sdk/types.js";
+ import pako from "pako";
+ import { routeXmlInTime } from "./libavoid-time-limit.js";
+ import { layoutXml } from "./elk-pass.js";

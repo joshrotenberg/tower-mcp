@@ -1,0 +1,318 @@
+/home/user/tower-mcp/bindings/ports/upstream/pypi/awslabs.aws-iac-mcp-server/.venv/lib/python3.13/site-packages/awslabs/aws_iac_mcp_server/client/mcp_proxy.py:18: FastMCPDeprecationWarning: fastmcp.server.proxy is deprecated. Use fastmcp.server.providers.proxy instead.
+  from fastmcp.server.proxy import ProxyClient
+/home/user/tower-mcp/bindings/ports/upstream/pypi/awslabs.aws-iac-mcp-server/.venv/lib/python3.13/site-packages/awslabs/aws_iac_mcp_server/client/mcp_proxy.py:45: FastMCPDeprecationWarning: FastMCP.as_proxy() is deprecated. Use create_proxy() from fastmcp.server instead: `from fastmcp.server import create_proxy`
+  remote_proxy = FastMCP.as_proxy(remote_proxy_client, name='Remote to local bridge')
+
+
+╭──────────────────────────────────────────────────────────────────────────────╮
+│                                                                              │
+│                                                                              │
+│                         ▄▀▀ ▄▀█ █▀▀ ▀█▀ █▀▄▀█ █▀▀ █▀█                        │
+│                         █▀  █▀█ ▄▄█  █  █ ▀ █ █▄▄ █▀▀                        │
+│                                                                              │
+│                                                                              │
+│                                                                              │
+│                                FastMCP 3.4.18                                │
+│                            https://gofastmcp.com                             │
+│                                                                              │
+│                  🖥  Server:      aws-iac-mcp-server, 3.4.18                  │
+│                  🚀 Deploy free: https://horizon.prefect.io                  │
+│                                                                              │
+╰──────────────────────────────────────────────────────────────────────────────╯
+╭──────────────────────────────────────────────────────────────────────────────╮
+│                         🎉 Update available: 4.2.12                          │
+│                      Run: pip install --upgrade fastmcp                      │
+╰──────────────────────────────────────────────────────────────────────────────╯
+
+
+[12/30/26 00:36:24] INFO     Starting MCP server                transport.py:255
+                             'aws-iac-mcp-server' with                          
+                             transport 'stdio'                                  
+[12/30/26 00:36:25] WARNING  Invalid arguments for tool           server.py:1442
+                             'validate_cloudformation_template':                
+                             [{'type': 'missing_argument', 'loc':               
+                             ('template_content',), 'msg':                      
+                             'Missing required argument',                       
+                             'input': {}}]                                      
+                    WARNING  Invalid arguments for tool           server.py:1442
+                             'validate_cloudformation_template':                
+                             [{'type': 'string_type', 'loc':                    
+                             ('template_content',), 'msg': 'Input               
+                             should be a valid string', 'input':                
+                             {'replay': 'wrong-type'}}]                         
+[12/30/26 00:36:26] WARNING  Invalid arguments for tool           server.py:1442
+                             'check_cloudformation_template_compl               
+                             iance': [{'type':                                  
+                             'missing_argument', 'loc':                         
+                             ('template_content',), 'msg':                      
+                             'Missing required argument',                       
+                             'input': {}}]                                      
+                    WARNING  Invalid arguments for tool           server.py:1442
+                             'check_cloudformation_template_compl               
+                             iance': [{'type': 'string_type',                   
+                             'loc': ('template_content',), 'msg':               
+                             'Input should be a valid string',                  
+                             'input': {'replay': 'wrong-type'}}]                
+[12/30/26 00:36:27] WARNING  Invalid arguments for tool           server.py:1442
+                             'troubleshoot_cloudformation_deploym               
+                             ent': [{'type': 'missing_argument',                
+                             'loc': ('stack_name',), 'msg':                     
+                             'Missing required argument',                       
+                             'input': {'region': 'replay'}}]                    
+                    WARNING  Invalid arguments for tool           server.py:1442
+                             'troubleshoot_cloudformation_deploym               
+                             ent': [{'type': 'string_type',                     
+                             'loc': ('stack_name',), 'msg':                     
+                             'Input should be a valid string',                  
+                             'input': {'replay': 'wrong-type'}}]                
+[12/30/26 00:36:28] WARNING  Invalid arguments for tool           server.py:1442
+                             'get_cloudformation_pre_deploy_valid               
+                             ation_instructions': [{'type':                     
+                             'unexpected_keyword_argument',                     
+                             'loc': ('__replay_unexpected__',),                 
+                             'msg': 'Unexpected keyword                         
+                             argument', 'input': {'replay':                     
+                             'unexpected-argument'}}]                           
+WARNING:root:Failed to validate request: 30 validation errors for ClientRequest
+PingRequest.method
+  Input should be 'ping' [type=literal_error, input_value='tools/call', input_type=str]
+    For further information visit https://errors.pydantic.dev/2.14/v/literal_error
+InitializeRequest.method
+  Input should be 'initialize' [type=literal_error, input_value='tools/call', input_type=str]
+    For further information visit https://errors.pydantic.dev/2.14/v/literal_error
+InitializeRequest.params.protocolVersion
+  Field required [type=missing, input_value={'name': 'get_cloudformat...essToken': 'replay-31'}}, input_type=dict]
+    For further information visit https://errors.pydantic.dev/2.14/v/missing
+InitializeRequest.params.capabilities
+  Field required [type=missing, input_value={'name': 'get_cloudformat...essToken': 'replay-31'}}, input_type=dict]
+    For further information visit https://errors.pydantic.dev/2.14/v/missing
+InitializeRequest.params.clientInfo
+  Field required [type=missing, input_value={'name': 'get_cloudformat...essToken': 'replay-31'}}, input_type=dict]
+    For further information visit https://errors.pydantic.dev/2.14/v/missing
+CompleteRequest.method
+  Input should be 'completion/complete' [type=literal_error, input_value='tools/call', input_type=str]
+    For further information visit https://errors.pydantic.dev/2.14/v/literal_error
+CompleteRequest.params.ref
+  Field required [type=missing, input_value={'name': 'get_cloudformat...essToken': 'replay-31'}}, input_type=dict]
+    For further information visit https://errors.pydantic.dev/2.14/v/missing
+CompleteRequest.params.argument
+  Field required [type=missing, input_value={'name': 'get_cloudformat...essToken': 'replay-31'}}, input_type=dict]
+    For further information visit https://errors.pydantic.dev/2.14/v/missing
+SetLevelRequest.method
+  Input should be 'logging/setLevel' [type=literal_error, input_value='tools/call', input_type=str]
+    For further information visit https://errors.pydantic.dev/2.14/v/literal_error
+SetLevelRequest.params.level
+  Field required [type=missing, input_value={'name': 'get_cloudformat...essToken': 'replay-31'}}, input_type=dict]
+    For further information visit https://errors.pydantic.dev/2.14/v/missing
+GetPromptRequest.method
+  Input should be 'prompts/get' [type=literal_error, input_value='tools/call', input_type=str]
+    For further information visit https://errors.pydantic.dev/2.14/v/literal_error
+GetPromptRequest.params.arguments
+  Input should be a valid dictionary [type=dict_type, input_value='not-an-object', input_type=str]
+    For further information visit https://errors.pydantic.dev/2.14/v/dict_type
+ListPromptsRequest.method
+  Input should be 'prompts/list' [type=literal_error, input_value='tools/call', input_type=str]
+    For further information visit https://errors.pydantic.dev/2.14/v/literal_error
+ListResourcesRequest.method
+  Input should be 'resources/list' [type=literal_error, input_value='tools/call', input_type=str]
+    For further information visit https://errors.pydantic.dev/2.14/v/literal_error
+ListResourceTemplatesRequest.method
+  Input should be 'resources/templates/list' [type=literal_error, input_value='tools/call', input_type=str]
+    For further information visit https://errors.pydantic.dev/2.14/v/literal_error
+ReadResourceRequest.method
+  Input should be 'resources/read' [type=literal_error, input_value='tools/call', input_type=str]
+    For further information visit https://errors.pydantic.dev/2.14/v/literal_error
+ReadResourceRequest.params.uri
+  Field required [type=missing, input_value={'name': 'get_cloudformat...essToken': 'replay-31'}}, input_type=dict]
+    For further information visit https://errors.pydantic.dev/2.14/v/missing
+SubscribeRequest.method
+  Input should be 'resources/subscribe' [type=literal_error, input_value='tools/call', input_type=str]
+    For further information visit https://errors.pydantic.dev/2.14/v/literal_error
+SubscribeRequest.params.uri
+  Field required [type=missing, input_value={'name': 'get_cloudformat...essToken': 'replay-31'}}, input_type=dict]
+    For further information visit https://errors.pydantic.dev/2.14/v/missing
+UnsubscribeRequest.method
+  Input should be 'resources/unsubscribe' [type=literal_error, input_value='tools/call', input_type=str]
+    For further information visit https://errors.pydantic.dev/2.14/v/literal_error
+UnsubscribeRequest.params.uri
+  Field required [type=missing, input_value={'name': 'get_cloudformat...essToken': 'replay-31'}}, input_type=dict]
+    For further information visit https://errors.pydantic.dev/2.14/v/missing
+CallToolRequest.params.arguments
+  Input should be a valid dictionary [type=dict_type, input_value='not-an-object', input_type=str]
+    For further information visit https://errors.pydantic.dev/2.14/v/dict_type
+ListToolsRequest.method
+  Input should be 'tools/list' [type=literal_error, input_value='tools/call', input_type=str]
+    For further information visit https://errors.pydantic.dev/2.14/v/literal_error
+GetTaskRequest.method
+  Input should be 'tasks/get' [type=literal_error, input_value='tools/call', input_type=str]
+    For further information visit https://errors.pydantic.dev/2.14/v/literal_error
+GetTaskRequest.params.taskId
+  Field required [type=missing, input_value={'name': 'get_cloudformat...essToken': 'replay-31'}}, input_type=dict]
+    For further information visit https://errors.pydantic.dev/2.14/v/missing
+GetTaskPayloadRequest.method
+  Input should be 'tasks/result' [type=literal_error, input_value='tools/call', input_type=str]
+    For further information visit https://errors.pydantic.dev/2.14/v/literal_error
+GetTaskPayloadRequest.params.taskId
+  Field required [type=missing, input_value={'name': 'get_cloudformat...essToken': 'replay-31'}}, input_type=dict]
+    For further information visit https://errors.pydantic.dev/2.14/v/missing
+ListTasksRequest.method
+  Input should be 'tasks/list' [type=literal_error, input_value='tools/call', input_type=str]
+    For further information visit https://errors.pydantic.dev/2.14/v/literal_error
+CancelTaskRequest.method
+  Input should be 'tasks/cancel' [type=literal_error, input_value='tools/call', input_type=str]
+    For further information visit https://errors.pydantic.dev/2.14/v/literal_error
+CancelTaskRequest.params.taskId
+  Field required [type=missing, input_value={'name': 'get_cloudformat...essToken': 'replay-31'}}, input_type=dict]
+    For further information visit https://errors.pydantic.dev/2.14/v/missing
+                    WARNING  Invalid arguments for tool           server.py:1442
+                             'search_cdk_documentation':                        
+                             [{'type': 'missing_argument', 'loc':               
+                             ('query',), 'msg': 'Missing required               
+                             argument', 'input': {}}]                           
+                    WARNING  Invalid arguments for tool           server.py:1442
+                             'search_cdk_documentation':                        
+                             [{'type': 'string_type', 'loc':                    
+                             ('query',), 'msg': 'Input should be                
+                             a valid string', 'input': {'replay':               
+                             'wrong-type'}}]                                    
+                    WARNING  Invalid arguments for tool           server.py:1442
+                             'search_cloudformation_documentation               
+                             ': [{'type': 'missing_argument',                   
+                             'loc': ('query',), 'msg': 'Missing                 
+                             required argument', 'input': {}}]                  
+                    WARNING  Invalid arguments for tool           server.py:1442
+                             'search_cloudformation_documentation               
+                             ': [{'type': 'string_type', 'loc':                 
+                             ('query',), 'msg': 'Input should be                
+                             a valid string', 'input': {'replay':               
+                             'wrong-type'}}]                                    
+[12/30/26 00:36:29] WARNING  Invalid arguments for tool           server.py:1442
+                             'search_cdk_samples_and_constructs':               
+                             [{'type': 'missing_argument', 'loc':               
+                             ('query',), 'msg': 'Missing required               
+                             argument', 'input': {'language':                   
+                             'python'}}]                                        
+                    WARNING  Invalid arguments for tool           server.py:1442
+                             'search_cdk_samples_and_constructs':               
+                             [{'type': 'string_type', 'loc':                    
+                             ('query',), 'msg': 'Input should be                
+                             a valid string', 'input': {'replay':               
+                             'wrong-type'}}]                                    
+                    WARNING  Invalid arguments for tool           server.py:1442
+                             'cdk_best_practices': [{'type':                    
+                             'unexpected_keyword_argument',                     
+                             'loc': ('__replay_unexpected__',),                 
+                             'msg': 'Unexpected keyword                         
+                             argument', 'input': {'replay':                     
+                             'unexpected-argument'}}]                           
+WARNING:root:Failed to validate request: 30 validation errors for ClientRequest
+PingRequest.method
+  Input should be 'ping' [type=literal_error, input_value='tools/call', input_type=str]
+    For further information visit https://errors.pydantic.dev/2.14/v/literal_error
+InitializeRequest.method
+  Input should be 'initialize' [type=literal_error, input_value='tools/call', input_type=str]
+    For further information visit https://errors.pydantic.dev/2.14/v/literal_error
+InitializeRequest.params.protocolVersion
+  Field required [type=missing, input_value={'name': 'cdk_best_practi...essToken': 'replay-48'}}, input_type=dict]
+    For further information visit https://errors.pydantic.dev/2.14/v/missing
+InitializeRequest.params.capabilities
+  Field required [type=missing, input_value={'name': 'cdk_best_practi...essToken': 'replay-48'}}, input_type=dict]
+    For further information visit https://errors.pydantic.dev/2.14/v/missing
+InitializeRequest.params.clientInfo
+  Field required [type=missing, input_value={'name': 'cdk_best_practi...essToken': 'replay-48'}}, input_type=dict]
+    For further information visit https://errors.pydantic.dev/2.14/v/missing
+CompleteRequest.method
+  Input should be 'completion/complete' [type=literal_error, input_value='tools/call', input_type=str]
+    For further information visit https://errors.pydantic.dev/2.14/v/literal_error
+CompleteRequest.params.ref
+  Field required [type=missing, input_value={'name': 'cdk_best_practi...essToken': 'replay-48'}}, input_type=dict]
+    For further information visit https://errors.pydantic.dev/2.14/v/missing
+CompleteRequest.params.argument
+  Field required [type=missing, input_value={'name': 'cdk_best_practi...essToken': 'replay-48'}}, input_type=dict]
+    For further information visit https://errors.pydantic.dev/2.14/v/missing
+SetLevelRequest.method
+  Input should be 'logging/setLevel' [type=literal_error, input_value='tools/call', input_type=str]
+    For further information visit https://errors.pydantic.dev/2.14/v/literal_error
+SetLevelRequest.params.level
+  Field required [type=missing, input_value={'name': 'cdk_best_practi...essToken': 'replay-48'}}, input_type=dict]
+    For further information visit https://errors.pydantic.dev/2.14/v/missing
+GetPromptRequest.method
+  Input should be 'prompts/get' [type=literal_error, input_value='tools/call', input_type=str]
+    For further information visit https://errors.pydantic.dev/2.14/v/literal_error
+GetPromptRequest.params.arguments
+  Input should be a valid dictionary [type=dict_type, input_value='not-an-object', input_type=str]
+    For further information visit https://errors.pydantic.dev/2.14/v/dict_type
+ListPromptsRequest.method
+  Input should be 'prompts/list' [type=literal_error, input_value='tools/call', input_type=str]
+    For further information visit https://errors.pydantic.dev/2.14/v/literal_error
+ListResourcesRequest.method
+  Input should be 'resources/list' [type=literal_error, input_value='tools/call', input_type=str]
+    For further information visit https://errors.pydantic.dev/2.14/v/literal_error
+ListResourceTemplatesRequest.method
+  Input should be 'resources/templates/list' [type=literal_error, input_value='tools/call', input_type=str]
+    For further information visit https://errors.pydantic.dev/2.14/v/literal_error
+ReadResourceRequest.method
+  Input should be 'resources/read' [type=literal_error, input_value='tools/call', input_type=str]
+    For further information visit https://errors.pydantic.dev/2.14/v/literal_error
+ReadResourceRequest.params.uri
+  Field required [type=missing, input_value={'name': 'cdk_best_practi...essToken': 'replay-48'}}, input_type=dict]
+    For further information visit https://errors.pydantic.dev/2.14/v/missing
+SubscribeRequest.method
+  Input should be 'resources/subscribe' [type=literal_error, input_value='tools/call', input_type=str]
+    For further information visit https://errors.pydantic.dev/2.14/v/literal_error
+SubscribeRequest.params.uri
+  Field required [type=missing, input_value={'name': 'cdk_best_practi...essToken': 'replay-48'}}, input_type=dict]
+    For further information visit https://errors.pydantic.dev/2.14/v/missing
+UnsubscribeRequest.method
+  Input should be 'resources/unsubscribe' [type=literal_error, input_value='tools/call', input_type=str]
+    For further information visit https://errors.pydantic.dev/2.14/v/literal_error
+UnsubscribeRequest.params.uri
+  Field required [type=missing, input_value={'name': 'cdk_best_practi...essToken': 'replay-48'}}, input_type=dict]
+    For further information visit https://errors.pydantic.dev/2.14/v/missing
+CallToolRequest.params.arguments
+  Input should be a valid dictionary [type=dict_type, input_value='not-an-object', input_type=str]
+    For further information visit https://errors.pydantic.dev/2.14/v/dict_type
+ListToolsRequest.method
+  Input should be 'tools/list' [type=literal_error, input_value='tools/call', input_type=str]
+    For further information visit https://errors.pydantic.dev/2.14/v/literal_error
+GetTaskRequest.method
+  Input should be 'tasks/get' [type=literal_error, input_value='tools/call', input_type=str]
+    For further information visit https://errors.pydantic.dev/2.14/v/literal_error
+GetTaskRequest.params.taskId
+  Field required [type=missing, input_value={'name': 'cdk_best_practi...essToken': 'replay-48'}}, input_type=dict]
+    For further information visit https://errors.pydantic.dev/2.14/v/missing
+GetTaskPayloadRequest.method
+  Input should be 'tasks/result' [type=literal_error, input_value='tools/call', input_type=str]
+    For further information visit https://errors.pydantic.dev/2.14/v/literal_error
+GetTaskPayloadRequest.params.taskId
+  Field required [type=missing, input_value={'name': 'cdk_best_practi...essToken': 'replay-48'}}, input_type=dict]
+    For further information visit https://errors.pydantic.dev/2.14/v/missing
+ListTasksRequest.method
+  Input should be 'tasks/list' [type=literal_error, input_value='tools/call', input_type=str]
+    For further information visit https://errors.pydantic.dev/2.14/v/literal_error
+CancelTaskRequest.method
+  Input should be 'tasks/cancel' [type=literal_error, input_value='tools/call', input_type=str]
+    For further information visit https://errors.pydantic.dev/2.14/v/literal_error
+CancelTaskRequest.params.taskId
+  Field required [type=missing, input_value={'name': 'cdk_best_practi...essToken': 'replay-48'}}, input_type=dict]
+    For further information visit https://errors.pydantic.dev/2.14/v/missing
+[12/30/26 00:36:29] Error calling tool 'read_iac_documentation_page'            
+                    ╭─────────── Traceback (most recent call last) ────────────╮
+                    │ /home/user/tower-mcp/bindings/ports/upstream/pypi/awslab │
+                    │ s.aws-iac-mcp-server/.venv/lib/python3.13/site-packages/ │
+                    │ fastmcp/server/server.py:1429 in call_tool               │
+                    │                                                          │
+                    │ /home/user/tower-mcp/bindings/ports/upstream/pypi/awslab │
+                    │ s.aws-iac-mcp-server/.venv/lib/python3.13/site-packages/ │
+                    │ fastmcp/tools/base.py:421 in _run                        │
+                    │                                                          │
+                    │ /home/user/tower-mcp/bindings/ports/upstream/pypi/awslab │
+                    │ s.aws-iac-mcp-server/.venv/lib/python3.13/site-packages/ │
+                    │ fastmcp/tools/tool_transform.py:323 in run               │
+                    │                                                          │
+                    │ /home/user/tower-mcp/bindings/ports/upstream/pypi/awslab │
+                    │ s.aws-iac-mcp-server/.venv/lib/python3.13/site-packages/ │
+                    │ fastmcp/tools/tool_transform.py:738 in _forward          │
+                    ╰──────────────────────────────────────────────────────────╯
+                    TypeError: Got unexpected keyword argument(s):              
+                    __replay_unexpected__                                       

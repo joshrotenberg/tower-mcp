@@ -1,0 +1,20 @@
+Configuration source: command line argument
+Connecting to 1 database source(s)...
+  - default: sqlite:///tmp/replay-lgxys7s1/fixture/shop.db
+
+ _____  ____  _   _       _     
+|  __ \|  _ \| | | |     | |    
+| |  | | |_) | |_| |_   _| |__  
+| |  | |  _ <|  _  | | | | '_ \ 
+| |__| | |_) | | | | |_| | |_) |
+|_____/|____/|_| |_|\__,_|_.__/ 
+                                
+v2.9.0 - Minimal Database MCP Server
+
+┌──────────────────────────────────────────────────────────────────────────┐
+│ default (sqlite)     │ /tmp/replay-lgxys7s1/fixture/shop.db │            │
+├──────────────────────────────────────────────────────────────────────────┤
+│   • execute_sql                                                          │
+│   • 🔒 search_objects                                                    │
+└──────────────────────────────────────────────────────────────────────────┘
+MCP server running on stdio

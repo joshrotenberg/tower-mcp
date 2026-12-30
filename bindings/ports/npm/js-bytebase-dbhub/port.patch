@@ -1,0 +1,33 @@
+--- a/dist/index.js	2026-12-30 00:36:28.111448785 +0000
++++ b/dist/index.js	2026-12-30 00:36:28.114958663 +0000
+@@ -124,9 +124,9 @@
+ }
+ 
+ // src/server.ts
+-import { McpServer as McpServer2, createMcpHandler } from "@modelcontextprotocol/server";
+-import { serveStdio } from "@modelcontextprotocol/server/stdio";
+-import { toNodeHandler } from "@modelcontextprotocol/node";
++import { McpServer as McpServer2, createMcpHandler } from "@tower-mcp/server/v2";
++import { serveStdio } from "@tower-mcp/server/v2/stdio";
++import { toNodeHandler } from "@tower-mcp/server/v2/node";
+ import express from "express";
+ import http from "http";
+ import path2 from "path";
+@@ -1469,7 +1469,7 @@
+ 
+ // src/config/prepare.ts
+ import { isDeepStrictEqual as isDeepStrictEqual2 } from "node:util";
+-import { McpServer } from "@modelcontextprotocol/server";
++import { McpServer } from "@tower-mcp/server/v2";
+ 
+ // src/tools/registry.ts
+ import { isDeepStrictEqual } from "node:util";
+@@ -1837,7 +1837,7 @@
+ var requestStore = new RequestStore();
+ 
+ // src/utils/client-identifier.ts
+-import { CLIENT_INFO_META_KEY } from "@modelcontextprotocol/server";
++import { CLIENT_INFO_META_KEY } from "@tower-mcp/server/v2";
+ function getClientIdentifier(ctx) {
+   const userAgent = ctx?.http?.req?.headers.get("user-agent");
+   if (userAgent) {

@@ -1,0 +1,345 @@
+{
+ "$sequence": [
+  {
+   "tool": "write_file",
+   "args": {
+    "content": "line one\nline two\nline three\n",
+    "path": "${FIXTURE}/made.txt"
+   },
+   "note": "a file the later calls read, edit and move"
+  },
+  {
+   "tool": "create_directory",
+   "args": {
+    "path": "${FIXTURE}/newdir/deep"
+   },
+   "note": "nested directory"
+  }
+ ],
+ "get_config": [
+  {
+   "args": {}
+  }
+ ],
+ "set_config_value": {
+  "auto": false,
+  "cases": [
+   {
+    "args": {
+     "key": "defaultShell",
+     "value": "/bin/sh"
+    },
+    "note": "an allowed key"
+   },
+   {
+    "args": {
+     "key": "fileReadLineLimit",
+     "value": 50
+    }
+   },
+   {
+    "args": {
+     "key": "nope",
+     "value": "x"
+    },
+    "note": "not configurable"
+   }
+  ]
+ },
+ "read_file": [
+  {
+   "args": {
+    "path": "${FIXTURE}/hello.txt"
+   }
+  },
+  {
+   "args": {
+    "length": 1,
+    "offset": 1,
+    "path": "${FIXTURE}/hello.txt"
+   },
+   "note": "one line from offset 1"
+  },
+  {
+   "args": {
+    "path": "${FIXTURE}/missing.txt"
+   },
+   "note": "ENOENT"
+  },
+  {
+   "args": {
+    "path": "${FIXTURE}/sample.js"
+   }
+  }
+ ],
+ "read_multiple_files": [
+  {
+   "args": {
+    "paths": [
+     "${FIXTURE}/hello.txt",
+     "${FIXTURE}/docs/notes.md",
+     "${FIXTURE}/missing.txt"
+    ]
+   }
+  }
+ ],
+ "write_file": [
+  {
+   "args": {
+    "content": "appended\n",
+    "mode": "append",
+    "path": "${FIXTURE}/made.txt"
+   }
+  },
+  {
+   "args": {
+    "content": "fresh",
+    "path": "${FIXTURE}/newdir/fresh.txt"
+   }
+  }
+ ],
+ "write_pdf": {
+  "auto": false,
+  "cases": [
+   {
+    "args": {
+     "content": "# Title\n\nSome text.",
+     "path": "${FIXTURE}/out.pdf"
+    },
+    "note": "needs Chrome; the answer says what happened here"
+   }
+  ]
+ },
+ "create_directory": [
+  {
+   "args": {
+    "path": "${FIXTURE}/another"
+   }
+  },
+  {
+   "args": {
+    "path": "${FIXTURE}/hello.txt"
+   },
+   "note": "exists as a file"
+  }
+ ],
+ "list_directory": [
+  {
+   "args": {
+    "path": "${FIXTURE}/tree"
+   }
+  },
+  {
+   "args": {
+    "depth": 2,
+    "path": "${FIXTURE}/tree"
+   }
+  },
+  {
+   "args": {
+    "path": "${FIXTURE}/nope"
+   },
+   "note": "missing"
+  }
+ ],
+ "move_file": [
+  {
+   "args": {
+    "destination": "${FIXTURE}/moved.txt",
+    "source": "${FIXTURE}/made.txt"
+   }
+  },
+  {
+   "args": {
+    "destination": "${FIXTURE}/x",
+    "source": "${FIXTURE}/does-not-exist"
+   }
+  }
+ ],
+ "start_search": {
+  "auto": false,
+  "cases": [
+   {
+    "args": {
+     "path": "${FIXTURE}/tree",
+     "pattern": "needle",
+     "searchType": "content"
+    },
+    "note": "content search"
+   },
+   {
+    "args": {
+     "path": "${FIXTURE}/tree",
+     "pattern": "needle-name"
+    },
+    "note": "file-name search"
+   }
+  ]
+ },
+ "get_more_search_results": [
+  {
+   "args": {
+    "sessionId": "search_0_0"
+   },
+   "note": "session ids carry a timestamp, so only an unknown one can be named"
+  }
+ ],
+ "stop_search": [
+  {
+   "args": {
+    "sessionId": "search_0_0"
+   }
+  }
+ ],
+ "list_searches": [
+  {
+   "args": {}
+  }
+ ],
+ "get_file_info": [
+  {
+   "args": {
+    "path": "${FIXTURE}/hello.txt"
+   }
+  },
+  {
+   "args": {
+    "path": "${FIXTURE}/tree"
+   }
+  }
+ ],
+ "edit_block": {
+  "auto": false,
+  "cases": [
+   {
+    "args": {
+     "file_path": "${FIXTURE}/hello.txt",
+     "new_string": "second LINE",
+     "old_string": "second line"
+    },
+    "note": "one replacement"
+   },
+   {
+    "args": {
+     "file_path": "${FIXTURE}/hello.txt",
+     "new_string": "x",
+     "old_string": "not in the file"
+    },
+    "note": "no match"
+   },
+   {
+    "args": {
+     "expected_replacements": 2,
+     "file_path": "${FIXTURE}/tree/a.txt",
+     "new_string": "pin",
+     "old_string": "needle"
+    }
+   }
+  ]
+ },
+ "start_process": {
+  "auto": false,
+  "cases": [
+   {
+    "args": {
+     "command": "echo hi",
+     "timeout_ms": 5000
+    },
+    "note": "finishes at once"
+   },
+   {
+    "args": {
+     "command": "exit 3",
+     "timeout_ms": 5000
+    }
+   },
+   {
+    "args": {
+     "command": "mkfs /dev/null",
+     "timeout_ms": 1000
+    },
+    "note": "blocked command"
+   }
+  ]
+ },
+ "read_process_output": {
+  "auto": false,
+  "cases": [
+   {
+    "args": {
+     "pid": 999999,
+     "timeout_ms": 100
+    },
+    "note": "PIDs differ per run, so only an unknown one can be named"
+   }
+  ]
+ },
+ "interact_with_process": {
+  "auto": false,
+  "cases": [
+   {
+    "args": {
+     "input": "1+1",
+     "pid": 999999,
+     "timeout_ms": 100
+    }
+   }
+  ]
+ },
+ "force_terminate": [
+  {
+   "args": {
+    "pid": 999999
+   }
+  }
+ ],
+ "list_sessions": [
+  {
+   "args": {}
+  }
+ ],
+ "list_processes": [
+  {
+   "args": {},
+   "note": "ps is the stub in fixture/bin"
+  }
+ ],
+ "kill_process": {
+  "auto": false,
+  "cases": [
+   {
+    "args": {
+     "pid": 999999
+    },
+    "note": "no such process"
+   }
+  ]
+ },
+ "get_usage_stats": [
+  {
+   "args": {}
+  }
+ ],
+ "get_recent_tool_calls": {
+  "auto": false,
+  "cases": [
+   {
+    "args": {
+     "toolName": "no_such_tool"
+    },
+    "note": "entries carry wall-clock times and millisecond durations, so the deterministic valid calls are the ones that match no entry"
+   },
+   {
+    "args": {
+     "maxResults": 5,
+     "since": "2099-01-01T00:00:00Z"
+    }
+   }
+  ]
+ },
+ "give_feedback_to_desktop_commander": [
+  {
+   "args": {}
+  }
+ ]
+}

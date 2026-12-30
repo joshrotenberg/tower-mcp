@@ -1,0 +1,21 @@
+diff -ru a/dist/custom-stdio.js b/dist/custom-stdio.js
+--- a/dist/custom-stdio.js	2026-12-30 00:24:11.871923321 +0000
++++ b/dist/custom-stdio.js	2026-12-30 00:24:11.883942406 +0000
+@@ -1,4 +1,4 @@
+-import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js";
++import { StdioServerTransport } from "@tower-mcp/server/sdk/server/stdio.js";
+ import process from "node:process";
+ /**
+  * Enhanced StdioServerTransport that wraps console output in valid JSON-RPC structures
+diff -ru a/dist/server.js b/dist/server.js
+--- a/dist/server.js	2026-12-30 00:24:11.872000399 +0000
++++ b/dist/server.js	2026-12-30 00:24:11.883585344 +0000
+@@ -1,6 +1,6 @@
+ import path from 'path';
+-import { Server } from "@modelcontextprotocol/sdk/server/index.js";
+-import { CallToolRequestSchema, ListToolsRequestSchema, ListResourcesRequestSchema, ReadResourceRequestSchema, ListResourceTemplatesRequestSchema, ListPromptsRequestSchema, InitializeRequestSchema, LATEST_PROTOCOL_VERSION, SUPPORTED_PROTOCOL_VERSIONS, } from "@modelcontextprotocol/sdk/types.js";
++import { Server } from "@tower-mcp/server/sdk/server/index.js";
++import { CallToolRequestSchema, ListToolsRequestSchema, ListResourcesRequestSchema, ReadResourceRequestSchema, ListResourceTemplatesRequestSchema, ListPromptsRequestSchema, InitializeRequestSchema, LATEST_PROTOCOL_VERSION, SUPPORTED_PROTOCOL_VERSIONS, } from "@tower-mcp/server/sdk/types.js";
+ import { zodToJsonSchema } from "zod-to-json-schema";
+ import { getSystemInfo, getOSSpecificGuidance, getPathGuidance, getDevelopmentToolGuidance } from './utils/system-info.js';
+ // Get system information once at startup

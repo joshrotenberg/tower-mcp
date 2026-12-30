@@ -1,0 +1,19 @@
+{
+ "command": "python3",
+ "args": [
+  "${ENTRY_DIR}/knowledge/run.py",
+  "${ENTRY_DIR}/../../upstream/pypi/awslabs.aws-iac-mcp-server/.venv/bin/python",
+  "-m",
+  "awslabs.aws_iac_mcp_server.server"
+ ],
+ "env": {
+  "TOWER_MCP_SERVER_VERSION": "3.4.18",
+  "PYTHONPATH": "${ENTRY_DIR}/../../upstream/_work/py-awslabs-aws-iac-mcp-server-port",
+  "HOME": "${ENTRY_DIR}/../../upstream/_work/py-awslabs-aws-iac-mcp-server/home",
+  "AWS_ACCESS_KEY_ID": "replay",
+  "AWS_SECRET_ACCESS_KEY": "replay",
+  "AWS_SESSION_TOKEN": "",
+  "AWS_EC2_METADATA_DISABLED": "true"
+ },
+ "source": "../../upstream/_work/py-awslabs-aws-iac-mcp-server-port/awslabs"
+}

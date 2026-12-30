@@ -1,0 +1,95 @@
+diff -ruN a/mcp_clickhouse/auth.py b/mcp_clickhouse/auth.py
+--- a/mcp_clickhouse/auth.py
++++ b/mcp_clickhouse/auth.py
+@@ -7,9 +7,7 @@
+ from typing import Any, Dict, Optional
+ 
+ from dotenv import dotenv_values, load_dotenv
+-from fastmcp.server.auth import AuthProvider, MultiAuth, TokenVerifier
+-from fastmcp.server.auth.providers.jwt import StaticTokenVerifier
+-from fastmcp.utilities.auth import parse_scopes
++AuthProvider = TokenVerifier = object  # FastMCP's auth providers are not loaded: main() refuses HTTP
+ from pydantic import TypeAdapter
+ 
+ from mcp_clickhouse.mcp_env import TransportType
+diff -ruN a/mcp_clickhouse/clients.py b/mcp_clickhouse/clients.py
+--- a/mcp_clickhouse/clients.py
++++ b/mcp_clickhouse/clients.py
+@@ -10,8 +10,8 @@
+ 
+ import clickhouse_connect
+ from clickhouse_connect.driver.exceptions import OperationalError
+-from fastmcp.exceptions import ToolError
+-from fastmcp.server.dependencies import get_context
++from tower_mcp.fastmcp.exceptions import ToolError
++from tower_mcp.fastmcp.server.dependencies import get_context
+ 
+ from mcp_clickhouse.mcp_env import (
+     TLS_TOP_LEVEL_ONLY_KEYS,
+diff -ruN a/mcp_clickhouse/main.py b/mcp_clickhouse/main.py
+--- a/mcp_clickhouse/main.py
++++ b/mcp_clickhouse/main.py
+@@ -13,6 +13,8 @@
+     # For HTTP and SSE transports, we need to specify host and port
+     http_transports = [TransportType.HTTP.value, TransportType.SSE.value]
+     if transport in http_transports:
++        # The auth providers and ASGI middleware that guard upstream's HTTP app are FastMCP's.
++        raise SystemExit("mcp-clickhouse on tower-mcp serves stdio only; HTTP auth is not ported")
+         # Use the configured bind host (defaults to 127.0.0.1, can be set to 0.0.0.0)
+         # and bind port (defaults to 8000)
+         mcp.run(
+diff -ruN a/mcp_clickhouse/mcp_server.py b/mcp_clickhouse/mcp_server.py
+--- a/mcp_clickhouse/mcp_server.py
++++ b/mcp_clickhouse/mcp_server.py
+@@ -6,10 +6,10 @@
+ from contextlib import ExitStack
+ from importlib.metadata import PackageNotFoundError, version as package_version
+ 
+-from fastmcp import settings as fastmcp_settings
+-from fastmcp.prompts import Prompt
+-from fastmcp.tools import Tool
+-from mcp.types import ToolAnnotations
++from tower_mcp.fastmcp import settings as fastmcp_settings
++from tower_mcp.fastmcp.prompts import Prompt
++from tower_mcp.fastmcp.tools import Tool
++from tower_mcp.types import ToolAnnotations
+ 
+ from mcp_clickhouse import clients
+ from mcp_clickhouse.auth import _initialize_auth_parser, _load_default_dotenv
+diff -ruN a/mcp_clickhouse/metadata.py b/mcp_clickhouse/metadata.py
+--- a/mcp_clickhouse/metadata.py
++++ b/mcp_clickhouse/metadata.py
+@@ -8,7 +8,7 @@
+ 
+ from cachetools import TTLCache
+ from clickhouse_connect.driver.binding import format_query_value
+-from fastmcp.exceptions import ToolError
++from tower_mcp.fastmcp.exceptions import ToolError
+ from pydantic import Field
+ 
+ from mcp_clickhouse import clients
+diff -ruN a/mcp_clickhouse/queries.py b/mcp_clickhouse/queries.py
+--- a/mcp_clickhouse/queries.py
++++ b/mcp_clickhouse/queries.py
+@@ -8,7 +8,7 @@
+ from typing import Any, Dict, Optional
+ 
+ from clickhouse_connect.driver.binding import external_bind_re, format_query_value
+-from fastmcp.exceptions import ToolError
++from tower_mcp.fastmcp.exceptions import ToolError
+ 
+ from mcp_clickhouse import clients
+ from mcp_clickhouse.executors import _Executors
+diff -ruN a/mcp_clickhouse/transport.py b/mcp_clickhouse/transport.py
+--- a/mcp_clickhouse/transport.py
++++ b/mcp_clickhouse/transport.py
+@@ -4,8 +4,7 @@
+ from ipaddress import IPv4Network, IPv6Network
+ from typing import Any, List, Optional
+ 
+-from fastmcp import FastMCP, settings as fastmcp_settings
+-from fastmcp.server.http import create_sse_app
++from tower_mcp.fastmcp import FastMCP, settings as fastmcp_settings
+ from uvicorn.middleware.proxy_headers import ProxyHeadersMiddleware
+ 
+ from mcp_clickhouse.auth import _resolve_auth
