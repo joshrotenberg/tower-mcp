@@ -21,9 +21,9 @@
 ╰──────────────────────────────────────────────────────────────────────────────╯
 
 
-[12/30/26 00:35:12] INFO     Starting MCP server 'Word Document transport.py:320
+[12/30/26 05:11:31] INFO     Starting MCP server 'Word Document transport.py:320
                              Server' with transport 'stdio'                     
-[12/30/26 00:35:14] WARNING  Invalid arguments for tool           server.py:1891
+[12/30/26 05:11:32] WARNING  Invalid arguments for tool           server.py:1891
                              'create_document': {'error_count':                 
                              1, 'error_types':                                  
                              ['missing_argument']}                              
@@ -36,14 +36,14 @@
                     WARNING  Invalid arguments for tool           server.py:1891
                              'copy_document': {'error_count': 1,                
                              'error_types': ['string_type']}                    
-                    WARNING  Invalid arguments for tool           server.py:1891
+[12/30/26 05:11:33] WARNING  Invalid arguments for tool           server.py:1891
                              'get_document_info': {'error_count':               
                              1, 'error_types':                                  
                              ['missing_argument']}                              
                     WARNING  Invalid arguments for tool           server.py:1891
                              'get_document_info': {'error_count':               
                              1, 'error_types': ['string_type']}                 
-[12/30/26 00:35:15] WARNING  Invalid arguments for tool           server.py:1891
+                    WARNING  Invalid arguments for tool           server.py:1891
                              'get_document_text': {'error_count':               
                              1, 'error_types':                                  
                              ['missing_argument']}                              
@@ -73,7 +73,7 @@
                     WARNING  Invalid arguments for tool           server.py:1891
                              'get_document_xml': {'error_count':                
                              1, 'error_types': ['string_type']}                 
-                    WARNING  Invalid arguments for tool           server.py:1891
+[12/30/26 05:11:34] WARNING  Invalid arguments for tool           server.py:1891
                              'insert_header_near_text':                         
                              {'error_count': 1, 'error_types':                  
                              ['missing_argument']}                              
@@ -81,7 +81,7 @@
                              'insert_header_near_text':                         
                              {'error_count': 1, 'error_types':                  
                              ['string_type']}                                   
-[12/30/26 00:35:16] WARNING  Invalid arguments for tool           server.py:1891
+                    WARNING  Invalid arguments for tool           server.py:1891
                              'insert_line_or_paragraph_near_text'               
                              : {'error_count': 1, 'error_types':                
                              ['missing_argument']}                              
@@ -103,7 +103,7 @@
                     WARNING  Invalid arguments for tool           server.py:1891
                              'add_paragraph': {'error_count': 1,                
                              'error_types': ['string_type']}                    
-[12/30/26 00:35:17] WARNING  Invalid arguments for tool           server.py:1891
+[12/30/26 05:11:35] WARNING  Invalid arguments for tool           server.py:1891
                              'add_heading': {'error_count': 1,                  
                              'error_types': ['missing_argument']}               
                     WARNING  Invalid arguments for tool           server.py:1891
@@ -121,7 +121,7 @@
                     WARNING  Invalid arguments for tool           server.py:1891
                              'add_table': {'error_count': 1,                    
                              'error_types': ['string_type']}                    
-                    WARNING  Invalid arguments for tool           server.py:1891
+[12/30/26 05:11:36] WARNING  Invalid arguments for tool           server.py:1891
                              'add_page_break': {'error_count': 1,               
                              'error_types': ['missing_argument']}               
                     WARNING  Invalid arguments for tool           server.py:1891
@@ -131,7 +131,7 @@
                              'delete_paragraph': {'error_count':                
                              1, 'error_types':                                  
                              ['missing_argument']}                              
-[12/30/26 00:35:18] WARNING  Invalid arguments for tool           server.py:1891
+                    WARNING  Invalid arguments for tool           server.py:1891
                              'delete_paragraph': {'error_count':                
                              1, 'error_types': ['string_type']}                 
                     WARNING  Invalid arguments for tool           server.py:1891
@@ -150,13 +150,13 @@
                              'create_custom_style':                             
                              {'error_count': 1, 'error_types':                  
                              ['string_type']}                                   
-                    WARNING  Invalid arguments for tool           server.py:1891
+[12/30/26 05:11:37] WARNING  Invalid arguments for tool           server.py:1891
                              'format_text': {'error_count': 1,                  
                              'error_types': ['missing_argument']}               
                     WARNING  Invalid arguments for tool           server.py:1891
                              'format_text': {'error_count': 1,                  
                              'error_types': ['string_type']}                    
-[12/30/26 00:35:19] WARNING  Invalid arguments for tool           server.py:1891
+                    WARNING  Invalid arguments for tool           server.py:1891
                              'format_table': {'error_count': 1,                 
                              'error_types': ['missing_argument']}               
                     WARNING  Invalid arguments for tool           server.py:1891
@@ -170,7 +170,7 @@
                              'set_table_cell_shading':                          
                              {'error_count': 1, 'error_types':                  
                              ['string_type']}                                   
-                    WARNING  Invalid arguments for tool           server.py:1891
+[12/30/26 05:11:38] WARNING  Invalid arguments for tool           server.py:1891
                              'apply_table_alternating_rows':                    
                              {'error_count': 1, 'error_types':                  
                              ['missing_argument']}                              
@@ -182,7 +182,7 @@
                              'highlight_table_header':                          
                              {'error_count': 1, 'error_types':                  
                              ['missing_argument']}                              
-[12/30/26 00:35:20] WARNING  Invalid arguments for tool           server.py:1891
+                    WARNING  Invalid arguments for tool           server.py:1891
                              'highlight_table_header':                          
                              {'error_count': 1, 'error_types':                  
                              ['string_type']}                                   
@@ -209,7 +209,7 @@
                              'merge_table_cells_vertical':                      
                              {'error_count': 1, 'error_types':                  
                              ['string_type']}                                   
-                    WARNING  Invalid arguments for tool           server.py:1891
+[12/30/26 05:11:39] WARNING  Invalid arguments for tool           server.py:1891
                              'set_table_cell_alignment':                        
                              {'error_count': 1, 'error_types':                  
                              ['missing_argument']}                              
@@ -217,7 +217,7 @@
                              'set_table_cell_alignment':                        
                              {'error_count': 1, 'error_types':                  
                              ['string_type']}                                   
-[12/30/26 00:35:21] WARNING  Invalid arguments for tool           server.py:1891
+                    WARNING  Invalid arguments for tool           server.py:1891
                              'set_table_alignment_all':                         
                              {'error_count': 1, 'error_types':                  
                              ['missing_argument']}                              
@@ -232,7 +232,7 @@
                     WARNING  Invalid arguments for tool           server.py:1891
                              'protect_document': {'error_count':                
                              1, 'error_types': ['string_type']}                 
-[12/30/26 00:35:21] Error calling tool 'unprotect_document'                     
+[12/30/26 05:11:40] Error calling tool 'unprotect_document'                     
                     ╭─────────── Traceback (most recent call last) ────────────╮
                     │ /home/user/tower-mcp/bindings/ports/upstream/pypi/office │
                     │ -word-mcp-server/.venv/lib/python3.13/site-packages/word │
@@ -296,7 +296,7 @@
                     ╰──────────────────────────────────────────────────────────╯
                     AttributeError: module 'msoffcrypto.exceptions' has no      
                     attribute 'InvalidFormatError'                              
-                    WARNING  Invalid arguments for tool           server.py:1891
+[12/30/26 05:11:40] WARNING  Invalid arguments for tool           server.py:1891
                              'unprotect_document':                              
                              {'error_count': 1, 'error_types':                  
                              ['missing_argument']}                              
@@ -312,7 +312,7 @@
                              'add_footnote_to_document':                        
                              {'error_count': 1, 'error_types':                  
                              ['string_type']}                                   
-[12/30/26 00:35:22] WARNING  Invalid arguments for tool           server.py:1891
+                    WARNING  Invalid arguments for tool           server.py:1891
                              'add_footnote_after_text':                         
                              {'error_count': 1, 'error_types':                  
                              ['missing_argument']}                              
@@ -320,7 +320,7 @@
                              'add_footnote_after_text':                         
                              {'error_count': 1, 'error_types':                  
                              ['string_type']}                                   
-                    WARNING  Invalid arguments for tool           server.py:1891
+[12/30/26 05:11:41] WARNING  Invalid arguments for tool           server.py:1891
                              'add_footnote_before_text':                        
                              {'error_count': 1, 'error_types':                  
                              ['missing_argument']}                              
@@ -340,7 +340,7 @@
                              'add_endnote_to_document':                         
                              {'error_count': 1, 'error_types':                  
                              ['missing_argument']}                              
-[12/30/26 00:35:23] WARNING  Invalid arguments for tool           server.py:1891
+                    WARNING  Invalid arguments for tool           server.py:1891
                              'add_endnote_to_document':                         
                              {'error_count': 1, 'error_types':                  
                              ['string_type']}                                   
@@ -352,7 +352,7 @@
                              'customize_footnote_style':                        
                              {'error_count': 1, 'error_types':                  
                              ['string_type']}                                   
-                    WARNING  Invalid arguments for tool           server.py:1891
+[12/30/26 05:11:42] WARNING  Invalid arguments for tool           server.py:1891
                              'delete_footnote_from_document':                   
                              {'error_count': 1, 'error_types':                  
                              ['missing_argument']}                              
@@ -372,7 +372,7 @@
                              'validate_document_footnotes':                     
                              {'error_count': 1, 'error_types':                  
                              ['missing_argument']}                              
-[12/30/26 00:35:24] WARNING  Invalid arguments for tool           server.py:1891
+                    WARNING  Invalid arguments for tool           server.py:1891
                              'validate_document_footnotes':                     
                              {'error_count': 1, 'error_types':                  
                              ['string_type']}                                   
@@ -384,7 +384,7 @@
                              'delete_footnote_robust':                          
                              {'error_count': 1, 'error_types':                  
                              ['string_type']}                                   
-                    WARNING  Invalid arguments for tool           server.py:1891
+[12/30/26 05:11:43] WARNING  Invalid arguments for tool           server.py:1891
                              'get_paragraph_text_from_document':                
                              {'error_count': 1, 'error_types':                  
                              ['missing_argument']}                              
@@ -400,7 +400,7 @@
                              'find_text_in_document':                           
                              {'error_count': 1, 'error_types':                  
                              ['string_type']}                                   
-[12/30/26 00:35:26] WARNING  Invalid arguments for tool           server.py:1891
+[12/30/26 05:11:45] WARNING  Invalid arguments for tool           server.py:1891
                              'convert_to_pdf': {'error_count': 1,               
                              'error_types': ['missing_argument']}               
                     WARNING  Invalid arguments for tool           server.py:1891
@@ -422,7 +422,7 @@
                              'replace_block_between_manual_anchor               
                              s': {'error_count': 1,                             
                              'error_types': ['string_type']}                    
-                    WARNING  Invalid arguments for tool           server.py:1891
+[12/30/26 05:11:46] WARNING  Invalid arguments for tool           server.py:1891
                              'get_all_comments': {'error_count':                
                              1, 'error_types':                                  
                              ['missing_argument']}                              
@@ -437,7 +437,7 @@
                              'get_comments_by_author':                          
                              {'error_count': 1, 'error_types':                  
                              ['string_type']}                                   
-[12/30/26 00:35:27] WARNING  Invalid arguments for tool           server.py:1891
+                    WARNING  Invalid arguments for tool           server.py:1891
                              'get_comments_for_paragraph':                      
                              {'error_count': 1, 'error_types':                  
                              ['missing_argument']}                              
@@ -461,14 +461,14 @@
                              'set_table_column_widths':                         
                              {'error_count': 1, 'error_types':                  
                              ['string_type']}                                   
-                    WARNING  Invalid arguments for tool           server.py:1891
+[12/30/26 05:11:47] WARNING  Invalid arguments for tool           server.py:1891
                              'set_table_width': {'error_count':                 
                              1, 'error_types':                                  
                              ['missing_argument']}                              
                     WARNING  Invalid arguments for tool           server.py:1891
                              'set_table_width': {'error_count':                 
                              1, 'error_types': ['string_type']}                 
-[12/30/26 00:35:28] WARNING  Invalid arguments for tool           server.py:1891
+                    WARNING  Invalid arguments for tool           server.py:1891
                              'auto_fit_table_columns':                          
                              {'error_count': 1, 'error_types':                  
                              ['missing_argument']}                              

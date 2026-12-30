@@ -2,7 +2,7 @@
   warnings.warn(  # noqa: B028  (called from many sources at differing depths, so no stacklevel is correct)
 [stdout-noise] Successfully initialized Chroma client
 [stdout-noise] Starting MCP server
-[12/30/26 00:16:13] INFO     Processing request of type            server.py:534
+[12/30/26 05:08:37] INFO     Processing request of type            server.py:534
                              PingRequest                                        
                     INFO     Processing request of type            server.py:534
                              ListToolsRequest                                   
@@ -10,7 +10,7 @@
                              ListResourcesRequest                               
                     INFO     Processing request of type            server.py:534
                              ListResourceTemplatesRequest                       
-                    INFO     Processing request of type            server.py:534
+[12/30/26 05:08:38] INFO     Processing request of type            server.py:534
                              ListPromptsRequest                                 
                     INFO     Processing request of type            server.py:534
                              CallToolRequest                                    
@@ -24,7 +24,39 @@
                              CallToolRequest                                    
                     INFO     Processing request of type            server.py:534
                              CallToolRequest                                    
-[12/30/26 00:16:14] INFO     Processing request of type            server.py:534
+                    INFO     Processing request of type            server.py:534
+                             CallToolRequest                                    
+                    INFO     Processing request of type            server.py:534
+                             CallToolRequest                                    
+                    INFO     Processing request of type            server.py:534
+                             CallToolRequest                                    
+                    INFO     Processing request of type            server.py:534
+                             CallToolRequest                                    
+                    INFO     Processing request of type            server.py:534
+                             CallToolRequest                                    
+                    INFO     Processing request of type            server.py:534
+                             CallToolRequest                                    
+                    INFO     Processing request of type            server.py:534
+                             CallToolRequest                                    
+                    INFO     Processing request of type            server.py:534
+                             CallToolRequest                                    
+                    INFO     Processing request of type            server.py:534
+                             CallToolRequest                                    
+                    INFO     Processing request of type            server.py:534
+                             CallToolRequest                                    
+                    INFO     Processing request of type            server.py:534
+                             CallToolRequest                                    
+                    INFO     Processing request of type            server.py:534
+                             CallToolRequest                                    
+                    INFO     Processing request of type            server.py:534
+                             CallToolRequest                                    
+                    INFO     Processing request of type            server.py:534
+                             CallToolRequest                                    
+                    INFO     Processing request of type            server.py:534
+                             CallToolRequest                                    
+                    INFO     Processing request of type            server.py:534
+                             CallToolRequest                                    
+[12/30/26 05:08:39] INFO     Processing request of type            server.py:534
                              CallToolRequest                                    
                     INFO     Processing request of type            server.py:534
                              CallToolRequest                                    
@@ -66,45 +98,7 @@
                              CallToolRequest                                    
                     INFO     Processing request of type            server.py:534
                              CallToolRequest                                    
-                    INFO     Processing request of type            server.py:534
-                             CallToolRequest                                    
-                    INFO     Processing request of type            server.py:534
-                             CallToolRequest                                    
-                    INFO     Processing request of type            server.py:534
-                             CallToolRequest                                    
-                    INFO     Processing request of type            server.py:534
-                             CallToolRequest                                    
-                    INFO     Processing request of type            server.py:534
-                             CallToolRequest                                    
-                    INFO     Processing request of type            server.py:534
-                             CallToolRequest                                    
-                    INFO     Processing request of type            server.py:534
-                             CallToolRequest                                    
-                    INFO     Processing request of type            server.py:534
-                             CallToolRequest                                    
-                    INFO     Processing request of type            server.py:534
-                             CallToolRequest                                    
-[12/30/26 00:16:15] INFO     Processing request of type            server.py:534
-                             CallToolRequest                                    
-                    INFO     Processing request of type            server.py:534
-                             CallToolRequest                                    
-                    INFO     Processing request of type            server.py:534
-                             CallToolRequest                                    
-                    INFO     Processing request of type            server.py:534
-                             CallToolRequest                                    
-                    INFO     Processing request of type            server.py:534
-                             CallToolRequest                                    
-                    INFO     Processing request of type            server.py:534
-                             CallToolRequest                                    
-                    INFO     Processing request of type            server.py:534
-                             CallToolRequest                                    
-                    INFO     Processing request of type            server.py:534
-                             CallToolRequest                                    
-                    INFO     Processing request of type            server.py:534
-                             CallToolRequest                                    
-                    INFO     Processing request of type            server.py:534
-                             CallToolRequest                                    
-[12/30/26 00:16:16] INFO     Processing request of type            server.py:534
+[12/30/26 05:08:40] INFO     Processing request of type            server.py:534
                              CallToolRequest                                    
                     INFO     Processing request of type            server.py:534
                              CallToolRequest                                    
@@ -132,7 +126,13 @@
                              CallToolRequest                                    
                     INFO     Processing request of type            server.py:534
                              CallToolRequest                                    
-[12/30/26 00:16:17] INFO     Processing request of type            server.py:534
+                    INFO     Processing request of type            server.py:534
+                             CallToolRequest                                    
+                    INFO     Processing request of type            server.py:534
+                             CallToolRequest                                    
+[12/30/26 05:08:41] INFO     Processing request of type            server.py:534
+                             CallToolRequest                                    
+                    INFO     Processing request of type            server.py:534
                              CallToolRequest                                    
                     INFO     Processing request of type            server.py:534
                              CallToolRequest                                    

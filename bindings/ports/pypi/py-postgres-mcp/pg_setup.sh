@@ -1,9 +1,9 @@
 #!/bin/sh
-# The database the recording was made against: `replay_pg` in the shared fixture cluster
-# (bindings/ports/manifest/tools/pg_fixture.sh start; port 8301). Safe to run again: it rebuilds the database,
-# and nothing the server prints depends on which rebuild it is (see shop.orders below).
+# The database the recording is made against: `replay_pg`, built in the run's own cluster by pg_run.py
+# (usage: pg_setup.sh <port on 127.0.0.1>). It drops and rebuilds the database, and nothing the server
+# prints depends on which rebuild it is (see shop.orders below).
 set -eu
-PSQL="psql -q -v ON_ERROR_STOP=1 -h 127.0.0.1 -p ${1:-8301} -U postgres"
+PSQL="psql -q -v ON_ERROR_STOP=1 -h 127.0.0.1 -p ${1:?usage: pg_setup.sh PORT} -U postgres"
 $PSQL -d postgres -c "drop database if exists replay_pg" -c "create database replay_pg"
 $PSQL -d replay_pg <<'SQL'
 create schema shop;

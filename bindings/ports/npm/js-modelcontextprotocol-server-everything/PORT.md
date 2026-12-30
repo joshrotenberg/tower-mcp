@@ -23,7 +23,7 @@ Every change is an import specifier, in 24 files: `@modelcontextprotocol/server/
 
 Both sides are started over stdio through `env -i` with only `PATH` and `HOME` set (`original.json`,
 `port.json`): the `get-env` tool returns the server's whole environment and sessions are committed, so the
-servers are given nothing of the machine's environment. `/opt/node22/bin` in that `PATH` is where `node` is on
+servers are given nothing of the machine's environment (so the time zone is UTC and the locale `en-US`). `/opt/node22/bin` in that `PATH` is where `node` is on
 the machine the session was recorded on.
 
 ## Checked
@@ -47,9 +47,25 @@ the machine the session was recorded on.
 - The port loads no module of `@modelcontextprotocol/server`, `/core`, `/node`, `/server-legacy` or `/sdk` at run
   time (checked with a `node --import` preload that records every module loaded: 260 modules, none of the SDK).
 
-Compared by shape only, because two runs of the original differ (the harness marks them itself): the resources
-whose text carries the time of day (`get-resource-reference`, the dynamic text and blob resources,
-`resource-prompt`) and `toggle-simulated-logging` (a random level).
+Determinism shim, the same file on both sides: `node --import deterministic.mjs` (`original.json`,
+`port.json`). It replaces `Math.random` by a fixed-seed generator and makes `Date.now()` / `new Date()`
+answer one fixed instant (2026-01-02 15:04:05 UTC); `new Date(value)` and timers are untouched. Why:
+
+- `toggle-simulated-logging` sends one of eight log messages picked with `Math.random`. Seven read
+  `<Level>-level message`, one is spelled `Alert level-message` upstream. The two recorded runs drew two of
+  the seven, so the recording excused `<anything> message` only, and a replay in which either server drew
+  the odd one failed (2 of 21 runs; the original failed its own recording the same way). With the seed both
+  servers draw the same message (`Math.random` is called once in the session, from `server/logging.js`, on
+  both sides) and level and text are compared exactly.
+- The dynamic resources (`get-resource-reference`, the dynamic text and blob resources, `resource-prompt`)
+  print `new Date().toLocaleTimeString()`. Two runs seconds apart agree on ` AM` and on the length of the
+  text (which decides the base64 padding of the blobs), so the recording made before noon UTC would have
+  stopped matching after noon. With the fixed instant these nine answers are the same in every run and are
+  compared exactly; no request of the session is marked unstable any more.
+
+What the shim costs: nothing shows that two calls read the clock or draw separately; a server that called
+`Math.random` a different number of times would show as a different log message; and the time printed is
+always `3:04:05 PM`.
 
 `gzip-file-as-resource` with its default URL answers `fetch failed` on both sides: the servers have no network
 route in the empty environment. The hand-written calls use a `data:` URI and compress for real.

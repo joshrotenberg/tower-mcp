@@ -25,10 +25,10 @@
 ╰──────────────────────────────────────────────────────────────────────────────╯
 
 
-[12/30/26 00:36:17] INFO     Starting MCP server                transport.py:255
+[12/30/26 05:14:40] INFO     Starting MCP server                transport.py:255
                              'aws-iac-mcp-server' with                          
                              transport 'stdio'                                  
-[12/30/26 00:36:18] WARNING  Invalid arguments for tool           server.py:1442
+[12/30/26 05:14:42] WARNING  Invalid arguments for tool           server.py:1442
                              'validate_cloudformation_template':                
                              [{'type': 'missing_argument', 'loc':               
                              ('template_content',), 'msg':                      
@@ -53,7 +53,7 @@
                              'loc': ('template_content',), 'msg':               
                              'Input should be a valid string',                  
                              'input': {'replay': 'wrong-type'}}]                
-[12/30/26 00:36:20] WARNING  Invalid arguments for tool           server.py:1442
+[12/30/26 05:14:44] WARNING  Invalid arguments for tool           server.py:1442
                              'troubleshoot_cloudformation_deploym               
                              ent': [{'type': 'missing_argument',                
                              'loc': ('stack_name',), 'msg':                     
@@ -164,7 +164,7 @@ CancelTaskRequest.method
 CancelTaskRequest.params.taskId
   Field required [type=missing, input_value={'name': 'get_cloudformat...essToken': 'replay-31'}}, input_type=dict]
     For further information visit https://errors.pydantic.dev/2.14/v/missing
-[12/30/26 00:36:21] WARNING  Invalid arguments for tool           server.py:1442
+                    WARNING  Invalid arguments for tool           server.py:1442
                              'search_cdk_documentation':                        
                              [{'type': 'missing_argument', 'loc':               
                              ('query',), 'msg': 'Missing required               
@@ -186,7 +186,7 @@ CancelTaskRequest.params.taskId
                              ('query',), 'msg': 'Input should be                
                              a valid string', 'input': {'replay':               
                              'wrong-type'}}]                                    
-                    WARNING  Invalid arguments for tool           server.py:1442
+[12/30/26 05:14:45] WARNING  Invalid arguments for tool           server.py:1442
                              'search_cdk_samples_and_constructs':               
                              [{'type': 'missing_argument', 'loc':               
                              ('query',), 'msg': 'Missing required               
@@ -296,7 +296,31 @@ CancelTaskRequest.method
 CancelTaskRequest.params.taskId
   Field required [type=missing, input_value={'name': 'cdk_best_practi...essToken': 'replay-48'}}, input_type=dict]
     For further information visit https://errors.pydantic.dev/2.14/v/missing
-[12/30/26 00:36:22] Error calling tool 'read_iac_documentation_page'            
+[12/30/26 05:14:45] Error calling tool 'read_iac_documentation_page'            
+                    ╭─────────── Traceback (most recent call last) ────────────╮
+                    │ /home/user/tower-mcp/bindings/ports/upstream/pypi/awslab │
+                    │ s.aws-iac-mcp-server/.venv/lib/python3.13/site-packages/ │
+                    │ fastmcp/server/server.py:1429 in call_tool               │
+                    │                                                          │
+                    │ /home/user/tower-mcp/bindings/ports/upstream/pypi/awslab │
+                    │ s.aws-iac-mcp-server/.venv/lib/python3.13/site-packages/ │
+                    │ fastmcp/tools/base.py:421 in _run                        │
+                    │                                                          │
+                    │                 ... 5 frames hidden ...                  │
+                    │                                                          │
+                    │ /home/user/tower-mcp/bindings/ports/upstream/pypi/awslab │
+                    │ s.aws-iac-mcp-server/.venv/lib/python3.13/site-packages/ │
+                    │ mcp/client/session.py:401 in call_tool                   │
+                    │                                                          │
+                    │ /home/user/tower-mcp/bindings/ports/upstream/pypi/awslab │
+                    │ s.aws-iac-mcp-server/.venv/lib/python3.13/site-packages/ │
+                    │ mcp/shared/session.py:306 in send_request                │
+                    ╰──────────────────────────────────────────────────────────╯
+                    McpError: not in the cassette: tools/call                   
+                    {"arguments":{"requests":[{"max_length":1,"start_index":1,"u
+                    rl":"http://127.0.0.1:9/replay"}]},"name":"aws___read_docume
+                    ntation"}                                                   
+[12/30/26 05:14:46] Error calling tool 'read_iac_documentation_page'            
                     ╭─────────── Traceback (most recent call last) ────────────╮
                     │ /home/user/tower-mcp/bindings/ports/upstream/pypi/awslab │
                     │ s.aws-iac-mcp-server/.venv/lib/python3.13/site-packages/ │

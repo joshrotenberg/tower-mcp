@@ -1,4 +1,4 @@
-[12/30/26 00:21:48] INFO     Processing request of type            server.py:733
+[12/30/26 05:10:26] INFO     Processing request of type            server.py:733
                              PingRequest                                        
                     INFO     Processing request of type            server.py:733
                              ListToolsRequest                                   
@@ -20,8 +20,6 @@
                              CallToolRequest                                    
                     INFO     Processing request of type            server.py:733
                              CallToolRequest                                    
-[12/30/26 00:21:49] INFO     Processing request of type            server.py:733
-                             CallToolRequest                                    
                     INFO     Processing request of type            server.py:733
                              CallToolRequest                                    
                     INFO     Processing request of type            server.py:733
@@ -34,7 +32,7 @@
                              CallToolRequest                                    
                     INFO     Processing request of type            server.py:733
                              CallToolRequest                                    
-                    INFO     Processing request of type            server.py:733
+[12/30/26 05:10:27] INFO     Processing request of type            server.py:733
                              CallToolRequest                                    
                     INFO     Processing request of type            server.py:733
                              CallToolRequest                                    
@@ -78,8 +76,6 @@
                              CallToolRequest                                    
                     INFO     Processing request of type            server.py:733
                              CallToolRequest                                    
-[12/30/26 00:21:50] INFO     Processing request of type            server.py:733
-                             CallToolRequest                                    
                     INFO     Processing request of type            server.py:733
                              CallToolRequest                                    
                     INFO     Processing request of type            server.py:733
@@ -94,7 +90,7 @@
                              CallToolRequest                                    
                     INFO     Processing request of type            server.py:733
                              CallToolRequest                                    
-                    INFO     Processing request of type            server.py:733
+[12/30/26 05:10:28] INFO     Processing request of type            server.py:733
                              CallToolRequest                                    
                     INFO     Processing request of type            server.py:733
                              CallToolRequest                                    
@@ -132,7 +128,7 @@
                              CallToolRequest                                    
                     INFO     Processing request of type            server.py:733
                              CallToolRequest                                    
-[12/30/26 00:21:51] INFO     Processing request of type            server.py:733
+                    INFO     Processing request of type            server.py:733
                              CallToolRequest                                    
                     INFO     Processing request of type            server.py:733
                              CallToolRequest                                    
@@ -149,6 +145,8 @@
                     INFO     Processing request of type            server.py:733
                              CallToolRequest                                    
                     INFO     Processing request of type            server.py:733
+                             CallToolRequest                                    
+[12/30/26 05:10:29] INFO     Processing request of type            server.py:733
                              CallToolRequest                                    
                     INFO     Processing request of type            server.py:733
                              CallToolRequest                                    
@@ -190,7 +188,7 @@
                              CallToolRequest                                    
                     INFO     Processing request of type            server.py:733
                              CallToolRequest                                    
-[12/30/26 00:21:52] INFO     Processing request of type            server.py:733
+                    INFO     Processing request of type            server.py:733
                              CallToolRequest                                    
                     INFO     Processing request of type            server.py:733
                              CallToolRequest                                    
@@ -208,6 +206,8 @@
                              CallToolRequest                                    
                     INFO     Processing request of type            server.py:733
                              CallToolRequest                                    
+[12/30/26 05:10:30] INFO     Processing request of type            server.py:733
+                             CallToolRequest                                    
                     INFO     Processing request of type            server.py:733
                              CallToolRequest                                    
                     INFO     Processing request of type            server.py:733
@@ -250,7 +250,7 @@
                              CallToolRequest                                    
                     INFO     Processing request of type            server.py:733
                              CallToolRequest                                    
-[12/30/26 00:21:53] INFO     Processing request of type            server.py:733
+                    INFO     Processing request of type            server.py:733
                              CallToolRequest                                    
                     INFO     Processing request of type            server.py:733
                              CallToolRequest                                    
@@ -274,7 +274,7 @@
                              regarding as unix timestamp                        
                     WARNING  'modified' timestamp seems very low; _h_e_a_d.py:67
                              regarding as unix timestamp                        
-                    INFO     Processing request of type            server.py:733
+[12/30/26 05:10:31] INFO     Processing request of type            server.py:733
                              CallToolRequest                                    
                     INFO     maxp pruned                        __init__.py:3828
                     INFO     cmap pruned                        __init__.py:3828
@@ -594,7 +594,25 @@
                              CallToolRequest                                    
                     INFO     Processing request of type            server.py:733
                              CallToolRequest                                    
-[12/30/26 00:21:54] INFO     Processing request of type            server.py:733
+                    INFO     Processing request of type            server.py:733
+                             CallToolRequest                                    
+                    INFO     Processing request of type            server.py:733
+                             CallToolRequest                                    
+                    INFO     Processing request of type            server.py:733
+                             CallToolRequest                                    
+                    INFO     Processing request of type            server.py:733
+                             CallToolRequest                                    
+                    INFO     Processing request of type            server.py:733
+                             CallToolRequest                                    
+                    INFO     Processing request of type            server.py:733
+                             CallToolRequest                                    
+                    INFO     Processing request of type            server.py:733
+                             CallToolRequest                                    
+                    INFO     Processing request of type            server.py:733
+                             CallToolRequest                                    
+                    INFO     Processing request of type            server.py:733
+                             CallToolRequest                                    
+[12/30/26 05:10:32] INFO     Processing request of type            server.py:733
                              CallToolRequest                                    
                     INFO     Processing request of type            server.py:733
                              CallToolRequest                                    
@@ -650,27 +668,9 @@
                              CallToolRequest                                    
                     INFO     Processing request of type            server.py:733
                              CallToolRequest                                    
-[12/30/26 00:21:55] INFO     Processing request of type            server.py:733
-                             CallToolRequest                                    
                     INFO     Processing request of type            server.py:733
                              CallToolRequest                                    
-                    INFO     Processing request of type            server.py:733
-                             CallToolRequest                                    
-                    INFO     Processing request of type            server.py:733
-                             CallToolRequest                                    
-                    INFO     Processing request of type            server.py:733
-                             CallToolRequest                                    
-                    INFO     Processing request of type            server.py:733
-                             CallToolRequest                                    
-                    INFO     Processing request of type            server.py:733
-                             CallToolRequest                                    
-                    INFO     Processing request of type            server.py:733
-                             CallToolRequest                                    
-                    INFO     Processing request of type            server.py:733
-                             CallToolRequest                                    
-                    INFO     Processing request of type            server.py:733
-                             CallToolRequest                                    
-                    INFO     Processing request of type            server.py:733
+[12/30/26 05:10:33] INFO     Processing request of type            server.py:733
                              CallToolRequest                                    
                     INFO     Processing request of type            server.py:733
                              CallToolRequest                                    
@@ -954,7 +954,7 @@
                              CallToolRequest                                    
                     INFO     Processing request of type            server.py:733
                              CallToolRequest                                    
-[12/30/26 00:21:56] INFO     Processing request of type            server.py:733
+                    INFO     Processing request of type            server.py:733
                              CallToolRequest                                    
                     INFO     Processing request of type            server.py:733
                              CallToolRequest                                    

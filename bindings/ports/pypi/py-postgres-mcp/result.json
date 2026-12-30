@@ -1,18 +1,17 @@
 {
  "formatVersion": 1,
  "summary": {
-  "verdict": "fail",
-  "pass": false,
-  "requests": 81,
-  "passed": 75,
-  "failed": 6,
+  "verdict": "pass",
+  "pass": true,
+  "requests": 82,
+  "passed": 82,
+  "failed": 0,
   "skipped": 0,
   "timeouts": 0,
-  "exact": 73,
+  "exact": 80,
   "normalisers": {
    "schema-cosmetic": 1,
-   "server-info": 1,
-   "unstable-in-original": 5
+   "server-info": 1
   },
   "waivers": [],
   "excludedTools": 0
@@ -21,12 +20,14 @@
  "recordedTwice": true,
  "excludedTools": [],
  "server": {
-  "command": "/home/user/tower-mcp/bindings/ports/upstream/pypi/postgres-mcp/.venv/bin/python",
+  "command": "python3",
   "args": [
+   "${ENTRY_DIR}/pg_run.py",
+   "/home/user/tower-mcp/bindings/ports/upstream/pypi/postgres-mcp/.venv/bin/python",
    "-c",
    "from postgres_mcp import main; main()",
    "--access-mode=unrestricted",
-   "postgresql://postgres@127.0.0.1:8301/replay_pg"
+   "${PG_URL}"
   ],
   "env": {
    "HOME": "/home/user/tower-mcp/bindings/ports/upstream/_work/py-postgres-mcp/home",
@@ -38,10 +39,12 @@
   "source": "../../upstream/_work/py-postgres-mcp-port"
  },
  "original": {
-  "command": "/home/user/tower-mcp/bindings/ports/upstream/pypi/postgres-mcp/.venv/bin/postgres-mcp",
+  "command": "python3",
   "args": [
+   "${ENTRY_DIR}/pg_run.py",
+   "/home/user/tower-mcp/bindings/ports/upstream/pypi/postgres-mcp/.venv/bin/postgres-mcp",
    "--access-mode=unrestricted",
-   "postgresql://postgres@127.0.0.1:8301/replay_pg"
+   "${PG_URL}"
   ],
   "env": {
    "HOME": "/home/user/tower-mcp/bindings/ports/upstream/_work/py-postgres-mcp/home",
@@ -60,8 +63,8 @@
    "method": "initialize",
    "kind": "protocol",
    "elapsedMs": {
-    "recorded": 645.2,
-    "port": 456.1
+    "recorded": 1129.6,
+    "port": 915.3
    },
    "verdict": "pass",
    "exact": false,
@@ -80,8 +83,8 @@
    "method": "ping",
    "kind": "protocol",
    "elapsedMs": {
-    "recorded": 2.3,
-    "port": 0.4
+    "recorded": 2.8,
+    "port": 0.2
    },
    "verdict": "pass",
    "exact": true,
@@ -94,7 +97,7 @@
    "method": "tools/list",
    "kind": "list",
    "elapsedMs": {
-    "recorded": 9.7,
+    "recorded": 11.0,
     "port": 1.6
    },
    "verdict": "pass",
@@ -114,7 +117,7 @@
    "method": "resources/list",
    "kind": "list",
    "elapsedMs": {
-    "recorded": 2.1,
+    "recorded": 2.4,
     "port": 0.3
    },
    "verdict": "pass",
@@ -128,8 +131,8 @@
    "method": "resources/templates/list",
    "kind": "list",
    "elapsedMs": {
-    "recorded": 2.0,
-    "port": 0.2
+    "recorded": 2.3,
+    "port": 0.3
    },
    "verdict": "pass",
    "exact": true,
@@ -142,8 +145,8 @@
    "method": "prompts/list",
    "kind": "list",
    "elapsedMs": {
-    "recorded": 2.0,
-    "port": 0.2
+    "recorded": 2.3,
+    "port": 0.3
    },
    "verdict": "pass",
    "exact": true,
@@ -156,8 +159,8 @@
    "method": "tools/call",
    "kind": "valid",
    "elapsedMs": {
-    "recorded": 15.9,
-    "port": 3.6
+    "recorded": 16.5,
+    "port": 3.3
    },
    "verdict": "pass",
    "exact": true,
@@ -170,7 +173,7 @@
    "method": "tools/call",
    "kind": "invalid-extra",
    "elapsedMs": {
-    "recorded": 14.6,
+    "recorded": 15.3,
     "port": 2.0
    },
    "verdict": "pass",
@@ -184,8 +187,8 @@
    "method": "tools/call",
    "kind": "invalid-shape",
    "elapsedMs": {
-    "recorded": 10.8,
-    "port": 0.3
+    "recorded": 11.1,
+    "port": 0.4
    },
    "verdict": "pass",
    "exact": true,
@@ -198,7 +201,7 @@
    "method": "tools/call",
    "kind": "valid",
    "elapsedMs": {
-    "recorded": 16.4,
+    "recorded": 16.1,
     "port": 3.0
    },
    "verdict": "pass",
@@ -212,8 +215,8 @@
    "method": "tools/call",
    "kind": "valid",
    "elapsedMs": {
-    "recorded": 15.7,
-    "port": 2.6
+    "recorded": 16.2,
+    "port": 3.0
    },
    "verdict": "pass",
    "exact": true,
@@ -226,8 +229,8 @@
    "method": "tools/call",
    "kind": "valid",
    "elapsedMs": {
-    "recorded": 14.9,
-    "port": 1.9
+    "recorded": 15.4,
+    "port": 2.0
    },
    "verdict": "pass",
    "exact": true,
@@ -240,7 +243,7 @@
    "method": "tools/call",
    "kind": "valid",
    "elapsedMs": {
-    "recorded": 14.7,
+    "recorded": 15.0,
     "port": 1.3
    },
    "verdict": "pass",
@@ -254,8 +257,8 @@
    "method": "tools/call",
    "kind": "valid",
    "elapsedMs": {
-    "recorded": 13.6,
-    "port": 0.7
+    "recorded": 13.7,
+    "port": 0.8
    },
    "verdict": "pass",
    "exact": true,
@@ -268,8 +271,8 @@
    "method": "tools/call",
    "kind": "valid",
    "elapsedMs": {
-    "recorded": 15.0,
-    "port": 1.8
+    "recorded": 15.3,
+    "port": 2.2
    },
    "verdict": "pass",
    "exact": true,
@@ -282,8 +285,8 @@
    "method": "tools/call",
    "kind": "valid",
    "elapsedMs": {
-    "recorded": 15.3,
-    "port": 1.8
+    "recorded": 15.6,
+    "port": 1.9
    },
    "verdict": "pass",
    "exact": true,
@@ -296,8 +299,8 @@
    "method": "tools/call",
    "kind": "invalid-missing",
    "elapsedMs": {
-    "recorded": 2.3,
-    "port": 0.6
+    "recorded": 2.7,
+    "port": 0.4
    },
    "verdict": "pass",
    "exact": true,
@@ -310,8 +313,8 @@
    "method": "tools/call",
    "kind": "invalid-type",
    "elapsedMs": {
-    "recorded": 2.3,
-    "port": 0.5
+    "recorded": 2.5,
+    "port": 0.4
    },
    "verdict": "pass",
    "exact": true,
@@ -324,8 +327,8 @@
    "method": "tools/call",
    "kind": "valid",
    "elapsedMs": {
-    "recorded": 22.0,
-    "port": 9.0
+    "recorded": 22.3,
+    "port": 9.2
    },
    "verdict": "pass",
    "exact": true,
@@ -338,8 +341,8 @@
    "method": "tools/call",
    "kind": "valid",
    "elapsedMs": {
-    "recorded": 19.8,
-    "port": 6.6
+    "recorded": 21.2,
+    "port": 7.0
    },
    "verdict": "pass",
    "exact": true,
@@ -352,8 +355,8 @@
    "method": "tools/call",
    "kind": "valid",
    "elapsedMs": {
-    "recorded": 15.1,
-    "port": 1.6
+    "recorded": 15.3,
+    "port": 1.8
    },
    "verdict": "pass",
    "exact": true,
@@ -366,8 +369,8 @@
    "method": "tools/call",
    "kind": "valid",
    "elapsedMs": {
-    "recorded": 14.5,
-    "port": 1.3
+    "recorded": 14.7,
+    "port": 1.4
    },
    "verdict": "pass",
    "exact": true,
@@ -380,8 +383,8 @@
    "method": "tools/call",
    "kind": "valid",
    "elapsedMs": {
-    "recorded": 17.7,
-    "port": 4.4
+    "recorded": 18.3,
+    "port": 5.5
    },
    "verdict": "pass",
    "exact": true,
@@ -394,8 +397,8 @@
    "method": "tools/call",
    "kind": "valid",
    "elapsedMs": {
-    "recorded": 17.1,
-    "port": 4.3
+    "recorded": 18.3,
+    "port": 4.8
    },
    "verdict": "pass",
    "exact": true,
@@ -408,8 +411,8 @@
    "method": "tools/call",
    "kind": "valid",
    "elapsedMs": {
-    "recorded": 17.0,
-    "port": 4.3
+    "recorded": 17.7,
+    "port": 4.6
    },
    "verdict": "pass",
    "exact": true,
@@ -436,8 +439,8 @@
    "method": "tools/call",
    "kind": "invalid-type",
    "elapsedMs": {
-    "recorded": 2.0,
-    "port": 0.4
+    "recorded": 2.2,
+    "port": 0.5
    },
    "verdict": "pass",
    "exact": true,
@@ -450,8 +453,8 @@
    "method": "tools/call",
    "kind": "valid",
    "elapsedMs": {
-    "recorded": 14.8,
-    "port": 1.8
+    "recorded": 15.6,
+    "port": 2.2
    },
    "verdict": "pass",
    "exact": true,
@@ -464,7 +467,7 @@
    "method": "tools/call",
    "kind": "valid",
    "elapsedMs": {
-    "recorded": 14.4,
+    "recorded": 15.3,
     "port": 2.1
    },
    "verdict": "pass",
@@ -478,8 +481,8 @@
    "method": "tools/call",
    "kind": "valid",
    "elapsedMs": {
-    "recorded": 15.2,
-    "port": 2.9
+    "recorded": 16.7,
+    "port": 2.5
    },
    "verdict": "pass",
    "exact": true,
@@ -492,8 +495,8 @@
    "method": "tools/call",
    "kind": "valid",
    "elapsedMs": {
-    "recorded": 12.9,
-    "port": 0.7
+    "recorded": 14.2,
+    "port": 0.6
    },
    "verdict": "pass",
    "exact": true,
@@ -506,8 +509,8 @@
    "method": "tools/call",
    "kind": "valid",
    "elapsedMs": {
-    "recorded": 14.8,
-    "port": 1.4
+    "recorded": 16.8,
+    "port": 1.5
    },
    "verdict": "pass",
    "exact": true,
@@ -520,8 +523,8 @@
    "method": "tools/call",
    "kind": "valid",
    "elapsedMs": {
-    "recorded": 18.2,
-    "port": 5.0
+    "recorded": 20.3,
+    "port": 4.8
    },
    "verdict": "pass",
    "exact": true,
@@ -534,8 +537,8 @@
    "method": "tools/call",
    "kind": "valid",
    "elapsedMs": {
-    "recorded": 18.1,
-    "port": 4.4
+    "recorded": 19.6,
+    "port": 4.2
    },
    "verdict": "pass",
    "exact": true,
@@ -548,8 +551,8 @@
    "method": "tools/call",
    "kind": "invalid-missing",
    "elapsedMs": {
-    "recorded": 1.8,
-    "port": 0.3
+    "recorded": 2.6,
+    "port": 0.5
    },
    "verdict": "pass",
    "exact": true,
@@ -562,7 +565,7 @@
    "method": "tools/call",
    "kind": "invalid-type",
    "elapsedMs": {
-    "recorded": 1.6,
+    "recorded": 2.6,
     "port": 0.5
    },
    "verdict": "pass",
@@ -576,8 +579,8 @@
    "method": "tools/call",
    "kind": "valid",
    "elapsedMs": {
-    "recorded": 19.1,
-    "port": 7.1
+    "recorded": 21.2,
+    "port": 6.4
    },
    "verdict": "pass",
    "exact": true,
@@ -590,8 +593,8 @@
    "method": "tools/call",
    "kind": "valid",
    "elapsedMs": {
-    "recorded": 15.8,
-    "port": 2.9
+    "recorded": 17.0,
+    "port": 2.5
    },
    "verdict": "pass",
    "exact": true,
@@ -604,8 +607,8 @@
    "method": "tools/call",
    "kind": "valid",
    "elapsedMs": {
-    "recorded": 15.7,
-    "port": 2.4
+    "recorded": 16.9,
+    "port": 2.3
    },
    "verdict": "pass",
    "exact": true,
@@ -618,8 +621,8 @@
    "method": "tools/call",
    "kind": "invalid-type",
    "elapsedMs": {
-    "recorded": 2.3,
-    "port": 0.4
+    "recorded": 2.6,
+    "port": 0.5
    },
    "verdict": "pass",
    "exact": true,
@@ -632,7 +635,7 @@
    "method": "tools/call",
    "kind": "invalid-type",
    "elapsedMs": {
-    "recorded": 2.1,
+    "recorded": 2.6,
     "port": 0.4
    },
    "verdict": "pass",
@@ -646,8 +649,8 @@
    "method": "tools/call",
    "kind": "valid",
    "elapsedMs": {
-    "recorded": 15.5,
-    "port": 2.5
+    "recorded": 15.9,
+    "port": 2.4
    },
    "verdict": "pass",
    "exact": true,
@@ -660,7 +663,7 @@
    "method": "tools/call",
    "kind": "valid",
    "elapsedMs": {
-    "recorded": 13.4,
+    "recorded": 14.6,
     "port": 0.7
    },
    "verdict": "pass",
@@ -674,7 +677,7 @@
    "method": "tools/call",
    "kind": "valid",
    "elapsedMs": {
-    "recorded": 13.8,
+    "recorded": 14.5,
     "port": 0.7
    },
    "verdict": "pass",
@@ -688,8 +691,8 @@
    "method": "tools/call",
    "kind": "valid",
    "elapsedMs": {
-    "recorded": 16.0,
-    "port": 2.4
+    "recorded": 17.0,
+    "port": 2.3
    },
    "verdict": "pass",
    "exact": true,
@@ -703,7 +706,7 @@
    "kind": "valid",
    "elapsedMs": {
     "recorded": 16.0,
-    "port": 2.0
+    "port": 2.2
    },
    "verdict": "pass",
    "exact": true,
@@ -716,7 +719,7 @@
    "method": "tools/call",
    "kind": "invalid-missing",
    "elapsedMs": {
-    "recorded": 2.3,
+    "recorded": 2.5,
     "port": 0.4
    },
    "verdict": "pass",
@@ -730,8 +733,8 @@
    "method": "tools/call",
    "kind": "invalid-type",
    "elapsedMs": {
-    "recorded": 2.4,
-    "port": 0.5
+    "recorded": 2.5,
+    "port": 0.3
    },
    "verdict": "pass",
    "exact": true,
@@ -744,34 +747,13 @@
    "method": "tools/call",
    "kind": "valid",
    "elapsedMs": {
-    "recorded": 33.4,
+    "recorded": 33.1,
     "port": 19.4
    },
-   "unstableInOriginal": [
-    "$.result.content[0].text",
-    "$.result.structuredContent.result[0].text"
-   ],
-   "verdict": "fail",
-   "exact": false,
-   "normalisers": [
-    {
-     "name": "unstable-in-original",
-     "detail": "differs between two runs of the original: $.result.content[0].text, $.result.structuredContent.result[0].text",
-     "differencesRemoved": 0
-    }
-   ],
-   "diffs": [
-    {
-     "path": "$.result.content[0].text",
-     "recorded": "Invalid index check: No invalid indexes found.\nDuplicate index check: No duplicate indexes found.\nIndex bloat: No bloated indexes found.\nUnused index check: Rarely used indexes found:\nIndex 'orders_customer_idx' on table 'orders' has only been scanned <unstable> times and uses 0.0MB of space\n",
-     "port": "Invalid index check: No invalid indexes found.\nDuplicate index check: No duplicate indexes found.\nIndex bloat: No bloated indexes found.\nUnused index check: No unused indexes found.\n"
-    },
-    {
-     "path": "$.result.structuredContent.result[0].text",
-     "recorded": "Invalid index check: No invalid indexes found.\nDuplicate index check: No duplicate indexes found.\nIndex bloat: No bloated indexes found.\nUnused index check: Rarely used indexes found:\nIndex 'orders_customer_idx' on table 'orders' has only been scanned <unstable> times and uses 0.0MB of space\n",
-     "port": "Invalid index check: No invalid indexes found.\nDuplicate index check: No duplicate indexes found.\nIndex bloat: No bloated indexes found.\nUnused index check: No unused indexes found.\n"
-    }
-   ]
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
   },
   {
    "seq": 51,
@@ -779,8 +761,8 @@
    "method": "tools/call",
    "kind": "valid",
    "elapsedMs": {
-    "recorded": 15.7,
-    "port": 1.8
+    "recorded": 16.3,
+    "port": 2.0
    },
    "verdict": "pass",
    "exact": true,
@@ -793,8 +775,8 @@
    "method": "tools/call",
    "kind": "valid",
    "elapsedMs": {
-    "recorded": 14.8,
-    "port": 1.6
+    "recorded": 16.4,
+    "port": 1.8
    },
    "verdict": "pass",
    "exact": true,
@@ -807,8 +789,8 @@
    "method": "tools/call",
    "kind": "valid",
    "elapsedMs": {
-    "recorded": 16.8,
-    "port": 3.8
+    "recorded": 18.3,
+    "port": 4.7
    },
    "verdict": "pass",
    "exact": true,
@@ -821,9 +803,13 @@
    "method": "tools/call",
    "kind": "valid",
    "elapsedMs": {
-    "recorded": 14.8,
-    "port": 1.8
+    "recorded": 18.0,
+    "port": 3.9
    },
+   "unstableInOriginal": [
+    "$.result.content[0].text",
+    "$.result.structuredContent.result[0].text"
+   ],
    "verdict": "pass",
    "exact": true,
    "normalisers": [],
@@ -832,199 +818,6 @@
   {
    "seq": 55,
    "label": "tools/call:analyze_db_health:valid:5",
-   "method": "tools/call",
-   "kind": "valid",
-   "elapsedMs": {
-    "recorded": 16.5,
-    "port": 3.5
-   },
-   "verdict": "fail",
-   "exact": false,
-   "normalisers": [],
-   "diffs": [
-    {
-     "path": "$.result.content[0].text",
-     "recorded": "Buffer health for indexes: Index cache hit rate: 99.9% (above 95.0% threshold)\nBuffer health for tables: Table cache hit rate: 100.0% (above 95.0% threshold)\n",
-     "port": "Buffer health for indexes: Index cache hit rate: 100.0% (above 95.0% threshold)\nBuffer health for tables: Table cache hit rate: 100.0% (above 95.0% threshold)\n"
-    },
-    {
-     "path": "$.result.structuredContent.result[0].text",
-     "recorded": "Buffer health for indexes: Index cache hit rate: 99.9% (above 95.0% threshold)\nBuffer health for tables: Table cache hit rate: 100.0% (above 95.0% threshold)\n",
-     "port": "Buffer health for indexes: Index cache hit rate: 100.0% (above 95.0% threshold)\nBuffer health for tables: Table cache hit rate: 100.0% (above 95.0% threshold)\n"
-    }
-   ]
-  },
-  {
-   "seq": 56,
-   "label": "tools/call:analyze_db_health:valid:6",
-   "method": "tools/call",
-   "kind": "valid",
-   "elapsedMs": {
-    "recorded": 31.3,
-    "port": 17.4
-   },
-   "unstableInOriginal": [
-    "$.result.content[0].text",
-    "$.result.structuredContent.result[0].text"
-   ],
-   "verdict": "fail",
-   "exact": false,
-   "normalisers": [
-    {
-     "name": "unstable-in-original",
-     "detail": "differs between two runs of the original: $.result.content[0].text, $.result.structuredContent.result[0].text",
-     "differencesRemoved": 0
-    }
-   ],
-   "diffs": [
-    {
-     "path": "$.result.content[0].text",
-     "recorded": "Invalid index check: No invalid indexes found.\nDuplicate index check: No duplicate indexes found.\nIndex bloat: No bloated indexes found.\nUnused index check: Rarely used indexes found:\nIndex 'orders_customer_idx' on table 'orders' has only been scanned <unstable> times and uses 0.0MB of space\nSequence health: No sequences found in the database.\n",
-     "port": "Invalid index check: No invalid indexes found.\nDuplicate index check: No duplicate indexes found.\nIndex bloat: No bloated indexes found.\nUnused index check: No unused indexes found.\nSequence health: No sequences found in the database.\n"
-    },
-    {
-     "path": "$.result.structuredContent.result[0].text",
-     "recorded": "Invalid index check: No invalid indexes found.\nDuplicate index check: No duplicate indexes found.\nIndex bloat: No bloated indexes found.\nUnused index check: Rarely used indexes found:\nIndex 'orders_customer_idx' on table 'orders' has only been scanned <unstable> times and uses 0.0MB of space\nSequence health: No sequences found in the database.\n",
-     "port": "Invalid index check: No invalid indexes found.\nDuplicate index check: No duplicate indexes found.\nIndex bloat: No bloated indexes found.\nUnused index check: No unused indexes found.\nSequence health: No sequences found in the database.\n"
-    }
-   ]
-  },
-  {
-   "seq": 57,
-   "label": "tools/call:analyze_db_health:valid:7",
-   "method": "tools/call",
-   "kind": "valid",
-   "elapsedMs": {
-    "recorded": 36.9,
-    "port": 22.7
-   },
-   "unstableInOriginal": [
-    "$.result.content[0].text",
-    "$.result.structuredContent.result[0].text"
-   ],
-   "verdict": "fail",
-   "exact": false,
-   "normalisers": [
-    {
-     "name": "unstable-in-original",
-     "detail": "differs between two runs of the original: $.result.content[0].text, $.result.structuredContent.result[0].text",
-     "differencesRemoved": 0
-    }
-   ],
-   "diffs": [
-    {
-     "path": "$.result.content[0].text",
-     "recorded": "Invalid index check: No invalid indexes found.\nDuplicate index check: No duplicate indexes found.\nIndex bloat: No bloated indexes found.\nUnused index check: Rarely used indexes found:\nIndex 'orders_customer_idx' on table 'orders' has only been scanned <unstable> times and uses 0.0MB of space\nConnection health: Connections healthy: 8 total, 0 idle\nVacuum health: No tables found with transaction ID wraparound danger.\nSequence health: No sequences found in the database.\nReplication health: This is a primary database.\nNo active replicas connected.\n\nNo replication slots found.\nBuffer health for indexes: Index cache hit rate: 99.9% (above 95.0% threshold)\nBuffer health for tables: Table cache hit rate: 100.0% (above 95.0% threshold)\nConstraint health: No invalid constraints found.\n",
-     "port": "Invalid index check: No invalid indexes found.\nDuplicate index check: No duplicate indexes found.\nIndex bloat: No bloated indexes found.\nUnused index check: No unused indexes found.\nConnection health: Connections healthy: 8 total, 0 idle\nVacuum health: No tables found with transaction ID wraparound danger.\nSequence health: No sequences found in the database.\nReplication health: This is a primary database.\nNo active replicas connected.\n\nNo replication slots found.\nBuffer health for indexes: Index cache hit rate: 100.0% (above 95.0% threshold)\nBuffer health for tables: Table cache hit rate: 100.0% (above 95.0% threshold)\nConstraint health: No invalid constraints found.\n"
-    },
-    {
-     "path": "$.result.structuredContent.result[0].text",
-     "recorded": "Invalid index check: No invalid indexes found.\nDuplicate index check: No duplicate indexes found.\nIndex bloat: No bloated indexes found.\nUnused index check: Rarely used indexes found:\nIndex 'orders_customer_idx' on table 'orders' has only been scanned <unstable> times and uses 0.0MB of space\nConnection health: Connections healthy: 8 total, 0 idle\nVacuum health: No tables found with transaction ID wraparound danger.\nSequence health: No sequences found in the database.\nReplication health: This is a primary database.\nNo active replicas connected.\n\nNo replication slots found.\nBuffer health for indexes: Index cache hit rate: 99.9% (above 95.0% threshold)\nBuffer health for tables: Table cache hit rate: 100.0% (above 95.0% threshold)\nConstraint health: No invalid constraints found.\n",
-     "port": "Invalid index check: No invalid indexes found.\nDuplicate index check: No duplicate indexes found.\nIndex bloat: No bloated indexes found.\nUnused index check: No unused indexes found.\nConnection health: Connections healthy: 8 total, 0 idle\nVacuum health: No tables found with transaction ID wraparound danger.\nSequence health: No sequences found in the database.\nReplication health: This is a primary database.\nNo active replicas connected.\n\nNo replication slots found.\nBuffer health for indexes: Index cache hit rate: 100.0% (above 95.0% threshold)\nBuffer health for tables: Table cache hit rate: 100.0% (above 95.0% threshold)\nConstraint health: No invalid constraints found.\n"
-    }
-   ]
-  },
-  {
-   "seq": 58,
-   "label": "tools/call:analyze_db_health:valid:8",
-   "method": "tools/call",
-   "kind": "valid",
-   "elapsedMs": {
-    "recorded": 13.4,
-    "port": 0.6
-   },
-   "verdict": "pass",
-   "exact": true,
-   "normalisers": [],
-   "diffs": []
-  },
-  {
-   "seq": 59,
-   "label": "tools/call:analyze_db_health:valid:9",
-   "method": "tools/call",
-   "kind": "valid",
-   "elapsedMs": {
-    "recorded": 29.6,
-    "port": 15.8
-   },
-   "unstableInOriginal": [
-    "$.result.content[0].text",
-    "$.result.structuredContent.result[0].text"
-   ],
-   "verdict": "fail",
-   "exact": false,
-   "normalisers": [
-    {
-     "name": "unstable-in-original",
-     "detail": "differs between two runs of the original: $.result.content[0].text, $.result.structuredContent.result[0].text",
-     "differencesRemoved": 0
-    }
-   ],
-   "diffs": [
-    {
-     "path": "$.result.content[0].text",
-     "recorded": "Invalid index check: No invalid indexes found.\nDuplicate index check: No duplicate indexes found.\nIndex bloat: No bloated indexes found.\nUnused index check: Rarely used indexes found:\nIndex 'orders_customer_idx' on table 'orders' has only been scanned <unstable> times and uses 0.0MB of space\nConnection health: Connections healthy: 8 total, 0 idle\nVacuum health: No tables found with transaction ID wraparound danger.\nSequence health: No sequences found in the database.\nReplication health: This is a primary database.\nNo active replicas connected.\n\nNo replication slots found.\nBuffer health for indexes: Index cache hit rate: 99.9% (above 95.0% threshold)\nBuffer health for tables: Table cache hit rate: 100.0% (above 95.0% threshold)\nConstraint health: No invalid constraints found.\n",
-     "port": "Invalid index check: No invalid indexes found.\nDuplicate index check: No duplicate indexes found.\nIndex bloat: No bloated indexes found.\nUnused index check: No unused indexes found.\nConnection health: Connections healthy: 8 total, 0 idle\nVacuum health: No tables found with transaction ID wraparound danger.\nSequence health: No sequences found in the database.\nReplication health: This is a primary database.\nNo active replicas connected.\n\nNo replication slots found.\nBuffer health for indexes: Index cache hit rate: 100.0% (above 95.0% threshold)\nBuffer health for tables: Table cache hit rate: 100.0% (above 95.0% threshold)\nConstraint health: No invalid constraints found.\n"
-    },
-    {
-     "path": "$.result.structuredContent.result[0].text",
-     "recorded": "Invalid index check: No invalid indexes found.\nDuplicate index check: No duplicate indexes found.\nIndex bloat: No bloated indexes found.\nUnused index check: Rarely used indexes found:\nIndex 'orders_customer_idx' on table 'orders' has only been scanned <unstable> times and uses 0.0MB of space\nConnection health: Connections healthy: 8 total, 0 idle\nVacuum health: No tables found with transaction ID wraparound danger.\nSequence health: No sequences found in the database.\nReplication health: This is a primary database.\nNo active replicas connected.\n\nNo replication slots found.\nBuffer health for indexes: Index cache hit rate: 99.9% (above 95.0% threshold)\nBuffer health for tables: Table cache hit rate: 100.0% (above 95.0% threshold)\nConstraint health: No invalid constraints found.\n",
-     "port": "Invalid index check: No invalid indexes found.\nDuplicate index check: No duplicate indexes found.\nIndex bloat: No bloated indexes found.\nUnused index check: No unused indexes found.\nConnection health: Connections healthy: 8 total, 0 idle\nVacuum health: No tables found with transaction ID wraparound danger.\nSequence health: No sequences found in the database.\nReplication health: This is a primary database.\nNo active replicas connected.\n\nNo replication slots found.\nBuffer health for indexes: Index cache hit rate: 100.0% (above 95.0% threshold)\nBuffer health for tables: Table cache hit rate: 100.0% (above 95.0% threshold)\nConstraint health: No invalid constraints found.\n"
-    }
-   ]
-  },
-  {
-   "seq": 60,
-   "label": "tools/call:analyze_db_health:invalid-type:0",
-   "method": "tools/call",
-   "kind": "invalid-type",
-   "elapsedMs": {
-    "recorded": 2.4,
-    "port": 0.4
-   },
-   "verdict": "pass",
-   "exact": true,
-   "normalisers": [],
-   "diffs": []
-  },
-  {
-   "seq": 61,
-   "label": "tools/call:analyze_db_health:invalid-extra:1",
-   "method": "tools/call",
-   "kind": "invalid-extra",
-   "elapsedMs": {
-    "recorded": 23.7,
-    "port": 9.8
-   },
-   "unstableInOriginal": [
-    "$.result.content[0].text",
-    "$.result.structuredContent.result[0].text"
-   ],
-   "verdict": "fail",
-   "exact": false,
-   "normalisers": [
-    {
-     "name": "unstable-in-original",
-     "detail": "differs between two runs of the original: $.result.content[0].text, $.result.structuredContent.result[0].text",
-     "differencesRemoved": 0
-    }
-   ],
-   "diffs": [
-    {
-     "path": "$.result.content[0].text",
-     "recorded": "Invalid index check: No invalid indexes found.\nDuplicate index check: No duplicate indexes found.\nIndex bloat: No bloated indexes found.\nUnused index check: Rarely used indexes found:\nIndex 'orders_customer_idx' on table 'orders' has only been scanned <unstable> times and uses 0.0MB of space\n",
-     "port": "Invalid index check: No invalid indexes found.\nDuplicate index check: No duplicate indexes found.\nIndex bloat: No bloated indexes found.\nUnused index check: No unused indexes found.\n"
-    },
-    {
-     "path": "$.result.structuredContent.result[0].text",
-     "recorded": "Invalid index check: No invalid indexes found.\nDuplicate index check: No duplicate indexes found.\nIndex bloat: No bloated indexes found.\nUnused index check: Rarely used indexes found:\nIndex 'orders_customer_idx' on table 'orders' has only been scanned <unstable> times and uses 0.0MB of space\n",
-     "port": "Invalid index check: No invalid indexes found.\nDuplicate index check: No duplicate indexes found.\nIndex bloat: No bloated indexes found.\nUnused index check: No unused indexes found.\n"
-    }
-   ]
-  },
-  {
-   "seq": 62,
-   "label": "tools/call:get_top_queries:valid:0",
    "method": "tools/call",
    "kind": "valid",
    "elapsedMs": {
@@ -1037,13 +830,13 @@
    "diffs": []
   },
   {
-   "seq": 63,
-   "label": "tools/call:get_top_queries:valid:1",
+   "seq": 56,
+   "label": "tools/call:analyze_db_health:valid:6",
    "method": "tools/call",
    "kind": "valid",
    "elapsedMs": {
-    "recorded": 15.7,
-    "port": 2.0
+    "recorded": 18.3,
+    "port": 4.3
    },
    "verdict": "pass",
    "exact": true,
@@ -1051,12 +844,44 @@
    "diffs": []
   },
   {
-   "seq": 64,
-   "label": "tools/call:get_top_queries:valid:2",
+   "seq": 57,
+   "label": "tools/call:analyze_db_health:valid:7",
    "method": "tools/call",
    "kind": "valid",
    "elapsedMs": {
-    "recorded": 13.3,
+    "recorded": 31.9,
+    "port": 17.6
+   },
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  },
+  {
+   "seq": 58,
+   "label": "tools/call:analyze_db_health:valid:8",
+   "method": "tools/call",
+   "kind": "valid",
+   "elapsedMs": {
+    "recorded": 38.7,
+    "port": 23.2
+   },
+   "unstableInOriginal": [
+    "$.result.content[0].text",
+    "$.result.structuredContent.result[0].text"
+   ],
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  },
+  {
+   "seq": 59,
+   "label": "tools/call:analyze_db_health:valid:9",
+   "method": "tools/call",
+   "kind": "valid",
+   "elapsedMs": {
+    "recorded": 14.0,
     "port": 0.7
    },
    "verdict": "pass",
@@ -1065,26 +890,30 @@
    "diffs": []
   },
   {
-   "seq": 65,
-   "label": "tools/call:get_top_queries:valid:3",
+   "seq": 60,
+   "label": "tools/call:analyze_db_health:valid:10",
    "method": "tools/call",
    "kind": "valid",
    "elapsedMs": {
-    "recorded": 16.1,
-    "port": 2.4
+    "recorded": 32.2,
+    "port": 16.9
    },
+   "unstableInOriginal": [
+    "$.result.content[0].text",
+    "$.result.structuredContent.result[0].text"
+   ],
    "verdict": "pass",
    "exact": true,
    "normalisers": [],
    "diffs": []
   },
   {
-   "seq": 66,
-   "label": "tools/call:get_top_queries:invalid-type:0",
+   "seq": 61,
+   "label": "tools/call:analyze_db_health:invalid-type:0",
    "method": "tools/call",
    "kind": "invalid-type",
    "elapsedMs": {
-    "recorded": 2.0,
+    "recorded": 2.4,
     "port": 0.5
    },
    "verdict": "pass",
@@ -1093,12 +922,54 @@
    "diffs": []
   },
   {
-   "seq": 67,
-   "label": "tools/call:get_top_queries:invalid-type:1",
+   "seq": 62,
+   "label": "tools/call:analyze_db_health:invalid-extra:1",
    "method": "tools/call",
-   "kind": "invalid-type",
+   "kind": "invalid-extra",
    "elapsedMs": {
-    "recorded": 2.0,
+    "recorded": 24.5,
+    "port": 10.4
+   },
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  },
+  {
+   "seq": 63,
+   "label": "tools/call:get_top_queries:valid:0",
+   "method": "tools/call",
+   "kind": "valid",
+   "elapsedMs": {
+    "recorded": 16.8,
+    "port": 2.2
+   },
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  },
+  {
+   "seq": 64,
+   "label": "tools/call:get_top_queries:valid:1",
+   "method": "tools/call",
+   "kind": "valid",
+   "elapsedMs": {
+    "recorded": 16.8,
+    "port": 2.0
+   },
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  },
+  {
+   "seq": 65,
+   "label": "tools/call:get_top_queries:valid:2",
+   "method": "tools/call",
+   "kind": "valid",
+   "elapsedMs": {
+    "recorded": 14.2,
     "port": 0.6
    },
    "verdict": "pass",
@@ -1107,13 +978,13 @@
    "diffs": []
   },
   {
-   "seq": 68,
-   "label": "tools/call:execute_sql:valid:0",
+   "seq": 66,
+   "label": "tools/call:get_top_queries:valid:3",
    "method": "tools/call",
    "kind": "valid",
    "elapsedMs": {
-    "recorded": 14.7,
-    "port": 1.7
+    "recorded": 16.7,
+    "port": 1.9
    },
    "verdict": "pass",
    "exact": true,
@@ -1121,125 +992,13 @@
    "diffs": []
   },
   {
-   "seq": 69,
-   "label": "tools/call:execute_sql:valid:1",
-   "method": "tools/call",
-   "kind": "valid",
-   "elapsedMs": {
-    "recorded": 15.0,
-    "port": 1.8
-   },
-   "verdict": "pass",
-   "exact": true,
-   "normalisers": [],
-   "diffs": []
-  },
-  {
-   "seq": 70,
-   "label": "tools/call:execute_sql:valid:2",
-   "method": "tools/call",
-   "kind": "valid",
-   "elapsedMs": {
-    "recorded": 15.1,
-    "port": 1.8
-   },
-   "verdict": "pass",
-   "exact": true,
-   "normalisers": [],
-   "diffs": []
-  },
-  {
-   "seq": 71,
-   "label": "tools/call:execute_sql:valid:3",
-   "method": "tools/call",
-   "kind": "valid",
-   "elapsedMs": {
-    "recorded": 14.9,
-    "port": 1.4
-   },
-   "verdict": "pass",
-   "exact": true,
-   "normalisers": [],
-   "diffs": []
-  },
-  {
-   "seq": 72,
-   "label": "tools/call:execute_sql:valid:4",
-   "method": "tools/call",
-   "kind": "valid",
-   "elapsedMs": {
-    "recorded": 4.5,
-    "port": 1.3
-   },
-   "verdict": "pass",
-   "exact": true,
-   "normalisers": [],
-   "diffs": []
-  },
-  {
-   "seq": 73,
-   "label": "tools/call:execute_sql:valid:5",
-   "method": "tools/call",
-   "kind": "valid",
-   "elapsedMs": {
-    "recorded": 8.6,
-    "port": 5.2
-   },
-   "verdict": "pass",
-   "exact": true,
-   "normalisers": [],
-   "diffs": []
-  },
-  {
-   "seq": 74,
-   "label": "tools/call:execute_sql:valid:6",
-   "method": "tools/call",
-   "kind": "valid",
-   "elapsedMs": {
-    "recorded": 17.7,
-    "port": 4.5
-   },
-   "verdict": "pass",
-   "exact": true,
-   "normalisers": [],
-   "diffs": []
-  },
-  {
-   "seq": 75,
-   "label": "tools/call:execute_sql:valid:7",
-   "method": "tools/call",
-   "kind": "valid",
-   "elapsedMs": {
-    "recorded": 4.4,
-    "port": 1.1
-   },
-   "verdict": "pass",
-   "exact": true,
-   "normalisers": [],
-   "diffs": []
-  },
-  {
-   "seq": 76,
-   "label": "tools/call:execute_sql:valid:8",
-   "method": "tools/call",
-   "kind": "valid",
-   "elapsedMs": {
-    "recorded": 7.9,
-    "port": 4.9
-   },
-   "verdict": "pass",
-   "exact": true,
-   "normalisers": [],
-   "diffs": []
-  },
-  {
-   "seq": 77,
-   "label": "tools/call:execute_sql:invalid-type:0",
+   "seq": 67,
+   "label": "tools/call:get_top_queries:invalid-type:0",
    "method": "tools/call",
    "kind": "invalid-type",
    "elapsedMs": {
-    "recorded": 2.1,
-    "port": 0.5
+    "recorded": 2.5,
+    "port": 0.4
    },
    "verdict": "pass",
    "exact": true,
@@ -1247,26 +1006,12 @@
    "diffs": []
   },
   {
-   "seq": 78,
-   "label": "tools/call:execute_sql:invalid-extra:1",
+   "seq": 68,
+   "label": "tools/call:get_top_queries:invalid-type:1",
    "method": "tools/call",
-   "kind": "invalid-extra",
+   "kind": "invalid-type",
    "elapsedMs": {
-    "recorded": 18.4,
-    "port": 5.6
-   },
-   "verdict": "pass",
-   "exact": true,
-   "normalisers": [],
-   "diffs": []
-  },
-  {
-   "seq": 79,
-   "label": "tools/call:unknown-tool",
-   "method": "tools/call",
-   "kind": "unknown-tool",
-   "elapsedMs": {
-    "recorded": 2.9,
+    "recorded": 2.5,
     "port": 0.3
    },
    "verdict": "pass",
@@ -1275,12 +1020,166 @@
    "diffs": []
   },
   {
-   "seq": 80,
-   "label": "resources/read:unknown-resource",
-   "method": "resources/read",
-   "kind": "unknown-resource",
+   "seq": 69,
+   "label": "tools/call:execute_sql:valid:0",
+   "method": "tools/call",
+   "kind": "valid",
    "elapsedMs": {
-    "recorded": 2.1,
+    "recorded": 15.5,
+    "port": 1.6
+   },
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  },
+  {
+   "seq": 70,
+   "label": "tools/call:execute_sql:valid:1",
+   "method": "tools/call",
+   "kind": "valid",
+   "elapsedMs": {
+    "recorded": 15.8,
+    "port": 1.9
+   },
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  },
+  {
+   "seq": 71,
+   "label": "tools/call:execute_sql:valid:2",
+   "method": "tools/call",
+   "kind": "valid",
+   "elapsedMs": {
+    "recorded": 15.3,
+    "port": 1.6
+   },
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  },
+  {
+   "seq": 72,
+   "label": "tools/call:execute_sql:valid:3",
+   "method": "tools/call",
+   "kind": "valid",
+   "elapsedMs": {
+    "recorded": 15.1,
+    "port": 1.5
+   },
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  },
+  {
+   "seq": 73,
+   "label": "tools/call:execute_sql:valid:4",
+   "method": "tools/call",
+   "kind": "valid",
+   "elapsedMs": {
+    "recorded": 4.7,
+    "port": 1.3
+   },
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  },
+  {
+   "seq": 74,
+   "label": "tools/call:execute_sql:valid:5",
+   "method": "tools/call",
+   "kind": "valid",
+   "elapsedMs": {
+    "recorded": 9.3,
+    "port": 5.2
+   },
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  },
+  {
+   "seq": 75,
+   "label": "tools/call:execute_sql:valid:6",
+   "method": "tools/call",
+   "kind": "valid",
+   "elapsedMs": {
+    "recorded": 17.9,
+    "port": 4.1
+   },
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  },
+  {
+   "seq": 76,
+   "label": "tools/call:execute_sql:valid:7",
+   "method": "tools/call",
+   "kind": "valid",
+   "elapsedMs": {
+    "recorded": 4.6,
+    "port": 1.1
+   },
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  },
+  {
+   "seq": 77,
+   "label": "tools/call:execute_sql:valid:8",
+   "method": "tools/call",
+   "kind": "valid",
+   "elapsedMs": {
+    "recorded": 8.8,
+    "port": 4.9
+   },
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  },
+  {
+   "seq": 78,
+   "label": "tools/call:execute_sql:invalid-type:0",
+   "method": "tools/call",
+   "kind": "invalid-type",
+   "elapsedMs": {
+    "recorded": 2.5,
+    "port": 0.5
+   },
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  },
+  {
+   "seq": 79,
+   "label": "tools/call:execute_sql:invalid-extra:1",
+   "method": "tools/call",
+   "kind": "invalid-extra",
+   "elapsedMs": {
+    "recorded": 19.3,
+    "port": 5.2
+   },
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  },
+  {
+   "seq": 80,
+   "label": "tools/call:unknown-tool",
+   "method": "tools/call",
+   "kind": "unknown-tool",
+   "elapsedMs": {
+    "recorded": 3.0,
     "port": 0.3
    },
    "verdict": "pass",
@@ -1290,12 +1189,12 @@
   },
   {
    "seq": 81,
-   "label": "prompts/get:unknown-prompt",
-   "method": "prompts/get",
-   "kind": "unknown-prompt",
+   "label": "resources/read:unknown-resource",
+   "method": "resources/read",
+   "kind": "unknown-resource",
    "elapsedMs": {
-    "recorded": 61.9,
-    "port": 0.3
+    "recorded": 2.5,
+    "port": 0.2
    },
    "verdict": "pass",
    "exact": true,
@@ -1304,12 +1203,26 @@
   },
   {
    "seq": 82,
+   "label": "prompts/get:unknown-prompt",
+   "method": "prompts/get",
+   "kind": "unknown-prompt",
+   "elapsedMs": {
+    "recorded": 65.6,
+    "port": 0.3
+   },
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  },
+  {
+   "seq": 83,
    "label": "ping:last",
    "method": "ping",
    "kind": "protocol",
    "elapsedMs": {
-    "recorded": 1.9,
-    "port": 0.2
+    "recorded": 2.5,
+    "port": 0.3
    },
    "verdict": "pass",
    "exact": true,

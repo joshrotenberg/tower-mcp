@@ -1,13 +1,13 @@
 {
- "generatedAt": "2026-12-30T04:50:54+00:00",
+ "generatedAt": "2026-12-30T05:30:22+00:00",
  "verified": true,
  "totals": {
   "ports": 40,
-  "pass": 39,
+  "pass": 40,
   "pass-with-waivers": 0,
-  "fail": 1,
+  "fail": 0,
   "missing": 0,
-  "complete": 39,
+  "complete": 40,
   "byEcosystem": {
    "npm": {
     "ports": 20,
@@ -19,54 +19,54 @@
      "ports": 20,
      "requests": 1274,
      "matched": 1274,
-     "byteForByte": 997,
-     "normalised": 277,
+     "byteForByte": 1006,
+     "normalised": 268,
      "normalisers": {
       "fixture-path": 208,
       "server-info": 7,
-      "unstable-in-original": 76,
+      "unstable-in-original": 67,
       "validation-error-text": 30
      }
     }
    },
    "pypi": {
     "ports": 20,
-    "pass": 19,
+    "pass": 20,
     "pass-with-waivers": 0,
-    "fail": 1,
+    "fail": 0,
     "missing": 0,
     "answers": {
      "ports": 20,
-     "requests": 2384,
-     "matched": 2378,
-     "byteForByte": 1921,
-     "normalised": 457,
+     "requests": 2385,
+     "matched": 2385,
+     "byteForByte": 1972,
+     "normalised": 413,
      "normalisers": {
       "empty-prompt-arguments": 3,
       "fixture-path": 218,
       "framework-fingerprint": 137,
       "schema-cosmetic": 12,
       "server-info": 20,
-      "unstable-in-original": 63,
-      "validation-error-text": 48
+      "unstable-in-original": 59,
+      "validation-error-text": 3
      }
     }
    }
   },
   "answers": {
    "ports": 40,
-   "requests": 3658,
-   "matched": 3652,
-   "byteForByte": 2918,
-   "normalised": 734,
+   "requests": 3659,
+   "matched": 3659,
+   "byteForByte": 2978,
+   "normalised": 681,
    "normalisers": {
     "empty-prompt-arguments": 3,
     "fixture-path": 426,
     "framework-fingerprint": 137,
     "schema-cosmetic": 12,
     "server-info": 27,
-    "unstable-in-original": 139,
-    "validation-error-text": 78
+    "unstable-in-original": 126,
+    "validation-error-text": 33
    }
   }
  },
@@ -197,12 +197,11 @@
    "passed": 150,
    "failed": 0,
    "skipped": 0,
-   "exact": 129,
-   "normalised": 21,
+   "exact": 138,
+   "normalised": 12,
    "tools": 20,
    "normalisers": {
     "fixture-path": 4,
-    "unstable-in-original": 9,
     "validation-error-text": 8
    },
    "waivers": [],
@@ -634,14 +633,13 @@
    "passed": 80,
    "failed": 0,
    "skipped": 0,
-   "exact": 73,
-   "normalised": 7,
+   "exact": 76,
+   "normalised": 4,
    "tools": 13,
    "normalisers": {
     "schema-cosmetic": 1,
     "server-info": 1,
-    "unstable-in-original": 2,
-    "validation-error-text": 3
+    "unstable-in-original": 2
    },
    "waivers": [],
    "rules": {},
@@ -957,14 +955,14 @@
    "passed": 221,
    "failed": 0,
    "skipped": 0,
-   "exact": 183,
-   "normalised": 38,
+   "exact": 199,
+   "normalised": 22,
    "tools": 37,
    "normalisers": {
     "fixture-path": 19,
     "schema-cosmetic": 1,
     "server-info": 1,
-    "validation-error-text": 17
+    "validation-error-text": 1
    },
    "waivers": [],
    "rules": {},
@@ -983,15 +981,14 @@
    "passed": 336,
    "failed": 0,
    "skipped": 0,
-   "exact": 271,
-   "normalised": 65,
+   "exact": 297,
+   "normalised": 39,
    "tools": 54,
    "normalisers": {
     "fixture-path": 36,
     "framework-fingerprint": 2,
     "server-info": 1,
-    "unstable-in-original": 1,
-    "validation-error-text": 26
+    "unstable-in-original": 1
    },
    "waivers": [],
    "rules": {},
@@ -1005,18 +1002,18 @@
   {
    "ecosystem": "pypi",
    "id": "py-postgres-mcp",
-   "verdict": "fail",
-   "requests": 81,
-   "passed": 75,
-   "failed": 6,
+   "verdict": "pass",
+   "requests": 82,
+   "passed": 82,
+   "failed": 0,
    "skipped": 0,
-   "exact": 73,
-   "normalised": 2,
+   "exact": 79,
+   "normalised": 3,
    "tools": 9,
    "normalisers": {
     "schema-cosmetic": 1,
     "server-info": 1,
-    "unstable-in-original": 5
+    "unstable-in-original": 1
    },
    "waivers": [],
    "rules": {},

@@ -1,15 +1,15 @@
 # Port replay status
 
-Generated 2026-12-30T04:50:54+00:00 by `bindings/ports/replay/report.py` (every replay re-run).
+Generated 2026-12-30T05:30:22+00:00 by `bindings/ports/replay/report.py` (every replay re-run).
 
-**39 of 40 ports pass their recorded replay with no waiver.** 0 more pass only with hand-written waivers, 1 fail, 0 have no result. 39 pass with every required file present.
+**40 of 40 ports pass their recorded replay with no waiver.** 0 more pass only with hand-written waivers, 0 fail, 0 have no result. 40 pass with every required file present.
 
-**A pass is not identical bytes.** Of 3658 requests, 3652 matched; 2918 (80%) were answered byte-for-byte as recorded, and 734 matched only after a named normaliser rewrote both sides. "Byte-for-byte" means the answer and its notifications are the same JSON values as the recording before any normaliser runs (object key order and the spelling of a number aside; every string, the text of every content block included, character for character). The normalisers and what each one forgives are in `replay/README.md`.
+**A pass is not identical bytes.** Of 3659 requests, 3659 matched; 2978 (81%) were answered byte-for-byte as recorded, and 681 matched only after a named normaliser rewrote both sides. "Byte-for-byte" means the answer and its notifications are the same JSON values as the recording before any normaliser runs (object key order and the spelling of a number aside; every string, the text of every content block included, character for character). The normalisers and what each one forgives are in `replay/README.md`.
 
 | Ecosystem | Ports | Pass | With waivers | Fail | Requests | Matched | Byte-for-byte | Matched only normalised |
 |---|---|---|---|---|---|---|---|---|
-| npm | 20 | 20 | 0 | 0 | 1274 | 1274 | 997 (78%) | 277 |
-| pypi | 20 | 19 | 0 | 1 | 2384 | 2378 | 1921 (81%) | 457 |
+| npm | 20 | 20 | 0 | 0 | 1274 | 1274 | 1006 (79%) | 268 |
+| pypi | 20 | 20 | 0 | 0 | 2385 | 2385 | 1972 (83%) | 413 |
 
 ## Per port
 
@@ -20,7 +20,7 @@ Generated 2026-12-30T04:50:54+00:00 by `bindings/ports/replay/report.py` (every 
 | npm | js-drawio-mcp | PASS | 68 / 68 | 55 (81%) | fixture-path x11, server-info x1, unstable-in-original x1 | none | 9 | 0 | +3 -3 |  |
 | npm | js-eslint-mcp | PASS | 17 / 17 | 13 (76%) | fixture-path x4 | none | 1 | 0 | +2 -2 |  |
 | npm | js-letoribo-mcp-graphql-enhanced | PASS | 43 / 43 | 41 (95%) | server-info x1, unstable-in-original x1 | none | 3 | 0 | +2 -2 |  |
-| npm | js-modelcontextprotocol-server-everything | PASS | 150 / 150 | 129 (86%) | fixture-path x4, unstable-in-original x9, validation-error-text x8 | none | 20 | 0 | +25 -25 |  |
+| npm | js-modelcontextprotocol-server-everything | PASS | 150 / 150 | 138 (92%) | fixture-path x4, validation-error-text x8 | none | 20 | 0 | +25 -25 |  |
 | npm | js-modelcontextprotocol-server-filesystem | PASS | 109 / 109 | 57 (52%) | fixture-path x48, server-info x1, unstable-in-original x3, validation-error-text x1 | none | 18 | 0 | +6 -6 |  |
 | npm | js-modelcontextprotocol-server-memory | PASS | 60 / 60 | 60 (100%) | none | none | 9 | 0 | +4 -4 |  |
 | npm | js-modelcontextprotocol-server-pdf | PASS | 57 / 57 | 43 (75%) | fixture-path x10, server-info x1, unstable-in-original x4, validation-error-text x1 | none | 9 | 0 | +5 -5 |  |
@@ -38,7 +38,7 @@ Generated 2026-12-30T04:50:54+00:00 by `bindings/ports/replay/report.py` (every 
 | pypi | py-awslabs-aws-documentation-mcp-server | PASS | 43 / 43 | 41 (95%) | schema-cosmetic x1, server-info x1 | none | 5 | 0 | +4 -4 |  |
 | pypi | py-awslabs-aws-iac-mcp-server | PASS | 60 / 60 | 34 (57%) | framework-fingerprint x26, server-info x1, unstable-in-original x2 | none | 9 | 0 | +8 -8 |  |
 | pypi | py-basic-memory | PASS | 226 / 226 | 157 (69%) | fixture-path x6, framework-fingerprint x61, server-info x1, unstable-in-original x24, validation-error-text x1 | none | 16 | 0 | +81 -75 |  |
-| pypi | py-chroma-mcp | PASS | 80 / 80 | 73 (91%) | schema-cosmetic x1, server-info x1, unstable-in-original x2, validation-error-text x3 | none | 13 | 0 | +1 -1 |  |
+| pypi | py-chroma-mcp | PASS | 80 / 80 | 76 (95%) | schema-cosmetic x1, server-info x1, unstable-in-original x2 | none | 13 | 0 | +1 -1 |  |
 | pypi | py-code-review-graph | PASS | 153 / 153 | 111 (73%) | empty-prompt-arguments x1, fixture-path x35, framework-fingerprint x3, server-info x1, unstable-in-original x5 | none | 30 | 0 | +9 -6 |  |
 | pypi | py-dbt-mcp | PASS | 77 / 77 | 65 (84%) | schema-cosmetic x1, server-info x1, unstable-in-original x10 | none | 13 | 0 | +22 -22 |  |
 | pypi | py-duckduckgo-mcp-server | PASS | 43 / 43 | 41 (95%) | schema-cosmetic x1, server-info x1 | none | 3 | 0 | +17 -68 |  |
@@ -51,9 +51,9 @@ Generated 2026-12-30T04:50:54+00:00 by `bindings/ports/replay/report.py` (every 
 | pypi | py-mcp-server-fetch | PASS | 32 / 32 | 29 (91%) | schema-cosmetic x1, server-info x1, validation-error-text x1 | none | 1 | 0 | +10 -26 |  |
 | pypi | py-mcp-server-git | PASS | 134 / 134 | 104 (78%) | fixture-path x29, schema-cosmetic x1, server-info x1 | none | 15 | 0 | +9 -25 |  |
 | pypi | py-mcp-server-time | PASS | 39 / 39 | 37 (95%) | schema-cosmetic x1, server-info x1 | none | 3 | 0 | +9 -25 |  |
-| pypi | py-office-powerpoint-mcp-server | PASS | 221 / 221 | 183 (83%) | fixture-path x19, schema-cosmetic x1, server-info x1, validation-error-text x17 | none | 37 | 0 | +16 -16 |  |
-| pypi | py-office-word-mcp-server | PASS | 336 / 336 | 271 (81%) | fixture-path x36, framework-fingerprint x2, server-info x1, unstable-in-original x1, validation-error-text x26 | none | 54 | 0 | +2 -2 |  |
-| pypi | py-postgres-mcp | FAIL | 75 / 81 | 73 (90%) | schema-cosmetic x1, server-info x1, unstable-in-original x5 | none | 9 | 0 | +6 -6 |  |
+| pypi | py-office-powerpoint-mcp-server | PASS | 221 / 221 | 199 (90%) | fixture-path x19, schema-cosmetic x1, server-info x1, validation-error-text x1 | none | 37 | 0 | +16 -16 |  |
+| pypi | py-office-word-mcp-server | PASS | 336 / 336 | 297 (88%) | fixture-path x36, framework-fingerprint x2, server-info x1, unstable-in-original x1 | none | 54 | 0 | +2 -2 |  |
+| pypi | py-postgres-mcp | PASS | 82 / 82 | 79 (96%) | schema-cosmetic x1, server-info x1, unstable-in-original x1 | none | 9 | 0 | +6 -6 |  |
 | pypi | py-serena-agent | PASS | 45 / 45 | 37 (82%) | fixture-path x6, schema-cosmetic x1, server-info x1, unstable-in-original x2 | none | 3 | 0 | +10 -10 |  |
 
 ## Normalisers
@@ -67,8 +67,8 @@ Requests on which each rule changed what differed (a request can need more than 
 | `framework-fingerprint` | 0 | 137 | 137 |
 | `schema-cosmetic` | 0 | 12 | 12 |
 | `server-info` | 7 | 20 | 27 |
-| `unstable-in-original` | 76 | 63 | 139 |
-| `validation-error-text` | 30 | 48 | 78 |
+| `unstable-in-original` | 67 | 59 | 126 |
+| `validation-error-text` | 30 | 3 | 33 |
 
 <!-- report.py writes everything above this line; what follows is kept as it is -->
 

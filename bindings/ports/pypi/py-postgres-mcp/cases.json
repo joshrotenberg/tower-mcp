@@ -185,6 +185,12 @@
   },
   {
    "args": {
+    "health_type": "connection"
+   },
+   "note": "counts the connections of the run's own cluster"
+  },
+  {
+   "args": {
     "health_type": "vacuum"
    }
   },

@@ -1,10 +1,12 @@
 {
- "command": "/home/user/tower-mcp/bindings/ports/upstream/pypi/postgres-mcp/.venv/bin/python",
+ "command": "python3",
  "args": [
+  "${ENTRY_DIR}/pg_run.py",
+  "/home/user/tower-mcp/bindings/ports/upstream/pypi/postgres-mcp/.venv/bin/python",
   "-c",
   "from postgres_mcp import main; main()",
   "--access-mode=unrestricted",
-  "postgresql://postgres@127.0.0.1:8301/replay_pg"
+  "${PG_URL}"
  ],
  "env": {
   "HOME": "/home/user/tower-mcp/bindings/ports/upstream/_work/py-postgres-mcp/home",

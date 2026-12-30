@@ -614,6 +614,26 @@ class UnstableTest(unittest.TestCase):
         self.check(one, two, {"content": [{"type": "text", "text": "job 2000000000 done in ms"}]}, "fail")
         self.check(one, two, {"content": [{"type": "text", "text": "task 2000000000 done in s"}]}, "fail")
 
+    def test_texts_that_share_no_whole_token_are_excused_as_a_whole_and_only_once_seen(self):
+        # server-everything draws one of eight log lines; seven read "<Level>-level message" and one
+        # "Alert level-message". Two runs that drew two of the seven excuse only "<token> message"...
+        def note(text):
+            return {"content": [{"type": "text", "text": text}]}
+        entry = self.entries(note("Info-level message"), note("Error-level message"))[0]
+        self.assertEqual((entry["prefix"], entry["suffix"]), ("", " message"))
+        self.check(note("Info-level message"), note("Error-level message"), note("Debug-level message"), "pass")
+        self.check(note("Info-level message"), note("Error-level message"), note("Alert level-message"), "fail")
+        # ...and a run that drew the odd one leaves no shared whole token: the string is excused whole.
+        entry = self.entries(note("Info-level message"), note("Alert level-message"))[0]
+        self.assertEqual((entry["prefix"], entry["suffix"]), ("", ""), "the shared letters of a token are not kept")
+        self.check(note("Info-level message"), note("Alert level-message"), note("Debug-level message"), "pass")
+        self.check(note("Info-level message"), note("Alert level-message"), note("anything at all"), "pass")
+        # More runs only ever shorten what is kept (record --runs N).
+        from replay.session import merge_unstable
+        merged = merge_unstable(self.entries(note("Info-level message"), note("Error-level message")),
+                                self.entries(note("Info-level message"), note("Alert level-message")))
+        self.assertEqual([(e["prefix"], e["suffix"]) for e in merged], [("", "")])
+
     def test_a_changing_field_inside_json_text_does_not_excuse_how_the_text_is_spelled(self):
         def block(at, **style):
             return {"content": [{"type": "text", "text": json.dumps({"at": at, "name": "é", "n": [1, 2]}, **style)}]}

@@ -25,7 +25,7 @@ DuckDuckGo MCP Server initialized:
   await self.log("error", data, logger_name=logger_name)  # pyright: ignore[reportDeprecated]
 /home/user/tower-mcp/bindings/ports/upstream/pypi/duckduckgo-mcp-server/.venv/lib/python3.13/site-packages/duckduckgo_mcp_server/server.py:662: MCPDeprecationWarning: The logging capability is deprecated as of 2026-07-28 (SEP-2577).
   await ctx.error(f"HTTP error occurred: {str(e)}")
-[12/30/26 00:30:58] INFO     Tool 'search' rejected arguments:     server.py:539
+[12/30/26 05:14:13] INFO     Tool 'search' rejected arguments:     server.py:539
                              ['max_results']                                    
                     INFO     Tool 'search' rejected arguments:     server.py:539
                              ['query']                                          
@@ -60,9 +60,9 @@ DuckDuckGo MCP Server initialized:
                              "HTTP/1.0 404 File not found"                      
 /home/user/tower-mcp/bindings/ports/upstream/pypi/duckduckgo-mcp-server/.venv/lib/python3.13/site-packages/duckduckgo_mcp_server/server.py:1371: MCPDeprecationWarning: The logging capability is deprecated as of 2026-07-28 (SEP-2577).
   await ctx.error(f"HTTP error occurred while fetching {url}: {str(e)}")
-[12/30/26 00:30:59] INFO     Tool 'fetch_content' rejected         server.py:539
-                             arguments: ['max_length']                          
                     INFO     Tool 'fetch_content' rejected         server.py:539
+                             arguments: ['max_length']                          
+[12/30/26 05:14:14] INFO     Tool 'fetch_content' rejected         server.py:539
                              arguments: ['url']                                 
                     INFO     Tool 'fetch_content' rejected         server.py:539
                              arguments: ['url']                                 

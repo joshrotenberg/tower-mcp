@@ -1,4 +1,4 @@
-[12/30/26 00:50:04] INFO     Start command received -               utils.py:410
+[12/30/26 05:22:52] INFO     Start command received -               utils.py:410
                              code_sandbox_url:                                  
                              'http://127.0.0.1:8721', document_url:             
                              'http://127.0.0.1:8721',                           
@@ -15,33 +15,33 @@
                     INFO     Starting the kernel client…           client.py:440
                     INFO     KernelHttpManager created a new      manager.py:277
                              kernel: {'id':                                     
-                             '88095ea3-d5d2-42fc-b413-c84c4441fc7               
-                             a', 'name': 'python3',                             
+                             '10686cb4-8079-442a-b026-5b042c7eea0               
+                             6', 'name': 'python3',                             
                              'last_activity':                                   
-                             '2026-12-30T00:50:04.798548Z',                     
+                             '2026-12-30T05:22:52.956375Z',                     
                              'execution_state': 'starting',                     
                              'connections': 0}                                  
-                    INFO     Websocket connected                 _logging.py:104
-[12/30/26 00:50:05] INFO     Code sandbox created and started       utils.py:957
+[12/30/26 05:22:53] INFO     Websocket connected                 _logging.py:104
+                    INFO     Code sandbox created and started       utils.py:957
                              successfully                                       
                     INFO     Default notebook code sandbox started  utils.py:973
                              successfully                                       
                     INFO     Starting Jupyter MCP Server with       utils.py:512
                              transport: stdio                                   
-[12/30/26 00:50:06] INFO     Starting the kernel client…           client.py:440
+[12/30/26 05:22:54] INFO     Starting the kernel client…           client.py:440
                     INFO     KernelHttpManager created a new      manager.py:277
                              kernel: {'id':                                     
-                             '2190e86c-6193-4d6d-b78a-d3e5ccf1eff               
+                             '80fc7965-6f7e-47e4-a446-e90e5ea56ed               
                              5', 'name': 'python3',                             
                              'last_activity':                                   
-                             '2026-12-30T00:50:06.120330Z',                     
+                             '2026-12-30T05:22:54.276139Z',                     
                              'execution_state': 'starting',                     
                              'connections': 0}                                  
                     INFO     Websocket connected                 _logging.py:104
-[12/30/26 00:50:07] INFO     Created Jupyter session                utils.py:945
-                             'd94cb393-5868-49b1-80a9-742c1bcd2497'             
+[12/30/26 05:22:55] INFO     Created Jupyter session                utils.py:945
+                             'd1bccd79-65fb-40a5-8578-a90e1aa7bbfc'             
                              for notebook 'nb.ipynb' with kernel                
-                             '2190e86c-6193-4d6d-b78a-d3e5ccf1eff5'             
+                             '80fc7965-6f7e-47e4-a446-e90e5ea56ed5'             
                     INFO     Code sandbox created and started       utils.py:957
                              successfully                                       
                     INFO     👀 Watching notebook [nb] for       watchers.py:290
@@ -49,10 +49,10 @@
                     INFO     Executing cell 1 in        execute_cell_tool.py:566
                              streaming mode (timeout:                           
                              120s, interval: 5s)                                
-[12/30/26 00:50:08] INFO     Executing cell 2 in        execute_cell_tool.py:566
+[12/30/26 05:22:56] INFO     Executing cell 2 in        execute_cell_tool.py:566
                              streaming mode (timeout:                           
                              120s, interval: 5s)                                
-[12/30/26 00:50:09] INFO     Tool 'clear_cell_output' failed:      server.py:542
+[12/30/26 05:22:57] INFO     Tool 'clear_cell_output' failed:      server.py:542
                              'Error executing tool                              
                              clear_cell_output: name the cell to                
                              act on, by cell_index or by cell_id'               
@@ -111,14 +111,14 @@
                     INFO     Executing cell 1 in        execute_cell_tool.py:566
                              streaming mode (timeout:                           
                              120s, interval: 5s)                                
-[12/30/26 00:50:10] INFO     Executing cell 2 in        execute_cell_tool.py:566
+[12/30/26 05:22:58] INFO     Executing cell 2 in        execute_cell_tool.py:566
                              streaming mode (timeout:                           
                              120s, interval: 5s)                                
-[12/30/26 00:50:11] INFO     Tool 'execute_cell' failed: 'Error    server.py:542
+[12/30/26 05:22:59] INFO     Tool 'execute_cell' failed: 'Error    server.py:542
                              executing tool execute_cell: Cell                  
                              index 99 out of range (notebook has 3              
                              cells)'                                            
-                    INFO     Tool 'execute_cell' rejected          server.py:539
+[12/30/26 05:23:00] INFO     Tool 'execute_cell' rejected          server.py:539
                              arguments: ['cell_index']                          
                     INFO     Tool 'execute_cell' rejected          server.py:539
                              arguments: ['timeout']                             
@@ -127,7 +127,7 @@
                              kernel_id=None                                     
                     INFO     Executing IPython code     execute_code_tool.py:178
                              with timeout 30s: x * 2...                         
-[12/30/26 00:50:12] INFO     IPython execution          execute_code_tool.py:264
+[12/30/26 05:23:01] INFO     IPython execution          execute_code_tool.py:264
                              completed successfully                             
                              with 1 outputs                                     
                     INFO     Executing IPython in       execute_code_tool.py:391
@@ -136,10 +136,10 @@
                     INFO     Executing IPython code     execute_code_tool.py:178
                              with timeout 30s:                                  
                              print('a'); 1/0...                                 
-[12/30/26 00:50:13] INFO     IPython execution          execute_code_tool.py:264
+[12/30/26 05:23:02] INFO     IPython execution          execute_code_tool.py:264
                              completed successfully                             
                              with 2 outputs                                     
-[12/30/26 00:50:14] INFO     Executing IPython in       execute_code_tool.py:391
+                    INFO     Executing IPython in       execute_code_tool.py:391
                              MCP_SERVER mode with                               
                              kernel_id=no-such-kernel                           
                     INFO     Executing IPython in       execute_code_tool.py:391
@@ -152,7 +152,7 @@
                              import base64                                      
                              display(Image(data=base64.                         
                              b64decode('iVBORw...                               
-[12/30/26 00:50:15] INFO     IPython execution          execute_code_tool.py:264
+[12/30/26 05:23:03] INFO     IPython execution          execute_code_tool.py:264
                              completed successfully                             
                              with 1 outputs                                     
                     INFO     Tool 'execute_code' rejected          server.py:539
@@ -170,7 +170,7 @@
                     INFO     Executing cell 2 in        execute_cell_tool.py:566
                              streaming mode (timeout:                           
                              120s, interval: 5s)                                
-[12/30/26 00:50:16] INFO     Tool 'insert_execute_code_cell'       server.py:539
+[12/30/26 05:23:04] INFO     Tool 'insert_execute_code_cell'       server.py:539
                              rejected arguments: ['cell_index']                 
                     INFO     Tool 'insert_execute_code_cell'       server.py:539
                              rejected arguments: ['cell_index']                 
@@ -178,7 +178,7 @@
                              ['path']                                           
                     INFO     Tool 'list_files' rejected arguments: server.py:539
                              ['max_depth']                                      
-                    INFO     Tool 'move_cell' failed: 'Error       server.py:542
+[12/30/26 05:23:05] INFO     Tool 'move_cell' failed: 'Error       server.py:542
                              executing tool move_cell: Source                   
                              index 99 is out of range. Notebook                 
                              has 5 cells (valid: 0-4).'                         
@@ -188,7 +188,7 @@
                              ['target_index']                                   
                     INFO     Tool 'overwrite_cell_source' rejected server.py:539
                              arguments: ['cell_source']                         
-[12/30/26 00:50:17] INFO     Tool 'overwrite_cell_source' rejected server.py:539
+                    INFO     Tool 'overwrite_cell_source' rejected server.py:539
                              arguments: ['cell_source']                         
                     INFO     Tool 'read_cell' failed: "Error       server.py:542
                              executing tool read_cell: No cell                  
@@ -209,24 +209,24 @@
                     INFO     Tool 'restart_notebook' rejected      server.py:539
                              arguments: ['notebook_name']                       
                     INFO     Stopping the kernel client…           client.py:461
-[12/30/26 00:50:18] INFO     Tool 'unuse_notebook' rejected        server.py:539
+[12/30/26 05:23:06] INFO     Tool 'unuse_notebook' rejected        server.py:539
                              arguments: ['notebook_name']                       
                     INFO     Tool 'unuse_notebook' rejected        server.py:539
                              arguments: ['notebook_name']                       
                     INFO     Starting the kernel client…           client.py:440
                     INFO     KernelHttpManager created a new      manager.py:277
                              kernel: {'id':                                     
-                             '00ecc884-fe6a-41c0-8c7e-04f562c9a80               
-                             3', 'name': 'python3',                             
+                             '0f43f761-2b4a-47f9-8276-30f5353f53b               
+                             6', 'name': 'python3',                             
                              'last_activity':                                   
-                             '2026-12-30T00:50:18.177747Z',                     
+                             '2026-12-30T05:23:06.345754Z',                     
                              'execution_state': 'starting',                     
                              'connections': 0}                                  
                     INFO     Websocket connected                 _logging.py:104
-                    INFO     Created Jupyter session                utils.py:945
-                             '5fca099c-28cf-4213-b337-bc3f92698a81'             
+[12/30/26 05:23:07] INFO     Created Jupyter session                utils.py:945
+                             'f52c22a4-7a35-419e-a34a-d25a7ac140af'             
                              for notebook 'nb.ipynb' with kernel                
-                             '00ecc884-fe6a-41c0-8c7e-04f562c9a803'             
+                             '0f43f761-2b4a-47f9-8276-30f5353f53b6'             
                     INFO     Code sandbox created and started       utils.py:957
                              successfully                                       
                     INFO     👀 Watching notebook [nb] for       watchers.py:290
@@ -235,17 +235,17 @@
                     INFO     Starting the kernel client…           client.py:440
                     INFO     KernelHttpManager created a new      manager.py:277
                              kernel: {'id':                                     
-                             'e46670c9-85b5-4d28-8619-a9dced613a1               
-                             0', 'name': 'python3',                             
+                             '1e6da3f7-7f09-4806-8e72-19b71a026f2               
+                             d', 'name': 'python3',                             
                              'last_activity':                                   
-                             '2026-12-30T00:50:18.702185Z',                     
+                             '2026-12-30T05:23:07.413777Z',                     
                              'execution_state': 'starting',                     
                              'connections': 0}                                  
                     INFO     Websocket connected                 _logging.py:104
-[12/30/26 00:50:19] INFO     Created Jupyter session                utils.py:945
-                             '630f3bbe-88b1-448f-8372-d1958b701f80'             
+                    INFO     Created Jupyter session                utils.py:945
+                             'e3e43d01-4f65-450b-8e6e-3786c78a79ae'             
                              for notebook 'new.ipynb' with kernel               
-                             'e46670c9-85b5-4d28-8619-a9dced613a10'             
+                             '1e6da3f7-7f09-4806-8e72-19b71a026f2d'             
                     INFO     Code sandbox created and started       utils.py:957
                              successfully                                       
                     INFO     👀 Watching notebook [made] for     watchers.py:290
@@ -254,7 +254,7 @@
                              arguments: ['notebook_path']                       
                     INFO     Tool 'use_notebook' rejected          server.py:539
                              arguments: ['notebook_path']                       
-                    INFO     Tool 'use_notebook_by_name' rejected  server.py:539
+[12/30/26 05:23:08] INFO     Tool 'use_notebook_by_name' rejected  server.py:539
                              arguments: ['notebook_name']                       
                     INFO     Tool 'use_notebook_by_name' rejected  server.py:539
                              arguments: ['notebook_name']                       
@@ -1516,7 +1516,7 @@
                              ValueError: Error                                  
                              rendering prompt                                   
                              jupyter_cite                                       
-Exception ignored in: <function JupyterKernelClient.__del__ at 0x7f013578b380>
+Exception ignored in: <function JupyterKernelClient.__del__ at 0x7f177496b380>
 Traceback (most recent call last):
   File "/home/user/tower-mcp/bindings/ports/upstream/pypi/jupyter-mcp-server/.venv/lib/python3.13/site-packages/jupyter_kernel_client/client.py", line 176, in __del__
   File "/usr/local/lib/python3.13/logging/__init__.py", line 1554, in error
@@ -1528,7 +1528,7 @@ Traceback (most recent call last):
   File "/home/user/tower-mcp/bindings/ports/upstream/pypi/jupyter-mcp-server/.venv/lib/python3.13/site-packages/rich/logging.py", line 237, in render
   File "/home/user/tower-mcp/bindings/ports/upstream/pypi/jupyter-mcp-server/.venv/lib/python3.13/site-packages/rich/_log_render.py", line 43, in __call__
 ImportError: sys.meta_path is None, Python is likely shutting down
-Exception ignored in: <function JupyterKernelClient.__del__ at 0x7f013578b380>
+Exception ignored in: <function JupyterKernelClient.__del__ at 0x7f177496b380>
 Traceback (most recent call last):
   File "/home/user/tower-mcp/bindings/ports/upstream/pypi/jupyter-mcp-server/.venv/lib/python3.13/site-packages/jupyter_kernel_client/client.py", line 176, in __del__
   File "/usr/local/lib/python3.13/logging/__init__.py", line 1554, in error
@@ -1540,7 +1540,7 @@ Traceback (most recent call last):
   File "/home/user/tower-mcp/bindings/ports/upstream/pypi/jupyter-mcp-server/.venv/lib/python3.13/site-packages/rich/logging.py", line 237, in render
   File "/home/user/tower-mcp/bindings/ports/upstream/pypi/jupyter-mcp-server/.venv/lib/python3.13/site-packages/rich/_log_render.py", line 43, in __call__
 ImportError: sys.meta_path is None, Python is likely shutting down
-Exception ignored in: <function JupyterKernelClient.__del__ at 0x7f013578b380>
+Exception ignored in: <function JupyterKernelClient.__del__ at 0x7f177496b380>
 Traceback (most recent call last):
   File "/home/user/tower-mcp/bindings/ports/upstream/pypi/jupyter-mcp-server/.venv/lib/python3.13/site-packages/jupyter_kernel_client/client.py", line 176, in __del__
   File "/usr/local/lib/python3.13/logging/__init__.py", line 1554, in error

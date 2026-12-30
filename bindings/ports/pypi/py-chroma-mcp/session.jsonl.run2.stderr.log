@@ -2,7 +2,7 @@
   warnings.warn(  # noqa: B028  (called from many sources at differing depths, so no stacklevel is correct)
 [stdout-noise] Successfully initialized Chroma client
 [stdout-noise] Starting MCP server
-[12/30/26 00:16:20] INFO     Processing request of type            server.py:534
+[12/30/26 05:08:44] INFO     Processing request of type            server.py:534
                              PingRequest                                        
                     INFO     Processing request of type            server.py:534
                              ListToolsRequest                                   
@@ -20,7 +20,7 @@
                              CallToolRequest                                    
                     INFO     Processing request of type            server.py:534
                              CallToolRequest                                    
-[12/30/26 00:16:21] INFO     Processing request of type            server.py:534
+[12/30/26 05:08:45] INFO     Processing request of type            server.py:534
                              CallToolRequest                                    
                     INFO     Processing request of type            server.py:534
                              CallToolRequest                                    
@@ -78,7 +78,9 @@
                              CallToolRequest                                    
                     INFO     Processing request of type            server.py:534
                              CallToolRequest                                    
-[12/30/26 00:16:22] INFO     Processing request of type            server.py:534
+                    INFO     Processing request of type            server.py:534
+                             CallToolRequest                                    
+[12/30/26 05:08:46] INFO     Processing request of type            server.py:534
                              CallToolRequest                                    
                     INFO     Processing request of type            server.py:534
                              CallToolRequest                                    
@@ -104,7 +106,7 @@
                              CallToolRequest                                    
                     INFO     Processing request of type            server.py:534
                              CallToolRequest                                    
-[12/30/26 00:16:23] INFO     Processing request of type            server.py:534
+[12/30/26 05:08:47] INFO     Processing request of type            server.py:534
                              CallToolRequest                                    
                     INFO     Processing request of type            server.py:534
                              CallToolRequest                                    
@@ -128,8 +130,6 @@
                              CallToolRequest                                    
                     INFO     Processing request of type            server.py:534
                              CallToolRequest                                    
-[12/30/26 00:16:24] INFO     Processing request of type            server.py:534
-                             CallToolRequest                                    
                     INFO     Processing request of type            server.py:534
                              CallToolRequest                                    
                     INFO     Processing request of type            server.py:534
@@ -144,7 +144,7 @@
                              CallToolRequest                                    
                     INFO     Processing request of type            server.py:534
                              CallToolRequest                                    
-                    INFO     Processing request of type            server.py:534
+[12/30/26 05:08:48] INFO     Processing request of type            server.py:534
                              CallToolRequest                                    
                     INFO     Processing request of type            server.py:534
                              CallToolRequest                                    

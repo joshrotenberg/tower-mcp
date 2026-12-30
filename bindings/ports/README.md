@@ -29,10 +29,10 @@ already on the machine.
 
 On a fresh install leave the `[ -d ... ]` line out for the 20 packages of `servers.json`.
 
-**4. Fixtures.** PostgreSQL on 127.0.0.1:8301 for the two postgres ports (it was already running here;
-`manifest/tools/pg_fixture.sh start` starts it, `stop` removes it), then the database of py-postgres-mcp:
-
-    (cd bindings/ports/pypi/py-postgres-mcp && sh ./pg_setup.sh)
+**4. Fixtures.** PostgreSQL on 127.0.0.1:8301 for js-modelcontextprotocol-server-postgres (it was already
+running here; `manifest/tools/pg_fixture.sh start` starts it, `stop` removes it). py-postgres-mcp does not use
+it: its entries start a throwaway cluster of their own for every run (`pypi/py-postgres-mcp/pg_run.py`; needs
+the PostgreSQL server binaries and `psql`), so the two postgres ports can run at the same time.
 
 Everything else is started by each port's own entry, on fixed local ports (8710-8712, 8721, 8821, 8861).
 basic-memory needs its embedding model once (`pypi/py-basic-memory/fetch-model.sh`; not rerun here).
