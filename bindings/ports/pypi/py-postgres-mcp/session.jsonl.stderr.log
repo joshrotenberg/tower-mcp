@@ -1,8 +1,8 @@
-[12/30/26 01:57:48] INFO     Starting PostgreSQL MCP Server in     server.py:642
+[12/30/26 02:16:38] INFO     Starting PostgreSQL MCP Server in     server.py:642
                              UNRESTRICTED mode                                  
                     INFO     Successfully connected to database    server.py:655
                              and initialized connection pool                    
-[12/30/26 01:57:49] INFO     Processing request of type            server.py:733
+                    INFO     Processing request of type            server.py:733
                              PingRequest                                        
                     INFO     Processing request of type            server.py:733
                              ListToolsRequest                                   
@@ -272,7 +272,7 @@
                              CallToolRequest                                    
                     INFO     Processing request of type            server.py:733
                              CallToolRequest                                    
-                    INFO     Processing request of type            server.py:733
+[12/30/26 02:16:39] INFO     Processing request of type            server.py:733
                              CallToolRequest                                    
                     INFO     Processing request of type            server.py:733
                              CallToolRequest                                    
@@ -296,7 +296,7 @@
                              CallToolRequest                                    
                     INFO     Processing request of type            server.py:733
                              CallToolRequest                                    
-[12/30/26 01:57:50] INFO     Processing request of type            server.py:733
+                    INFO     Processing request of type            server.py:733
                              CallToolRequest                                    
                     INFO     Processing request of type            server.py:733
                              CallToolRequest                                    
@@ -338,7 +338,7 @@
                              CallToolRequest                                    
                     INFO     Processing request of type            server.py:733
                              CallToolRequest                                    
-                    INFO     Processing request of type            server.py:733
+[12/30/26 02:16:40] INFO     Processing request of type            server.py:733
                              CallToolRequest                                    
                     INFO     Processing request of type            server.py:733
                              CallToolRequest                                    
@@ -364,8 +364,6 @@
                              CallToolRequest                                    
                     INFO     Processing request of type            server.py:733
                              CallToolRequest                                    
-[12/30/26 01:57:51] INFO     Processing request of type            server.py:733
-                             CallToolRequest                                    
                     INFO     Processing request of type            server.py:733
                              CallToolRequest                                    
                     INFO     Processing request of type            server.py:733
@@ -383,6 +381,8 @@
                     INFO     Processing request of type            server.py:733
                              CallToolRequest                                    
                     INFO     Processing request of type            server.py:733
+                             CallToolRequest                                    
+[12/30/26 02:16:41] INFO     Processing request of type            server.py:733
                              CallToolRequest                                    
                     INFO     Processing request of type            server.py:733
                              CallToolRequest                                    
@@ -415,7 +415,7 @@
                              CallToolRequest                                    
                     INFO     Processing request of type            server.py:733
                              CallToolRequest                                    
-[12/30/26 01:57:52] INFO     Processing request of type            server.py:733
+                    INFO     Processing request of type            server.py:733
                              CallToolRequest                                    
                     ERROR    Error executing query (select *   sql_driver.py:480
                              from shop.nope): relation                          

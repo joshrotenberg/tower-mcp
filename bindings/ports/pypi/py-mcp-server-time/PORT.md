@@ -22,22 +22,23 @@ Lines changed: +9 -25 (total 34; original 579 lines, port 563 lines)
 ## How it runs
 
 `port.json` runs `python -m mcp_server_time --local-timezone UTC` with the upstream venv's interpreter and
-this directory first on `PYTHONPATH`. The SDK is not imported: `sys.modules` of the serving port holds no
+this directory first on `PYTHONPATH`. `original.json` and `port.json` both start through `start.sh`, which
+preloads `frozen_clock.c` (compiled with `cc` into the run's temp directory): the wall clock reads
+2026-01-03T00:00:00Z in the original and in the port alike. Neither file is part of the port or of the line
+count (`source` is `mcp_server_time/`), and no server code is changed for it. The SDK is not imported: `sys.modules` of the serving port holds no
 `mcp`, `mcp_types` or `fastmcp` module.
 
 ## Cases
 
 All three tools with valid calls. `convert_time` is recorded with explicit dates (offsets, fractional
-offsets, the DST fold and gap, bad time, date and zone), so those answers never change. `get_current_time`
-and `get_time_ago` read the clock: the two recordings of the original differ there and the harness excuses
-exactly the changing tokens (`unstable-in-original`, 8 requests). No rules.
+offsets, the DST fold and gap, bad time, date and zone). `get_current_time`, `get_time_ago` and
+`convert_time` without a date read the clock, which is frozen (above): they answer for
+2026-01-03T00:00:00Z, the two recordings of the original are identical (no request is marked unstable),
+and every one of those answers is compared in full. The recording holds no date of the day it was made,
+so it does not go stale with the time of day or the date. No rules.
 
-The clock is not frozen, so `day_of_week` and the date that `convert_time` assumes when none is given are
-those of the day of the recording (2026-12-30 UTC). Replaying on another day needs
-`check-port --rerecord`. The `get_time_ago` case (3 days, 2 hours, 1 minute, 30 seconds back, in
-Europe/Paris) also changes its `day_of_week` at 02:01:30 Paris time, so a recording made before that
-moment stops matching after it on the same day (seen in the integration rerun: recorded 00:31 UTC,
-replayed 01:53 UTC, original and port both answered Sunday for the recorded Saturday).
+What the frozen clock costs: the clock does not advance inside a run, so nothing shows that two calls
+read the clock separately; and the day the server calls "today" is always that Saturday.
 
 ## Not verified
 

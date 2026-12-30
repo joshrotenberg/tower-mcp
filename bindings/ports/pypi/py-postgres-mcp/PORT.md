@@ -18,7 +18,8 @@ else: the tools, their `ToolAnnotations`, the access modes and the lifespan are 
 ## How it runs
 
 `./pg_setup.sh` builds the database `replay_pg` (schema `shop` with two tables, an enum, an index, a
-sequence and a view, and `public.t`) in the shared fixture cluster on 127.0.0.1:8301
+sequence and a view, and `public.t`; it drops the database first, so it fails rather than disturb a
+session that is connected) in the shared fixture cluster on 127.0.0.1:8301
 (`bindings/ports/manifest/tools/pg_fixture.sh start`). `./apply.sh`, then `port.json` runs
 `python -c "from postgres_mcp import main; main()" --access-mode=unrestricted postgresql://postgres@127.0.0.1:8301/replay_pg`
 with the upstream venv's interpreter and the `-port` directory on `PYTHONPATH`.
@@ -40,9 +41,15 @@ All 9 tools with hand-written valid calls against `replay_pg`, plus the harness'
   cluster, which other users of the shared fixture change (recorded 8, replayed 7). `health_type: all`
   still includes that check.
 - `execute_sql` cases only read; the replay leaves the database as it was.
-- `get_object_details` prints PostgreSQL's generated constraint names, which contain the OIDs of the schema
-  and table (`16397_16415_1_not_null`). `pg_setup.sh` drops and rebuilds the database, so the OIDs change:
-  after running it the recording no longer matches (for the original too) and `check-port --rerecord` is needed.
+- `get_object_details` on `shop.orders` prints the table's constraints. PostgreSQL 16 lists every NOT NULL
+  column (primary key columns included) under a generated name made of the OIDs of the schema and the table
+  (`16397_16415_1_not_null`), and those change each time `pg_setup.sh` rebuilds the database. So the fixture
+  declares `shop.orders` without PRIMARY KEY or NOT NULL and states the same rules as named constraints
+  (`orders_id_key` UNIQUE, `orders_customer_fk` FOREIGN KEY, four named CHECKs). The answer holds only names
+  written in `pg_setup.sh`, and the recording matches after any rebuild, in the shared cluster or a new one.
+  The price: that answer shows the types UNIQUE, FOREIGN KEY and CHECK but no PRIMARY KEY, and every column
+  as `is_nullable: YES`. `shop.customers` keeps its primary key and NOT NULL columns; it is used by the
+  queries, not described by `get_object_details`.
 
 ## Needed from the binding
 

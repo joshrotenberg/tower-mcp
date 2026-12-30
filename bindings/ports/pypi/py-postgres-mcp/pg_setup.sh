@@ -1,6 +1,7 @@
 #!/bin/sh
 # The database the recording was made against: `replay_pg` in the shared fixture cluster
-# (bindings/ports/manifest/tools/pg_fixture.sh start; port 8301). Safe to run again: it rebuilds the database.
+# (bindings/ports/manifest/tools/pg_fixture.sh start; port 8301). Safe to run again: it rebuilds the database,
+# and nothing the server prints depends on which rebuild it is (see shop.orders below).
 set -eu
 PSQL="psql -q -v ON_ERROR_STOP=1 -h 127.0.0.1 -p ${1:-8301} -U postgres"
 $PSQL -d postgres -c "drop database if exists replay_pg" -c "create database replay_pg"
@@ -8,7 +9,19 @@ $PSQL -d replay_pg <<'SQL'
 create schema shop;
 create type shop.order_status as enum ('new', 'paid', 'shipped');
 create table shop.customers (id int primary key, name text not null, email text unique, created date not null default '2024-01-01');
-create table shop.orders (id int primary key, customer_id int not null references shop.customers(id), status shop.order_status not null default 'new', total numeric(10,2) not null check (total >= 0), note text);
+-- shop.orders, the table `get_object_details` describes, has no PRIMARY KEY and no NOT NULL column:
+-- PostgreSQL 16's information_schema.table_constraints prints one row per such column under a generated
+-- name made of the schema's and the table's OID (`16397_16415_1_not_null`), and those OIDs change every
+-- time this script rebuilds the database. The same rules are stated as named constraints instead, so
+-- every name in the answer is one written here.
+create table shop.orders (
+  id int, customer_id int, status shop.order_status default 'new', total numeric(10,2), note text,
+  constraint orders_id_key unique (id),
+  constraint orders_customer_fk foreign key (customer_id) references shop.customers(id),
+  constraint orders_id_present check (id is not null),
+  constraint orders_customer_present check (customer_id is not null),
+  constraint orders_status_present check (status is not null),
+  constraint orders_total_valid check (total is not null and total >= 0));
 create index orders_customer_idx on shop.orders (customer_id);
 create sequence shop.invoice_no start 1000;
 create view shop.paid_orders as select o.id, c.name, o.total from shop.orders o join shop.customers c on c.id = o.customer_id where o.status = 'paid';

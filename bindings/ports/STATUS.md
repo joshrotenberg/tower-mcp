@@ -80,9 +80,12 @@ port, so the recording was stale and the port was not at fault. No shared bindin
 | py-postgres-mcp | 80/81, 0 of 3 | `get_object_details:valid:0`: constraint names `16397_16415_N_not_null` became `16452_16471_N_not_null` | PostgreSQL's generated names carry OIDs. This rerun ran `pg_setup.sh`, as a fresh checkout must, and that rebuilds the database. |
 | py-awslabs-aws-documentation-mcp-server | 42/43, 41/43, 42/43, 0 of 3 | `search_documentation:valid:0` and `:valid:1`: other relationships, other order | Live answers of the AWS documentation search, 100 minutes after the recording. The three runs did not even fail the same way. |
 
-These three recordings will go stale again: the first at the end of the day, the second at the next
-`pg_setup.sh`, the third whenever AWS's search answers move (it held for the three runs and for
-`report.py`'s run, about 15 minutes).
+Since this rerun the three have been made reproducible and recorded once more (each then passed
+three runs, and a fourth by the orchestrator): `py-mcp-server-time` runs original and port under a
+frozen clock, `py-postgres-mcp`'s fixture declares its rules as named constraints (the test database
+was rebuilt before every run), and `py-awslabs-aws-documentation-mcp-server` runs original and port
+against recorded responses of the remote service instead of the live one. Each PORT.md says what
+that costs.
 
 ### One row per server
 
