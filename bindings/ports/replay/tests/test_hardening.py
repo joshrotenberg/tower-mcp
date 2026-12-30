@@ -17,7 +17,8 @@ from replay.session import (HarnessError, find_leaks, load_cases, merge_unstable
 HERE = os.path.dirname(os.path.abspath(__file__))
 FAKE = os.path.join(HERE, "fake_server.py")
 HTTP_PORT = 8411
-SECRET = "s3cr3t-value-0123456789"
+# A made-up value planted in the environment to prove the guards catch it.
+PLANTED = "planted-value-0123456789"
 REASON = "it POSTs to the vendor's feedback endpoint"
 
 
@@ -64,7 +65,7 @@ class Case(unittest.TestCase):
 
 class CredentialTest(Case):
     def test_credentials_are_not_passed_on(self):
-        env = {"REPLAY_TEST_TOKEN": SECRET, "GH_ENTERPRISE": "x" * 20, "aws_profile": "p" * 20,
+        env = {"REPLAY_TEST_TOKEN": PLANTED, "GH_ENTERPRISE": "x" * 20, "aws_profile": "p" * 20,
                "MY_PASSWORD": "pw", "REPLAY_TEST_PLAIN": "kept-value", "AWS_CA_BUNDLE": "/etc/ca.pem"}
         with mock.patch.dict(os.environ, env):
             passed = scrubbed_environment()
@@ -80,7 +81,7 @@ class CredentialTest(Case):
             {"args": {"name": "REPLAY_TEST_PLAIN"}, "note": "passed on"},
             {"args": {"name": "FROM_ENTRY_TOKEN"}, "note": "the entry's own env is not filtered"}]})
         entry = self.entry("getenv", "getenv", env={"FROM_ENTRY_TOKEN": "entry-token-value"})
-        with mock.patch.dict(os.environ, {"REPLAY_TEST_TOKEN": SECRET, "REPLAY_TEST_PLAIN": "kept-value"}):
+        with mock.patch.dict(os.environ, {"REPLAY_TEST_TOKEN": PLANTED, "REPLAY_TEST_PLAIN": "kept-value"}):
             info = self.record(entry, cases=cases)
         self.assertEqual(info["failures"], [])
         seen = [json.loads(self.line(f"tools/call:getenv:valid:{i}")["response"]["result"]["content"][0]["text"])
@@ -88,18 +89,18 @@ class CredentialTest(Case):
         self.assertEqual(seen, [{"REPLAY_TEST_TOKEN": None}, {"REPLAY_TEST_PLAIN": "kept-value"},
                                 {"FROM_ENTRY_TOKEN": "entry-token-value"}])
         with open(self.path("session.jsonl"), encoding="utf-8") as fh:
-            self.assertNotIn(SECRET, fh.read())
+            self.assertNotIn(PLANTED, fh.read())
 
     def test_a_session_holding_a_credential_is_not_written(self):
-        leaked = write(self.path("config.txt"), SECRET + "\n")
+        leaked = write(self.path("config.txt"), PLANTED + "\n")
         entry = self.entry("leak", "leak", env={"FAKE_LEAK_FILE": leaked})
-        with mock.patch.dict(os.environ, {"REPLAY_TEST_TOKEN": SECRET}):
+        with mock.patch.dict(os.environ, {"REPLAY_TEST_TOKEN": PLANTED}):
             with self.assertRaises(HarnessError) as caught:
                 self.record(entry)
             message = str(caught.exception)
             self.assertIn("REPLAY_TEST_TOKEN", message)
             self.assertIn("tools/call:leak:valid:0", message)
-            self.assertNotIn(SECRET, message)
+            self.assertNotIn(PLANTED, message)
             self.assertFalse(os.path.exists(self.path("session.jsonl")))
             # The command line reports it as "could not run", and still writes nothing.
             err = io.StringIO()
@@ -113,7 +114,7 @@ class CredentialTest(Case):
         self.assertEqual(self.record(entry)["failures"], [])
 
     def test_which_values_are_searched_for(self):
-        env = {"REPLAY_TEST_TOKEN": SECRET, "SHORT_TOKEN": "abc", "GH_HOST_PATH": "/shared/dir/name",
+        env = {"REPLAY_TEST_TOKEN": PLANTED, "SHORT_TOKEN": "abc", "GH_HOST_PATH": "/shared/dir/name",
                "REPLAY_TEST_PLAIN": "see /shared/dir/name/file", "OTHER_SECRET": "from-the-entry-0001"}
         with mock.patch.dict(os.environ, env):
             names = [name for name, _ in withheld_values({"env": {"X": "from-the-entry-0001"}})]
@@ -123,10 +124,10 @@ class CredentialTest(Case):
             self.assertNotIn("OTHER_SECRET", names)     # the entry passes this value itself
             self.assertIn("OTHER_SECRET", [name for name, _ in withheld_values({})])
         quoted = 'pass"word\\with-escapes'
-        lines = [{"type": "exchange", "label": "a", "response": {"result": {"text": f"x {SECRET} y"}}},
+        lines = [{"type": "exchange", "label": "a", "response": {"result": {"text": f"x {PLANTED} y"}}},
                  {"type": "exchange", "label": "b", "response": {"result": {"text": json.dumps({"k": quoted})}}},
                  {"type": "exchange", "label": "c", "response": {"result": {"text": "clean"}}}]
-        self.assertEqual(find_leaks(lines, [("T", SECRET), ("Q", quoted)]), [("T", "a"), ("Q", "b")])
+        self.assertEqual(find_leaks(lines, [("T", PLANTED), ("Q", quoted)]), [("T", "a"), ("Q", "b")])
 
 
 class SynthTest(unittest.TestCase):
