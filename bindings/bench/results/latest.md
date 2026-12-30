@@ -1,11 +1,11 @@
 # tower-mcp bindings benchmark
 
-Quick pass: 1 run(s) of 5.0 s per HTTP cell (after 1.0 s warm-up), 3000 sequential stdio calls. Cells show the median, with min-max of the runs in brackets.
+Full pass: 5 run(s) of 10.0 s per HTTP cell (after 1.0 s warm-up), 3000 sequential stdio calls (the median of 3 such run(s)). Cells show the median, with min-max of the runs in brackets.
 
 - Machine: Intel(R) Xeon(R) Processor, 4 cores, 16087 MB, Linux 6.18.44-fc-v5796
 - Python 3.13.18, Node v22.24.0, rustc 1.100.1 (20ddd0171 2026-11-25)
-- 2026-12-29 23:38:07 UTC, commit 479d47b + uncommitted changes
-- Versions: fastmcp: fastmcp 4.2.12, mcp 2.4.1, pydantic 2.14.4, starlette 1.11.2, uvicorn 0.58.0; mcp: mcp 2.4.1, pydantic 2.14.4, starlette 1.11.2, uvicorn 0.58.0; tower: tower-mcp None; node-sdk: @modelcontextprotocol/sdk 1.32.3, express 5.3.0, zod 4.6.7; engine tower-mcp 0.31.1
+- 2026-12-30 00:42:22 UTC, commit 6e86653 + uncommitted changes; tower-mcp-node measured again at 2026-12-30 01:34:05
+- Versions: fastmcp: fastmcp 4.2.12, mcp 2.4.1, pydantic 2.14.4, starlette 1.11.2, uvicorn 0.58.0; mcp: mcp 2.4.1, pydantic 2.14.4, starlette 1.11.2, uvicorn 0.58.0; tower: tower-mcp 0.1.0; node-sdk: @modelcontextprotocol/sdk 1.32.3, express 5.3.0, zod 4.6.7; engine tower-mcp 0.31.1
 
 One server process per stack, default settings, one tool `echo(text) -> str`. The load client (`tm-load`, Rust) and the server share this machine's cores.
 
@@ -13,21 +13,25 @@ One server process per stack, default settings, one tool `echo(text) -> str`. Th
 
 | Stack | HTTP c=1 req/s | p50 / p99 ms | HTTP c=32 req/s | p50 / p99 ms | stdio req/s | p50 / p99 ms |
 |---|---:|---:|---:|---:|---:|---:|
-| tower-mcp (Python) | 7,003 | 0.14 / 0.22 | 20,392 | 1.57 / 2.94 | 9,511 | 0.10 / 0.15 |
-| FastMCP | 646 | 1.51 / 2.08 | 791 | 38.58 / 101.98 | 910 | 1.08 / 1.41 |
-| mcp (official Python SDK, MCPServer) | 840 | 1.15 / 1.73 | 894 | 34.43 / 83.56 | 1,307 | 0.75 / 1.08 |
-| tower-mcp (Node) | 9,410 | 0.10 / 0.17 | 23,703 | 1.35 / 2.15 | 5,532 | 0.18 / 0.25 |
-| @modelcontextprotocol/sdk (Node) | 4,986 | 0.17 / 0.45 | 6,637 | 4.32 / 10.20 | 16,545 | 0.05 / 0.13 |
+| tower-mcp (Python) | 6,705 (6,388-7,734) | 0.14 / 0.23 | 16,815 (14,993-17,304) | 1.86 / 5.07 | 11,019 (10,582-12,468) | 0.09 / 0.12 |
+| FastMCP | 649 (644-665) | 1.46 / 2.41 | 797 (784-820) | 37.30 / 101.42 | 943 (938-951) | 1.04 / 1.52 |
+| mcp (official Python SDK, MCPServer) | 846 (829-860) | 1.12 / 1.79 | 1,017 (989-1,025) | 30.25 / 73.01 | 1,299 (1,261-1,369) | 0.74 / 1.09 |
+| tower-mcp (Node) | 9,009 (8,852-9,506) | 0.10 / 0.22 | 22,478 (21,998-23,029) | 1.41 / 2.86 | 8,816 (8,706-8,836) | 0.11 / 0.18 |
+| @modelcontextprotocol/sdk (Node) | 4,696 (4,606-5,026) | 0.18 / 0.45 | 6,572 (6,549-6,617) | 4.41 / 10.04 | 17,333 (17,160-17,396) | 0.05 / 0.13 |
+| tower-mcp native Rust (reference) | 15,059 (14,969-15,237) | 0.06 / 0.09 | 29,639 (29,425-30,329) | 1.08 / 1.66 | 10,372 (10,226-12,926) | 0.09 / 0.14 |
+| null server (load client's ceiling) | 24,980 (23,894-25,402) | 0.04 / 0.06 | 199,168 (196,247-199,600) | 0.16 / 0.29 | - | - |
 
 ## Start-up, memory, size
 
 | Stack | spawn to `initialize` answered, ms | import, ms (bare interpreter) | idle RSS, MB | RSS after load, MB | installed size, MB |
 |---|---:|---:|---:|---:|---:|
-| tower-mcp (Python) | 20 (20-20) | 15 (13) | 26.2 | 32.5 | 19.1 |
-| FastMCP | 754 (748-802) | 730 (13) | 98.3 | 104.9 | 73.3 |
-| mcp (official Python SDK, MCPServer) | 487 (475-494) | 605 (13) | 74.1 | 80.8 | 36.8 |
-| tower-mcp (Node) | 26 (25-30) | - | 50.5 | 65.1 | - |
-| @modelcontextprotocol/sdk (Node) | 177 (175-188) | 155 (18) | 84.6 | 186.5 | 17.7 |
+| tower-mcp (Python) | 20 (19-33) | 14 (12) | 28.1 | 39.9 | 20.7 |
+| FastMCP | 767 (759-772) | 723 (13) | 98.3 | 111.3 | 73.3 |
+| mcp (official Python SDK, MCPServer) | 466 (461-499) | 553 (12) | 74.2 | 86.0 | 36.8 |
+| tower-mcp (Node) | 27 (25-28) | - | 50.4 | 69.8 | - |
+| @modelcontextprotocol/sdk (Node) | 173 (171-184) | 147 (19) | 78.5 | 200.2 | 17.7 |
+| tower-mcp native Rust (reference) | 5 (5-5) | - | 10.4 | 19.3 | 11.4 |
+| null server (load client's ceiling) | 5 (5-6) | - | 10.2 | 11.3 | - |
 
 Spawn to ready is the median of 5 fresh starts, from process spawn until the HTTP port has answered `initialize`. Import is the wall time of a fresh interpreter that imports the package and exits (median of 5); the bare interpreter's own start is in brackets. RSS is `VmRSS` summed over the server's process tree, 1 s after the port opens and before any request, and again after all HTTP runs. Installed size is `du -sb` of the environment's site-packages or node_modules (for the native server, the binary).
 
@@ -35,9 +39,9 @@ Spawn to ready is the median of 5 fresh starts, from process spawn until the HTT
 
 | Target | Wanted | Measured | Met |
 |---|---|---|---|
-| tower-mcp (Python) vs FastMCP, HTTP req/s at concurrency 32 | >= 10x | 25.77 | yes |
-| tower-mcp (Python) spawn to ready, ms | < 100 | 20.29 | yes |
-| tower-mcp (Python) idle RSS, MB | < 35 | 26.2 | yes |
+| tower-mcp (Python) vs FastMCP, HTTP req/s at concurrency 32 | >= 10x | 21.1 | yes |
+| tower-mcp (Python) spawn to ready, ms | < 100 | 20.3 | yes |
+| tower-mcp (Python) idle RSS, MB | < 35 | 28.1 | yes |
 
 ## Is the load client the limit?
 
@@ -45,9 +49,24 @@ The null server answers every POST with a canned reply and does no protocol work
 
 | Stack | req/s | server cores | client cores |
 |---|---:|---:|---:|
-| tower-mcp (Python) | 20,392 | 2.68 | 0.34 |
-| FastMCP | 791 | 1.03 | 0.03 |
-| mcp (official Python SDK, MCPServer) | 894 | 1.03 | 0.04 |
-| tower-mcp (Node) | 23,703 | 2.44 | 0.41 |
-| @modelcontextprotocol/sdk (Node) | 6,637 | 1.2 | 0.23 |
+| tower-mcp (Python) | 16,815 | 1.94 | 0.25 |
+| FastMCP | 797 | 1.02 | 0.03 |
+| mcp (official Python SDK, MCPServer) | 1,017 | 1.0 | 0.04 |
+| tower-mcp (Node) | 22,478 | 2.1 | 0.34 |
+| @modelcontextprotocol/sdk (Node) | 6,572 | 1.13 | 0.22 |
+| tower-mcp native Rust (reference) | 29,639 | 1.84 | 0.51 |
+| null server (load client's ceiling) | 199,168 | 1.16 | 1.87 |
+
+## Mixed profile
+
+Per worker: one session, one open GET event stream, and a 10-step cycle of 4 `tools/call echo`, 2 `tools/list`, 2 `resources/read`, 1 templated `resources/read`, and 1 `tools/call slow` (3 steps of 2 ms, progress after each). Not a tuning target.
+
+| Stack | c | ops/s | p50 / p99 ms | slow call p50 / p99 ms | errors | GET streams open | progress seen / expected |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| tower-mcp (Python) | 1 | 209 (208-211) | 0.17 / 46.43 | 46.15 / 50.31 | 0 | 1 of 1 | 699 / 633 |
+| tower-mcp (Python) | 32 | 6,504 (6,392-6,511) | 0.29 / 49.65 | 45.73 / 50.31 | 0 | 32 of 32 | 21381 / 19533 |
+| FastMCP | 1 | 451 (450-453) | 1.51 / 8.69 | 8.21 / 9.20 | 0 | 1 of 1 | 1491 / 1353 |
+| FastMCP | 32 | 618 (607-621) | 49.25 / 129.51 | 65.70 / 145.49 | 0 | 32 of 32 | 2052 / 1854 |
+| mcp (official Python SDK, MCPServer) | 1 | 541 (536-544) | 1.16 / 8.10 | 7.83 / 8.70 | 0 | 1 of 1 | 1770 / 1608 |
+| mcp (official Python SDK, MCPServer) | 32 | 844 (790-847) | 37.26 / 82.90 | 57.25 / 119.14 | 0 | 32 of 32 | 2619 / 2370 |
 

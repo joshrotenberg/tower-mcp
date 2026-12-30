@@ -3,11 +3,15 @@
 
 Use run.sh, which builds everything this needs first. Standard library only.
 
-Every timed step takes the machine-wide lock exclusively (so builds running
-elsewhere on the machine wait) and gives it back between steps.
+Every timed step holds the machine-wide lock exclusively, so builds running
+elsewhere on the machine wait. The lock is taken once per cell (one stack at one
+concurrency: all of its runs, about a minute in a full pass) and given back
+between cells. Taking it once per run starves behind a busy build queue.
 """
 import argparse
+import contextlib
 import datetime
+import fcntl
 import json
 import os
 import platform
@@ -176,6 +180,12 @@ class ServerProcess:
         os.makedirs(LOGS, exist_ok=True)
         self.log = os.path.join(LOGS, f"{name}.log")
         self.port = port
+        # Otherwise the numbers would be those of whatever already listens there.
+        try:
+            socket.create_connection(("127.0.0.1", port), timeout=0.2).close()
+            sys.exit(f"port {port} is already in use; set TM_BENCH_PORT to a free range")
+        except OSError:
+            pass
         with open(self.log, "w") as log:
             self.proc = subprocess.Popen(
                 [a.replace("{port}", str(port)) for a in command],
@@ -211,19 +221,23 @@ class ServerProcess:
             return ""
 
 
-def timed(command, cwd=None):
-    """Run one measurement under the exclusive lock. Returns (stdout, cpu seconds, wall seconds)."""
-    before = resource.getrusage(resource.RUSAGE_CHILDREN)
-    started = time.perf_counter()
-    done = subprocess.run(["flock", "-x", LOCK, *command], capture_output=True, text=True, cwd=cwd)
-    wall = time.perf_counter() - started
-    after = resource.getrusage(resource.RUSAGE_CHILDREN)
-    cpu = (after.ru_utime - before.ru_utime) + (after.ru_stime - before.ru_stime)
-    return done.stdout, cpu, wall
+@contextlib.contextmanager
+def exclusive():
+    """Hold the machine-wide lock; the same lock `flock -x` takes."""
+    with open(LOCK, "a") as f:
+        fcntl.flock(f, fcntl.LOCK_EX)
+        try:
+            yield
+        finally:
+            fcntl.flock(f, fcntl.LOCK_UN)
 
 
 def load(*args):
-    out, cpu, _ = timed([LOAD, *args])
+    """Run the load client. Call with the lock held."""
+    before = resource.getrusage(resource.RUSAGE_CHILDREN)
+    out = subprocess.run([LOAD, *args], capture_output=True, text=True).stdout
+    after = resource.getrusage(resource.RUSAGE_CHILDREN)
+    cpu = (after.ru_utime - before.ru_utime) + (after.ru_stime - before.ru_stime)
     try:
         result = json.loads(out.strip().splitlines()[-1])
     except (ValueError, IndexError):
@@ -242,18 +256,15 @@ def spread(values):
 
 def fresh_starts(command, runs, cwd=None):
     """Wall time of a process that starts, runs `command` and exits: median of `runs`."""
-    # Each start is timed inside the lock, not around it.
-    script = ("import subprocess,sys,time,json\n"
-              "t=time.perf_counter()\n"
-              "r=subprocess.run(sys.argv[1:],stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL)\n"
-              "print(json.dumps([(time.perf_counter()-t)*1000,r.returncode]))\n")
     times = []
-    for _ in range(runs):
-        out, _, _ = timed([sys.executable, "-c", script, *command], cwd=cwd)
-        ms, code = json.loads(out)
-        if code != 0:
-            return {"error": f"exit code {code}"}
-        times.append(round(ms, 1))
+    with exclusive():
+        for _ in range(runs):
+            started = time.perf_counter()
+            code = subprocess.run(command, cwd=cwd, stdout=subprocess.DEVNULL,
+                                  stderr=subprocess.DEVNULL).returncode
+            if code != 0:
+                return {"error": f"exit code {code}"}
+            times.append(round((time.perf_counter() - started) * 1000, 1))
     return {"median_ms": statistics.median(times), "runs_ms": times}
 
 
@@ -271,21 +282,22 @@ def http_cells(stack, key, port, profile, cells, runs, duration, warmup, log):
         out["cells"] = {}
         for concurrency in cells:
             results = []
-            for _ in range(runs):
-                cpu_before = cpu_seconds(server.proc.pid)
-                result = load("http", "--url", url, "--profile", profile,
-                              "--concurrency", str(concurrency),
-                              "--duration", str(duration), "--warmup", str(warmup))
-                window = duration + warmup
-                result["server_cpu_cores"] = round((cpu_seconds(server.proc.pid) - cpu_before) / window, 2)
-                result["client_cpu_cores"] = round(result.pop("client_cpu_s") / window, 2)
-                results.append(result)
-                log(f"    {profile} c={concurrency}: "
-                    + (result.get("error") or f"{result['req_per_s']:.0f} req/s, p50 {result['p50_ms']} ms, "
-                       f"p99 {result['p99_ms']} ms, errors {result['errors']}, "
-                       f"server {result['server_cpu_cores']} cores, client {result['client_cpu_cores']} cores"))
-                if "error" in result:
-                    break
+            with exclusive():
+                for _ in range(runs):
+                    if "error" in (results[-1] if results else {}):
+                        break
+                    cpu_before = cpu_seconds(server.proc.pid)
+                    result = load("http", "--url", url, "--profile", profile,
+                                  "--concurrency", str(concurrency),
+                                  "--duration", str(duration), "--warmup", str(warmup))
+                    window = duration + warmup
+                    result["server_cpu_cores"] = round((cpu_seconds(server.proc.pid) - cpu_before) / window, 2)
+                    result["client_cpu_cores"] = round(result.pop("client_cpu_s") / window, 2)
+                    results.append(result)
+                    log(f"    {profile} c={concurrency}: "
+                        + (result.get("error") or f"{result['req_per_s']:.0f} req/s, p50 {result['p50_ms']} ms, "
+                           f"p99 {result['p99_ms']} ms, errors {result['errors']}, "
+                           f"server {result['server_cpu_cores']} cores, client {result['client_cpu_cores']} cores"))
             cell = {"runs": results}
             good = [r for r in results if "error" not in r]
             if good and len(good) == len(results):
@@ -321,7 +333,8 @@ def measure(stack, index, opts, log):
     log("  time to ready")
     url = f"http://127.0.0.1:{port}/mcp"
     command = [a.replace("{port}", str(port)) for a in stack["http"]]
-    ready = load("ready", "--url", url, "--runs", "5", "--timeout", "30", "--", *command)
+    with exclusive():
+        ready = load("ready", "--url", url, "--runs", "5", "--timeout", "30", "--", *command)
     ready.pop("client_cpu_s", None)
     result["ready"] = ready
     if "error" in ready:
@@ -345,7 +358,17 @@ def measure(stack, index, opts, log):
     if "stdio" not in stack:
         return result
     log("  stdio")
-    stdio = load("stdio", "--calls", str(opts.stdio_calls), "--", *stack["stdio"])
+    with exclusive():
+        attempts = [load("stdio", "--calls", str(opts.stdio_calls), "--", *stack["stdio"])
+                    for _ in range(opts.stdio_runs)]
+    failed = [a for a in attempts if "error" in a]
+    if failed:
+        stdio = failed[0]
+    else:
+        # The run with the median rate stands for the cell.
+        attempts.sort(key=lambda a: a["req_per_s"])
+        stdio = attempts[len(attempts) // 2]
+        stdio["runs_req_per_s"] = [a["req_per_s"] for a in attempts]
     stdio.pop("client_cpu_s", None)
     result["stdio"] = stdio
     log("    " + (stdio.get("error") or f"{stdio['req_per_s']:.0f} req/s, p50 {stdio['p50_ms']} ms, "
@@ -407,6 +430,9 @@ def versions():
                        ("tower", ("tower-mcp",))):
         frozen = {k.lower().replace("_", "-"): v for k, v in freeze(env).items()}
         out[env] = {n: frozen.get(n) for n in names}
+    # A wheel installed from a file is not listed as name==version.
+    out["tower"]["tower-mcp"] = run_text(
+        [py("tower"), "-c", "from importlib.metadata import version; print(version('tower-mcp'))"])
     node = {}
     for name in ("@modelcontextprotocol/sdk", "express", "zod"):
         try:
@@ -447,6 +473,8 @@ def fmt_lat(cell):
 
 
 def mb(kb):
+    if kb == 0:
+        return "server gone"
     return "-" if kb is None else f"{kb / 1024:.1f}"
 
 
@@ -484,12 +512,14 @@ def markdown(data):
         "# tower-mcp bindings benchmark",
         "",
         f"{'Quick pass' if cfg['quick'] else 'Full pass'}: {cfg['runs']} run(s) of {cfg['duration']} s per HTTP cell "
-        f"(after {cfg['warmup']} s warm-up), {cfg['stdio_calls']} sequential stdio calls. "
+        f"(after {cfg['warmup']} s warm-up), {cfg['stdio_calls']} sequential stdio calls "
+        f"(the median of {cfg.get('stdio_runs', 1)} such run(s)). "
         "Cells show the median, with min-max of the runs in brackets.",
         "",
         f"- Machine: {m['cpu']}, {m['cores']} cores, {m['memory_mb']} MB, Linux {m['kernel']}",
         f"- {m['python']}, Node {m['node']}, {m['rustc']}",
-        f"- {m['date_utc']} UTC, commit {m['git_commit']}{' + uncommitted changes' if m['git_dirty'] else ''}",
+        f"- {m['date_utc']} UTC, commit {m['git_commit']}{' + uncommitted changes' if m['git_dirty'] else ''}"
+        + "".join(f"; {', '.join(r['stacks'])} measured again at {r['date_utc']}" for r in m.get("reruns", [])),
         "- Versions: " + "; ".join(
             f"{env}: " + ", ".join(f"{k} {v}" for k, v in vs.items())
             for env, vs in data["versions"].items() if isinstance(vs, dict) and env != "wheel")
@@ -513,6 +543,8 @@ def markdown(data):
             stdio_rate = stdio_lat = "-"
         else:
             stdio_rate = "FAILED" if "error" in stdio else f"{stdio['req_per_s']:,.0f}" + (
+                f" ({min(stdio['runs_req_per_s']):,.0f}-{max(stdio['runs_req_per_s']):,.0f})"
+                if len(stdio.get("runs_req_per_s", [])) > 1 else "") + (
                 f" [{stdio['errors']} errors]" if stdio["errors"] else "")
             stdio_lat = "-" if "error" in stdio else f"{stdio['p50_ms']:.2f} / {stdio['p99_ms']:.2f}"
         failed = "FAILED" if "error" in s.get("http", {}) else None
@@ -614,7 +646,8 @@ def write(data, name):
 def main():
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--quick", action="store_true", help="1 run of 5 s per cell instead of 5 runs of 10 s")
-    parser.add_argument("--only", help="comma-separated stack ids")
+    parser.add_argument("--only", help="comma-separated stack ids: measure these again and keep the other "
+                        "stacks' numbers from the last pass of the same kind (`--only none` only rewrites the report)")
     parser.add_argument("--skip-mixed", action="store_true")
     parser.add_argument("--runs", type=int)
     parser.add_argument("--duration", type=float)
@@ -623,6 +656,7 @@ def main():
     opts.duration = opts.duration or (5.0 if opts.quick else 10.0)
     opts.warmup = 1.0
     opts.stdio_calls = 3000
+    opts.stdio_runs = 1 if opts.quick else 3
 
     def log(text):
         print(text, file=sys.stderr, flush=True)
@@ -632,11 +666,23 @@ def main():
         "machine": machine(),
         "versions": versions(),
         "config": {"quick": opts.quick, "runs": opts.runs, "duration": opts.duration,
-                   "warmup": opts.warmup, "stdio_calls": opts.stdio_calls},
+                   "warmup": opts.warmup, "stdio_calls": opts.stdio_calls,
+                   "stdio_runs": opts.stdio_runs},
         "stacks": {},
         "mixed": {},
     }
     selected = [(i, s) for i, s in enumerate(stacks()) if not opts.only or s["id"] in opts.only.split(",")]
+    previous = os.path.join(RESULTS, f"{name}.json")
+    if opts.only and os.path.exists(previous):
+        # Re-measuring some stacks keeps the others' numbers, and says so.
+        with open(previous) as f:
+            old = json.load(f)
+        if all(old["config"].get(k) == data["config"][k] for k in ("quick", "runs", "duration", "warmup")):
+            rerun = {"stacks": [s["id"] for _, s in selected], "date_utc": data["machine"]["date_utc"]}
+            data["machine"] = old["machine"]
+            if selected:  # none selected: only write the report again
+                data["machine"].setdefault("reruns", []).append(rerun)
+            data["stacks"], data["mixed"] = old["stacks"], old.get("mixed", {})
     for index, stack in selected:
         log(f"{stack['label']}")
         data["stacks"][stack["id"]] = measure(stack, index, opts, log)
@@ -650,6 +696,7 @@ def main():
                 stack, "mixed", BASE_PORT + index * 2 + 1, "mixed", (1, 32),
                 min(opts.runs, 3), opts.duration, opts.warmup, log)
             write(data, name)
+    write(data, name)
     log(f"wrote {os.path.join(RESULTS, 'latest.md')}")
     print(markdown(data))
 
