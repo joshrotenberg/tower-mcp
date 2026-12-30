@@ -3282,6 +3282,9 @@ struct SseParser {
     id_len: usize,
     /// The change recorded by terminated blocks and not yet handed out.
     pending_cursor: Option<CursorChange>,
+    /// The size of the event that exceeded the limit, once one has. Every
+    /// later `feed` returns the error.
+    failed: Option<usize>,
     current_data: Vec<String>,
     current_retry: Option<u64>,
     /// Total bytes across `current_data` lines, tracked incrementally.
@@ -3316,6 +3319,7 @@ impl SseParser {
             current_id: None,
             id_len: 0,
             pending_cursor: None,
+            failed: None,
             current_data: Vec::new(),
             current_retry: None,
             data_len: 0,
@@ -3327,11 +3331,21 @@ impl SseParser {
 
     /// Feed a chunk of raw body bytes and return any complete events.
     ///
-    /// Returns [`Error::SseEventTooLarge`] when the bytes buffered for a
-    /// single in-progress event exceed the configured limit, or when an ID
-    /// alone does. Cursor changes from the failing call are dropped along
-    /// with its events. The parser should not be fed further after an error.
+    /// Returns [`Error::SseEventTooLarge`] when a single event exceeds the
+    /// configured limit: its ID and data bytes together, checked at every
+    /// complete line so the result does not depend on where a chunk ends,
+    /// or those plus the bytes of its unterminated line.
+    ///
+    /// Events completed before the oversized one are still returned, with
+    /// the cursor changes they carry, so a reply that shares a chunk with
+    /// an oversized event is not lost. The error then comes from the next
+    /// call, and from every call after it. When no event was completed, the
+    /// error is returned at once. Either way, cursor changes not carried by
+    /// a returned event are dropped.
     fn feed(&mut self, chunk: &[u8]) -> Result<Vec<SseEvent>> {
+        if let Some(size) = self.failed {
+            return Err(self.too_large(size));
+        }
         let mut chunk = chunk;
         if self.pending_cr && !chunk.is_empty() {
             self.pending_cr = false;
@@ -3356,6 +3370,7 @@ impl SseParser {
         }
 
         let mut events = Vec::new();
+        let mut failed = None;
 
         // Process complete lines
         let mut start = 0;
@@ -3375,22 +3390,39 @@ impl SseParser {
             let line = String::from_utf8_lossy(&self.buffer[start..end]).into_owned();
             start = next;
             self.process_line(&line, &mut events);
-            // An ID is kept past the end of its block, as the cursor, so it
-            // is checked as soon as its line is complete. Waiting for the
-            // check below would let an oversized ID through whenever its
-            // block ends within the same chunk.
-            if self.id_len > self.max_event_size {
-                return Err(self.too_large(self.id_len + self.data_len));
+            // Check the block in progress at every complete line, before
+            // the blank line that would dispatch it. Leaving this to the
+            // check below would let an oversized block through whenever it
+            // ends within the same chunk, so the same bytes would pass or
+            // fail depending on where the chunks fell.
+            let size = self.id_len + self.data_len;
+            if size > self.max_event_size {
+                failed = Some(size);
+                break;
             }
         }
-        self.buffer.drain(..start);
 
-        // Everything still buffered belongs to a single unfinished event
-        // (or an unfinished line of one). Cap it so a server that never
-        // terminates an event can't grow the buffers without bound.
-        let buffered = self.buffer.len() + self.data_len + self.id_len;
-        if buffered > self.max_event_size {
-            return Err(self.too_large(buffered));
+        if failed.is_none() {
+            self.buffer.drain(..start);
+
+            // Everything still buffered belongs to a single unfinished
+            // event (or an unfinished line of one). Cap it so a server that
+            // never terminates an event can't grow the buffers without
+            // bound.
+            let buffered = self.buffer.len() + self.data_len + self.id_len;
+            if buffered > self.max_event_size {
+                failed = Some(buffered);
+            }
+        }
+
+        if let Some(size) = failed {
+            self.failed = Some(size);
+            self.pending_cursor = None;
+            if events.is_empty() {
+                return Err(self.too_large(size));
+            }
+            // Hand over what was complete before the oversized event; the
+            // next call reports the error.
         }
 
         Ok(events)
@@ -3402,9 +3434,7 @@ impl SseParser {
         self.pending_cursor.take()
     }
 
-    /// The size error, dropping the cursor changes of the failing call.
-    fn too_large(&mut self, size: usize) -> Error {
-        self.pending_cursor = None;
+    fn too_large(&self, size: usize) -> Error {
         Error::SseEventTooLarge {
             size,
             limit: self.max_event_size,
@@ -4650,6 +4680,141 @@ mod tests {
             let block = format!("id: {}\n\n", "x".repeat(60));
             assert!(parser.feed(block.as_bytes()).unwrap().is_empty());
             assert_eq!(parser.take_cursor_change(), set(&"x".repeat(60)));
+        }
+    }
+
+    /// What one chunk layout of an input produced: the name of the layout,
+    /// the data of the events delivered before the size error, the cursor
+    /// changes those events carried, and whether the error came.
+    type Layout = (String, Vec<String>, Vec<Option<CursorChange>>, bool);
+
+    /// Feed `input` whole and split at every byte boundary.
+    fn layouts_until_size_error(limit: usize, input: &[u8]) -> Vec<Layout> {
+        let mut layouts = vec![("whole".to_string(), vec![input])];
+        for split in 1..input.len() {
+            let (a, b) = input.split_at(split);
+            layouts.push((format!("split at {split}"), vec![a, b]));
+        }
+        layouts
+            .into_iter()
+            .map(|(name, chunks)| {
+                let mut parser = SseParser::with_limit(limit);
+                let mut data = Vec::new();
+                let mut changes = Vec::new();
+                let mut failed = false;
+                // A final empty chunk stands for whatever the stream sends
+                // next, which is when a held error is reported.
+                for chunk in chunks.into_iter().chain([&b""[..]]) {
+                    match parser.feed(chunk) {
+                        Ok(events) => {
+                            assert!(!failed, "{name}: events after the error");
+                            for event in events {
+                                data.push(event.data);
+                                changes.push(event.cursor);
+                            }
+                        }
+                        Err(Error::SseEventTooLarge { size, limit: got }) => {
+                            assert!(size > limit, "{name}: size {size}");
+                            assert_eq!(got, limit, "{name}");
+                            failed = true;
+                        }
+                        Err(other) => panic!("{name}: unexpected {other:?}"),
+                    }
+                    assert_eq!(
+                        if failed {
+                            parser.take_cursor_change()
+                        } else {
+                            None
+                        },
+                        None,
+                        "{name}: a change survived the error"
+                    );
+                }
+                (name, data, changes, failed)
+            })
+            .collect()
+    }
+
+    /// An event completed before an oversized one in the same chunk is
+    /// still returned, and the size error follows it. The same bytes split
+    /// anywhere give the same events and the same error.
+    #[test]
+    fn test_events_before_an_oversized_event_survive_in_every_layout() {
+        let big = "x".repeat(128);
+        let tails = [
+            format!("id: {big}\n"),
+            format!("id: {big}\n\n"),
+            format!("id: {big}"),
+            format!("data: {big}\n"),
+            format!("data: {big}"),
+            format!("id: {big}\ndata: y\n\n"),
+        ];
+        for tail in tails {
+            let input = format!("id: 7\ndata: reply\n\n{tail}");
+            for (name, data, changes, failed) in layouts_until_size_error(64, input.as_bytes()) {
+                let what = format!("{:?} {name}", &tail[..8]);
+                assert_eq!(data, ["reply"], "{what}");
+                assert_eq!(changes, [set("7")], "{what}");
+                assert!(failed, "{what}: the size error was lost");
+            }
+        }
+    }
+
+    /// Once the limit is exceeded, every later call reports it.
+    #[test]
+    fn test_size_error_is_reported_by_every_later_feed() {
+        let mut parser = SseParser::with_limit(64);
+        let input = format!("data: reply\n\nid: {}\n\ndata: late\n\n", "x".repeat(128));
+        let events = parser.feed(input.as_bytes()).unwrap();
+        assert_eq!(events.len(), 1, "nothing after the oversized block");
+        assert_eq!(events[0].data, "reply");
+        for chunk in [&b""[..], b"data: more\n\n", b"\n"] {
+            assert!(matches!(
+                parser.feed(chunk),
+                Err(Error::SseEventTooLarge {
+                    size: 128,
+                    limit: 64
+                })
+            ));
+        }
+    }
+
+    /// An ID and data that only exceed the limit together are rejected
+    /// before the block is dispatched, whether the block arrives whole or
+    /// split, and in either field order.
+    #[test]
+    fn test_id_plus_data_over_the_limit_is_rejected_in_every_layout() {
+        let id = "i".repeat(40);
+        let data = "d".repeat(40);
+        for block in [
+            format!("id: {id}\ndata: {data}\n\n"),
+            format!("data: {data}\nid: {id}\n\n"),
+            format!("data: {}\nid: {id}\ndata: {}\n\n", &data[..20], &data[20..]),
+        ] {
+            // Alone: no event, no cursor change, and the error.
+            for (name, events, changes, failed) in layouts_until_size_error(64, block.as_bytes()) {
+                assert!(events.is_empty(), "{name}: dispatched {events:?}");
+                assert!(changes.is_empty(), "{name}");
+                assert!(failed, "{name}: passed the limit");
+            }
+
+            // After a completed event: that event survives, then the error.
+            let input = format!("id: 7\ndata: reply\n\n{block}");
+            for (name, events, changes, failed) in layouts_until_size_error(64, input.as_bytes()) {
+                assert_eq!(events, ["reply"], "{name}");
+                assert_eq!(changes, [set("7")], "{name}");
+                assert!(failed, "{name}: passed the limit");
+            }
+        }
+
+        // Together within the limit, the block is dispatched in every
+        // layout. The sizes leave room for the field name of an unterminated
+        // line, which counts toward the limit until the line is complete.
+        let fits = format!("id: {}\ndata: {}\n\n", &id[..20], &data[..20]);
+        for (name, events, changes, failed) in layouts_until_size_error(64, fits.as_bytes()) {
+            assert_eq!(events, [&data[..20]], "{name}");
+            assert_eq!(changes, [set(&id[..20])], "{name}");
+            assert!(!failed, "{name}");
         }
     }
 
@@ -7530,9 +7695,17 @@ mod tests {
         /// Open a session and wait for its listener's first GET, which has
         /// no cursor to send.
         async fn connect(server: &mut Server) -> HttpClientTransport {
+            connect_with_limit(server, DEFAULT_MAX_SSE_EVENT_SIZE).await
+        }
+
+        async fn connect_with_limit(
+            server: &mut Server,
+            max_sse_event_size: usize,
+        ) -> HttpClientTransport {
             let mut transport = HttpClientTransport::with_config(
                 &server.url,
                 HttpClientConfig {
+                    max_sse_event_size,
                     auto_sse: true,
                     sse_reconnect: true,
                     sse_reconnect_delay: Duration::from_millis(10),
@@ -7568,26 +7741,69 @@ mod tests {
             resumed
         }
 
-        /// Run a stream through a POST's response reader, then make the
-        /// listener reconnect and return its `Last-Event-ID`, having checked
-        /// that exactly `notes` notifications came before request 2 settled.
-        async fn reconnect_after_post_stream(chunks: Vec<Vec<u8>>, notes: usize) -> Option<String> {
-            let mut server = serve(Vec::new(), chunks).await;
-            let mut transport = connect(&mut server).await;
+        /// How request 2 must settle.
+        #[derive(Clone, Copy)]
+        enum Settled {
+            /// With the server's own reply.
+            Reply,
+            /// With the failure the client reports for a stream that ended
+            /// before its reply.
+            StreamEndedEarly,
+        }
+
+        /// Send request 2 and read frames until it settles, checking that
+        /// it settled as `settled` and that exactly `notes` notifications
+        /// came first.
+        async fn settle_request(
+            transport: &mut HttpClientTransport,
+            notes: usize,
+            settled: Settled,
+        ) {
             transport
                 .send(r#"{"jsonrpc":"2.0","id":2,"method":"ping"}"#)
                 .await
                 .unwrap();
             let mut seen = 0;
-            loop {
-                let frame = next_frame(&mut transport).await;
+            let frame = loop {
+                let frame = next_frame(transport).await;
                 if frame["id"] == 2 {
-                    break;
+                    break frame;
                 }
                 assert_eq!(frame["method"], "notifications/message", "got {frame}");
                 seen += 1;
-            }
+            };
             assert_eq!(seen, notes, "notifications delivered before the reply");
+            match settled {
+                Settled::Reply => {
+                    assert_eq!(
+                        frame,
+                        serde_json::from_str::<serde_json::Value>(REPLY).unwrap(),
+                        "the request must settle with the server's reply"
+                    );
+                }
+                Settled::StreamEndedEarly => {
+                    assert!(frame.get("result").is_none(), "got {frame}");
+                    assert_eq!(
+                        frame["error"]["message"],
+                        "server closed the response stream before the final reply",
+                        "got {frame}"
+                    );
+                }
+            }
+        }
+
+        /// Run a stream through a POST's response reader, then make the
+        /// listener reconnect and return its `Last-Event-ID`, having checked
+        /// how request 2 settled and that exactly `notes` notifications came
+        /// first.
+        async fn reconnect_after_post_stream(
+            chunks: Vec<Vec<u8>>,
+            notes: usize,
+            settled: Settled,
+        ) -> Option<String> {
+            let mut server = serve(Vec::new(), chunks).await;
+            let mut transport = connect(&mut server).await;
+            settle_request(&mut transport, notes, settled).await;
 
             // The POST stream is done. End the listener's first GET so it
             // reconnects with whatever cursor the POST left.
@@ -7624,7 +7840,12 @@ mod tests {
             for case in cases() {
                 let (stream, notes) = stream_of(&case, true);
                 for (i, chunks) in chunkings(&stream).into_iter().enumerate() {
-                    let resumed = reconnect_after_post_stream(chunks, notes).await;
+                    let settled = if case.terminated {
+                        Settled::Reply
+                    } else {
+                        Settled::StreamEndedEarly
+                    };
+                    let resumed = reconnect_after_post_stream(chunks, notes, settled).await;
                     if resumed.as_deref() != case.expected {
                         wrong.push(format!(
                             "{} (chunking {i}): sent {resumed:?}, expected {:?}",
@@ -7650,8 +7871,75 @@ mod tests {
             let one_chunk = vec![format!("{reply}id:\n\n").into_bytes()];
             let split_after_reply = vec![reply.into_bytes(), b"id:\n\n".to_vec()];
             for (name, chunks) in [("one chunk", one_chunk), ("split", split_after_reply)] {
-                let resumed = reconnect_after_post_stream(chunks, 0).await;
+                let resumed = reconnect_after_post_stream(chunks, 0, Settled::Reply).await;
                 assert_eq!(resumed.as_deref(), Some("old"), "{name}");
+            }
+        }
+
+        /// A reply is delivered even when an oversized event follows it,
+        /// whether the two share a chunk or not. Reporting the size error
+        /// ahead of the events already completed in the chunk would fail a
+        /// request the server had answered.
+        #[tokio::test]
+        async fn post_reply_survives_an_oversized_event_after_it() {
+            const LIMIT: usize = 256;
+            let reply = format!("id: old\ndata: {REPLY}\n\n");
+            assert!(reply.len() < LIMIT, "test setup: the reply fits");
+            let big = "x".repeat(4 * LIMIT);
+            for tail in [
+                format!("id: {big}\n"),
+                format!("id: {big}\n\n"),
+                format!("data: {big}\n"),
+                format!("data: {big}"),
+            ] {
+                let one_chunk = vec![format!("{reply}{tail}").into_bytes()];
+                let split_after_reply = vec![reply.clone().into_bytes(), tail.clone().into_bytes()];
+                for (name, chunks) in [("one chunk", one_chunk), ("split", split_after_reply)] {
+                    let mut server = serve(Vec::new(), chunks).await;
+                    let mut transport = connect_with_limit(&mut server, LIMIT).await;
+                    settle_request(&mut transport, 0, Settled::Reply).await;
+
+                    server.release.notify_one();
+                    assert_eq!(
+                        server.next_get().await.as_deref(),
+                        Some("old"),
+                        "{:?} {name}",
+                        &tail[..6]
+                    );
+                }
+            }
+        }
+
+        /// An ID and data that exceed the limit only together fail the
+        /// request whether the block arrives in one chunk or split before
+        /// its blank line, and the oversized ID never becomes the cursor.
+        #[tokio::test]
+        async fn post_id_plus_data_over_the_limit_fails_in_both_layouts() {
+            const LIMIT: usize = 256;
+            let id = "i".repeat(LIMIT - 20);
+            let block = format!("id: {id}\ndata: {REPLY}\n");
+            assert!(id.len() < LIMIT && REPLY.len() < LIMIT, "test setup");
+            assert!(id.len() + REPLY.len() > LIMIT, "test setup");
+            let one_chunk = vec![format!("{block}\n").into_bytes()];
+            let split_before_blank = vec![block.into_bytes(), b"\n".to_vec()];
+            for (name, chunks) in [("one chunk", one_chunk), ("split", split_before_blank)] {
+                let mut server = serve(Vec::new(), chunks).await;
+                let mut transport = connect_with_limit(&mut server, LIMIT).await;
+                transport
+                    .send(r#"{"jsonrpc":"2.0","id":2,"method":"ping"}"#)
+                    .await
+                    .unwrap();
+                let frame = next_frame(&mut transport).await;
+                assert_eq!(frame["id"], 2, "{name}: got {frame}");
+                assert!(frame.get("result").is_none(), "{name}: got {frame}");
+                let message = frame["error"]["message"].as_str().unwrap_or_default();
+                assert!(
+                    message.contains("exceeds") || message.contains("too large"),
+                    "{name}: got {frame}"
+                );
+
+                server.release.notify_one();
+                assert_eq!(server.next_get().await, None, "{name}");
             }
         }
     }
