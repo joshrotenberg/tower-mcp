@@ -482,16 +482,23 @@ describe('serveStdio and server-kept subscriptions of SDK 2.x (test/fixtures/sdk
     client.notify('notifications/initialized')
     assert.equal((await client.request('resources/read', { uri: 'doc://one' })).result.contents[0].text, 'legacy')
     const updates = () => client.notifications.filter(m => m.method === 'notifications/resources/updated').map(m => m.params.uri)
+    // On stdio a notification travels on the engine's own channel and can be
+    // written just after the answer of the call that sent it (seen on Windows),
+    // so wait for the count instead of relying on the order.
+    const settled = async (count) => {
+      for (let i = 0; i < 200 && updates().length < count; i++) await new Promise(r => setTimeout(r, 10))
+      return updates()
+    }
     assert.equal(text(await client.request('tools/call', { name: 'touch', arguments: {} })), 'function:0')
     assert.deepEqual(updates(), [])
     // The second URI is no resource of the server: the SDK does not check, the handler decides.
     assert.deepEqual((await client.request('resources/subscribe', { uri: 'doc://one' })).result, {})
     assert.deepEqual((await client.request('resources/subscribe', { uri: 'other://two' })).result, {})
     assert.equal(text(await client.request('tools/call', { name: 'touch', arguments: {} })), 'function:2')
-    assert.deepEqual(updates(), ['doc://one', 'other://two'])
+    assert.deepEqual(await settled(2), ['doc://one', 'other://two'])
     assert.deepEqual((await client.request('resources/unsubscribe', { uri: 'doc://one' })).result, {})
     assert.equal(text(await client.request('tools/call', { name: 'touch', arguments: {} })), 'function:1')
-    assert.deepEqual(updates(), ['doc://one', 'other://two', 'other://two'])
+    assert.deepEqual(await settled(3), ['doc://one', 'other://two', 'other://two'])
     assert.equal(await client.end(), 0)
   })
 })
