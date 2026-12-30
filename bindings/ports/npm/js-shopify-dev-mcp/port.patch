@@ -1,0 +1,29 @@
+diff -ru a/dist/index.js b/dist/index.js
+--- a/dist/index.js
++++ b/dist/index.js
+@@ -1,6 +1,7 @@
+ #!/usr/bin/env node
+ import { n as Hi, $ as ti, a as Ki, i as Bi, c as Gi, s as ri, b as ni, p as Ji, d as Wi, o as Qi, e as Yi, _ as Xi, Z as eo, u as ve, f as C, g as ge, l as xe, h as F, j as Y, k as ke, m as Ze, q as oe, r as si, t as _e, v as Pe, w as ai, x as we, y as ii, z as to, A as ro, B as no, C as so, D as ao, E as io, F as oo, G as co, H as uo } from "./index-BJmj0fdy.js";
+ import os from "node:process";
++import { McpServer as TowerMcpServer, StdioServerTransport as TowerStdioServerTransport } from "@tower-mcp/server/sdk";
+ var le;
+ (function(t) {
+   t.assertEqual = (s) => {
+@@ -11860,7 +11861,7 @@
+ }
+ const ei = "1.19.8";
+ async function Hd() {
+-  const t = ao(), e = new Md(
++  const t = ao(), e = new TowerMcpServer(
+     {
+       name: "shopify-dev-mcp",
+       version: ei
+@@ -11876,7 +11877,7 @@
+     } catch {
+     }
+   };
+-  const r = new Fd();
++  const r = new TowerStdioServerTransport();
+   await e.connect(r), console.error(`Shopify Dev MCP Server v${ei} running on stdio`), t && console.error(t);
+   const n = uo();
+   n && console.error(n);

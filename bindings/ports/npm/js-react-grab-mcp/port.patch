@@ -1,0 +1,26 @@
+diff -ru a/dist/server-Dq7nDNtU.cjs b/dist/server-Dq7nDNtU.cjs
+--- a/dist/server-Dq7nDNtU.cjs
++++ b/dist/server-Dq7nDNtU.cjs
+@@ -32589,8 +32589,8 @@
+ 	parts.push(`Elements:\n${context.content.join("\n\n")}`);
+ 	return parts.join("\n\n");
+ };
+-const createMcpServer = () => {
+-	const server = new McpServer({
++const createMcpServer = (McpServer$1 = McpServer) => {
++	const server = new McpServer$1({
+ 		name: "react-grab-mcp",
+ 		version: "0.1.0"
+ 	}, { capabilities: { logging: {} } });
+@@ -32707,8 +32707,9 @@
+ };
+ const startMcpServer = async ({ port = DEFAULT_MCP_PORT, stdio = false } = {}) => {
+ 	if (stdio) {
+-		const mcpServer = createMcpServer();
+-		const transport = new StdioServerTransport();
++		const tower = require("@tower-mcp/server/sdk");
++		const mcpServer = createMcpServer(tower.McpServer);
++		const transport = new tower.StdioServerTransport();
+ 		await mcpServer.server.connect(transport);
+ 		startHttpServer(port).then(() => console.error(`React Grab context server listening on port ${port}`), (error) => console.error(`Failed to start context server: ${error}`));
+ 		return;

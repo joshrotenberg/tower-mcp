@@ -1,0 +1,103 @@
+{
+ "$sequence": [
+  {
+   "tool": "js",
+   "args": {
+    "code": "const base = 40; nodeRepl.write(base + 2)"
+   },
+   "note": "first call: runtime primer plus the value; binding kept for later calls"
+  },
+  {
+   "tool": "js_reset",
+   "args": {},
+   "note": "reset in the middle: the next js call starts fresh and shows the primer again"
+  },
+  {
+   "tool": "js",
+   "args": {
+    "code": "nodeRepl.write(typeof base)"
+   },
+   "note": "binding from before the reset is gone"
+  },
+  {
+   "tool": "js",
+   "args": {
+    "code": "const base = 21; nodeRepl.write(base)"
+   },
+   "note": "state for the per-tool cases"
+  }
+ ],
+ "js": {
+  "auto": false,
+  "cases": [
+   {
+    "args": {
+     "code": "nodeRepl.write(base * 2)"
+    },
+    "note": "top-level const from the earlier call persists (42)"
+   },
+   {
+    "args": {
+     "code": "nodeRepl.write('explicit'); nodeRepl.write({a: [1, 2, 3], b: 'text'})",
+     "title": "explicit output and an object value"
+    },
+    "note": "nodeRepl.write plus object rendering"
+   },
+   {
+    "args": {
+     "code": "nodeRepl.write(await Promise.resolve('awaited'))",
+     "timeout_ms": 5000
+    },
+    "note": "top-level await with a timeout"
+   },
+   {
+    "args": {
+     "code": "console.log('logged'); undefined"
+    },
+    "note": "console output, no value"
+   },
+   {
+    "args": {
+     "code": "const e = new TypeError('boom'); e.stack = 'TypeError: boom (stack fixed: a real one names the install directory)'; throw e"
+    },
+    "note": "thrown Error is reported by the tool"
+   },
+   {
+    "args": {
+     "code": "this is not javascript"
+    },
+    "note": "syntax error"
+   },
+   {
+    "args": {
+     "code": "function sq(x) { return x * x }; nodeRepl.write(sq(base))"
+    },
+    "note": "function declaration and earlier binding"
+   },
+   {
+    "args": {
+     "code": "throw 'a plain string'"
+    },
+    "note": "thrown non-Error value"
+   },
+   {
+    "args": {
+     "code": "nodeRepl.write('x'.repeat(200000))"
+    },
+    "note": "large value: output truncation"
+   },
+   {
+    "args": {
+     "code": "1 + 1"
+    },
+    "note": "a bare expression produces no output"
+   }
+  ]
+ },
+ "js_reset": [
+  {
+   "args": {},
+   "note": "discard the session"
+  }
+ ]
+}

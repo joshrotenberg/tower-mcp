@@ -1,0 +1,32 @@
+diff -ru a/lib/coreBundle.js b/lib/coreBundle.js
+--- a/lib/coreBundle.js
++++ b/lib/coreBundle.js
+@@ -76350,12 +76350,12 @@
+ });
+ 
+ // packages/playwright-core/src/tools/utils/mcp/server.ts
+-async function connect(factory, transport, transportInitialized, runHeartbeat, clientId) {
+-  const server = createServer(factory.name, factory.version, factory, transportInitialized, runHeartbeat, clientId);
++async function connect(factory, transport, transportInitialized, runHeartbeat, clientId, Server2) {
++  const server = createServer(factory.name, factory.version, factory, transportInitialized, runHeartbeat, clientId, Server2);
+   await server.connect(transport);
+ }
+-function createServer(name, version3, factory, transportInitialized, runHeartbeat, clientId) {
+-  const server = new Server({ name, version: version3 }, {
++function createServer(name, version3, factory, transportInitialized, runHeartbeat, clientId, Server2 = Server) {
++  const server = new Server2({ name, version: version3 }, {
+     capabilities: {
+       tools: { listChanged: true }
+     }
+@@ -76420,8 +76420,9 @@
+ }
+ async function start(serverBackendFactory, options = {}) {
+   if (options.port === void 0) {
+-    const transport = new StdioServerTransport();
+-    await connect(serverBackendFactory, transport, Promise.resolve(), false);
++    const tower = require("@tower-mcp/server/sdk");
++    const transport = new tower.StdioServerTransport();
++    await connect(serverBackendFactory, transport, Promise.resolve(), false, void 0, tower.Server);
+     return;
+   }
+   const url3 = await startMcpHttpServer(options, serverBackendFactory, options.allowedHosts);

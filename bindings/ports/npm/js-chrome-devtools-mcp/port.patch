@@ -1,0 +1,24 @@
+diff -ru a/out/Default/gen/src/bin/chrome-devtools-mcp-main.js b/out/Default/gen/src/bin/chrome-devtools-mcp-main.js
+--- a/out/Default/gen/src/bin/chrome-devtools-mcp-main.js
++++ b/out/Default/gen/src/bin/chrome-devtools-mcp-main.js
+@@ -9,7 +9,7 @@
+ import { McpServer } from '../index.js';
+ import { ClearcutLogger } from '../telemetry/ClearcutLogger.js';
+ import { computeFlagUsage } from '../telemetry/flagUtils.js';
+-import { StdioServerTransport } from '../third_party/index.js';
++import { StdioServerTransport } from '@tower-mcp/server/v2/stdio';
+ import { checkForUpdates } from '../utils/check-for-updates.js';
+ import { logDisclaimers } from '../utils/disclaimers.js';
+ import { setupUnhandledRejectionHandler } from '../utils/errorHandling.js';
+diff -ru a/out/Default/gen/src/index.js b/out/Default/gen/src/index.js
+--- a/out/Default/gen/src/index.js
++++ b/out/Default/gen/src/index.js
+@@ -64,7 +64,7 @@
+ import { HeapSnapshotManager } from './processors/HeapSnapshotManager.js';
+ import { ClearcutLogger } from './telemetry/ClearcutLogger.js';
+ import { FilePersistence } from './telemetry/persistence.js';
+-import { McpServer as SdkMcpServer, ProtocolError, ProtocolErrorCode, } from './third_party/index.js';
++import { McpServer as SdkMcpServer, ProtocolError, ProtocolErrorCode, } from '@tower-mcp/server/v2';
+ import { ToolHandler } from './ToolHandler.js';
+ import { createTools } from './tools/tools.js';
+ import { logCruxDisclaimer } from './utils/disclaimers.js';

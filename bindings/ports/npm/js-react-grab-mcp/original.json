@@ -1,0 +1,8 @@
+{
+ "command": "node",
+ "args": ["${ENTRY_DIR}/with-context.mjs", "${ENTRY_DIR}/context.json", "node",
+  "${ENTRY_DIR}/../../upstream/npm/react-grab__mcp/node_modules/@react-grab/mcp/dist/cli.cjs", "--stdio"],
+ "env": {"HOME": "${TMPDIR}/home", "PORT": "8861"},
+ "source": "../../upstream/npm/react-grab__mcp/node_modules/@react-grab/mcp/dist",
+ "timeoutSec": 20
+}

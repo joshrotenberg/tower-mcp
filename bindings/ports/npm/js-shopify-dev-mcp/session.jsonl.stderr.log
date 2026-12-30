@@ -1,0 +1,147 @@
+Shopify Dev MCP Server v1.19.8 running on stdio
+[search-shopify-docs] Response text (truncated): [{"score":0.4426316022872925,"content":"Arguments Provides the delegate access token to destroy. productCreate mutation Creates a product with attributes such as title, description, vendor, and media....
+[search-shopify-docs] Response text (truncated): [{"score":0.4426316022872925,"content":"List the runs of one function shopify app logs --type function --function-handle <function_handle> Info: The function handle is the handle value in your functio...
+[search-shopify-docs] Search failed using new search. Retrying with legacy search...
+Failed to load or transform loadLatestRevision with the following error:
+ENOENT: no such file or directory, open '/tmp/replay-dd5zdm3w/tmp/home/.cache/theme-liquid-docs-nodejs/latest.json'
+Successfully downloaded latest resource:
+	https://raw.githubusercontent.com/Shopify/theme-liquid-docs/main/data/latest.json
+	> /tmp/replay-dd5zdm3w/tmp/home/.cache/theme-liquid-docs-nodejs/latest.json
+Successfully downloaded latest resource:
+	https://raw.githubusercontent.com/Shopify/theme-liquid-docs/main/schemas/manifest_theme_app_extension.json
+	> /tmp/replay-dd5zdm3w/tmp/home/.cache/theme-liquid-docs-nodejs/manifest_theme_app_extension.json
+Successfully downloaded latest resource:
+	https://raw.githubusercontent.com/Shopify/theme-liquid-docs/main/data/filters.json
+	> /tmp/replay-dd5zdm3w/tmp/home/.cache/theme-liquid-docs-nodejs/filters.json
+Successfully downloaded latest resource:
+	https://raw.githubusercontent.com/Shopify/theme-liquid-docs/main/data/tags.json
+	> /tmp/replay-dd5zdm3w/tmp/home/.cache/theme-liquid-docs-nodejs/tags.json
+Successfully downloaded latest resource:
+	https://raw.githubusercontent.com/Shopify/theme-liquid-docs/main/data/objects.json
+	> /tmp/replay-dd5zdm3w/tmp/home/.cache/theme-liquid-docs-nodejs/objects.json
+Successfully downloaded latest resource:
+	https://raw.githubusercontent.com/Shopify/theme-liquid-docs/main/data/shopify_system_translations.json
+	> /tmp/replay-dd5zdm3w/tmp/home/.cache/theme-liquid-docs-nodejs/shopify_system_translations.json
+Successfully downloaded latest resource:
+	https://raw.githubusercontent.com/Shopify/theme-liquid-docs/main/schemas/manifest_theme.json
+	> /tmp/replay-dd5zdm3w/tmp/home/.cache/theme-liquid-docs-nodejs/manifest_theme.json
+Successfully downloaded schema:
+	https://raw.githubusercontent.com/Shopify/theme-liquid-docs/main/schemas/theme/theme_block.json
+	> /tmp/replay-dd5zdm3w/tmp/home/.cache/theme-liquid-docs-nodejs/theme_block.json
+Successfully downloaded schema:
+	https://raw.githubusercontent.com/Shopify/theme-liquid-docs/main/schemas/theme/theme_settings.json
+	> /tmp/replay-dd5zdm3w/tmp/home/.cache/theme-liquid-docs-nodejs/theme_settings.json
+Successfully downloaded schema:
+	https://raw.githubusercontent.com/Shopify/theme-liquid-docs/main/schemas/theme/translations.json
+	> /tmp/replay-dd5zdm3w/tmp/home/.cache/theme-liquid-docs-nodejs/translations.json
+Successfully downloaded schema:
+	https://raw.githubusercontent.com/Shopify/theme-liquid-docs/main/schemas/theme/settings.json
+	> /tmp/replay-dd5zdm3w/tmp/home/.cache/theme-liquid-docs-nodejs/settings.json
+Successfully downloaded schema:
+	https://raw.githubusercontent.com/Shopify/theme-liquid-docs/main/schemas/theme/strict_settings.json
+	> /tmp/replay-dd5zdm3w/tmp/home/.cache/theme-liquid-docs-nodejs/strict_settings.json
+Successfully downloaded schema:
+	https://raw.githubusercontent.com/Shopify/theme-liquid-docs/main/schemas/theme/section.json
+	> /tmp/replay-dd5zdm3w/tmp/home/.cache/theme-liquid-docs-nodejs/section.json
+Successfully downloaded schema:
+	https://raw.githubusercontent.com/Shopify/theme-liquid-docs/main/schemas/theme/setting.json
+	> /tmp/replay-dd5zdm3w/tmp/home/.cache/theme-liquid-docs-nodejs/setting.json
+Successfully downloaded schema:
+	https://raw.githubusercontent.com/Shopify/theme-liquid-docs/main/schemas/theme/preset.json
+	> /tmp/replay-dd5zdm3w/tmp/home/.cache/theme-liquid-docs-nodejs/preset.json
+Successfully downloaded schema:
+	https://raw.githubusercontent.com/Shopify/theme-liquid-docs/main/schemas/theme/preset_blocks.json
+	> /tmp/replay-dd5zdm3w/tmp/home/.cache/theme-liquid-docs-nodejs/preset_blocks.json
+Successfully downloaded schema:
+	https://raw.githubusercontent.com/Shopify/theme-liquid-docs/main/schemas/theme/theme_block_entry.json
+	> /tmp/replay-dd5zdm3w/tmp/home/.cache/theme-liquid-docs-nodejs/theme_block_entry.json
+Successfully downloaded schema:
+	https://raw.githubusercontent.com/Shopify/theme-liquid-docs/main/schemas/theme/targetted_block_entry.json
+	> /tmp/replay-dd5zdm3w/tmp/home/.cache/theme-liquid-docs-nodejs/targetted_block_entry.json
+Successfully downloaded schema:
+	https://raw.githubusercontent.com/Shopify/theme-liquid-docs/main/schemas/theme/app_block_entry.json
+	> /tmp/replay-dd5zdm3w/tmp/home/.cache/theme-liquid-docs-nodejs/app_block_entry.json
+Successfully downloaded schema:
+	https://raw.githubusercontent.com/Shopify/theme-liquid-docs/main/schemas/theme/default_setting_values.json
+	> /tmp/replay-dd5zdm3w/tmp/home/.cache/theme-liquid-docs-nodejs/default_setting_values.json
+Successfully downloaded schema:
+	https://raw.githubusercontent.com/Shopify/theme-liquid-docs/main/schemas/theme/local_block_entry.json
+	> /tmp/replay-dd5zdm3w/tmp/home/.cache/theme-liquid-docs-nodejs/local_block_entry.json
+Loaded resource from /tmp/replay-dd5zdm3w/tmp/home/.cache/theme-liquid-docs-nodejs/manifest_theme.json
+Loaded schema from /tmp/replay-dd5zdm3w/tmp/home/.cache/theme-liquid-docs-nodejs/translations.json
+Loaded schema from /tmp/replay-dd5zdm3w/tmp/home/.cache/theme-liquid-docs-nodejs/theme_block.json
+Loaded schema from /tmp/replay-dd5zdm3w/tmp/home/.cache/theme-liquid-docs-nodejs/theme_settings.json
+Loaded schema from /tmp/replay-dd5zdm3w/tmp/home/.cache/theme-liquid-docs-nodejs/section.json
+Loaded schema from /tmp/replay-dd5zdm3w/tmp/home/.cache/theme-liquid-docs-nodejs/settings.json
+Loaded schema from /tmp/replay-dd5zdm3w/tmp/home/.cache/theme-liquid-docs-nodejs/strict_settings.json
+Loaded schema from /tmp/replay-dd5zdm3w/tmp/home/.cache/theme-liquid-docs-nodejs/default_setting_values.json
+Loaded schema from /tmp/replay-dd5zdm3w/tmp/home/.cache/theme-liquid-docs-nodejs/setting.json
+Loaded schema from /tmp/replay-dd5zdm3w/tmp/home/.cache/theme-liquid-docs-nodejs/app_block_entry.json
+Loaded schema from /tmp/replay-dd5zdm3w/tmp/home/.cache/theme-liquid-docs-nodejs/theme_block_entry.json
+Loaded schema from /tmp/replay-dd5zdm3w/tmp/home/.cache/theme-liquid-docs-nodejs/targetted_block_entry.json
+Loaded schema from /tmp/replay-dd5zdm3w/tmp/home/.cache/theme-liquid-docs-nodejs/preset_blocks.json
+Loaded schema from /tmp/replay-dd5zdm3w/tmp/home/.cache/theme-liquid-docs-nodejs/preset.json
+Loaded schema from /tmp/replay-dd5zdm3w/tmp/home/.cache/theme-liquid-docs-nodejs/local_block_entry.json
+Error: ENOENT: no such file or directory, scandir '/tmp/replay-dd5zdm3w/fixture/theme/locales'
+    at async Object.readdir (node:internal/fs/promises:955:18)
+    at async Object.readDirectory (/home/user/tower-mcp/bindings/ports/upstream/npm/shopify__dev-mcp/node_modules/@shopify/theme-check-node/dist/NodeFileSystem.js:17:23)
+    at async getDefaultLocaleFile (/home/user/tower-mcp/bindings/ports/upstream/npm/shopify__dev-mcp/node_modules/@shopify/theme-check-common/dist/context-utils.js:56:19)
+    at async getDefaultTranslations (/home/user/tower-mcp/bindings/ports/upstream/npm/shopify__dev-mcp/node_modules/@shopify/theme-check-common/dist/context-utils.js:77:35) {
+  errno: -2,
+  code: 'ENOENT',
+  syscall: 'scandir',
+  path: '/tmp/replay-dd5zdm3w/fixture/theme/locales'
+}
+Error: ENOENT: no such file or directory, scandir '/tmp/replay-dd5zdm3w/fixture/theme/locales'
+    at async Object.readdir (node:internal/fs/promises:955:18)
+    at async Object.readDirectory (/home/user/tower-mcp/bindings/ports/upstream/npm/shopify__dev-mcp/node_modules/@shopify/theme-check-node/dist/NodeFileSystem.js:17:23)
+    at async getDefaultLocaleFile (/home/user/tower-mcp/bindings/ports/upstream/npm/shopify__dev-mcp/node_modules/@shopify/theme-check-common/dist/context-utils.js:56:19)
+    at async getDefaultLocale (/home/user/tower-mcp/bindings/ports/upstream/npm/shopify__dev-mcp/node_modules/@shopify/theme-check-common/dist/context-utils.js:61:35) {
+  errno: -2,
+  code: 'ENOENT',
+  syscall: 'scandir',
+  path: '/tmp/replay-dd5zdm3w/fixture/theme/locales'
+}
+Loaded resource from /tmp/replay-dd5zdm3w/tmp/home/.cache/theme-liquid-docs-nodejs/tags.json
+Loaded resource from /tmp/replay-dd5zdm3w/tmp/home/.cache/theme-liquid-docs-nodejs/filters.json
+Loaded resource from /tmp/replay-dd5zdm3w/tmp/home/.cache/theme-liquid-docs-nodejs/objects.json
+Loaded resource from /tmp/replay-dd5zdm3w/tmp/home/.cache/theme-liquid-docs-nodejs/shopify_system_translations.json
+Loaded resource from /tmp/replay-dd5zdm3w/tmp/home/.cache/theme-liquid-docs-nodejs/manifest_theme.json
+Loaded schema from /tmp/replay-dd5zdm3w/tmp/home/.cache/theme-liquid-docs-nodejs/translations.json
+Loaded schema from /tmp/replay-dd5zdm3w/tmp/home/.cache/theme-liquid-docs-nodejs/theme_settings.json
+Loaded schema from /tmp/replay-dd5zdm3w/tmp/home/.cache/theme-liquid-docs-nodejs/theme_block.json
+Loaded schema from /tmp/replay-dd5zdm3w/tmp/home/.cache/theme-liquid-docs-nodejs/strict_settings.json
+Loaded schema from /tmp/replay-dd5zdm3w/tmp/home/.cache/theme-liquid-docs-nodejs/settings.json
+Loaded schema from /tmp/replay-dd5zdm3w/tmp/home/.cache/theme-liquid-docs-nodejs/section.json
+Loaded schema from /tmp/replay-dd5zdm3w/tmp/home/.cache/theme-liquid-docs-nodejs/default_setting_values.json
+Loaded schema from /tmp/replay-dd5zdm3w/tmp/home/.cache/theme-liquid-docs-nodejs/app_block_entry.json
+Loaded schema from /tmp/replay-dd5zdm3w/tmp/home/.cache/theme-liquid-docs-nodejs/setting.json
+Loaded schema from /tmp/replay-dd5zdm3w/tmp/home/.cache/theme-liquid-docs-nodejs/theme_block_entry.json
+Loaded schema from /tmp/replay-dd5zdm3w/tmp/home/.cache/theme-liquid-docs-nodejs/targetted_block_entry.json
+Loaded schema from /tmp/replay-dd5zdm3w/tmp/home/.cache/theme-liquid-docs-nodejs/preset_blocks.json
+Loaded schema from /tmp/replay-dd5zdm3w/tmp/home/.cache/theme-liquid-docs-nodejs/preset.json
+Loaded schema from /tmp/replay-dd5zdm3w/tmp/home/.cache/theme-liquid-docs-nodejs/local_block_entry.json
+Error: ENOENT: no such file or directory, scandir '/tmp/replay-dd5zdm3w/fixture/theme/locales'
+    at async Object.readdir (node:internal/fs/promises:955:18)
+    at async Object.readDirectory (/home/user/tower-mcp/bindings/ports/upstream/npm/shopify__dev-mcp/node_modules/@shopify/theme-check-node/dist/NodeFileSystem.js:17:23)
+    at async getDefaultLocaleFile (/home/user/tower-mcp/bindings/ports/upstream/npm/shopify__dev-mcp/node_modules/@shopify/theme-check-common/dist/context-utils.js:56:19)
+    at async getDefaultTranslations (/home/user/tower-mcp/bindings/ports/upstream/npm/shopify__dev-mcp/node_modules/@shopify/theme-check-common/dist/context-utils.js:77:35) {
+  errno: -2,
+  code: 'ENOENT',
+  syscall: 'scandir',
+  path: '/tmp/replay-dd5zdm3w/fixture/theme/locales'
+}
+Error: ENOENT: no such file or directory, scandir '/tmp/replay-dd5zdm3w/fixture/theme/locales'
+    at async Object.readdir (node:internal/fs/promises:955:18)
+    at async Object.readDirectory (/home/user/tower-mcp/bindings/ports/upstream/npm/shopify__dev-mcp/node_modules/@shopify/theme-check-node/dist/NodeFileSystem.js:17:23)
+    at async getDefaultLocaleFile (/home/user/tower-mcp/bindings/ports/upstream/npm/shopify__dev-mcp/node_modules/@shopify/theme-check-common/dist/context-utils.js:56:19)
+    at async getDefaultLocale (/home/user/tower-mcp/bindings/ports/upstream/npm/shopify__dev-mcp/node_modules/@shopify/theme-check-common/dist/context-utils.js:61:35) {
+  errno: -2,
+  code: 'ENOENT',
+  syscall: 'scandir',
+  path: '/tmp/replay-dd5zdm3w/fixture/theme/locales'
+}
+Loaded resource from /tmp/replay-dd5zdm3w/tmp/home/.cache/theme-liquid-docs-nodejs/filters.json
+Loaded resource from /tmp/replay-dd5zdm3w/tmp/home/.cache/theme-liquid-docs-nodejs/tags.json
+Loaded resource from /tmp/replay-dd5zdm3w/tmp/home/.cache/theme-liquid-docs-nodejs/objects.json
+Loaded resource from /tmp/replay-dd5zdm3w/tmp/home/.cache/theme-liquid-docs-nodejs/shopify_system_translations.json

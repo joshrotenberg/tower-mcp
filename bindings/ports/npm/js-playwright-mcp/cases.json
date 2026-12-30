@@ -1,0 +1,714 @@
+{
+ "$sequence": [
+  {
+   "tool": "browser_navigate",
+   "args": {
+    "url": "file://${FIXTURE}/page.html"
+   },
+   "note": "open the fixture page"
+  },
+  {
+   "tool": "browser_snapshot",
+   "args": {},
+   "note": "snapshot r1: gives the refs (eN) used below"
+  },
+  {
+   "tool": "browser_click",
+   "args": {
+    "element": "Count button",
+    "target": "e14"
+   },
+   "note": "click a button; the page logs to the console"
+  },
+  {
+   "tool": "browser_click",
+   "args": {
+    "element": "Count button",
+    "target": "e14",
+    "doubleClick": true
+   },
+   "note": "double click"
+  },
+  {
+   "tool": "browser_hover",
+   "args": {
+    "element": "Go button",
+    "target": "e13"
+   },
+   "note": "hover"
+  },
+  {
+   "tool": "browser_type",
+   "args": {
+    "element": "Name",
+    "target": "e6",
+    "text": "Ada"
+   },
+   "note": "type into the text box"
+  },
+  {
+   "tool": "browser_select_option",
+   "args": {
+    "element": "Color",
+    "target": "e8",
+    "values": [
+     "green"
+    ]
+   },
+   "note": "select an option"
+  },
+  {
+   "tool": "browser_fill_form",
+   "args": {
+    "fields": [
+     {
+      "element": "Name",
+      "target": "e6",
+      "name": "Name",
+      "type": "textbox",
+      "value": "Grace"
+     },
+     {
+      "element": "Color",
+      "target": "e8",
+      "name": "Color",
+      "type": "combobox",
+      "value": "blue"
+     },
+     {
+      "element": "Agree",
+      "target": "e10",
+      "name": "Agree",
+      "type": "checkbox",
+      "value": "true"
+     }
+    ]
+   },
+   "note": "three fields at once"
+  },
+  {
+   "tool": "browser_press_key",
+   "args": {
+    "key": "Tab"
+   },
+   "note": "press a key"
+  },
+  {
+   "tool": "browser_drag",
+   "args": {
+    "startElement": "drag me",
+    "startTarget": "e16",
+    "endElement": "drop here",
+    "endTarget": "e17"
+   },
+   "note": "drag and drop"
+  },
+  {
+   "tool": "browser_evaluate",
+   "args": {
+    "function": "() => ({ status: document.getElementById('status').textContent, name: document.getElementById('name').value, color: document.getElementById('color').value, agree: document.getElementById('agree').checked, drop: document.getElementById('dst').textContent })"
+   },
+   "note": "what the page saw of all that"
+  },
+  {
+   "tool": "browser_evaluate",
+   "args": {
+    "element": "heading",
+    "target": "e2",
+    "function": "(element) => element.textContent"
+   },
+   "note": "evaluate on an element"
+  },
+  {
+   "tool": "browser_click",
+   "args": {
+    "element": "Ask button",
+    "target": "e15"
+   },
+   "note": "opens a confirm() dialog"
+  },
+  {
+   "tool": "browser_handle_dialog",
+   "args": {
+    "accept": true
+   },
+   "note": "accept it"
+  },
+  {
+   "tool": "browser_click",
+   "args": {
+    "element": "File input",
+    "target": "e12"
+   },
+   "note": "opens a file chooser"
+  },
+  {
+   "tool": "browser_file_upload",
+   "args": {
+    "paths": [
+     "${FIXTURE}/upload.txt"
+    ]
+   },
+   "note": "choose a file"
+  },
+  {
+   "tool": "browser_drop",
+   "args": {
+    "element": "drop here",
+    "target": "e17",
+    "data": {
+     "text/plain": "dropped text"
+    }
+   },
+   "note": "drop MIME data from outside the page"
+  },
+  {
+   "tool": "browser_find",
+   "args": {
+    "text": "Count"
+   },
+   "note": "search the snapshot"
+  },
+  {
+   "tool": "browser_find",
+   "args": {
+    "regex": "^.*(Go|Ask).*$",
+    "maxResults": 5
+   },
+   "note": "search by regular expression"
+  },
+  {
+   "tool": "browser_wait_for",
+   "args": {
+    "text": "Fixture page"
+   },
+   "note": "text that is there"
+  },
+  {
+   "tool": "browser_wait_for",
+   "args": {
+    "time": 0.2
+   },
+   "note": "a short pause"
+  },
+  {
+   "tool": "browser_console_messages",
+   "args": {
+    "level": "info"
+   },
+   "note": "console so far"
+  },
+  {
+   "tool": "browser_console_messages",
+   "args": {
+    "level": "error"
+   },
+   "note": "errors only"
+  },
+  {
+   "tool": "browser_network_requests",
+   "args": {
+    "static": true
+   },
+   "note": "requests, static ones included"
+  },
+  {
+   "tool": "browser_network_request",
+   "args": {
+    "index": 1,
+    "part": "response-body"
+   },
+   "note": "body of the document request"
+  },
+  {
+   "tool": "browser_run_code_unsafe",
+   "args": {
+    "code": "async (page) => { return { title: await page.title(), buttons: await page.getByRole('button').count() }; }"
+   },
+   "note": "a Playwright snippet"
+  },
+  {
+   "tool": "browser_take_screenshot",
+   "args": {
+    "scale": "css",
+    "filename": "shot.png"
+   },
+   "note": "viewport screenshot to a file"
+  },
+  {
+   "tool": "browser_take_screenshot",
+   "args": {
+    "scale": "css",
+    "type": "jpeg",
+    "element": "heading",
+    "target": "e2",
+    "filename": "heading.jpeg"
+   },
+   "note": "element screenshot"
+  },
+  {
+   "tool": "browser_resize",
+   "args": {
+    "width": 800,
+    "height": 600
+   },
+   "note": "resize the window"
+  },
+  {
+   "tool": "browser_emulate_media",
+   "args": {
+    "colorScheme": "dark",
+    "reducedMotion": "reduce"
+   },
+   "note": "emulate media features"
+  },
+  {
+   "tool": "browser_evaluate",
+   "args": {
+    "function": "() => [innerWidth, innerHeight, matchMedia('(prefers-color-scheme: dark)').matches]"
+   },
+   "note": "the page sees the size and the scheme"
+  },
+  {
+   "tool": "browser_tabs",
+   "args": {
+    "action": "new",
+    "url": "file://${FIXTURE}/second.html"
+   },
+   "note": "second tab"
+  },
+  {
+   "tool": "browser_tabs",
+   "args": {
+    "action": "list"
+   },
+   "note": "two tabs"
+  },
+  {
+   "tool": "browser_snapshot",
+   "args": {},
+   "note": "snapshot of the second tab"
+  },
+  {
+   "tool": "browser_tabs",
+   "args": {
+    "action": "select",
+    "index": 0
+   },
+   "note": "back to the first tab"
+  },
+  {
+   "tool": "browser_tabs",
+   "args": {
+    "action": "close",
+    "index": 1
+   },
+   "note": "close the second tab"
+  },
+  {
+   "tool": "browser_navigate",
+   "args": {
+    "url": "file://${FIXTURE}/second.html"
+   },
+   "note": "navigate the first tab on"
+  },
+  {
+   "tool": "browser_navigate_back",
+   "args": {},
+   "note": "and back"
+  },
+  {
+   "tool": "browser_snapshot",
+   "args": {
+    "filename": "snapshot.yml"
+   },
+   "note": "snapshot to a file"
+  }
+ ],
+ "browser_close": {
+  "auto": false,
+  "cases": [
+   {
+    "args": {},
+    "note": "close the browser; the calls below start a new one on demand"
+   }
+  ]
+ },
+ "browser_resize": {
+  "auto": false,
+  "cases": [
+   {
+    "args": {
+     "width": 640,
+     "height": 480
+    },
+    "note": "runs after browser_close: a new blank page is opened"
+   }
+  ]
+ },
+ "browser_console_messages": {
+  "auto": false,
+  "cases": [
+   {
+    "args": {
+     "level": "debug",
+     "all": true
+    },
+    "note": "runs after browser_close: nothing logged"
+   }
+  ]
+ },
+ "browser_handle_dialog": {
+  "auto": false,
+  "cases": [
+   {
+    "args": {
+     "accept": false,
+     "promptText": "x"
+    },
+    "note": "no dialog is open (the accepted one is in the opening sequence)"
+   }
+  ]
+ },
+ "browser_emulate_media": {
+  "auto": false,
+  "cases": [
+   {
+    "args": {
+     "media": "print",
+     "contrast": "more",
+     "forcedColors": "none",
+     "colorScheme": null
+    },
+    "note": "other features; null resets one"
+   }
+  ]
+ },
+ "browser_evaluate": {
+  "auto": false,
+  "cases": [
+   {
+    "args": {
+     "function": "() => 6 * 7"
+    },
+    "note": "plain value"
+   },
+   {
+    "args": {
+     "function": "() => { throw new RangeError('from the page') }"
+    },
+    "note": "the script throws"
+   },
+   {
+    "args": {
+     "function": "() => ({ a: [1, 2] })",
+     "format": "json"
+    },
+    "note": "json format"
+   }
+  ]
+ },
+ "browser_file_upload": {
+  "auto": false,
+  "cases": [
+   {
+    "args": {
+     "paths": [
+      "${FIXTURE}/upload.txt"
+     ]
+    },
+    "note": "no file chooser is open"
+   }
+  ]
+ },
+ "browser_drop": {
+  "auto": false,
+  "cases": [
+   {
+    "args": {
+     "element": "nothing",
+     "target": "e99",
+     "data": {
+      "text/plain": "x"
+     }
+    },
+    "note": "a ref that is not on the page"
+   }
+  ]
+ },
+ "browser_find": {
+  "auto": false,
+  "cases": [
+   {
+    "args": {
+     "text": "nothing like this"
+    },
+    "note": "no match"
+   }
+  ]
+ },
+ "browser_fill_form": {
+  "auto": false,
+  "cases": [
+   {
+    "args": {
+     "fields": [
+      {
+       "element": "Name",
+       "target": "e99",
+       "name": "Name",
+       "type": "textbox",
+       "value": "x"
+      }
+     ]
+    },
+    "note": "a ref that is not on the page"
+   }
+  ]
+ },
+ "browser_press_key": {
+  "auto": false,
+  "cases": [
+   {
+    "args": {
+     "key": "Escape"
+    },
+    "note": "a key on the blank page"
+   }
+  ]
+ },
+ "browser_type": {
+  "auto": false,
+  "cases": [
+   {
+    "args": {
+     "element": "Name",
+     "target": "e99",
+     "text": "x"
+    },
+    "note": "a ref that is not on the page"
+   }
+  ]
+ },
+ "browser_navigate": {
+  "auto": false,
+  "cases": [
+   {
+    "args": {
+     "url": "file://${FIXTURE}/missing.html"
+    },
+    "note": "a file that does not exist"
+   },
+   {
+    "args": {
+     "url": "file://${FIXTURE}/second.html"
+    },
+    "note": "the second page, in the new browser"
+   },
+   {
+    "args": {
+     "url": "file://${FIXTURE}/page.html"
+    },
+    "note": "then the fixture page"
+   }
+  ]
+ },
+ "browser_navigate_back": {
+  "auto": false,
+  "cases": [
+   {
+    "args": {},
+    "note": "back to the second page"
+   }
+  ]
+ },
+ "browser_network_requests": {
+  "auto": false,
+  "cases": [
+   {
+    "args": {
+     "static": false
+    },
+    "note": "default filter"
+   },
+   {
+    "args": {
+     "static": true,
+     "filter": "page\\.html"
+    },
+    "note": "filtered by a pattern"
+   }
+  ]
+ },
+ "browser_network_request": {
+  "auto": false,
+  "cases": [
+   {
+    "args": {
+     "index": 1
+    },
+    "note": "full details of request 1"
+   },
+   {
+    "args": {
+     "index": 50
+    },
+    "note": "no such request"
+   }
+  ]
+ },
+ "browser_run_code_unsafe": {
+  "auto": false,
+  "cases": [
+   {
+    "args": {
+     "code": "async (page) => { await page.goto('file://${FIXTURE}/page.html'); await page.getByRole('button', { name: 'Count' }).click(); return await page.locator('#status').textContent(); }"
+    },
+    "note": "drive the page from a snippet: load the fixture page again and click"
+   },
+   {
+    "args": {
+     "code": "async (page) => { throw new Error('snippet failed') }"
+    },
+    "note": "the snippet throws"
+   }
+  ]
+ },
+ "browser_take_screenshot": {
+  "auto": false,
+  "cases": [
+   {
+    "args": {
+     "scale": "css",
+     "fullPage": true,
+     "filename": "full.png"
+    },
+    "note": "full page to a file"
+   }
+  ]
+ },
+ "browser_snapshot": {
+  "auto": false,
+  "cases": [
+   {
+    "args": {},
+    "note": "the page after the snippet's click; refs for the calls below"
+   },
+   {
+    "args": {
+     "depth": 2
+    },
+    "note": "limited depth"
+   }
+  ]
+ },
+ "browser_click": {
+  "auto": false,
+  "cases": [
+   {
+    "args": {
+     "element": "Count button",
+     "target": "f5e14"
+    },
+    "note": "refs of the snapshot taken just before (f5eN after the reloads in this browser)"
+   },
+   {
+    "args": {
+     "element": "Count button",
+     "target": "f5e14",
+     "button": "right",
+     "modifiers": [
+      "Shift"
+     ]
+    },
+    "note": "right button with a modifier"
+   }
+  ]
+ },
+ "browser_drag": {
+  "auto": false,
+  "cases": [
+   {
+    "args": {
+     "startElement": "drag me",
+     "startTarget": "f5e16",
+     "endElement": "drop here",
+     "endTarget": "f5e17"
+    },
+    "note": "drag and drop"
+   }
+  ]
+ },
+ "browser_hover": {
+  "auto": false,
+  "cases": [
+   {
+    "args": {
+     "element": "Ask button",
+     "target": "f5e15"
+    },
+    "note": "hover"
+   }
+  ]
+ },
+ "browser_select_option": {
+  "auto": false,
+  "cases": [
+   {
+    "args": {
+     "element": "Color",
+     "target": "f5e8",
+     "values": [
+      "blue"
+     ]
+    },
+    "note": "select"
+   },
+   {
+    "args": {
+     "element": "Color",
+     "target": "f5e8",
+     "values": [
+      "purple"
+     ]
+    },
+    "note": "an option that does not exist"
+   }
+  ]
+ },
+ "browser_tabs": {
+  "auto": false,
+  "cases": [
+   {
+    "args": {
+     "action": "list"
+    },
+    "note": "one tab"
+   },
+   {
+    "args": {
+     "action": "close",
+     "index": 7
+    },
+    "note": "no such tab"
+   }
+  ]
+ },
+ "browser_wait_for": {
+  "auto": false,
+  "cases": [
+   {
+    "args": {
+     "textGone": "never there"
+    },
+    "note": "text that is not there is gone"
+   },
+   {
+    "args": {
+     "time": 0.1
+    },
+    "note": "a short pause"
+   }
+  ]
+ }
+}

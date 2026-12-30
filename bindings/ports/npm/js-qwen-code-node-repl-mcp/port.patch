@@ -1,0 +1,24 @@
+diff -ru a/dist/index.js b/dist/index.js
+--- a/dist/index.js
++++ b/dist/index.js
+@@ -6,7 +6,7 @@
+  */
+ import { realpathSync } from 'node:fs';
+ import { pathToFileURL } from 'node:url';
+-import { StdioServerTransport } from '@modelcontextprotocol/sdk/server/stdio.js';
++import { StdioServerTransport } from '@tower-mcp/server/sdk/server/stdio.js';
+ import { createNodeReplMcpServer, resolveContextFromEnv, } from './mcp-server.js';
+ import { createDebugLogger } from './debug-log.js';
+ export { createNodeReplMcpServer, resolveContextFromEnv, } from './mcp-server.js';
+diff -ru a/dist/mcp-server.js b/dist/mcp-server.js
+--- a/dist/mcp-server.js
++++ b/dist/mcp-server.js
+@@ -6,7 +6,7 @@
+ import os from 'node:os';
+ import path from 'node:path';
+ import { readFileSync } from 'node:fs';
+-import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
++import { McpServer } from '@tower-mcp/server/sdk/server/mcp.js';
+ import { z } from 'zod';
+ import { NodeReplKernelManager } from './kernel-manager.js';
+ import { NodeReplSecurityPolicy } from './security-policy.js';

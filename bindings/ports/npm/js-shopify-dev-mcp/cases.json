@@ -1,0 +1,25 @@
+{
+ "$sequence": [
+  {"tool": "learn_shopify_api", "args": {"api": "admin", "conversationId": "11111111-2222-4333-8444-555555555555", "model": "none", "user_prompt": "list my first products"}, "note": "opens the conversation with a fixed id (the tool mints a random one otherwise)"}
+ ],
+ "learn_shopify_api": [
+  {"args": {"api": "liquid", "conversationId": "11111111-2222-4333-8444-555555555555"}, "note": "second API in the same conversation"},
+  {"args": {"api": "admin", "version": "2026-01", "conversationId": "11111111-2222-4333-8444-555555555555"}, "note": "explicit API version"}
+ ],
+ "search_docs_chunks": [
+  {"args": {"conversationId": "11111111-2222-4333-8444-555555555555", "prompt": "productCreate mutation", "api_name": "admin", "max_num_results": 2}, "note": "NETWORK: shopify.dev search, filtered to one API"}
+ ],
+ "validate": [
+  {"args": {"conversationId": "11111111-2222-4333-8444-555555555555", "api": "admin", "code": [{"content": "query { products(first: 3) { nodes { id title } } }", "artifactId": "a-valid", "revision": 1}]}, "note": "valid Admin GraphQL"},
+  {"args": {"conversationId": "11111111-2222-4333-8444-555555555555", "api": "admin", "code": [{"content": "query { products(first: 3) { nodes { id noSuchField } } }", "artifactId": "a-bad", "revision": 1}, {"content": "query { shop { name } }", "artifactId": "a-shop", "revision": 2}]}, "note": "one block with an unknown field, one valid"},
+  {"args": {"conversationId": "11111111-2222-4333-8444-555555555555", "api": "storefront-graphql", "code": [{"content": "query { shop { name } }", "artifactId": "sf-1", "revision": 1}]}, "note": "another GraphQL schema"}
+ ],
+ "validate_theme": [
+  {"args": {"conversationId": "11111111-2222-4333-8444-555555555555", "absoluteThemePath": "${FIXTURE}/theme", "filesCreatedOrUpdated": [{"path": "snippets/price.liquid", "artifactId": "t-price", "revision": 1}]}, "note": "a clean snippet"},
+  {"args": {"conversationId": "11111111-2222-4333-8444-555555555555", "absoluteThemePath": "${FIXTURE}/theme", "filesCreatedOrUpdated": [{"path": "sections/broken.liquid", "artifactId": "t-broken", "revision": 1}, {"path": "layout/theme.liquid", "artifactId": "t-layout", "revision": 1}]}, "note": "an unclosed tag and an unknown filter"}
+ ],
+ "feedback": [
+  {"args": {"conversationId": "11111111-2222-4333-8444-555555555555", "overall": "mixed", "docsContext": "worked", "schemaValidation": "partial", "apiVersion": "not_used", "codegen": "failed", "comment": "replay case"}, "note": "first scorecard of the session"}
+ ],
+ "$prompts": {"shopify_admin_graphql": [{"args": {"query": "How do I fetch the first 5 orders with their line items?"}, "note": "realistic request"}]}
+}
