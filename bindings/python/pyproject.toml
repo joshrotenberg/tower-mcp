@@ -27,3 +27,4 @@ python-source = "python"
 manifest-path = "Cargo.toml"
 features = ["pyo3/extension-module"]
 strip = true
+exclude = ["**/__pycache__/**", "**/*.pyc"]
