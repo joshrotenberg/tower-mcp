@@ -60,7 +60,7 @@ if [ ! -d "$ENVS/node-sdk/node_modules" ] ||
   cp "$ENVS/node-sdk/package-lock.json" "$ENVS/node-sdk/node_modules/.lock-installed"
 fi
 # Node resolves packages from the script's own directory.
-cp "$BENCH/servers/node_sdk_echo.mjs" "$ENVS/node-sdk/"
+cp "$BENCH/servers/node_sdk_echo.mjs" "$BENCH/servers/node_sdk_mixed.mjs" "$ENVS/node-sdk/"
 
 say "measuring"
 exec "$PYTHON" "$BENCH/bench.py" "$@"

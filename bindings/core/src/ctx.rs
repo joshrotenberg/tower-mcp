@@ -48,6 +48,20 @@ fn post_stream(ctx: &RequestContext) -> Option<&PostStream> {
     ctx.extension::<PostStream>()
 }
 
+/// Whether what this request reports now is written on its own POST
+/// response. There the reports and the answer leave in the order they were
+/// made; on the engine's own paths (stdio, the GET stream, 2026-07-28) a
+/// report and an answer given right after it can change places.
+pub fn reports_on_post(ctx: &RequestContext) -> bool {
+    post_stream(ctx).is_some_and(PostStream::is_open)
+}
+
+/// Whether a progress report made now cannot be overtaken by the answer:
+/// it goes on the POST response, or nowhere (no progress token).
+pub fn progress_in_order(ctx: &RequestContext) -> bool {
+    ctx.progress_token().is_none() || reports_on_post(ctx)
+}
+
 /// Send `notifications/progress` for this request; a no-op when the client
 /// sent no progress token.
 ///

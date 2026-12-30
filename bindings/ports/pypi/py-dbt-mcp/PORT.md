@@ -27,7 +27,8 @@ dbt's remote MCP server, which the binding does not replace.
 `./apply.sh`, then `port.json` runs `python -c "from dbt_mcp.main import main; main()"` (the `dbt-mcp`
 console script) with the upstream venv's interpreter and the `-port` directory on `PYTHONPATH`, the same
 environment as the original (`DBT_PROJECT_DIR` and `DBT_PROFILES_DIR` are the fixture, `DBT_PATH` the venv's
-`dbt`, the platform toolsets disabled) and `TOWER_MCP_SERVER_VERSION=1.30.0`.
+`dbt`, the platform toolsets disabled). The original reports the SDK's version (1.30.0); the port reports that of
+the `mcp` package found installed next to the port (the binding reads the version from the package's `.dist-info` directory name and imports nothing); a server installed without that package passes `version="1.30.0"` to the constructor or sets `TOWER_MCP_SERVER_VERSION`.
 
 The SDK and the server role: because of the client imports above, `import mcp` runs, and the SDK's
 `mcp/server/__init__.py` imports `mcp.server.fastmcp` on its own. So `sys.modules` of the port does hold

@@ -303,6 +303,9 @@ class StreamableHTTPServerTransport {
 let mrtrModule
 const mrtr = () => (mrtrModule = mrtrModule || require('./sdk-mrtr.js'))
 
+let resultsModule
+const results = () => (resultsModule = resultsModule || require('./sdk-results.js'))
+
 let zod
 const compile = (input, what, io) => (zod = zod || require('./zod.js')).compile(input, what, io)
 
@@ -442,6 +445,14 @@ class Server {
     this._seen = false
     this._clientCapabilities = undefined
     this._clientVersion = undefined
+    // The SDK parses the result of `tools/call` with its schema since 1.24;
+    // before that it sent whatever the handler returned. A server that pins
+    // the protocol list of an older SDK (see `handshakeVersions` below) is
+    // served as that SDK served it; `toolResultValidation` says it outright.
+    const versions = this._options.supportedProtocolVersions
+    this._checksToolResults = this._options.toolResultValidation !== undefined
+      ? !!this._options.toolResultValidation
+      : !(Array.isArray(versions) && versions.length > 0 && !versions.includes('2025-11-25'))
     this.onclose = undefined
     this.onerror = undefined
     this.oninitialized = undefined
@@ -533,7 +544,9 @@ class Server {
       resourceSubscriptions: !!(caps.resources && caps.resources.subscribe),
       // A server's own `initialize` handler answers the handshake, as in the SDK.
       // Its own subscribe handlers keep the subscriptions; without them the engine does.
-      rawMethods: { tool: RAW_TOOL, methods: [...RAW_METHODS, 'notifications/initialized', ...['initialize', 'resources/subscribe', 'resources/unsubscribe'].filter(method => this._requestHandlers.has(method))] },
+      // What a handler returns is sent as it is (`verbatim`): the SDK does not
+      // check the results of these requests, `tools/call` aside (`_handle`).
+      rawMethods: { tool: RAW_TOOL, verbatim: true, methods: [...RAW_METHODS, 'notifications/initialized', ...['initialize', 'resources/subscribe', 'resources/unsubscribe'].filter(method => this._requestHandlers.has(method))] },
       keepLastContext: true,
       // The SDK's own option (1.26 and later). A port of a server written for
       // an older SDK passes that SDK's list to answer `initialize` as before.
@@ -661,10 +674,20 @@ class Server {
     const extra = this._v2 ? contextV2(this, ctx, method) : ctx
     try {
       return await requestStorage().run(ctx, async () => {
-        const result = await handler(request, extra)
+        let result = await handler(request, extra)
         const shim = this._v2 && result != null && result.resultType === 'input_required' &&
           mrtr().INPUT_REQUIRED_METHODS.has(method) && (this._options.inputRequired || {}).legacyShim !== false
-        return shim ? this._inputRequired(method, handler, request, extra, result) : result
+        if (shim) result = await this._inputRequired(method, handler, request, extra, result)
+        if (method !== 'tools/call' || !this._checksToolResults) return result
+        // A question for the client (2026-07-28) is not a tool result.
+        if (this._v2 && result != null && result.resultType === 'input_required') return result
+        try {
+          // 2026-07-28 allows any JSON value as `structuredContent`; looked up only when it matters.
+          const loose = this._v2 && result != null && result.structuredContent !== undefined && ctx.perRequestMeta !== null
+          return results().callToolResult(result, this._v2, loose)
+        } catch (error) {
+          throw new (this._v2 ? ProtocolError : McpError)(ErrorCode.InvalidParams, error.message)
+        }
       })
     } catch (error) {
       throw this._wireError(error)
@@ -678,8 +701,8 @@ class Server {
       if (!this._seen) this._first(ctx, true)
       return { content: [], structuredContent: {} }
     }
-    const result = await this._handle(args.method, args.params, ctx)
-    return { content: [], structuredContent: result == null ? {} : result }
+    // `{ result }`: the engine sends it as it is, whatever it is (`verbatim`).
+    return { content: [], structuredContent: { result: await this._handle(args.method, args.params, ctx) } }
   }
 
   // -- talking to the client ----------------------------------------------------
@@ -853,10 +876,13 @@ function defineMcpServer (v2) {
               throw invalid(`Output validation error: Invalid structured content for tool ${name}: ${error.message}`)
             })
           }
-          if (v2 && result && result.content === undefined && result.structuredContent !== undefined) {
+          if (!v2) return result
+          // 2.x reads the result here, so a tool that returned none fails like any tool that throws.
+          if (result.content === undefined && result.structuredContent !== undefined &&
+              !('task' in result || 'inputRequests' in result || 'requestState' in result)) {
             result = { ...result, content: [{ type: 'text', text: JSON.stringify(result.structuredContent) }] }
           }
-          return result
+          return this.server.projectCallToolResult(result, tool._output && tool._output.json)
         } catch (error) {
           if (error != null && error.code === ErrorCode.UrlElicitationRequired) throw error
           return toolError(error instanceof Error ? error.message : String(error))
@@ -1093,7 +1119,13 @@ function defineMcpServer (v2) {
 
     registerResource (name, target, config, readCallback) {
       config = config || {}
-      return this._createResource(name, config.title, target, config, readCallback)
+      let metadata = config
+      if (v2) {
+        // SDK 2.x keeps these two to itself; the rest is what the resource is listed with.
+        const { cacheHint, scopeChallenge, ...listed } = config
+        metadata = listed
+      }
+      return this._createResource(name, config.title, target, metadata, readCallback)
     }
 
     // -- prompts --------------------------------------------------------------------
@@ -1199,6 +1231,9 @@ class ServerV2 extends Server {
     if (bare && !(result.content || []).some(block => block.type === 'text')) {
       result = { ...result, content: [...(result.content || []), { type: 'text', text: JSON.stringify(structured) }] }
     }
+    // 2026-07-28 carries any value as it is; only the text is added.
+    const ctx = storage && storage.getStore()
+    if (bare && ctx && ctx.perRequestMeta !== null) return result
     return bare || (outputSchema !== undefined && outputSchema.type !== 'object') ? { ...result, structuredContent: { result: structured } } : result
   }
 }

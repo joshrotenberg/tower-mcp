@@ -18,6 +18,9 @@
 
 use std::collections::VecDeque;
 use std::convert::Infallible;
+use std::future::Future;
+use std::pin::Pin;
+use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, Mutex};
 use std::task::{Context, Poll};
 use std::time::Duration;
@@ -28,17 +31,22 @@ use axum::http::{HeaderMap, HeaderValue, Method, StatusCode, header};
 use axum::response::Response;
 use futures::StreamExt;
 use futures::future::{BoxFuture, Either};
+use futures::task::AtomicWaker;
 use serde_json::Value;
-use tokio::sync::{Notify, mpsc};
+use tokio::sync::mpsc;
 
 const PROTOCOL_VERSION_HEADER: &str = "mcp-protocol-version";
 
 /// What a handler has reported and the POST has not written yet. Made for
-/// every POST, so it costs one allocation until something is reported.
+/// every POST, so a call that reports nothing must pay next to nothing for
+/// it: one allocation, and no lock (`reported` says whether to look).
 #[derive(Default)]
 struct Queue {
     state: Mutex<(VecDeque<String>, bool)>,
-    wake: Notify,
+    /// Something was queued at some point.
+    reported: AtomicBool,
+    /// The POST, waiting for a report or for the engine's answer.
+    waker: AtomicWaker,
 }
 
 /// Where a handler's request-scoped notifications go while its POST is open.
@@ -60,8 +68,14 @@ impl PostStream {
         let frame = serde_json::json!({"jsonrpc": "2.0", "method": method, "params": params});
         state.0.push_back(frame.to_string());
         drop(state);
-        self.0.wake.notify_one();
+        self.0.reported.store(true, Ordering::SeqCst);
+        self.0.waker.wake();
         Ok(())
+    }
+
+    /// Whether the POST can still take a notification.
+    pub(crate) fn is_open(&self) -> bool {
+        !self.0.state.lock().unwrap().1
     }
 }
 
@@ -70,17 +84,25 @@ struct Reports(Arc<Queue>);
 
 impl Reports {
     fn try_recv(&mut self) -> Option<String> {
+        if !self.0.reported.load(Ordering::SeqCst) {
+            return None;
+        }
         self.0.state.lock().unwrap().0.pop_front()
+    }
+
+    /// The next report if there is one; else the task is woken by the next.
+    fn poll_recv(&mut self, cx: &mut Context<'_>) -> Poll<String> {
+        // Registered before the look, so a report in between is not missed.
+        self.0.waker.register(cx.waker());
+        match self.try_recv() {
+            Some(message) => Poll::Ready(message),
+            None => Poll::Pending,
+        }
     }
 
     /// The next report; waits for as long as there is none.
     async fn recv(&mut self) -> String {
-        loop {
-            if let Some(message) = self.try_recv() {
-                return message;
-            }
-            self.0.wake.notified().await;
-        }
+        std::future::poll_fn(|cx| self.poll_recv(cx)).await
     }
 }
 
@@ -145,7 +167,7 @@ where
 {
     type Response = Response;
     type Error = Infallible;
-    type Future = Either<S::Future, BoxFuture<'static, Result<Response, Infallible>>>;
+    type Future = Either<S::Future, Answer>;
 
     fn poll_ready(&mut self, cx: &mut Context<'_>) -> Poll<Result<(), Infallible>> {
         self.inner.poll_ready(cx)
@@ -158,28 +180,53 @@ where
         let version = request.headers().get(PROTOCOL_VERSION_HEADER).cloned();
         let queue = Arc::new(Queue::default());
         request.extensions_mut().insert(PostStream(queue.clone()));
-        let call = self.inner.call(request);
-        Either::Right(Box::pin(answer(Box::pin(call), Reports(queue), version)))
+        let call: Call = Box::pin(self.inner.call(request));
+        Either::Right(Answer(Some((call, Reports(queue), version))))
     }
 }
 
 type Call = BoxFuture<'static, Result<Response, Infallible>>;
 
-async fn answer(
-    mut call: Call,
-    mut rx: Reports,
+/// The answer to one POST: the engine's own, unless the handler reports
+/// something first; then a stream (see [`stream`]). Written by hand so that
+/// the common call, which reports nothing, costs one poll of the engine's
+/// future and one look at a flag.
+pub(crate) struct Answer(Option<(Call, Reports, Option<HeaderValue>)>);
+
+impl Future for Answer {
+    type Output = Result<Response, Infallible>;
+
+    fn poll(mut self: Pin<&mut Self>, cx: &mut Context<'_>) -> Poll<Self::Output> {
+        let Some((call, rx, _)) = self.0.as_mut() else {
+            panic!("polled after completion");
+        };
+        // The queue is looked at first, so a handler that reported anything
+        // is answered with SSE even when it has already finished.
+        let (first, answer) = match rx.poll_recv(cx) {
+            Poll::Ready(first) => (first, None),
+            Poll::Pending => {
+                let Poll::Ready(Ok(response)) = call.as_mut().poll(cx) else {
+                    return Poll::Pending;
+                };
+                match rx.try_recv() {
+                    Some(first) => (first, Some(response)),
+                    None => return Poll::Ready(Ok(response)),
+                }
+            }
+        };
+        let (call, rx, version) = self.0.take().expect("checked above");
+        Poll::Ready(Ok(stream(first, rx, call, answer, version)))
+    }
+}
+
+/// The SSE response that starts with the report `first`.
+fn stream(
+    first: String,
+    rx: Reports,
+    call: Call,
+    answer: Option<Response>,
     version: Option<HeaderValue>,
-) -> Result<Response, Infallible> {
-    // The queue is looked at first, so a handler that reported anything is
-    // answered with SSE even when it has already finished.
-    let (first, answer) = tokio::select! {
-        biased;
-        first = rx.recv() => (first, None),
-        Ok(response) = &mut call => match rx.try_recv() {
-            Some(first) => (first, Some(response)),
-            None => return Ok(response),
-        },
-    };
+) -> Response {
     let (out_tx, mut out_rx) = mpsc::channel::<Result<Bytes, Infallible>>(32);
     tokio::spawn(async move {
         // A client that goes away drops the call, as it does in the engine.
@@ -202,7 +249,7 @@ async fn answer(
     if let Some(version) = version {
         headers.insert(PROTOCOL_VERSION_HEADER, version);
     }
-    Ok(response)
+    response
 }
 
 fn event(data: &str) -> Bytes {

@@ -446,3 +446,37 @@ Found porting `mcp-brasil`, `code-review-graph` and `basic-memory`. Each is work
   on a non-loopback bind and a list of names otherwise. `allowed_hosts` takes names only, so the
   port asks the operator to name the address. Proposal: a predicate form,
   `HttpTransport::host_filter(|host| ...)`.
+
+## From the Node fidelity work (lenient results, progress numbers, answer order)
+
+Worked around in `bindings/core` and the Node package; nothing in `crates/` was touched.
+
+- **Progress numbers are `f64`, so a whole value is written `5.0`.** `ProgressParams.progress` and
+  `total` are `f64`; a server on the TypeScript SDK writes `5`. Workaround: spec field `jsNumbers`;
+  `bindings/core` rewrites `notifications/progress` in the serialized message, under the stdio writer
+  and in a layer over the HTTP transport's event streams (`progress_numbers.rs`). It costs one
+  substring search per message written and a parse of each progress notification. Proposal: carry
+  the two members as `serde_json::Number` (or an integer-or-float enum), so a binding passes on what
+  the handler gave.
+- **A response without `result`.** SDK 1.0.x writes `{"jsonrpc":"2.0","id":1}` when a handler returns
+  `undefined`. `McpResponse::Raw(Value)` cannot say "no member", so the bindings write
+  `"result":null` there (asserted as a known difference in `bindings/node/test/sdk-results.test.mjs`).
+  Proposal: none needed unless a port depends on it; noted for completeness.
+- **An answer can overtake a notification sent just before it** (already listed above for stdio and
+  the GET stream). The Node addon still holds such an answer back 2 ms; it no longer does so when
+  the notification went on the call's own POST response, where `bindings/core` keeps the order.
+  With an ordered write path in the engine the hold could go everywhere.
+- **`"isError": false` written out, and the wording of four refusals.** The Python frameworks
+  serialize `isError` when it is false; `CallToolResult` skips it. They also word an unknown URI, an
+  unknown prompt and a prompt called without a required argument differently (and without `data`),
+  and send `"data": ""` when `arguments` is no object. Workaround, all in `bindings/core`'s compat
+  layer and off by default: `explicitIsErrorFalse` (the result is turned into a `Value` and sent as
+  `McpResponse::Raw`), `unknownResourceMessage`, `unknownPromptMessage`,
+  `missingPromptArgumentsMessage` / `...Code` / `...Data`, `unknownResourceData`,
+  `invalidArgumentsData`. The refusals are recognized by the engine's own message text
+  (`Resource not found: <uri>`, `Prompt not found: <name>`) and by `data.missingArguments`, so a
+  change of that wording in the engine silently turns the options off. `explicitIsErrorFalse` costs
+  a second conversion of every successful result (measured: about 2% of echo throughput at 32
+  connections on Node, about 5% on the FastMCP-shaped Python surface). Proposal: typed error kinds
+  on `JsonRpcError` (or distinct codes in `data`) for the three refusals, and a serialization switch
+  for `isError` on `CallToolResult`.

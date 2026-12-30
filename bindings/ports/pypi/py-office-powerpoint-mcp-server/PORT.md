@@ -20,7 +20,7 @@ Sixteen import lines in `ppt_mcp_server.py` and the modules of `tools/`:
 
 `./apply.sh`, then `port.json` runs `python -c "from ppt_mcp_server import main; main()"` (the package's
 console script) with the upstream venv's interpreter and the `-port` directory on `PYTHONPATH`.
-`TOWER_MCP_SERVER_VERSION=1.30.0` states the version the original reports. The SDK is not imported: after
+The original reports the SDK's version (1.30.0); the port reports that of the `mcp` package found installed next to the port (the binding reads the version from the package's `.dist-info` directory name and imports nothing); a server installed without that package passes `version="1.30.0"` to the constructor or sets `TOWER_MCP_SERVER_VERSION`. The SDK is not imported: after
 `initialize`, `tools/list` and a call, `sys.modules` of the port holds no `mcp`, `mcp.*` or `fastmcp` module.
 
 ## Cases

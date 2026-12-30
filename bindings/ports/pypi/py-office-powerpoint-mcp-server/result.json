@@ -8,14 +8,12 @@
   "failed": 0,
   "skipped": 0,
   "timeouts": 0,
-  "exact": 6,
+  "exact": 183,
   "normalisers": {
-   "default-isError-false": 142,
    "fixture-path": 19,
    "schema-cosmetic": 1,
    "server-info": 1,
-   "text-json-whitespace": 142,
-   "validation-error-text": 71
+   "validation-error-text": 17
   },
   "waivers": [],
   "excludedTools": 0
@@ -34,8 +32,7 @@
    "XDG_CONFIG_HOME": "/home/user/tower-mcp/bindings/ports/upstream/_work/py-office-powerpoint-mcp-server/home/.config",
    "XDG_DATA_HOME": "/home/user/tower-mcp/bindings/ports/upstream/_work/py-office-powerpoint-mcp-server/home/.local/share",
    "XDG_CACHE_HOME": "/home/user/tower-mcp/bindings/ports/upstream/_work/py-office-powerpoint-mcp-server/home/.cache",
-   "PYTHONPATH": "${ENTRY_DIR}/../../upstream/_work/py-office-powerpoint-mcp-server-port",
-   "TOWER_MCP_SERVER_VERSION": "1.30.0"
+   "PYTHONPATH": "${ENTRY_DIR}/../../upstream/_work/py-office-powerpoint-mcp-server-port"
   },
   "source": "../../upstream/_work/py-office-powerpoint-mcp-server-port"
  },
@@ -60,7 +57,7 @@
    "kind": "protocol",
    "elapsedMs": {
     "recorded": 531.5,
-    "port": 171.2
+    "port": 183.6
    },
    "verdict": "pass",
    "exact": false,
@@ -94,7 +91,7 @@
    "kind": "list",
    "elapsedMs": {
     "recorded": 3.8,
-    "port": 1.5
+    "port": 1.7
    },
    "verdict": "pass",
    "exact": false,
@@ -128,7 +125,7 @@
    "kind": "list",
    "elapsedMs": {
     "recorded": 5.3,
-    "port": 0.2
+    "port": 0.3
    },
    "verdict": "pass",
    "exact": true,
@@ -142,7 +139,7 @@
    "kind": "list",
    "elapsedMs": {
     "recorded": 1.9,
-    "port": 0.1
+    "port": 0.4
    },
    "verdict": "pass",
    "exact": true,
@@ -156,22 +153,11 @@
    "kind": "valid",
    "elapsedMs": {
     "recorded": 6.9,
-    "port": 4.2
+    "port": 6.2
    },
    "verdict": "pass",
-   "exact": false,
-   "normalisers": [
-    {
-     "name": "default-isError-false",
-     "detail": "isError: false is the default; one side spells it out",
-     "differencesRemoved": 1
-    },
-    {
-     "name": "text-json-whitespace",
-     "detail": "1 text block(s) hold equal JSON spelled differently",
-     "differencesRemoved": 1
-    }
-   ],
+   "exact": true,
+   "normalisers": [],
    "diffs": []
   },
   {
@@ -181,22 +167,11 @@
    "kind": "valid",
    "elapsedMs": {
     "recorded": 4.8,
-    "port": 2.6
+    "port": 3.4
    },
    "verdict": "pass",
-   "exact": false,
-   "normalisers": [
-    {
-     "name": "default-isError-false",
-     "detail": "isError: false is the default; one side spells it out",
-     "differencesRemoved": 1
-    },
-    {
-     "name": "text-json-whitespace",
-     "detail": "1 text block(s) hold equal JSON spelled differently",
-     "differencesRemoved": 1
-    }
-   ],
+   "exact": true,
+   "normalisers": [],
    "diffs": []
   },
   {
@@ -206,22 +181,11 @@
    "kind": "valid",
    "elapsedMs": {
     "recorded": 3.6,
-    "port": 1.0
+    "port": 1.3
    },
    "verdict": "pass",
-   "exact": false,
-   "normalisers": [
-    {
-     "name": "default-isError-false",
-     "detail": "isError: false is the default; one side spells it out",
-     "differencesRemoved": 1
-    },
-    {
-     "name": "text-json-whitespace",
-     "detail": "1 text block(s) hold equal JSON spelled differently",
-     "differencesRemoved": 1
-    }
-   ],
+   "exact": true,
+   "normalisers": [],
    "diffs": []
   },
   {
@@ -231,7 +195,7 @@
    "kind": "valid",
    "elapsedMs": {
     "recorded": 8.5,
-    "port": 4.5
+    "port": 4.9
    },
    "verdict": "pass",
    "exact": false,
@@ -239,17 +203,7 @@
     {
      "name": "fixture-path",
      "detail": "fixture / temp directory paths written as ${FIXTURE} / ${TMPDIR}",
-     "differencesRemoved": 2
-    },
-    {
-     "name": "default-isError-false",
-     "detail": "isError: false is the default; one side spells it out",
-     "differencesRemoved": 1
-    },
-    {
-     "name": "text-json-whitespace",
-     "detail": "1 text block(s) hold equal JSON spelled differently",
-     "differencesRemoved": 1
+     "differencesRemoved": 3
     }
    ],
    "diffs": []
@@ -261,22 +215,11 @@
    "kind": "valid",
    "elapsedMs": {
     "recorded": 5.9,
-    "port": 3.1
+    "port": 3.5
    },
    "verdict": "pass",
-   "exact": false,
-   "normalisers": [
-    {
-     "name": "default-isError-false",
-     "detail": "isError: false is the default; one side spells it out",
-     "differencesRemoved": 1
-    },
-    {
-     "name": "text-json-whitespace",
-     "detail": "1 text block(s) hold equal JSON spelled differently",
-     "differencesRemoved": 1
-    }
-   ],
+   "exact": true,
+   "normalisers": [],
    "diffs": []
   },
   {
@@ -286,22 +229,11 @@
    "kind": "valid",
    "elapsedMs": {
     "recorded": 6.8,
-    "port": 3.3
+    "port": 3.5
    },
    "verdict": "pass",
-   "exact": false,
-   "normalisers": [
-    {
-     "name": "default-isError-false",
-     "detail": "isError: false is the default; one side spells it out",
-     "differencesRemoved": 1
-    },
-    {
-     "name": "text-json-whitespace",
-     "detail": "1 text block(s) hold equal JSON spelled differently",
-     "differencesRemoved": 1
-    }
-   ],
+   "exact": true,
+   "normalisers": [],
    "diffs": []
   },
   {
@@ -311,22 +243,11 @@
    "kind": "valid",
    "elapsedMs": {
     "recorded": 5.7,
-    "port": 3.0
+    "port": 5.0
    },
    "verdict": "pass",
-   "exact": false,
-   "normalisers": [
-    {
-     "name": "default-isError-false",
-     "detail": "isError: false is the default; one side spells it out",
-     "differencesRemoved": 1
-    },
-    {
-     "name": "text-json-whitespace",
-     "detail": "1 text block(s) hold equal JSON spelled differently",
-     "differencesRemoved": 1
-    }
-   ],
+   "exact": true,
+   "normalisers": [],
    "diffs": []
   },
   {
@@ -336,17 +257,11 @@
    "kind": "invalid-type",
    "elapsedMs": {
     "recorded": 2.7,
-    "port": 0.3
+    "port": 0.9
    },
    "verdict": "pass",
-   "exact": false,
-   "normalisers": [
-    {
-     "name": "validation-error-text",
-     "detail": "both reject with isError: true; wording differs (invalid-type)",
-     "differencesRemoved": 1
-    }
-   ],
+   "exact": true,
+   "normalisers": [],
    "diffs": []
   },
   {
@@ -356,22 +271,11 @@
    "kind": "invalid-extra",
    "elapsedMs": {
     "recorded": 5.9,
-    "port": 3.0
+    "port": 3.7
    },
    "verdict": "pass",
-   "exact": false,
-   "normalisers": [
-    {
-     "name": "default-isError-false",
-     "detail": "isError: false is the default; one side spells it out",
-     "differencesRemoved": 1
-    },
-    {
-     "name": "text-json-whitespace",
-     "detail": "1 text block(s) hold equal JSON spelled differently",
-     "differencesRemoved": 1
-    }
-   ],
+   "exact": true,
+   "normalisers": [],
    "diffs": []
   },
   {
@@ -381,7 +285,7 @@
    "kind": "valid",
    "elapsedMs": {
     "recorded": 6.3,
-    "port": 3.2
+    "port": 5.5
    },
    "verdict": "pass",
    "exact": false,
@@ -389,17 +293,7 @@
     {
      "name": "fixture-path",
      "detail": "fixture / temp directory paths written as ${FIXTURE} / ${TMPDIR}",
-     "differencesRemoved": 2
-    },
-    {
-     "name": "default-isError-false",
-     "detail": "isError: false is the default; one side spells it out",
-     "differencesRemoved": 1
-    },
-    {
-     "name": "text-json-whitespace",
-     "detail": "1 text block(s) hold equal JSON spelled differently",
-     "differencesRemoved": 1
+     "differencesRemoved": 3
     }
    ],
    "diffs": []
@@ -411,7 +305,7 @@
    "kind": "valid",
    "elapsedMs": {
     "recorded": 3.0,
-    "port": 0.5
+    "port": 0.8
    },
    "verdict": "pass",
    "exact": false,
@@ -419,17 +313,7 @@
     {
      "name": "fixture-path",
      "detail": "fixture / temp directory paths written as ${FIXTURE} / ${TMPDIR}",
-     "differencesRemoved": 1
-    },
-    {
-     "name": "default-isError-false",
-     "detail": "isError: false is the default; one side spells it out",
-     "differencesRemoved": 1
-    },
-    {
-     "name": "text-json-whitespace",
-     "detail": "1 text block(s) hold equal JSON spelled differently",
-     "differencesRemoved": 1
+     "differencesRemoved": 2
     }
    ],
    "diffs": []
@@ -441,7 +325,7 @@
    "kind": "valid",
    "elapsedMs": {
     "recorded": 3.2,
-    "port": 0.4
+    "port": 0.8
    },
    "verdict": "pass",
    "exact": false,
@@ -449,17 +333,7 @@
     {
      "name": "fixture-path",
      "detail": "fixture / temp directory paths written as ${FIXTURE} / ${TMPDIR}",
-     "differencesRemoved": 1
-    },
-    {
-     "name": "default-isError-false",
-     "detail": "isError: false is the default; one side spells it out",
-     "differencesRemoved": 1
-    },
-    {
-     "name": "text-json-whitespace",
-     "detail": "1 text block(s) hold equal JSON spelled differently",
-     "differencesRemoved": 1
+     "differencesRemoved": 2
     }
    ],
    "diffs": []
@@ -471,7 +345,7 @@
    "kind": "valid",
    "elapsedMs": {
     "recorded": 3.1,
-    "port": 0.4
+    "port": 0.7
    },
    "verdict": "pass",
    "exact": false,
@@ -479,17 +353,7 @@
     {
      "name": "fixture-path",
      "detail": "fixture / temp directory paths written as ${FIXTURE} / ${TMPDIR}",
-     "differencesRemoved": 1
-    },
-    {
-     "name": "default-isError-false",
-     "detail": "isError: false is the default; one side spells it out",
-     "differencesRemoved": 1
-    },
-    {
-     "name": "text-json-whitespace",
-     "detail": "1 text block(s) hold equal JSON spelled differently",
-     "differencesRemoved": 1
+     "differencesRemoved": 2
     }
    ],
    "diffs": []
@@ -501,17 +365,11 @@
    "kind": "invalid-missing",
    "elapsedMs": {
     "recorded": 2.3,
-    "port": 0.3
+    "port": 0.8
    },
    "verdict": "pass",
-   "exact": false,
-   "normalisers": [
-    {
-     "name": "validation-error-text",
-     "detail": "both reject with isError: true; wording differs (invalid-missing)",
-     "differencesRemoved": 1
-    }
-   ],
+   "exact": true,
+   "normalisers": [],
    "diffs": []
   },
   {
@@ -521,17 +379,11 @@
    "kind": "invalid-type",
    "elapsedMs": {
     "recorded": 2.3,
-    "port": 0.4
+    "port": 0.8
    },
    "verdict": "pass",
-   "exact": false,
-   "normalisers": [
-    {
-     "name": "validation-error-text",
-     "detail": "both reject with isError: true; wording differs (invalid-type)",
-     "differencesRemoved": 1
-    }
-   ],
+   "exact": true,
+   "normalisers": [],
    "diffs": []
   },
   {
@@ -541,7 +393,7 @@
    "kind": "valid",
    "elapsedMs": {
     "recorded": 5.6,
-    "port": 4.1
+    "port": 4.4
    },
    "verdict": "pass",
    "exact": false,
@@ -549,17 +401,7 @@
     {
      "name": "fixture-path",
      "detail": "fixture / temp directory paths written as ${FIXTURE} / ${TMPDIR}",
-     "differencesRemoved": 1
-    },
-    {
-     "name": "default-isError-false",
-     "detail": "isError: false is the default; one side spells it out",
-     "differencesRemoved": 1
-    },
-    {
-     "name": "text-json-whitespace",
-     "detail": "1 text block(s) hold equal JSON spelled differently",
-     "differencesRemoved": 1
+     "differencesRemoved": 2
     }
    ],
    "diffs": []
@@ -571,7 +413,7 @@
    "kind": "valid",
    "elapsedMs": {
     "recorded": 2.7,
-    "port": 0.4
+    "port": 0.8
    },
    "verdict": "pass",
    "exact": false,
@@ -579,17 +421,7 @@
     {
      "name": "fixture-path",
      "detail": "fixture / temp directory paths written as ${FIXTURE} / ${TMPDIR}",
-     "differencesRemoved": 1
-    },
-    {
-     "name": "default-isError-false",
-     "detail": "isError: false is the default; one side spells it out",
-     "differencesRemoved": 1
-    },
-    {
-     "name": "text-json-whitespace",
-     "detail": "1 text block(s) hold equal JSON spelled differently",
-     "differencesRemoved": 1
+     "differencesRemoved": 2
     }
    ],
    "diffs": []
@@ -601,7 +433,7 @@
    "kind": "valid",
    "elapsedMs": {
     "recorded": 2.9,
-    "port": 0.4
+    "port": 0.8
    },
    "verdict": "pass",
    "exact": false,
@@ -609,17 +441,7 @@
     {
      "name": "fixture-path",
      "detail": "fixture / temp directory paths written as ${FIXTURE} / ${TMPDIR}",
-     "differencesRemoved": 1
-    },
-    {
-     "name": "default-isError-false",
-     "detail": "isError: false is the default; one side spells it out",
-     "differencesRemoved": 1
-    },
-    {
-     "name": "text-json-whitespace",
-     "detail": "1 text block(s) hold equal JSON spelled differently",
-     "differencesRemoved": 1
+     "differencesRemoved": 2
     }
    ],
    "diffs": []
@@ -631,17 +453,11 @@
    "kind": "invalid-missing",
    "elapsedMs": {
     "recorded": 2.1,
-    "port": 0.3
+    "port": 0.6
    },
    "verdict": "pass",
-   "exact": false,
-   "normalisers": [
-    {
-     "name": "validation-error-text",
-     "detail": "both reject with isError: true; wording differs (invalid-missing)",
-     "differencesRemoved": 1
-    }
-   ],
+   "exact": true,
+   "normalisers": [],
    "diffs": []
   },
   {
@@ -651,17 +467,11 @@
    "kind": "invalid-type",
    "elapsedMs": {
     "recorded": 2.4,
-    "port": 0.3
+    "port": 0.7
    },
    "verdict": "pass",
-   "exact": false,
-   "normalisers": [
-    {
-     "name": "validation-error-text",
-     "detail": "both reject with isError: true; wording differs (invalid-type)",
-     "differencesRemoved": 1
-    }
-   ],
+   "exact": true,
+   "normalisers": [],
    "diffs": []
   },
   {
@@ -679,17 +489,7 @@
     {
      "name": "fixture-path",
      "detail": "fixture / temp directory paths written as ${FIXTURE} / ${TMPDIR}",
-     "differencesRemoved": 2
-    },
-    {
-     "name": "default-isError-false",
-     "detail": "isError: false is the default; one side spells it out",
-     "differencesRemoved": 1
-    },
-    {
-     "name": "text-json-whitespace",
-     "detail": "1 text block(s) hold equal JSON spelled differently",
-     "differencesRemoved": 1
+     "differencesRemoved": 3
     }
    ],
    "diffs": []
@@ -701,22 +501,11 @@
    "kind": "valid",
    "elapsedMs": {
     "recorded": 3.2,
-    "port": 0.4
+    "port": 0.9
    },
    "verdict": "pass",
-   "exact": false,
-   "normalisers": [
-    {
-     "name": "default-isError-false",
-     "detail": "isError: false is the default; one side spells it out",
-     "differencesRemoved": 1
-    },
-    {
-     "name": "text-json-whitespace",
-     "detail": "1 text block(s) hold equal JSON spelled differently",
-     "differencesRemoved": 1
-    }
-   ],
+   "exact": true,
+   "normalisers": [],
    "diffs": []
   },
   {
@@ -726,7 +515,7 @@
    "kind": "valid",
    "elapsedMs": {
     "recorded": 6.8,
-    "port": 4.1
+    "port": 4.6
    },
    "verdict": "pass",
    "exact": false,
@@ -734,17 +523,7 @@
     {
      "name": "fixture-path",
      "detail": "fixture / temp directory paths written as ${FIXTURE} / ${TMPDIR}",
-     "differencesRemoved": 2
-    },
-    {
-     "name": "default-isError-false",
-     "detail": "isError: false is the default; one side spells it out",
-     "differencesRemoved": 1
-    },
-    {
-     "name": "text-json-whitespace",
-     "detail": "1 text block(s) hold equal JSON spelled differently",
-     "differencesRemoved": 1
+     "differencesRemoved": 3
     }
    ],
    "diffs": []
@@ -756,17 +535,11 @@
    "kind": "invalid-missing",
    "elapsedMs": {
     "recorded": 2.3,
-    "port": 0.3
+    "port": 0.6
    },
    "verdict": "pass",
-   "exact": false,
-   "normalisers": [
-    {
-     "name": "validation-error-text",
-     "detail": "both reject with isError: true; wording differs (invalid-missing)",
-     "differencesRemoved": 1
-    }
-   ],
+   "exact": true,
+   "normalisers": [],
    "diffs": []
   },
   {
@@ -776,17 +549,11 @@
    "kind": "invalid-type",
    "elapsedMs": {
     "recorded": 2.3,
-    "port": 0.3
+    "port": 0.6
    },
    "verdict": "pass",
-   "exact": false,
-   "normalisers": [
-    {
-     "name": "validation-error-text",
-     "detail": "both reject with isError: true; wording differs (invalid-type)",
-     "differencesRemoved": 1
-    }
-   ],
+   "exact": true,
+   "normalisers": [],
    "diffs": []
   },
   {
@@ -796,22 +563,11 @@
    "kind": "valid",
    "elapsedMs": {
     "recorded": 6.2,
-    "port": 3.5
+    "port": 5.7
    },
    "verdict": "pass",
-   "exact": false,
-   "normalisers": [
-    {
-     "name": "default-isError-false",
-     "detail": "isError: false is the default; one side spells it out",
-     "differencesRemoved": 1
-    },
-    {
-     "name": "text-json-whitespace",
-     "detail": "1 text block(s) hold equal JSON spelled differently",
-     "differencesRemoved": 1
-    }
-   ],
+   "exact": true,
+   "normalisers": [],
    "diffs": []
   },
   {
@@ -821,22 +577,11 @@
    "kind": "valid",
    "elapsedMs": {
     "recorded": 7.4,
-    "port": 1.9
+    "port": 2.6
    },
    "verdict": "pass",
-   "exact": false,
-   "normalisers": [
-    {
-     "name": "default-isError-false",
-     "detail": "isError: false is the default; one side spells it out",
-     "differencesRemoved": 1
-    },
-    {
-     "name": "text-json-whitespace",
-     "detail": "1 text block(s) hold equal JSON spelled differently",
-     "differencesRemoved": 1
-    }
-   ],
+   "exact": true,
+   "normalisers": [],
    "diffs": []
   },
   {
@@ -846,22 +591,11 @@
    "kind": "valid",
    "elapsedMs": {
     "recorded": 8.1,
-    "port": 0.4
+    "port": 0.7
    },
    "verdict": "pass",
-   "exact": false,
-   "normalisers": [
-    {
-     "name": "default-isError-false",
-     "detail": "isError: false is the default; one side spells it out",
-     "differencesRemoved": 1
-    },
-    {
-     "name": "text-json-whitespace",
-     "detail": "1 text block(s) hold equal JSON spelled differently",
-     "differencesRemoved": 1
-    }
-   ],
+   "exact": true,
+   "normalisers": [],
    "diffs": []
   },
   {
@@ -871,22 +605,11 @@
    "kind": "valid",
    "elapsedMs": {
     "recorded": 4.8,
-    "port": 2.0
+    "port": 2.7
    },
    "verdict": "pass",
-   "exact": false,
-   "normalisers": [
-    {
-     "name": "default-isError-false",
-     "detail": "isError: false is the default; one side spells it out",
-     "differencesRemoved": 1
-    },
-    {
-     "name": "text-json-whitespace",
-     "detail": "1 text block(s) hold equal JSON spelled differently",
-     "differencesRemoved": 1
-    }
-   ],
+   "exact": true,
+   "normalisers": [],
    "diffs": []
   },
   {
@@ -896,17 +619,11 @@
    "kind": "invalid-type",
    "elapsedMs": {
     "recorded": 2.2,
-    "port": 0.3
+    "port": 0.8
    },
    "verdict": "pass",
-   "exact": false,
-   "normalisers": [
-    {
-     "name": "validation-error-text",
-     "detail": "both reject with isError: true; wording differs (invalid-type)",
-     "differencesRemoved": 1
-    }
-   ],
+   "exact": true,
+   "normalisers": [],
    "diffs": []
   },
   {
@@ -916,22 +633,11 @@
    "kind": "invalid-extra",
    "elapsedMs": {
     "recorded": 4.5,
-    "port": 1.9
+    "port": 2.3
    },
    "verdict": "pass",
-   "exact": false,
-   "normalisers": [
-    {
-     "name": "default-isError-false",
-     "detail": "isError: false is the default; one side spells it out",
-     "differencesRemoved": 1
-    },
-    {
-     "name": "text-json-whitespace",
-     "detail": "1 text block(s) hold equal JSON spelled differently",
-     "differencesRemoved": 1
-    }
-   ],
+   "exact": true,
+   "normalisers": [],
    "diffs": []
   },
   {
@@ -941,7 +647,7 @@
    "kind": "valid",
    "elapsedMs": {
     "recorded": 7.2,
-    "port": 4.5
+    "port": 8.0
    },
    "verdict": "pass",
    "exact": false,
@@ -949,17 +655,7 @@
     {
      "name": "fixture-path",
      "detail": "fixture / temp directory paths written as ${FIXTURE} / ${TMPDIR}",
-     "differencesRemoved": 1
-    },
-    {
-     "name": "default-isError-false",
-     "detail": "isError: false is the default; one side spells it out",
-     "differencesRemoved": 1
-    },
-    {
-     "name": "text-json-whitespace",
-     "detail": "1 text block(s) hold equal JSON spelled differently",
-     "differencesRemoved": 1
+     "differencesRemoved": 2
     }
    ],
    "diffs": []
@@ -971,7 +667,7 @@
    "kind": "valid",
    "elapsedMs": {
     "recorded": 7.8,
-    "port": 4.3
+    "port": 7.8
    },
    "verdict": "pass",
    "exact": false,
@@ -979,17 +675,7 @@
     {
      "name": "fixture-path",
      "detail": "fixture / temp directory paths written as ${FIXTURE} / ${TMPDIR}",
-     "differencesRemoved": 1
-    },
-    {
-     "name": "default-isError-false",
-     "detail": "isError: false is the default; one side spells it out",
-     "differencesRemoved": 1
-    },
-    {
-     "name": "text-json-whitespace",
-     "detail": "1 text block(s) hold equal JSON spelled differently",
-     "differencesRemoved": 1
+     "differencesRemoved": 2
     }
    ],
    "diffs": []
@@ -1001,17 +687,11 @@
    "kind": "invalid-missing",
    "elapsedMs": {
     "recorded": 2.3,
-    "port": 0.3
+    "port": 0.7
    },
    "verdict": "pass",
-   "exact": false,
-   "normalisers": [
-    {
-     "name": "validation-error-text",
-     "detail": "both reject with isError: true; wording differs (invalid-missing)",
-     "differencesRemoved": 1
-    }
-   ],
+   "exact": true,
+   "normalisers": [],
    "diffs": []
   },
   {
@@ -1021,17 +701,11 @@
    "kind": "invalid-type",
    "elapsedMs": {
     "recorded": 2.3,
-    "port": 0.3
+    "port": 0.6
    },
    "verdict": "pass",
-   "exact": false,
-   "normalisers": [
-    {
-     "name": "validation-error-text",
-     "detail": "both reject with isError: true; wording differs (invalid-type)",
-     "differencesRemoved": 1
-    }
-   ],
+   "exact": true,
+   "normalisers": [],
    "diffs": []
   },
   {
@@ -1041,22 +715,11 @@
    "kind": "valid",
    "elapsedMs": {
     "recorded": 3.4,
-    "port": 0.5
+    "port": 0.9
    },
    "verdict": "pass",
-   "exact": false,
-   "normalisers": [
-    {
-     "name": "default-isError-false",
-     "detail": "isError: false is the default; one side spells it out",
-     "differencesRemoved": 1
-    },
-    {
-     "name": "text-json-whitespace",
-     "detail": "1 text block(s) hold equal JSON spelled differently",
-     "differencesRemoved": 1
-    }
-   ],
+   "exact": true,
+   "normalisers": [],
    "diffs": []
   },
   {
@@ -1066,22 +729,11 @@
    "kind": "valid",
    "elapsedMs": {
     "recorded": 3.4,
-    "port": 0.3
+    "port": 0.6
    },
    "verdict": "pass",
-   "exact": false,
-   "normalisers": [
-    {
-     "name": "default-isError-false",
-     "detail": "isError: false is the default; one side spells it out",
-     "differencesRemoved": 1
-    },
-    {
-     "name": "text-json-whitespace",
-     "detail": "1 text block(s) hold equal JSON spelled differently",
-     "differencesRemoved": 1
-    }
-   ],
+   "exact": true,
+   "normalisers": [],
    "diffs": []
   },
   {
@@ -1091,22 +743,11 @@
    "kind": "valid",
    "elapsedMs": {
     "recorded": 3.4,
-    "port": 0.4
+    "port": 0.9
    },
    "verdict": "pass",
-   "exact": false,
-   "normalisers": [
-    {
-     "name": "default-isError-false",
-     "detail": "isError: false is the default; one side spells it out",
-     "differencesRemoved": 1
-    },
-    {
-     "name": "text-json-whitespace",
-     "detail": "1 text block(s) hold equal JSON spelled differently",
-     "differencesRemoved": 1
-    }
-   ],
+   "exact": true,
+   "normalisers": [],
    "diffs": []
   },
   {
@@ -1116,17 +757,11 @@
    "kind": "invalid-type",
    "elapsedMs": {
     "recorded": 2.8,
-    "port": 0.3
+    "port": 0.7
    },
    "verdict": "pass",
-   "exact": false,
-   "normalisers": [
-    {
-     "name": "validation-error-text",
-     "detail": "both reject with isError: true; wording differs (invalid-type)",
-     "differencesRemoved": 1
-    }
-   ],
+   "exact": true,
+   "normalisers": [],
    "diffs": []
   },
   {
@@ -1136,17 +771,11 @@
    "kind": "invalid-type",
    "elapsedMs": {
     "recorded": 2.4,
-    "port": 0.3
+    "port": 0.6
    },
    "verdict": "pass",
-   "exact": false,
-   "normalisers": [
-    {
-     "name": "validation-error-text",
-     "detail": "both reject with isError: true; wording differs (invalid-type)",
-     "differencesRemoved": 1
-    }
-   ],
+   "exact": true,
+   "normalisers": [],
    "diffs": []
   },
   {
@@ -1156,22 +785,11 @@
    "kind": "valid",
    "elapsedMs": {
     "recorded": 41.4,
-    "port": 40.7
+    "port": 50.9
    },
    "verdict": "pass",
-   "exact": false,
-   "normalisers": [
-    {
-     "name": "default-isError-false",
-     "detail": "isError: false is the default; one side spells it out",
-     "differencesRemoved": 1
-    },
-    {
-     "name": "text-json-whitespace",
-     "detail": "1 text block(s) hold equal JSON spelled differently",
-     "differencesRemoved": 1
-    }
-   ],
+   "exact": true,
+   "normalisers": [],
    "diffs": []
   },
   {
@@ -1181,22 +799,11 @@
    "kind": "valid",
    "elapsedMs": {
     "recorded": 45.8,
-    "port": 40.5
+    "port": 41.1
    },
    "verdict": "pass",
-   "exact": false,
-   "normalisers": [
-    {
-     "name": "default-isError-false",
-     "detail": "isError: false is the default; one side spells it out",
-     "differencesRemoved": 1
-    },
-    {
-     "name": "text-json-whitespace",
-     "detail": "1 text block(s) hold equal JSON spelled differently",
-     "differencesRemoved": 1
-    }
-   ],
+   "exact": true,
+   "normalisers": [],
    "diffs": []
   },
   {
@@ -1206,22 +813,11 @@
    "kind": "valid",
    "elapsedMs": {
     "recorded": 3.5,
-    "port": 0.4
+    "port": 0.8
    },
    "verdict": "pass",
-   "exact": false,
-   "normalisers": [
-    {
-     "name": "default-isError-false",
-     "detail": "isError: false is the default; one side spells it out",
-     "differencesRemoved": 1
-    },
-    {
-     "name": "text-json-whitespace",
-     "detail": "1 text block(s) hold equal JSON spelled differently",
-     "differencesRemoved": 1
-    }
-   ],
+   "exact": true,
+   "normalisers": [],
    "diffs": []
   },
   {
@@ -1231,22 +827,11 @@
    "kind": "valid",
    "elapsedMs": {
     "recorded": 3.2,
-    "port": 0.3
+    "port": 0.9
    },
    "verdict": "pass",
-   "exact": false,
-   "normalisers": [
-    {
-     "name": "default-isError-false",
-     "detail": "isError: false is the default; one side spells it out",
-     "differencesRemoved": 1
-    },
-    {
-     "name": "text-json-whitespace",
-     "detail": "1 text block(s) hold equal JSON spelled differently",
-     "differencesRemoved": 1
-    }
-   ],
+   "exact": true,
+   "normalisers": [],
    "diffs": []
   },
   {
@@ -1256,22 +841,11 @@
    "kind": "valid",
    "elapsedMs": {
     "recorded": 4.5,
-    "port": 1.6
+    "port": 2.9
    },
    "verdict": "pass",
-   "exact": false,
-   "normalisers": [
-    {
-     "name": "default-isError-false",
-     "detail": "isError: false is the default; one side spells it out",
-     "differencesRemoved": 1
-    },
-    {
-     "name": "text-json-whitespace",
-     "detail": "1 text block(s) hold equal JSON spelled differently",
-     "differencesRemoved": 1
-    }
-   ],
+   "exact": true,
+   "normalisers": [],
    "diffs": []
   },
   {
@@ -1281,17 +855,11 @@
    "kind": "invalid-type",
    "elapsedMs": {
     "recorded": 2.3,
-    "port": 0.3
+    "port": 1.0
    },
    "verdict": "pass",
-   "exact": false,
-   "normalisers": [
-    {
-     "name": "validation-error-text",
-     "detail": "both reject with isError: true; wording differs (invalid-type)",
-     "differencesRemoved": 1
-    }
-   ],
+   "exact": true,
+   "normalisers": [],
    "diffs": []
   },
   {
@@ -1301,17 +869,11 @@
    "kind": "invalid-type",
    "elapsedMs": {
     "recorded": 2.6,
-    "port": 0.3
+    "port": 0.7
    },
    "verdict": "pass",
-   "exact": false,
-   "normalisers": [
-    {
-     "name": "validation-error-text",
-     "detail": "both reject with isError: true; wording differs (invalid-type)",
-     "differencesRemoved": 1
-    }
-   ],
+   "exact": true,
+   "normalisers": [],
    "diffs": []
   },
   {
@@ -1321,22 +883,11 @@
    "kind": "valid",
    "elapsedMs": {
     "recorded": 6.8,
-    "port": 2.8
+    "port": 3.5
    },
    "verdict": "pass",
-   "exact": false,
-   "normalisers": [
-    {
-     "name": "default-isError-false",
-     "detail": "isError: false is the default; one side spells it out",
-     "differencesRemoved": 1
-    },
-    {
-     "name": "text-json-whitespace",
-     "detail": "1 text block(s) hold equal JSON spelled differently",
-     "differencesRemoved": 1
-    }
-   ],
+   "exact": true,
+   "normalisers": [],
    "diffs": []
   },
   {
@@ -1346,22 +897,11 @@
    "kind": "valid",
    "elapsedMs": {
     "recorded": 3.4,
-    "port": 0.6
+    "port": 1.0
    },
    "verdict": "pass",
-   "exact": false,
-   "normalisers": [
-    {
-     "name": "default-isError-false",
-     "detail": "isError: false is the default; one side spells it out",
-     "differencesRemoved": 1
-    },
-    {
-     "name": "text-json-whitespace",
-     "detail": "1 text block(s) hold equal JSON spelled differently",
-     "differencesRemoved": 1
-    }
-   ],
+   "exact": true,
+   "normalisers": [],
    "diffs": []
   },
   {
@@ -1371,22 +911,11 @@
    "kind": "valid",
    "elapsedMs": {
     "recorded": 4.1,
-    "port": 0.4
+    "port": 0.9
    },
    "verdict": "pass",
-   "exact": false,
-   "normalisers": [
-    {
-     "name": "default-isError-false",
-     "detail": "isError: false is the default; one side spells it out",
-     "differencesRemoved": 1
-    },
-    {
-     "name": "text-json-whitespace",
-     "detail": "1 text block(s) hold equal JSON spelled differently",
-     "differencesRemoved": 1
-    }
-   ],
+   "exact": true,
+   "normalisers": [],
    "diffs": []
   },
   {
@@ -1396,22 +925,11 @@
    "kind": "valid",
    "elapsedMs": {
     "recorded": 7.8,
-    "port": 0.4
+    "port": 0.9
    },
    "verdict": "pass",
-   "exact": false,
-   "normalisers": [
-    {
-     "name": "default-isError-false",
-     "detail": "isError: false is the default; one side spells it out",
-     "differencesRemoved": 1
-    },
-    {
-     "name": "text-json-whitespace",
-     "detail": "1 text block(s) hold equal JSON spelled differently",
-     "differencesRemoved": 1
-    }
-   ],
+   "exact": true,
+   "normalisers": [],
    "diffs": []
   },
   {
@@ -1421,17 +939,11 @@
    "kind": "invalid-missing",
    "elapsedMs": {
     "recorded": 2.1,
-    "port": 0.3
+    "port": 0.8
    },
    "verdict": "pass",
-   "exact": false,
-   "normalisers": [
-    {
-     "name": "validation-error-text",
-     "detail": "both reject with isError: true; wording differs (invalid-missing)",
-     "differencesRemoved": 1
-    }
-   ],
+   "exact": true,
+   "normalisers": [],
    "diffs": []
   },
   {
@@ -1441,17 +953,11 @@
    "kind": "invalid-type",
    "elapsedMs": {
     "recorded": 7.3,
-    "port": 0.3
+    "port": 0.7
    },
    "verdict": "pass",
-   "exact": false,
-   "normalisers": [
-    {
-     "name": "validation-error-text",
-     "detail": "both reject with isError: true; wording differs (invalid-type)",
-     "differencesRemoved": 1
-    }
-   ],
+   "exact": true,
+   "normalisers": [],
    "diffs": []
   },
   {
@@ -1461,22 +967,11 @@
    "kind": "valid",
    "elapsedMs": {
     "recorded": 4.0,
-    "port": 1.1
+    "port": 1.6
    },
    "verdict": "pass",
-   "exact": false,
-   "normalisers": [
-    {
-     "name": "default-isError-false",
-     "detail": "isError: false is the default; one side spells it out",
-     "differencesRemoved": 1
-    },
-    {
-     "name": "text-json-whitespace",
-     "detail": "1 text block(s) hold equal JSON spelled differently",
-     "differencesRemoved": 1
-    }
-   ],
+   "exact": true,
+   "normalisers": [],
    "diffs": []
   },
   {
@@ -1486,22 +981,11 @@
    "kind": "valid",
    "elapsedMs": {
     "recorded": 3.7,
-    "port": 0.4
+    "port": 0.6
    },
    "verdict": "pass",
-   "exact": false,
-   "normalisers": [
-    {
-     "name": "default-isError-false",
-     "detail": "isError: false is the default; one side spells it out",
-     "differencesRemoved": 1
-    },
-    {
-     "name": "text-json-whitespace",
-     "detail": "1 text block(s) hold equal JSON spelled differently",
-     "differencesRemoved": 1
-    }
-   ],
+   "exact": true,
+   "normalisers": [],
    "diffs": []
   },
   {
@@ -1511,22 +995,11 @@
    "kind": "valid",
    "elapsedMs": {
     "recorded": 12.4,
-    "port": 0.3
+    "port": 0.8
    },
    "verdict": "pass",
-   "exact": false,
-   "normalisers": [
-    {
-     "name": "default-isError-false",
-     "detail": "isError: false is the default; one side spells it out",
-     "differencesRemoved": 1
-    },
-    {
-     "name": "text-json-whitespace",
-     "detail": "1 text block(s) hold equal JSON spelled differently",
-     "differencesRemoved": 1
-    }
-   ],
+   "exact": true,
+   "normalisers": [],
    "diffs": []
   },
   {
@@ -1536,17 +1009,11 @@
    "kind": "invalid-missing",
    "elapsedMs": {
     "recorded": 2.1,
-    "port": 0.3
+    "port": 0.8
    },
    "verdict": "pass",
-   "exact": false,
-   "normalisers": [
-    {
-     "name": "validation-error-text",
-     "detail": "both reject with isError: true; wording differs (invalid-missing)",
-     "differencesRemoved": 1
-    }
-   ],
+   "exact": true,
+   "normalisers": [],
    "diffs": []
   },
   {
@@ -1556,17 +1023,11 @@
    "kind": "invalid-type",
    "elapsedMs": {
     "recorded": 7.3,
-    "port": 0.4
+    "port": 0.7
    },
    "verdict": "pass",
-   "exact": false,
-   "normalisers": [
-    {
-     "name": "validation-error-text",
-     "detail": "both reject with isError: true; wording differs (invalid-type)",
-     "differencesRemoved": 1
-    }
-   ],
+   "exact": true,
+   "normalisers": [],
    "diffs": []
   },
   {
@@ -1576,22 +1037,11 @@
    "kind": "valid",
    "elapsedMs": {
     "recorded": 9.5,
-    "port": 2.2
+    "port": 2.6
    },
    "verdict": "pass",
-   "exact": false,
-   "normalisers": [
-    {
-     "name": "default-isError-false",
-     "detail": "isError: false is the default; one side spells it out",
-     "differencesRemoved": 1
-    },
-    {
-     "name": "text-json-whitespace",
-     "detail": "1 text block(s) hold equal JSON spelled differently",
-     "differencesRemoved": 1
-    }
-   ],
+   "exact": true,
+   "normalisers": [],
    "diffs": []
   },
   {
@@ -1601,22 +1051,11 @@
    "kind": "valid",
    "elapsedMs": {
     "recorded": 4.8,
-    "port": 1.9
+    "port": 3.6
    },
    "verdict": "pass",
-   "exact": false,
-   "normalisers": [
-    {
-     "name": "default-isError-false",
-     "detail": "isError: false is the default; one side spells it out",
-     "differencesRemoved": 1
-    },
-    {
-     "name": "text-json-whitespace",
-     "detail": "1 text block(s) hold equal JSON spelled differently",
-     "differencesRemoved": 1
-    }
-   ],
+   "exact": true,
+   "normalisers": [],
    "diffs": []
   },
   {
@@ -1626,22 +1065,11 @@
    "kind": "valid",
    "elapsedMs": {
     "recorded": 3.2,
-    "port": 0.3
+    "port": 0.8
    },
    "verdict": "pass",
-   "exact": false,
-   "normalisers": [
-    {
-     "name": "default-isError-false",
-     "detail": "isError: false is the default; one side spells it out",
-     "differencesRemoved": 1
-    },
-    {
-     "name": "text-json-whitespace",
-     "detail": "1 text block(s) hold equal JSON spelled differently",
-     "differencesRemoved": 1
-    }
-   ],
+   "exact": true,
+   "normalisers": [],
    "diffs": []
   },
   {
@@ -1651,22 +1079,11 @@
    "kind": "valid",
    "elapsedMs": {
     "recorded": 4.0,
-    "port": 1.1
+    "port": 2.0
    },
    "verdict": "pass",
-   "exact": false,
-   "normalisers": [
-    {
-     "name": "default-isError-false",
-     "detail": "isError: false is the default; one side spells it out",
-     "differencesRemoved": 1
-    },
-    {
-     "name": "text-json-whitespace",
-     "detail": "1 text block(s) hold equal JSON spelled differently",
-     "differencesRemoved": 1
-    }
-   ],
+   "exact": true,
+   "normalisers": [],
    "diffs": []
   },
   {
@@ -1676,17 +1093,11 @@
    "kind": "invalid-type",
    "elapsedMs": {
     "recorded": 2.4,
-    "port": 0.3
+    "port": 0.8
    },
    "verdict": "pass",
-   "exact": false,
-   "normalisers": [
-    {
-     "name": "validation-error-text",
-     "detail": "both reject with isError: true; wording differs (invalid-type)",
-     "differencesRemoved": 1
-    }
-   ],
+   "exact": true,
+   "normalisers": [],
    "diffs": []
   },
   {
@@ -1696,17 +1107,11 @@
    "kind": "invalid-type",
    "elapsedMs": {
     "recorded": 2.6,
-    "port": 0.3
+    "port": 0.7
    },
    "verdict": "pass",
-   "exact": false,
-   "normalisers": [
-    {
-     "name": "validation-error-text",
-     "detail": "both reject with isError: true; wording differs (invalid-type)",
-     "differencesRemoved": 1
-    }
-   ],
+   "exact": true,
+   "normalisers": [],
    "diffs": []
   },
   {
@@ -1716,22 +1121,11 @@
    "kind": "valid",
    "elapsedMs": {
     "recorded": 3.6,
-    "port": 0.8
+    "port": 1.6
    },
    "verdict": "pass",
-   "exact": false,
-   "normalisers": [
-    {
-     "name": "default-isError-false",
-     "detail": "isError: false is the default; one side spells it out",
-     "differencesRemoved": 1
-    },
-    {
-     "name": "text-json-whitespace",
-     "detail": "1 text block(s) hold equal JSON spelled differently",
-     "differencesRemoved": 1
-    }
-   ],
+   "exact": true,
+   "normalisers": [],
    "diffs": []
   },
   {
@@ -1741,22 +1135,11 @@
    "kind": "valid",
    "elapsedMs": {
     "recorded": 3.1,
-    "port": 0.6
+    "port": 1.1
    },
    "verdict": "pass",
-   "exact": false,
-   "normalisers": [
-    {
-     "name": "default-isError-false",
-     "detail": "isError: false is the default; one side spells it out",
-     "differencesRemoved": 1
-    },
-    {
-     "name": "text-json-whitespace",
-     "detail": "1 text block(s) hold equal JSON spelled differently",
-     "differencesRemoved": 1
-    }
-   ],
+   "exact": true,
+   "normalisers": [],
    "diffs": []
   },
   {
@@ -1766,22 +1149,11 @@
    "kind": "valid",
    "elapsedMs": {
     "recorded": 3.0,
-    "port": 0.3
+    "port": 0.7
    },
    "verdict": "pass",
-   "exact": false,
-   "normalisers": [
-    {
-     "name": "default-isError-false",
-     "detail": "isError: false is the default; one side spells it out",
-     "differencesRemoved": 1
-    },
-    {
-     "name": "text-json-whitespace",
-     "detail": "1 text block(s) hold equal JSON spelled differently",
-     "differencesRemoved": 1
-    }
-   ],
+   "exact": true,
+   "normalisers": [],
    "diffs": []
   },
   {
@@ -1791,22 +1163,11 @@
    "kind": "valid",
    "elapsedMs": {
     "recorded": 3.1,
-    "port": 0.3
+    "port": 0.7
    },
    "verdict": "pass",
-   "exact": false,
-   "normalisers": [
-    {
-     "name": "default-isError-false",
-     "detail": "isError: false is the default; one side spells it out",
-     "differencesRemoved": 1
-    },
-    {
-     "name": "text-json-whitespace",
-     "detail": "1 text block(s) hold equal JSON spelled differently",
-     "differencesRemoved": 1
-    }
-   ],
+   "exact": true,
+   "normalisers": [],
    "diffs": []
   },
   {
@@ -1816,7 +1177,7 @@
    "kind": "invalid-missing",
    "elapsedMs": {
     "recorded": 2.4,
-    "port": 0.3
+    "port": 0.8
    },
    "verdict": "pass",
    "exact": false,
@@ -1836,17 +1197,11 @@
    "kind": "invalid-type",
    "elapsedMs": {
     "recorded": 2.4,
-    "port": 0.3
+    "port": 0.7
    },
    "verdict": "pass",
-   "exact": false,
-   "normalisers": [
-    {
-     "name": "validation-error-text",
-     "detail": "both reject with isError: true; wording differs (invalid-type)",
-     "differencesRemoved": 1
-    }
-   ],
+   "exact": true,
+   "normalisers": [],
    "diffs": []
   },
   {
@@ -1856,22 +1211,11 @@
    "kind": "valid",
    "elapsedMs": {
     "recorded": 3.9,
-    "port": 1.0
+    "port": 1.8
    },
    "verdict": "pass",
-   "exact": false,
-   "normalisers": [
-    {
-     "name": "default-isError-false",
-     "detail": "isError: false is the default; one side spells it out",
-     "differencesRemoved": 1
-    },
-    {
-     "name": "text-json-whitespace",
-     "detail": "1 text block(s) hold equal JSON spelled differently",
-     "differencesRemoved": 1
-    }
-   ],
+   "exact": true,
+   "normalisers": [],
    "diffs": []
   },
   {
@@ -1881,22 +1225,11 @@
    "kind": "valid",
    "elapsedMs": {
     "recorded": 3.2,
-    "port": 0.4
+    "port": 0.8
    },
    "verdict": "pass",
-   "exact": false,
-   "normalisers": [
-    {
-     "name": "default-isError-false",
-     "detail": "isError: false is the default; one side spells it out",
-     "differencesRemoved": 1
-    },
-    {
-     "name": "text-json-whitespace",
-     "detail": "1 text block(s) hold equal JSON spelled differently",
-     "differencesRemoved": 1
-    }
-   ],
+   "exact": true,
+   "normalisers": [],
    "diffs": []
   },
   {
@@ -1906,22 +1239,11 @@
    "kind": "valid",
    "elapsedMs": {
     "recorded": 3.8,
-    "port": 0.4
+    "port": 0.7
    },
    "verdict": "pass",
-   "exact": false,
-   "normalisers": [
-    {
-     "name": "default-isError-false",
-     "detail": "isError: false is the default; one side spells it out",
-     "differencesRemoved": 1
-    },
-    {
-     "name": "text-json-whitespace",
-     "detail": "1 text block(s) hold equal JSON spelled differently",
-     "differencesRemoved": 1
-    }
-   ],
+   "exact": true,
+   "normalisers": [],
    "diffs": []
   },
   {
@@ -1931,7 +1253,7 @@
    "kind": "invalid-missing",
    "elapsedMs": {
     "recorded": 2.6,
-    "port": 0.3
+    "port": 0.7
    },
    "verdict": "pass",
    "exact": false,
@@ -1951,17 +1273,11 @@
    "kind": "invalid-type",
    "elapsedMs": {
     "recorded": 2.5,
-    "port": 0.4
+    "port": 0.9
    },
    "verdict": "pass",
-   "exact": false,
-   "normalisers": [
-    {
-     "name": "validation-error-text",
-     "detail": "both reject with isError: true; wording differs (invalid-type)",
-     "differencesRemoved": 1
-    }
-   ],
+   "exact": true,
+   "normalisers": [],
    "diffs": []
   },
   {
@@ -1971,22 +1287,11 @@
    "kind": "valid",
    "elapsedMs": {
     "recorded": 4.1,
-    "port": 1.4
+    "port": 1.8
    },
    "verdict": "pass",
-   "exact": false,
-   "normalisers": [
-    {
-     "name": "default-isError-false",
-     "detail": "isError: false is the default; one side spells it out",
-     "differencesRemoved": 1
-    },
-    {
-     "name": "text-json-whitespace",
-     "detail": "1 text block(s) hold equal JSON spelled differently",
-     "differencesRemoved": 1
-    }
-   ],
+   "exact": true,
+   "normalisers": [],
    "diffs": []
   },
   {
@@ -1996,22 +1301,11 @@
    "kind": "valid",
    "elapsedMs": {
     "recorded": 3.4,
-    "port": 0.7
+    "port": 1.0
    },
    "verdict": "pass",
-   "exact": false,
-   "normalisers": [
-    {
-     "name": "default-isError-false",
-     "detail": "isError: false is the default; one side spells it out",
-     "differencesRemoved": 1
-    },
-    {
-     "name": "text-json-whitespace",
-     "detail": "1 text block(s) hold equal JSON spelled differently",
-     "differencesRemoved": 1
-    }
-   ],
+   "exact": true,
+   "normalisers": [],
    "diffs": []
   },
   {
@@ -2021,22 +1315,11 @@
    "kind": "valid",
    "elapsedMs": {
     "recorded": 3.4,
-    "port": 0.7
+    "port": 1.0
    },
    "verdict": "pass",
-   "exact": false,
-   "normalisers": [
-    {
-     "name": "default-isError-false",
-     "detail": "isError: false is the default; one side spells it out",
-     "differencesRemoved": 1
-    },
-    {
-     "name": "text-json-whitespace",
-     "detail": "1 text block(s) hold equal JSON spelled differently",
-     "differencesRemoved": 1
-    }
-   ],
+   "exact": true,
+   "normalisers": [],
    "diffs": []
   },
   {
@@ -2046,22 +1329,11 @@
    "kind": "valid",
    "elapsedMs": {
     "recorded": 3.5,
-    "port": 0.7
+    "port": 1.7
    },
    "verdict": "pass",
-   "exact": false,
-   "normalisers": [
-    {
-     "name": "default-isError-false",
-     "detail": "isError: false is the default; one side spells it out",
-     "differencesRemoved": 1
-    },
-    {
-     "name": "text-json-whitespace",
-     "detail": "1 text block(s) hold equal JSON spelled differently",
-     "differencesRemoved": 1
-    }
-   ],
+   "exact": true,
+   "normalisers": [],
    "diffs": []
   },
   {
@@ -2071,22 +1343,11 @@
    "kind": "valid",
    "elapsedMs": {
     "recorded": 3.0,
-    "port": 0.3
+    "port": 0.9
    },
    "verdict": "pass",
-   "exact": false,
-   "normalisers": [
-    {
-     "name": "default-isError-false",
-     "detail": "isError: false is the default; one side spells it out",
-     "differencesRemoved": 1
-    },
-    {
-     "name": "text-json-whitespace",
-     "detail": "1 text block(s) hold equal JSON spelled differently",
-     "differencesRemoved": 1
-    }
-   ],
+   "exact": true,
+   "normalisers": [],
    "diffs": []
   },
   {
@@ -2096,22 +1357,11 @@
    "kind": "valid",
    "elapsedMs": {
     "recorded": 3.1,
-    "port": 0.5
+    "port": 0.9
    },
    "verdict": "pass",
-   "exact": false,
-   "normalisers": [
-    {
-     "name": "default-isError-false",
-     "detail": "isError: false is the default; one side spells it out",
-     "differencesRemoved": 1
-    },
-    {
-     "name": "text-json-whitespace",
-     "detail": "1 text block(s) hold equal JSON spelled differently",
-     "differencesRemoved": 1
-    }
-   ],
+   "exact": true,
+   "normalisers": [],
    "diffs": []
   },
   {
@@ -2121,7 +1371,7 @@
    "kind": "invalid-missing",
    "elapsedMs": {
     "recorded": 4.4,
-    "port": 0.3
+    "port": 0.7
    },
    "verdict": "pass",
    "exact": false,
@@ -2141,17 +1391,11 @@
    "kind": "invalid-type",
    "elapsedMs": {
     "recorded": 6.5,
-    "port": 0.3
+    "port": 0.7
    },
    "verdict": "pass",
-   "exact": false,
-   "normalisers": [
-    {
-     "name": "validation-error-text",
-     "detail": "both reject with isError: true; wording differs (invalid-type)",
-     "differencesRemoved": 1
-    }
-   ],
+   "exact": true,
+   "normalisers": [],
    "diffs": []
   },
   {
@@ -2161,7 +1405,7 @@
    "kind": "valid",
    "elapsedMs": {
     "recorded": 4.2,
-    "port": 1.2
+    "port": 1.7
    },
    "verdict": "pass",
    "exact": false,
@@ -2169,17 +1413,7 @@
     {
      "name": "fixture-path",
      "detail": "fixture / temp directory paths written as ${FIXTURE} / ${TMPDIR}",
-     "differencesRemoved": 1
-    },
-    {
-     "name": "default-isError-false",
-     "detail": "isError: false is the default; one side spells it out",
-     "differencesRemoved": 1
-    },
-    {
-     "name": "text-json-whitespace",
-     "detail": "1 text block(s) hold equal JSON spelled differently",
-     "differencesRemoved": 1
+     "differencesRemoved": 2
     }
    ],
    "diffs": []
@@ -2191,7 +1425,7 @@
    "kind": "valid",
    "elapsedMs": {
     "recorded": 3.8,
-    "port": 1.0
+    "port": 1.6
    },
    "verdict": "pass",
    "exact": false,
@@ -2199,17 +1433,7 @@
     {
      "name": "fixture-path",
      "detail": "fixture / temp directory paths written as ${FIXTURE} / ${TMPDIR}",
-     "differencesRemoved": 2
-    },
-    {
-     "name": "default-isError-false",
-     "detail": "isError: false is the default; one side spells it out",
-     "differencesRemoved": 1
-    },
-    {
-     "name": "text-json-whitespace",
-     "detail": "1 text block(s) hold equal JSON spelled differently",
-     "differencesRemoved": 1
+     "differencesRemoved": 3
     }
    ],
    "diffs": []
@@ -2221,7 +1445,7 @@
    "kind": "valid",
    "elapsedMs": {
     "recorded": 3.2,
-    "port": 0.5
+    "port": 1.0
    },
    "verdict": "pass",
    "exact": false,
@@ -2229,17 +1453,7 @@
     {
      "name": "fixture-path",
      "detail": "fixture / temp directory paths written as ${FIXTURE} / ${TMPDIR}",
-     "differencesRemoved": 1
-    },
-    {
-     "name": "default-isError-false",
-     "detail": "isError: false is the default; one side spells it out",
-     "differencesRemoved": 1
-    },
-    {
-     "name": "text-json-whitespace",
-     "detail": "1 text block(s) hold equal JSON spelled differently",
-     "differencesRemoved": 1
+     "differencesRemoved": 2
     }
    ],
    "diffs": []
@@ -2251,22 +1465,11 @@
    "kind": "valid",
    "elapsedMs": {
     "recorded": 3.5,
-    "port": 0.4
+    "port": 0.8
    },
    "verdict": "pass",
-   "exact": false,
-   "normalisers": [
-    {
-     "name": "default-isError-false",
-     "detail": "isError: false is the default; one side spells it out",
-     "differencesRemoved": 1
-    },
-    {
-     "name": "text-json-whitespace",
-     "detail": "1 text block(s) hold equal JSON spelled differently",
-     "differencesRemoved": 1
-    }
-   ],
+   "exact": true,
+   "normalisers": [],
    "diffs": []
   },
   {
@@ -2276,22 +1479,11 @@
    "kind": "valid",
    "elapsedMs": {
     "recorded": 3.3,
-    "port": 0.4
+    "port": 0.8
    },
    "verdict": "pass",
-   "exact": false,
-   "normalisers": [
-    {
-     "name": "default-isError-false",
-     "detail": "isError: false is the default; one side spells it out",
-     "differencesRemoved": 1
-    },
-    {
-     "name": "text-json-whitespace",
-     "detail": "1 text block(s) hold equal JSON spelled differently",
-     "differencesRemoved": 1
-    }
-   ],
+   "exact": true,
+   "normalisers": [],
    "diffs": []
   },
   {
@@ -2301,7 +1493,7 @@
    "kind": "invalid-missing",
    "elapsedMs": {
     "recorded": 2.8,
-    "port": 0.3
+    "port": 0.7
    },
    "verdict": "pass",
    "exact": false,
@@ -2321,17 +1513,11 @@
    "kind": "invalid-type",
    "elapsedMs": {
     "recorded": 2.2,
-    "port": 0.4
+    "port": 0.7
    },
    "verdict": "pass",
-   "exact": false,
-   "normalisers": [
-    {
-     "name": "validation-error-text",
-     "detail": "both reject with isError: true; wording differs (invalid-type)",
-     "differencesRemoved": 1
-    }
-   ],
+   "exact": true,
+   "normalisers": [],
    "diffs": []
   },
   {
@@ -2341,22 +1527,11 @@
    "kind": "valid",
    "elapsedMs": {
     "recorded": 4.5,
-    "port": 1.6
+    "port": 2.2
    },
    "verdict": "pass",
-   "exact": false,
-   "normalisers": [
-    {
-     "name": "default-isError-false",
-     "detail": "isError: false is the default; one side spells it out",
-     "differencesRemoved": 1
-    },
-    {
-     "name": "text-json-whitespace",
-     "detail": "1 text block(s) hold equal JSON spelled differently",
-     "differencesRemoved": 1
-    }
-   ],
+   "exact": true,
+   "normalisers": [],
    "diffs": []
   },
   {
@@ -2366,22 +1541,11 @@
    "kind": "valid",
    "elapsedMs": {
     "recorded": 2.9,
-    "port": 0.4
+    "port": 0.7
    },
    "verdict": "pass",
-   "exact": false,
-   "normalisers": [
-    {
-     "name": "default-isError-false",
-     "detail": "isError: false is the default; one side spells it out",
-     "differencesRemoved": 1
-    },
-    {
-     "name": "text-json-whitespace",
-     "detail": "1 text block(s) hold equal JSON spelled differently",
-     "differencesRemoved": 1
-    }
-   ],
+   "exact": true,
+   "normalisers": [],
    "diffs": []
   },
   {
@@ -2391,22 +1555,11 @@
    "kind": "valid",
    "elapsedMs": {
     "recorded": 2.8,
-    "port": 0.4
+    "port": 0.8
    },
    "verdict": "pass",
-   "exact": false,
-   "normalisers": [
-    {
-     "name": "default-isError-false",
-     "detail": "isError: false is the default; one side spells it out",
-     "differencesRemoved": 1
-    },
-    {
-     "name": "text-json-whitespace",
-     "detail": "1 text block(s) hold equal JSON spelled differently",
-     "differencesRemoved": 1
-    }
-   ],
+   "exact": true,
+   "normalisers": [],
    "diffs": []
   },
   {
@@ -2416,7 +1569,7 @@
    "kind": "invalid-missing",
    "elapsedMs": {
     "recorded": 2.6,
-    "port": 0.3
+    "port": 0.7
    },
    "verdict": "pass",
    "exact": false,
@@ -2436,17 +1589,11 @@
    "kind": "invalid-type",
    "elapsedMs": {
     "recorded": 2.2,
-    "port": 0.3
+    "port": 0.7
    },
    "verdict": "pass",
-   "exact": false,
-   "normalisers": [
-    {
-     "name": "validation-error-text",
-     "detail": "both reject with isError: true; wording differs (invalid-type)",
-     "differencesRemoved": 1
-    }
-   ],
+   "exact": true,
+   "normalisers": [],
    "diffs": []
   },
   {
@@ -2456,22 +1603,11 @@
    "kind": "valid",
    "elapsedMs": {
     "recorded": 3.6,
-    "port": 1.0
+    "port": 1.4
    },
    "verdict": "pass",
-   "exact": false,
-   "normalisers": [
-    {
-     "name": "default-isError-false",
-     "detail": "isError: false is the default; one side spells it out",
-     "differencesRemoved": 1
-    },
-    {
-     "name": "text-json-whitespace",
-     "detail": "1 text block(s) hold equal JSON spelled differently",
-     "differencesRemoved": 1
-    }
-   ],
+   "exact": true,
+   "normalisers": [],
    "diffs": []
   },
   {
@@ -2481,22 +1617,11 @@
    "kind": "valid",
    "elapsedMs": {
     "recorded": 4.8,
-    "port": 0.5
+    "port": 0.8
    },
    "verdict": "pass",
-   "exact": false,
-   "normalisers": [
-    {
-     "name": "default-isError-false",
-     "detail": "isError: false is the default; one side spells it out",
-     "differencesRemoved": 1
-    },
-    {
-     "name": "text-json-whitespace",
-     "detail": "1 text block(s) hold equal JSON spelled differently",
-     "differencesRemoved": 1
-    }
-   ],
+   "exact": true,
+   "normalisers": [],
    "diffs": []
   },
   {
@@ -2506,22 +1631,11 @@
    "kind": "valid",
    "elapsedMs": {
     "recorded": 2.9,
-    "port": 0.3
+    "port": 0.5
    },
    "verdict": "pass",
-   "exact": false,
-   "normalisers": [
-    {
-     "name": "default-isError-false",
-     "detail": "isError: false is the default; one side spells it out",
-     "differencesRemoved": 1
-    },
-    {
-     "name": "text-json-whitespace",
-     "detail": "1 text block(s) hold equal JSON spelled differently",
-     "differencesRemoved": 1
-    }
-   ],
+   "exact": true,
+   "normalisers": [],
    "diffs": []
   },
   {
@@ -2531,22 +1645,11 @@
    "kind": "valid",
    "elapsedMs": {
     "recorded": 3.2,
-    "port": 0.4
+    "port": 0.6
    },
    "verdict": "pass",
-   "exact": false,
-   "normalisers": [
-    {
-     "name": "default-isError-false",
-     "detail": "isError: false is the default; one side spells it out",
-     "differencesRemoved": 1
-    },
-    {
-     "name": "text-json-whitespace",
-     "detail": "1 text block(s) hold equal JSON spelled differently",
-     "differencesRemoved": 1
-    }
-   ],
+   "exact": true,
+   "normalisers": [],
    "diffs": []
   },
   {
@@ -2556,7 +1659,7 @@
    "kind": "invalid-missing",
    "elapsedMs": {
     "recorded": 2.0,
-    "port": 0.3
+    "port": 0.6
    },
    "verdict": "pass",
    "exact": false,
@@ -2576,17 +1679,11 @@
    "kind": "invalid-type",
    "elapsedMs": {
     "recorded": 2.6,
-    "port": 0.4
+    "port": 0.9
    },
    "verdict": "pass",
-   "exact": false,
-   "normalisers": [
-    {
-     "name": "validation-error-text",
-     "detail": "both reject with isError: true; wording differs (invalid-type)",
-     "differencesRemoved": 1
-    }
-   ],
+   "exact": true,
+   "normalisers": [],
    "diffs": []
   },
   {
@@ -2596,22 +1693,11 @@
    "kind": "valid",
    "elapsedMs": {
     "recorded": 3.9,
-    "port": 1.2
+    "port": 1.5
    },
    "verdict": "pass",
-   "exact": false,
-   "normalisers": [
-    {
-     "name": "default-isError-false",
-     "detail": "isError: false is the default; one side spells it out",
-     "differencesRemoved": 1
-    },
-    {
-     "name": "text-json-whitespace",
-     "detail": "1 text block(s) hold equal JSON spelled differently",
-     "differencesRemoved": 1
-    }
-   ],
+   "exact": true,
+   "normalisers": [],
    "diffs": []
   },
   {
@@ -2621,22 +1707,11 @@
    "kind": "valid",
    "elapsedMs": {
     "recorded": 6.0,
-    "port": 0.5
+    "port": 0.8
    },
    "verdict": "pass",
-   "exact": false,
-   "normalisers": [
-    {
-     "name": "default-isError-false",
-     "detail": "isError: false is the default; one side spells it out",
-     "differencesRemoved": 1
-    },
-    {
-     "name": "text-json-whitespace",
-     "detail": "1 text block(s) hold equal JSON spelled differently",
-     "differencesRemoved": 1
-    }
-   ],
+   "exact": true,
+   "normalisers": [],
    "diffs": []
   },
   {
@@ -2646,22 +1721,11 @@
    "kind": "valid",
    "elapsedMs": {
     "recorded": 3.3,
-    "port": 0.4
+    "port": 0.6
    },
    "verdict": "pass",
-   "exact": false,
-   "normalisers": [
-    {
-     "name": "default-isError-false",
-     "detail": "isError: false is the default; one side spells it out",
-     "differencesRemoved": 1
-    },
-    {
-     "name": "text-json-whitespace",
-     "detail": "1 text block(s) hold equal JSON spelled differently",
-     "differencesRemoved": 1
-    }
-   ],
+   "exact": true,
+   "normalisers": [],
    "diffs": []
   },
   {
@@ -2671,22 +1735,11 @@
    "kind": "valid",
    "elapsedMs": {
     "recorded": 3.2,
-    "port": 0.5
+    "port": 0.7
    },
    "verdict": "pass",
-   "exact": false,
-   "normalisers": [
-    {
-     "name": "default-isError-false",
-     "detail": "isError: false is the default; one side spells it out",
-     "differencesRemoved": 1
-    },
-    {
-     "name": "text-json-whitespace",
-     "detail": "1 text block(s) hold equal JSON spelled differently",
-     "differencesRemoved": 1
-    }
-   ],
+   "exact": true,
+   "normalisers": [],
    "diffs": []
   },
   {
@@ -2696,7 +1749,7 @@
    "kind": "invalid-missing",
    "elapsedMs": {
     "recorded": 2.6,
-    "port": 0.3
+    "port": 0.7
    },
    "verdict": "pass",
    "exact": false,
@@ -2716,17 +1769,11 @@
    "kind": "invalid-type",
    "elapsedMs": {
     "recorded": 2.3,
-    "port": 0.4
+    "port": 0.8
    },
    "verdict": "pass",
-   "exact": false,
-   "normalisers": [
-    {
-     "name": "validation-error-text",
-     "detail": "both reject with isError: true; wording differs (invalid-type)",
-     "differencesRemoved": 1
-    }
-   ],
+   "exact": true,
+   "normalisers": [],
    "diffs": []
   },
   {
@@ -2736,22 +1783,11 @@
    "kind": "valid",
    "elapsedMs": {
     "recorded": 8.0,
-    "port": 3.7
+    "port": 4.5
    },
    "verdict": "pass",
-   "exact": false,
-   "normalisers": [
-    {
-     "name": "default-isError-false",
-     "detail": "isError: false is the default; one side spells it out",
-     "differencesRemoved": 1
-    },
-    {
-     "name": "text-json-whitespace",
-     "detail": "1 text block(s) hold equal JSON spelled differently",
-     "differencesRemoved": 1
-    }
-   ],
+   "exact": true,
+   "normalisers": [],
    "diffs": []
   },
   {
@@ -2761,22 +1797,11 @@
    "kind": "valid",
    "elapsedMs": {
     "recorded": 6.6,
-    "port": 3.3
+    "port": 3.8
    },
    "verdict": "pass",
-   "exact": false,
-   "normalisers": [
-    {
-     "name": "default-isError-false",
-     "detail": "isError: false is the default; one side spells it out",
-     "differencesRemoved": 1
-    },
-    {
-     "name": "text-json-whitespace",
-     "detail": "1 text block(s) hold equal JSON spelled differently",
-     "differencesRemoved": 1
-    }
-   ],
+   "exact": true,
+   "normalisers": [],
    "diffs": []
   },
   {
@@ -2786,22 +1811,11 @@
    "kind": "valid",
    "elapsedMs": {
     "recorded": 3.6,
-    "port": 0.4
+    "port": 0.7
    },
    "verdict": "pass",
-   "exact": false,
-   "normalisers": [
-    {
-     "name": "default-isError-false",
-     "detail": "isError: false is the default; one side spells it out",
-     "differencesRemoved": 1
-    },
-    {
-     "name": "text-json-whitespace",
-     "detail": "1 text block(s) hold equal JSON spelled differently",
-     "differencesRemoved": 1
-    }
-   ],
+   "exact": true,
+   "normalisers": [],
    "diffs": []
   },
   {
@@ -2811,22 +1825,11 @@
    "kind": "valid",
    "elapsedMs": {
     "recorded": 3.3,
-    "port": 0.5
+    "port": 0.7
    },
    "verdict": "pass",
-   "exact": false,
-   "normalisers": [
-    {
-     "name": "default-isError-false",
-     "detail": "isError: false is the default; one side spells it out",
-     "differencesRemoved": 1
-    },
-    {
-     "name": "text-json-whitespace",
-     "detail": "1 text block(s) hold equal JSON spelled differently",
-     "differencesRemoved": 1
-    }
-   ],
+   "exact": true,
+   "normalisers": [],
    "diffs": []
   },
   {
@@ -2836,7 +1839,7 @@
    "kind": "invalid-missing",
    "elapsedMs": {
     "recorded": 2.8,
-    "port": 0.5
+    "port": 0.9
    },
    "verdict": "pass",
    "exact": false,
@@ -2856,17 +1859,11 @@
    "kind": "invalid-type",
    "elapsedMs": {
     "recorded": 2.6,
-    "port": 0.5
+    "port": 1.1
    },
    "verdict": "pass",
-   "exact": false,
-   "normalisers": [
-    {
-     "name": "validation-error-text",
-     "detail": "both reject with isError: true; wording differs (invalid-type)",
-     "differencesRemoved": 1
-    }
-   ],
+   "exact": true,
+   "normalisers": [],
    "diffs": []
   },
   {
@@ -2876,22 +1873,11 @@
    "kind": "valid",
    "elapsedMs": {
     "recorded": 3.2,
-    "port": 0.5
+    "port": 0.9
    },
    "verdict": "pass",
-   "exact": false,
-   "normalisers": [
-    {
-     "name": "default-isError-false",
-     "detail": "isError: false is the default; one side spells it out",
-     "differencesRemoved": 1
-    },
-    {
-     "name": "text-json-whitespace",
-     "detail": "1 text block(s) hold equal JSON spelled differently",
-     "differencesRemoved": 1
-    }
-   ],
+   "exact": true,
+   "normalisers": [],
    "diffs": []
   },
   {
@@ -2901,22 +1887,11 @@
    "kind": "valid",
    "elapsedMs": {
     "recorded": 4.9,
-    "port": 2.0
+    "port": 3.3
    },
    "verdict": "pass",
-   "exact": false,
-   "normalisers": [
-    {
-     "name": "default-isError-false",
-     "detail": "isError: false is the default; one side spells it out",
-     "differencesRemoved": 1
-    },
-    {
-     "name": "text-json-whitespace",
-     "detail": "1 text block(s) hold equal JSON spelled differently",
-     "differencesRemoved": 1
-    }
-   ],
+   "exact": true,
+   "normalisers": [],
    "diffs": []
   },
   {
@@ -2926,22 +1901,11 @@
    "kind": "valid",
    "elapsedMs": {
     "recorded": 3.2,
-    "port": 0.5
+    "port": 0.8
    },
    "verdict": "pass",
-   "exact": false,
-   "normalisers": [
-    {
-     "name": "default-isError-false",
-     "detail": "isError: false is the default; one side spells it out",
-     "differencesRemoved": 1
-    },
-    {
-     "name": "text-json-whitespace",
-     "detail": "1 text block(s) hold equal JSON spelled differently",
-     "differencesRemoved": 1
-    }
-   ],
+   "exact": true,
+   "normalisers": [],
    "diffs": []
   },
   {
@@ -2951,22 +1915,11 @@
    "kind": "valid",
    "elapsedMs": {
     "recorded": 3.6,
-    "port": 0.9
+    "port": 1.8
    },
    "verdict": "pass",
-   "exact": false,
-   "normalisers": [
-    {
-     "name": "default-isError-false",
-     "detail": "isError: false is the default; one side spells it out",
-     "differencesRemoved": 1
-    },
-    {
-     "name": "text-json-whitespace",
-     "detail": "1 text block(s) hold equal JSON spelled differently",
-     "differencesRemoved": 1
-    }
-   ],
+   "exact": true,
+   "normalisers": [],
    "diffs": []
   },
   {
@@ -2976,22 +1929,11 @@
    "kind": "valid",
    "elapsedMs": {
     "recorded": 4.0,
-    "port": 0.4
+    "port": 0.8
    },
    "verdict": "pass",
-   "exact": false,
-   "normalisers": [
-    {
-     "name": "default-isError-false",
-     "detail": "isError: false is the default; one side spells it out",
-     "differencesRemoved": 1
-    },
-    {
-     "name": "text-json-whitespace",
-     "detail": "1 text block(s) hold equal JSON spelled differently",
-     "differencesRemoved": 1
-    }
-   ],
+   "exact": true,
+   "normalisers": [],
    "diffs": []
   },
   {
@@ -3001,22 +1943,11 @@
    "kind": "valid",
    "elapsedMs": {
     "recorded": 3.0,
-    "port": 0.4
+    "port": 0.7
    },
    "verdict": "pass",
-   "exact": false,
-   "normalisers": [
-    {
-     "name": "default-isError-false",
-     "detail": "isError: false is the default; one side spells it out",
-     "differencesRemoved": 1
-    },
-    {
-     "name": "text-json-whitespace",
-     "detail": "1 text block(s) hold equal JSON spelled differently",
-     "differencesRemoved": 1
-    }
-   ],
+   "exact": true,
+   "normalisers": [],
    "diffs": []
   },
   {
@@ -3026,17 +1957,11 @@
    "kind": "invalid-missing",
    "elapsedMs": {
     "recorded": 2.1,
-    "port": 0.3
+    "port": 0.6
    },
    "verdict": "pass",
-   "exact": false,
-   "normalisers": [
-    {
-     "name": "validation-error-text",
-     "detail": "both reject with isError: true; wording differs (invalid-missing)",
-     "differencesRemoved": 1
-    }
-   ],
+   "exact": true,
+   "normalisers": [],
    "diffs": []
   },
   {
@@ -3046,17 +1971,11 @@
    "kind": "invalid-type",
    "elapsedMs": {
     "recorded": 2.1,
-    "port": 0.3
+    "port": 0.6
    },
    "verdict": "pass",
-   "exact": false,
-   "normalisers": [
-    {
-     "name": "validation-error-text",
-     "detail": "both reject with isError: true; wording differs (invalid-type)",
-     "differencesRemoved": 1
-    }
-   ],
+   "exact": true,
+   "normalisers": [],
    "diffs": []
   },
   {
@@ -3066,22 +1985,11 @@
    "kind": "valid",
    "elapsedMs": {
     "recorded": 3.5,
-    "port": 0.7
+    "port": 1.2
    },
    "verdict": "pass",
-   "exact": false,
-   "normalisers": [
-    {
-     "name": "default-isError-false",
-     "detail": "isError: false is the default; one side spells it out",
-     "differencesRemoved": 1
-    },
-    {
-     "name": "text-json-whitespace",
-     "detail": "1 text block(s) hold equal JSON spelled differently",
-     "differencesRemoved": 1
-    }
-   ],
+   "exact": true,
+   "normalisers": [],
    "diffs": []
   },
   {
@@ -3091,22 +1999,11 @@
    "kind": "valid",
    "elapsedMs": {
     "recorded": 3.2,
-    "port": 0.5
+    "port": 0.8
    },
    "verdict": "pass",
-   "exact": false,
-   "normalisers": [
-    {
-     "name": "default-isError-false",
-     "detail": "isError: false is the default; one side spells it out",
-     "differencesRemoved": 1
-    },
-    {
-     "name": "text-json-whitespace",
-     "detail": "1 text block(s) hold equal JSON spelled differently",
-     "differencesRemoved": 1
-    }
-   ],
+   "exact": true,
+   "normalisers": [],
    "diffs": []
   },
   {
@@ -3116,22 +2013,11 @@
    "kind": "valid",
    "elapsedMs": {
     "recorded": 2.8,
-    "port": 0.3
+    "port": 0.8
    },
    "verdict": "pass",
-   "exact": false,
-   "normalisers": [
-    {
-     "name": "default-isError-false",
-     "detail": "isError: false is the default; one side spells it out",
-     "differencesRemoved": 1
-    },
-    {
-     "name": "text-json-whitespace",
-     "detail": "1 text block(s) hold equal JSON spelled differently",
-     "differencesRemoved": 1
-    }
-   ],
+   "exact": true,
+   "normalisers": [],
    "diffs": []
   },
   {
@@ -3141,22 +2027,11 @@
    "kind": "valid",
    "elapsedMs": {
     "recorded": 3.2,
-    "port": 0.3
+    "port": 0.9
    },
    "verdict": "pass",
-   "exact": false,
-   "normalisers": [
-    {
-     "name": "default-isError-false",
-     "detail": "isError: false is the default; one side spells it out",
-     "differencesRemoved": 1
-    },
-    {
-     "name": "text-json-whitespace",
-     "detail": "1 text block(s) hold equal JSON spelled differently",
-     "differencesRemoved": 1
-    }
-   ],
+   "exact": true,
+   "normalisers": [],
    "diffs": []
   },
   {
@@ -3166,7 +2041,7 @@
    "kind": "invalid-missing",
    "elapsedMs": {
     "recorded": 2.5,
-    "port": 0.3
+    "port": 0.6
    },
    "verdict": "pass",
    "exact": false,
@@ -3186,17 +2061,11 @@
    "kind": "invalid-type",
    "elapsedMs": {
     "recorded": 10.0,
-    "port": 0.4
+    "port": 0.7
    },
    "verdict": "pass",
-   "exact": false,
-   "normalisers": [
-    {
-     "name": "validation-error-text",
-     "detail": "both reject with isError: true; wording differs (invalid-type)",
-     "differencesRemoved": 1
-    }
-   ],
+   "exact": true,
+   "normalisers": [],
    "diffs": []
   },
   {
@@ -3206,7 +2075,7 @@
    "kind": "valid",
    "elapsedMs": {
     "recorded": 7.3,
-    "port": 2.0
+    "port": 3.4
    },
    "verdict": "pass",
    "exact": false,
@@ -3214,17 +2083,7 @@
     {
      "name": "fixture-path",
      "detail": "fixture / temp directory paths written as ${FIXTURE} / ${TMPDIR}",
-     "differencesRemoved": 1
-    },
-    {
-     "name": "default-isError-false",
-     "detail": "isError: false is the default; one side spells it out",
-     "differencesRemoved": 1
-    },
-    {
-     "name": "text-json-whitespace",
-     "detail": "1 text block(s) hold equal JSON spelled differently",
-     "differencesRemoved": 1
+     "differencesRemoved": 2
     }
    ],
    "diffs": []
@@ -3236,7 +2095,7 @@
    "kind": "valid",
    "elapsedMs": {
     "recorded": 8.3,
-    "port": 0.9
+    "port": 1.8
    },
    "verdict": "pass",
    "exact": false,
@@ -3244,17 +2103,7 @@
     {
      "name": "fixture-path",
      "detail": "fixture / temp directory paths written as ${FIXTURE} / ${TMPDIR}",
-     "differencesRemoved": 1
-    },
-    {
-     "name": "default-isError-false",
-     "detail": "isError: false is the default; one side spells it out",
-     "differencesRemoved": 1
-    },
-    {
-     "name": "text-json-whitespace",
-     "detail": "1 text block(s) hold equal JSON spelled differently",
-     "differencesRemoved": 1
+     "differencesRemoved": 2
     }
    ],
    "diffs": []
@@ -3266,7 +2115,7 @@
    "kind": "valid",
    "elapsedMs": {
     "recorded": 24.2,
-    "port": 3.5
+    "port": 4.7
    },
    "verdict": "pass",
    "exact": false,
@@ -3274,17 +2123,7 @@
     {
      "name": "fixture-path",
      "detail": "fixture / temp directory paths written as ${FIXTURE} / ${TMPDIR}",
-     "differencesRemoved": 3
-    },
-    {
-     "name": "default-isError-false",
-     "detail": "isError: false is the default; one side spells it out",
-     "differencesRemoved": 1
-    },
-    {
-     "name": "text-json-whitespace",
-     "detail": "1 text block(s) hold equal JSON spelled differently",
-     "differencesRemoved": 1
+     "differencesRemoved": 4
     }
    ],
    "diffs": []
@@ -3296,7 +2135,7 @@
    "kind": "valid",
    "elapsedMs": {
     "recorded": 3.1,
-    "port": 0.4
+    "port": 1.0
    },
    "verdict": "pass",
    "exact": false,
@@ -3304,17 +2143,7 @@
     {
      "name": "fixture-path",
      "detail": "fixture / temp directory paths written as ${FIXTURE} / ${TMPDIR}",
-     "differencesRemoved": 2
-    },
-    {
-     "name": "default-isError-false",
-     "detail": "isError: false is the default; one side spells it out",
-     "differencesRemoved": 1
-    },
-    {
-     "name": "text-json-whitespace",
-     "detail": "1 text block(s) hold equal JSON spelled differently",
-     "differencesRemoved": 1
+     "differencesRemoved": 3
     }
    ],
    "diffs": []
@@ -3326,22 +2155,11 @@
    "kind": "valid",
    "elapsedMs": {
     "recorded": 5.1,
-    "port": 0.4
+    "port": 0.7
    },
    "verdict": "pass",
-   "exact": false,
-   "normalisers": [
-    {
-     "name": "default-isError-false",
-     "detail": "isError: false is the default; one side spells it out",
-     "differencesRemoved": 1
-    },
-    {
-     "name": "text-json-whitespace",
-     "detail": "1 text block(s) hold equal JSON spelled differently",
-     "differencesRemoved": 1
-    }
-   ],
+   "exact": true,
+   "normalisers": [],
    "diffs": []
   },
   {
@@ -3351,22 +2169,11 @@
    "kind": "valid",
    "elapsedMs": {
     "recorded": 3.8,
-    "port": 0.3
+    "port": 0.7
    },
    "verdict": "pass",
-   "exact": false,
-   "normalisers": [
-    {
-     "name": "default-isError-false",
-     "detail": "isError: false is the default; one side spells it out",
-     "differencesRemoved": 1
-    },
-    {
-     "name": "text-json-whitespace",
-     "detail": "1 text block(s) hold equal JSON spelled differently",
-     "differencesRemoved": 1
-    }
-   ],
+   "exact": true,
+   "normalisers": [],
    "diffs": []
   },
   {
@@ -3376,7 +2183,7 @@
    "kind": "invalid-missing",
    "elapsedMs": {
     "recorded": 5.8,
-    "port": 0.3
+    "port": 0.6
    },
    "verdict": "pass",
    "exact": false,
@@ -3396,17 +2203,11 @@
    "kind": "invalid-type",
    "elapsedMs": {
     "recorded": 2.3,
-    "port": 0.3
+    "port": 0.6
    },
    "verdict": "pass",
-   "exact": false,
-   "normalisers": [
-    {
-     "name": "validation-error-text",
-     "detail": "both reject with isError: true; wording differs (invalid-type)",
-     "differencesRemoved": 1
-    }
-   ],
+   "exact": true,
+   "normalisers": [],
    "diffs": []
   },
   {
@@ -3416,22 +2217,11 @@
    "kind": "valid",
    "elapsedMs": {
     "recorded": 4.2,
-    "port": 2.0
+    "port": 2.3
    },
    "verdict": "pass",
-   "exact": false,
-   "normalisers": [
-    {
-     "name": "default-isError-false",
-     "detail": "isError: false is the default; one side spells it out",
-     "differencesRemoved": 1
-    },
-    {
-     "name": "text-json-whitespace",
-     "detail": "1 text block(s) hold equal JSON spelled differently",
-     "differencesRemoved": 1
-    }
-   ],
+   "exact": true,
+   "normalisers": [],
    "diffs": []
   },
   {
@@ -3441,22 +2231,11 @@
    "kind": "invalid-extra",
    "elapsedMs": {
     "recorded": 4.1,
-    "port": 1.7
+    "port": 2.8
    },
    "verdict": "pass",
-   "exact": false,
-   "normalisers": [
-    {
-     "name": "default-isError-false",
-     "detail": "isError: false is the default; one side spells it out",
-     "differencesRemoved": 1
-    },
-    {
-     "name": "text-json-whitespace",
-     "detail": "1 text block(s) hold equal JSON spelled differently",
-     "differencesRemoved": 1
-    }
-   ],
+   "exact": true,
+   "normalisers": [],
    "diffs": []
   },
   {
@@ -3466,17 +2245,11 @@
    "kind": "invalid-shape",
    "elapsedMs": {
     "recorded": 10.8,
-    "port": 0.2
+    "port": 0.5
    },
    "verdict": "pass",
-   "exact": false,
-   "normalisers": [
-    {
-     "name": "validation-error-text",
-     "detail": "both reject with JSON-RPC error -32602; wording differs (invalid-shape)",
-     "differencesRemoved": 1
-    }
-   ],
+   "exact": true,
+   "normalisers": [],
    "diffs": []
   },
   {
@@ -3486,22 +2259,11 @@
    "kind": "valid",
    "elapsedMs": {
     "recorded": 5.4,
-    "port": 2.9
+    "port": 3.2
    },
    "verdict": "pass",
-   "exact": false,
-   "normalisers": [
-    {
-     "name": "default-isError-false",
-     "detail": "isError: false is the default; one side spells it out",
-     "differencesRemoved": 1
-    },
-    {
-     "name": "text-json-whitespace",
-     "detail": "1 text block(s) hold equal JSON spelled differently",
-     "differencesRemoved": 1
-    }
-   ],
+   "exact": true,
+   "normalisers": [],
    "diffs": []
   },
   {
@@ -3511,22 +2273,11 @@
    "kind": "valid",
    "elapsedMs": {
     "recorded": 3.0,
-    "port": 0.4
+    "port": 0.7
    },
    "verdict": "pass",
-   "exact": false,
-   "normalisers": [
-    {
-     "name": "default-isError-false",
-     "detail": "isError: false is the default; one side spells it out",
-     "differencesRemoved": 1
-    },
-    {
-     "name": "text-json-whitespace",
-     "detail": "1 text block(s) hold equal JSON spelled differently",
-     "differencesRemoved": 1
-    }
-   ],
+   "exact": true,
+   "normalisers": [],
    "diffs": []
   },
   {
@@ -3536,22 +2287,11 @@
    "kind": "valid",
    "elapsedMs": {
     "recorded": 2.9,
-    "port": 0.4
+    "port": 0.6
    },
    "verdict": "pass",
-   "exact": false,
-   "normalisers": [
-    {
-     "name": "default-isError-false",
-     "detail": "isError: false is the default; one side spells it out",
-     "differencesRemoved": 1
-    },
-    {
-     "name": "text-json-whitespace",
-     "detail": "1 text block(s) hold equal JSON spelled differently",
-     "differencesRemoved": 1
-    }
-   ],
+   "exact": true,
+   "normalisers": [],
    "diffs": []
   },
   {
@@ -3561,7 +2301,7 @@
    "kind": "invalid-missing",
    "elapsedMs": {
     "recorded": 2.4,
-    "port": 0.4
+    "port": 0.5
    },
    "verdict": "pass",
    "exact": false,
@@ -3581,17 +2321,11 @@
    "kind": "invalid-type",
    "elapsedMs": {
     "recorded": 2.3,
-    "port": 0.4
+    "port": 0.8
    },
    "verdict": "pass",
-   "exact": false,
-   "normalisers": [
-    {
-     "name": "validation-error-text",
-     "detail": "both reject with isError: true; wording differs (invalid-type)",
-     "differencesRemoved": 1
-    }
-   ],
+   "exact": true,
+   "normalisers": [],
    "diffs": []
   },
   {
@@ -3601,22 +2335,11 @@
    "kind": "valid",
    "elapsedMs": {
     "recorded": 6.1,
-    "port": 3.4
+    "port": 3.9
    },
    "verdict": "pass",
-   "exact": false,
-   "normalisers": [
-    {
-     "name": "default-isError-false",
-     "detail": "isError: false is the default; one side spells it out",
-     "differencesRemoved": 1
-    },
-    {
-     "name": "text-json-whitespace",
-     "detail": "1 text block(s) hold equal JSON spelled differently",
-     "differencesRemoved": 1
-    }
-   ],
+   "exact": true,
+   "normalisers": [],
    "diffs": []
   },
   {
@@ -3626,22 +2349,11 @@
    "kind": "valid",
    "elapsedMs": {
     "recorded": 7.3,
-    "port": 0.4
+    "port": 0.9
    },
    "verdict": "pass",
-   "exact": false,
-   "normalisers": [
-    {
-     "name": "default-isError-false",
-     "detail": "isError: false is the default; one side spells it out",
-     "differencesRemoved": 1
-    },
-    {
-     "name": "text-json-whitespace",
-     "detail": "1 text block(s) hold equal JSON spelled differently",
-     "differencesRemoved": 1
-    }
-   ],
+   "exact": true,
+   "normalisers": [],
    "diffs": []
   },
   {
@@ -3651,22 +2363,11 @@
    "kind": "valid",
    "elapsedMs": {
     "recorded": 6.2,
-    "port": 2.4
+    "port": 3.0
    },
    "verdict": "pass",
-   "exact": false,
-   "normalisers": [
-    {
-     "name": "default-isError-false",
-     "detail": "isError: false is the default; one side spells it out",
-     "differencesRemoved": 1
-    },
-    {
-     "name": "text-json-whitespace",
-     "detail": "1 text block(s) hold equal JSON spelled differently",
-     "differencesRemoved": 1
-    }
-   ],
+   "exact": true,
+   "normalisers": [],
    "diffs": []
   },
   {
@@ -3676,7 +2377,7 @@
    "kind": "invalid-missing",
    "elapsedMs": {
     "recorded": 3.0,
-    "port": 2.5
+    "port": 0.7
    },
    "verdict": "pass",
    "exact": false,
@@ -3696,17 +2397,11 @@
    "kind": "invalid-type",
    "elapsedMs": {
     "recorded": 4.0,
-    "port": 0.4
+    "port": 0.7
    },
    "verdict": "pass",
-   "exact": false,
-   "normalisers": [
-    {
-     "name": "validation-error-text",
-     "detail": "both reject with isError: true; wording differs (invalid-type)",
-     "differencesRemoved": 1
-    }
-   ],
+   "exact": true,
+   "normalisers": [],
    "diffs": []
   },
   {
@@ -3716,22 +2411,11 @@
    "kind": "valid",
    "elapsedMs": {
     "recorded": 12.4,
-    "port": 5.2
+    "port": 5.8
    },
    "verdict": "pass",
-   "exact": false,
-   "normalisers": [
-    {
-     "name": "default-isError-false",
-     "detail": "isError: false is the default; one side spells it out",
-     "differencesRemoved": 1
-    },
-    {
-     "name": "text-json-whitespace",
-     "detail": "1 text block(s) hold equal JSON spelled differently",
-     "differencesRemoved": 1
-    }
-   ],
+   "exact": true,
+   "normalisers": [],
    "diffs": []
   },
   {
@@ -3741,22 +2425,11 @@
    "kind": "valid",
    "elapsedMs": {
     "recorded": 2.9,
-    "port": 0.4
+    "port": 0.6
    },
    "verdict": "pass",
-   "exact": false,
-   "normalisers": [
-    {
-     "name": "default-isError-false",
-     "detail": "isError: false is the default; one side spells it out",
-     "differencesRemoved": 1
-    },
-    {
-     "name": "text-json-whitespace",
-     "detail": "1 text block(s) hold equal JSON spelled differently",
-     "differencesRemoved": 1
-    }
-   ],
+   "exact": true,
+   "normalisers": [],
    "diffs": []
   },
   {
@@ -3766,22 +2439,11 @@
    "kind": "valid",
    "elapsedMs": {
     "recorded": 3.3,
-    "port": 0.5
+    "port": 0.9
    },
    "verdict": "pass",
-   "exact": false,
-   "normalisers": [
-    {
-     "name": "default-isError-false",
-     "detail": "isError: false is the default; one side spells it out",
-     "differencesRemoved": 1
-    },
-    {
-     "name": "text-json-whitespace",
-     "detail": "1 text block(s) hold equal JSON spelled differently",
-     "differencesRemoved": 1
-    }
-   ],
+   "exact": true,
+   "normalisers": [],
    "diffs": []
   },
   {
@@ -3791,17 +2453,11 @@
    "kind": "invalid-missing",
    "elapsedMs": {
     "recorded": 6.2,
-    "port": 0.3
+    "port": 0.8
    },
    "verdict": "pass",
-   "exact": false,
-   "normalisers": [
-    {
-     "name": "validation-error-text",
-     "detail": "both reject with isError: true; wording differs (invalid-missing)",
-     "differencesRemoved": 1
-    }
-   ],
+   "exact": true,
+   "normalisers": [],
    "diffs": []
   },
   {
@@ -3811,17 +2467,11 @@
    "kind": "invalid-type",
    "elapsedMs": {
     "recorded": 3.5,
-    "port": 4.4
+    "port": 0.7
    },
    "verdict": "pass",
-   "exact": false,
-   "normalisers": [
-    {
-     "name": "validation-error-text",
-     "detail": "both reject with isError: true; wording differs (invalid-type)",
-     "differencesRemoved": 1
-    }
-   ],
+   "exact": true,
+   "normalisers": [],
    "diffs": []
   },
   {
@@ -3831,22 +2481,11 @@
    "kind": "valid",
    "elapsedMs": {
     "recorded": 4.8,
-    "port": 1.7
+    "port": 2.2
    },
    "verdict": "pass",
-   "exact": false,
-   "normalisers": [
-    {
-     "name": "default-isError-false",
-     "detail": "isError: false is the default; one side spells it out",
-     "differencesRemoved": 1
-    },
-    {
-     "name": "text-json-whitespace",
-     "detail": "1 text block(s) hold equal JSON spelled differently",
-     "differencesRemoved": 1
-    }
-   ],
+   "exact": true,
+   "normalisers": [],
    "diffs": []
   },
   {
@@ -3856,22 +2495,11 @@
    "kind": "valid",
    "elapsedMs": {
     "recorded": 4.2,
-    "port": 1.5
+    "port": 2.4
    },
    "verdict": "pass",
-   "exact": false,
-   "normalisers": [
-    {
-     "name": "default-isError-false",
-     "detail": "isError: false is the default; one side spells it out",
-     "differencesRemoved": 1
-    },
-    {
-     "name": "text-json-whitespace",
-     "detail": "1 text block(s) hold equal JSON spelled differently",
-     "differencesRemoved": 1
-    }
-   ],
+   "exact": true,
+   "normalisers": [],
    "diffs": []
   },
   {
@@ -3881,17 +2509,11 @@
    "kind": "invalid-missing",
    "elapsedMs": {
     "recorded": 2.2,
-    "port": 0.3
+    "port": 0.6
    },
    "verdict": "pass",
-   "exact": false,
-   "normalisers": [
-    {
-     "name": "validation-error-text",
-     "detail": "both reject with isError: true; wording differs (invalid-missing)",
-     "differencesRemoved": 1
-    }
-   ],
+   "exact": true,
+   "normalisers": [],
    "diffs": []
   },
   {
@@ -3901,17 +2523,11 @@
    "kind": "invalid-type",
    "elapsedMs": {
     "recorded": 2.3,
-    "port": 0.4
+    "port": 0.6
    },
    "verdict": "pass",
-   "exact": false,
-   "normalisers": [
-    {
-     "name": "validation-error-text",
-     "detail": "both reject with isError: true; wording differs (invalid-type)",
-     "differencesRemoved": 1
-    }
-   ],
+   "exact": true,
+   "normalisers": [],
    "diffs": []
   },
   {
@@ -3921,22 +2537,11 @@
    "kind": "valid",
    "elapsedMs": {
     "recorded": 14.1,
-    "port": 11.3
+    "port": 12.5
    },
    "verdict": "pass",
-   "exact": false,
-   "normalisers": [
-    {
-     "name": "default-isError-false",
-     "detail": "isError: false is the default; one side spells it out",
-     "differencesRemoved": 1
-    },
-    {
-     "name": "text-json-whitespace",
-     "detail": "1 text block(s) hold equal JSON spelled differently",
-     "differencesRemoved": 1
-    }
-   ],
+   "exact": true,
+   "normalisers": [],
    "diffs": []
   },
   {
@@ -3946,22 +2551,11 @@
    "kind": "valid",
    "elapsedMs": {
     "recorded": 3.5,
-    "port": 0.4
+    "port": 0.7
    },
    "verdict": "pass",
-   "exact": false,
-   "normalisers": [
-    {
-     "name": "default-isError-false",
-     "detail": "isError: false is the default; one side spells it out",
-     "differencesRemoved": 1
-    },
-    {
-     "name": "text-json-whitespace",
-     "detail": "1 text block(s) hold equal JSON spelled differently",
-     "differencesRemoved": 1
-    }
-   ],
+   "exact": true,
+   "normalisers": [],
    "diffs": []
   },
   {
@@ -3971,22 +2565,11 @@
    "kind": "valid",
    "elapsedMs": {
     "recorded": 21.3,
-    "port": 16.2
+    "port": 17.5
    },
    "verdict": "pass",
-   "exact": false,
-   "normalisers": [
-    {
-     "name": "default-isError-false",
-     "detail": "isError: false is the default; one side spells it out",
-     "differencesRemoved": 1
-    },
-    {
-     "name": "text-json-whitespace",
-     "detail": "1 text block(s) hold equal JSON spelled differently",
-     "differencesRemoved": 1
-    }
-   ],
+   "exact": true,
+   "normalisers": [],
    "diffs": []
   },
   {
@@ -3996,7 +2579,7 @@
    "kind": "invalid-missing",
    "elapsedMs": {
     "recorded": 3.9,
-    "port": 0.3
+    "port": 0.8
    },
    "verdict": "pass",
    "exact": false,
@@ -4016,17 +2599,11 @@
    "kind": "invalid-type",
    "elapsedMs": {
     "recorded": 4.0,
-    "port": 0.5
+    "port": 0.9
    },
    "verdict": "pass",
-   "exact": false,
-   "normalisers": [
-    {
-     "name": "validation-error-text",
-     "detail": "both reject with isError: true; wording differs (invalid-type)",
-     "differencesRemoved": 1
-    }
-   ],
+   "exact": true,
+   "normalisers": [],
    "diffs": []
   },
   {
@@ -4036,22 +2613,11 @@
    "kind": "valid",
    "elapsedMs": {
     "recorded": 7.8,
-    "port": 1.7
+    "port": 2.3
    },
    "verdict": "pass",
-   "exact": false,
-   "normalisers": [
-    {
-     "name": "default-isError-false",
-     "detail": "isError: false is the default; one side spells it out",
-     "differencesRemoved": 1
-    },
-    {
-     "name": "text-json-whitespace",
-     "detail": "1 text block(s) hold equal JSON spelled differently",
-     "differencesRemoved": 1
-    }
-   ],
+   "exact": true,
+   "normalisers": [],
    "diffs": []
   },
   {
@@ -4061,22 +2627,11 @@
    "kind": "valid",
    "elapsedMs": {
     "recorded": 3.2,
-    "port": 0.4
+    "port": 0.7
    },
    "verdict": "pass",
-   "exact": false,
-   "normalisers": [
-    {
-     "name": "default-isError-false",
-     "detail": "isError: false is the default; one side spells it out",
-     "differencesRemoved": 1
-    },
-    {
-     "name": "text-json-whitespace",
-     "detail": "1 text block(s) hold equal JSON spelled differently",
-     "differencesRemoved": 1
-    }
-   ],
+   "exact": true,
+   "normalisers": [],
    "diffs": []
   },
   {
@@ -4086,22 +2641,11 @@
    "kind": "valid",
    "elapsedMs": {
     "recorded": 3.5,
-    "port": 0.9
+    "port": 1.1
    },
    "verdict": "pass",
-   "exact": false,
-   "normalisers": [
-    {
-     "name": "default-isError-false",
-     "detail": "isError: false is the default; one side spells it out",
-     "differencesRemoved": 1
-    },
-    {
-     "name": "text-json-whitespace",
-     "detail": "1 text block(s) hold equal JSON spelled differently",
-     "differencesRemoved": 1
-    }
-   ],
+   "exact": true,
+   "normalisers": [],
    "diffs": []
   },
   {
@@ -4111,7 +2655,7 @@
    "kind": "invalid-missing",
    "elapsedMs": {
     "recorded": 3.5,
-    "port": 0.4
+    "port": 0.5
    },
    "verdict": "pass",
    "exact": false,
@@ -4131,17 +2675,11 @@
    "kind": "invalid-type",
    "elapsedMs": {
     "recorded": 2.3,
-    "port": 0.4
+    "port": 0.8
    },
    "verdict": "pass",
-   "exact": false,
-   "normalisers": [
-    {
-     "name": "validation-error-text",
-     "detail": "both reject with isError: true; wording differs (invalid-type)",
-     "differencesRemoved": 1
-    }
-   ],
+   "exact": true,
+   "normalisers": [],
    "diffs": []
   },
   {
@@ -4151,22 +2689,11 @@
    "kind": "valid",
    "elapsedMs": {
     "recorded": 6.9,
-    "port": 0.8
+    "port": 1.4
    },
    "verdict": "pass",
-   "exact": false,
-   "normalisers": [
-    {
-     "name": "default-isError-false",
-     "detail": "isError: false is the default; one side spells it out",
-     "differencesRemoved": 1
-    },
-    {
-     "name": "text-json-whitespace",
-     "detail": "1 text block(s) hold equal JSON spelled differently",
-     "differencesRemoved": 1
-    }
-   ],
+   "exact": true,
+   "normalisers": [],
    "diffs": []
   },
   {
@@ -4176,22 +2703,11 @@
    "kind": "valid",
    "elapsedMs": {
     "recorded": 8.0,
-    "port": 0.9
+    "port": 1.6
    },
    "verdict": "pass",
-   "exact": false,
-   "normalisers": [
-    {
-     "name": "default-isError-false",
-     "detail": "isError: false is the default; one side spells it out",
-     "differencesRemoved": 1
-    },
-    {
-     "name": "text-json-whitespace",
-     "detail": "1 text block(s) hold equal JSON spelled differently",
-     "differencesRemoved": 1
-    }
-   ],
+   "exact": true,
+   "normalisers": [],
    "diffs": []
   },
   {
@@ -4201,22 +2717,11 @@
    "kind": "valid",
    "elapsedMs": {
     "recorded": 7.5,
-    "port": 0.7
+    "port": 1.3
    },
    "verdict": "pass",
-   "exact": false,
-   "normalisers": [
-    {
-     "name": "default-isError-false",
-     "detail": "isError: false is the default; one side spells it out",
-     "differencesRemoved": 1
-    },
-    {
-     "name": "text-json-whitespace",
-     "detail": "1 text block(s) hold equal JSON spelled differently",
-     "differencesRemoved": 1
-    }
-   ],
+   "exact": true,
+   "normalisers": [],
    "diffs": []
   },
   {
@@ -4226,22 +2731,11 @@
    "kind": "valid",
    "elapsedMs": {
     "recorded": 3.6,
-    "port": 0.7
+    "port": 1.4
    },
    "verdict": "pass",
-   "exact": false,
-   "normalisers": [
-    {
-     "name": "default-isError-false",
-     "detail": "isError: false is the default; one side spells it out",
-     "differencesRemoved": 1
-    },
-    {
-     "name": "text-json-whitespace",
-     "detail": "1 text block(s) hold equal JSON spelled differently",
-     "differencesRemoved": 1
-    }
-   ],
+   "exact": true,
+   "normalisers": [],
    "diffs": []
   },
   {
@@ -4251,22 +2745,11 @@
    "kind": "valid",
    "elapsedMs": {
     "recorded": 3.2,
-    "port": 0.4
+    "port": 0.7
    },
    "verdict": "pass",
-   "exact": false,
-   "normalisers": [
-    {
-     "name": "default-isError-false",
-     "detail": "isError: false is the default; one side spells it out",
-     "differencesRemoved": 1
-    },
-    {
-     "name": "text-json-whitespace",
-     "detail": "1 text block(s) hold equal JSON spelled differently",
-     "differencesRemoved": 1
-    }
-   ],
+   "exact": true,
+   "normalisers": [],
    "diffs": []
   },
   {
@@ -4276,22 +2759,11 @@
    "kind": "valid",
    "elapsedMs": {
     "recorded": 5.5,
-    "port": 0.5
+    "port": 1.1
    },
    "verdict": "pass",
-   "exact": false,
-   "normalisers": [
-    {
-     "name": "default-isError-false",
-     "detail": "isError: false is the default; one side spells it out",
-     "differencesRemoved": 1
-    },
-    {
-     "name": "text-json-whitespace",
-     "detail": "1 text block(s) hold equal JSON spelled differently",
-     "differencesRemoved": 1
-    }
-   ],
+   "exact": true,
+   "normalisers": [],
    "diffs": []
   },
   {
@@ -4301,17 +2773,11 @@
    "kind": "invalid-missing",
    "elapsedMs": {
     "recorded": 2.4,
-    "port": 0.3
+    "port": 0.6
    },
    "verdict": "pass",
-   "exact": false,
-   "normalisers": [
-    {
-     "name": "validation-error-text",
-     "detail": "both reject with isError: true; wording differs (invalid-missing)",
-     "differencesRemoved": 1
-    }
-   ],
+   "exact": true,
+   "normalisers": [],
    "diffs": []
   },
   {
@@ -4321,17 +2787,11 @@
    "kind": "invalid-type",
    "elapsedMs": {
     "recorded": 5.8,
-    "port": 0.3
+    "port": 0.7
    },
    "verdict": "pass",
-   "exact": false,
-   "normalisers": [
-    {
-     "name": "validation-error-text",
-     "detail": "both reject with isError: true; wording differs (invalid-type)",
-     "differencesRemoved": 1
-    }
-   ],
+   "exact": true,
+   "normalisers": [],
    "diffs": []
   },
   {
@@ -4341,22 +2801,11 @@
    "kind": "valid",
    "elapsedMs": {
     "recorded": 5.9,
-    "port": 2.5
+    "port": 3.2
    },
    "verdict": "pass",
-   "exact": false,
-   "normalisers": [
-    {
-     "name": "default-isError-false",
-     "detail": "isError: false is the default; one side spells it out",
-     "differencesRemoved": 1
-    },
-    {
-     "name": "text-json-whitespace",
-     "detail": "1 text block(s) hold equal JSON spelled differently",
-     "differencesRemoved": 1
-    }
-   ],
+   "exact": true,
+   "normalisers": [],
    "diffs": []
   },
   {
@@ -4366,22 +2815,11 @@
    "kind": "valid",
    "elapsedMs": {
     "recorded": 4.9,
-    "port": 0.4
+    "port": 0.7
    },
    "verdict": "pass",
-   "exact": false,
-   "normalisers": [
-    {
-     "name": "default-isError-false",
-     "detail": "isError: false is the default; one side spells it out",
-     "differencesRemoved": 1
-    },
-    {
-     "name": "text-json-whitespace",
-     "detail": "1 text block(s) hold equal JSON spelled differently",
-     "differencesRemoved": 1
-    }
-   ],
+   "exact": true,
+   "normalisers": [],
    "diffs": []
   },
   {
@@ -4391,22 +2829,11 @@
    "kind": "valid",
    "elapsedMs": {
     "recorded": 5.5,
-    "port": 0.6
+    "port": 1.1
    },
    "verdict": "pass",
-   "exact": false,
-   "normalisers": [
-    {
-     "name": "default-isError-false",
-     "detail": "isError: false is the default; one side spells it out",
-     "differencesRemoved": 1
-    },
-    {
-     "name": "text-json-whitespace",
-     "detail": "1 text block(s) hold equal JSON spelled differently",
-     "differencesRemoved": 1
-    }
-   ],
+   "exact": true,
+   "normalisers": [],
    "diffs": []
   },
   {
@@ -4416,7 +2843,7 @@
    "kind": "invalid-missing",
    "elapsedMs": {
     "recorded": 2.2,
-    "port": 0.4
+    "port": 0.6
    },
    "verdict": "pass",
    "exact": false,
@@ -4436,17 +2863,11 @@
    "kind": "invalid-type",
    "elapsedMs": {
     "recorded": 2.3,
-    "port": 0.4
+    "port": 0.8
    },
    "verdict": "pass",
-   "exact": false,
-   "normalisers": [
-    {
-     "name": "validation-error-text",
-     "detail": "both reject with isError: true; wording differs (invalid-type)",
-     "differencesRemoved": 1
-    }
-   ],
+   "exact": true,
+   "normalisers": [],
    "diffs": []
   },
   {
@@ -4456,22 +2877,11 @@
    "kind": "valid",
    "elapsedMs": {
     "recorded": 3.0,
-    "port": 0.5
+    "port": 1.0
    },
    "verdict": "pass",
-   "exact": false,
-   "normalisers": [
-    {
-     "name": "default-isError-false",
-     "detail": "isError: false is the default; one side spells it out",
-     "differencesRemoved": 1
-    },
-    {
-     "name": "text-json-whitespace",
-     "detail": "1 text block(s) hold equal JSON spelled differently",
-     "differencesRemoved": 1
-    }
-   ],
+   "exact": true,
+   "normalisers": [],
    "diffs": []
   },
   {
@@ -4481,22 +2891,11 @@
    "kind": "valid",
    "elapsedMs": {
     "recorded": 3.0,
-    "port": 0.5
+    "port": 0.9
    },
    "verdict": "pass",
-   "exact": false,
-   "normalisers": [
-    {
-     "name": "default-isError-false",
-     "detail": "isError: false is the default; one side spells it out",
-     "differencesRemoved": 1
-    },
-    {
-     "name": "text-json-whitespace",
-     "detail": "1 text block(s) hold equal JSON spelled differently",
-     "differencesRemoved": 1
-    }
-   ],
+   "exact": true,
+   "normalisers": [],
    "diffs": []
   },
   {
@@ -4506,22 +2905,11 @@
    "kind": "valid",
    "elapsedMs": {
     "recorded": 2.8,
-    "port": 0.4
+    "port": 0.7
    },
    "verdict": "pass",
-   "exact": false,
-   "normalisers": [
-    {
-     "name": "default-isError-false",
-     "detail": "isError: false is the default; one side spells it out",
-     "differencesRemoved": 1
-    },
-    {
-     "name": "text-json-whitespace",
-     "detail": "1 text block(s) hold equal JSON spelled differently",
-     "differencesRemoved": 1
-    }
-   ],
+   "exact": true,
+   "normalisers": [],
    "diffs": []
   },
   {
@@ -4531,22 +2919,11 @@
    "kind": "valid",
    "elapsedMs": {
     "recorded": 6.7,
-    "port": 0.4
+    "port": 1.0
    },
    "verdict": "pass",
-   "exact": false,
-   "normalisers": [
-    {
-     "name": "default-isError-false",
-     "detail": "isError: false is the default; one side spells it out",
-     "differencesRemoved": 1
-    },
-    {
-     "name": "text-json-whitespace",
-     "detail": "1 text block(s) hold equal JSON spelled differently",
-     "differencesRemoved": 1
-    }
-   ],
+   "exact": true,
+   "normalisers": [],
    "diffs": []
   },
   {
@@ -4556,7 +2933,7 @@
    "kind": "invalid-missing",
    "elapsedMs": {
     "recorded": 3.0,
-    "port": 0.3
+    "port": 0.6
    },
    "verdict": "pass",
    "exact": false,
@@ -4576,17 +2953,11 @@
    "kind": "invalid-type",
    "elapsedMs": {
     "recorded": 2.9,
-    "port": 0.4
+    "port": 0.9
    },
    "verdict": "pass",
-   "exact": false,
-   "normalisers": [
-    {
-     "name": "validation-error-text",
-     "detail": "both reject with isError: true; wording differs (invalid-type)",
-     "differencesRemoved": 1
-    }
-   ],
+   "exact": true,
+   "normalisers": [],
    "diffs": []
   },
   {
@@ -4596,22 +2967,11 @@
    "kind": "valid",
    "elapsedMs": {
     "recorded": 2.9,
-    "port": 0.5
+    "port": 0.9
    },
    "verdict": "pass",
-   "exact": false,
-   "normalisers": [
-    {
-     "name": "default-isError-false",
-     "detail": "isError: false is the default; one side spells it out",
-     "differencesRemoved": 1
-    },
-    {
-     "name": "text-json-whitespace",
-     "detail": "1 text block(s) hold equal JSON spelled differently",
-     "differencesRemoved": 1
-    }
-   ],
+   "exact": true,
+   "normalisers": [],
    "diffs": []
   },
   {
@@ -4621,22 +2981,11 @@
    "kind": "valid",
    "elapsedMs": {
     "recorded": 8.4,
-    "port": 1.7
+    "port": 2.1
    },
    "verdict": "pass",
-   "exact": false,
-   "normalisers": [
-    {
-     "name": "default-isError-false",
-     "detail": "isError: false is the default; one side spells it out",
-     "differencesRemoved": 1
-    },
-    {
-     "name": "text-json-whitespace",
-     "detail": "1 text block(s) hold equal JSON spelled differently",
-     "differencesRemoved": 1
-    }
-   ],
+   "exact": true,
+   "normalisers": [],
    "diffs": []
   },
   {
@@ -4646,22 +2995,11 @@
    "kind": "valid",
    "elapsedMs": {
     "recorded": 9.7,
-    "port": 1.1
+    "port": 1.5
    },
    "verdict": "pass",
-   "exact": false,
-   "normalisers": [
-    {
-     "name": "default-isError-false",
-     "detail": "isError: false is the default; one side spells it out",
-     "differencesRemoved": 1
-    },
-    {
-     "name": "text-json-whitespace",
-     "detail": "1 text block(s) hold equal JSON spelled differently",
-     "differencesRemoved": 1
-    }
-   ],
+   "exact": true,
+   "normalisers": [],
    "diffs": []
   },
   {
@@ -4671,22 +3009,11 @@
    "kind": "valid",
    "elapsedMs": {
     "recorded": 4.5,
-    "port": 0.3
+    "port": 0.7
    },
    "verdict": "pass",
-   "exact": false,
-   "normalisers": [
-    {
-     "name": "default-isError-false",
-     "detail": "isError: false is the default; one side spells it out",
-     "differencesRemoved": 1
-    },
-    {
-     "name": "text-json-whitespace",
-     "detail": "1 text block(s) hold equal JSON spelled differently",
-     "differencesRemoved": 1
-    }
-   ],
+   "exact": true,
+   "normalisers": [],
    "diffs": []
   },
   {
@@ -4696,22 +3023,11 @@
    "kind": "valid",
    "elapsedMs": {
     "recorded": 3.2,
-    "port": 0.4
+    "port": 0.7
    },
    "verdict": "pass",
-   "exact": false,
-   "normalisers": [
-    {
-     "name": "default-isError-false",
-     "detail": "isError: false is the default; one side spells it out",
-     "differencesRemoved": 1
-    },
-    {
-     "name": "text-json-whitespace",
-     "detail": "1 text block(s) hold equal JSON spelled differently",
-     "differencesRemoved": 1
-    }
-   ],
+   "exact": true,
+   "normalisers": [],
    "diffs": []
   },
   {
@@ -4721,17 +3037,11 @@
    "kind": "invalid-missing",
    "elapsedMs": {
     "recorded": 2.4,
-    "port": 0.3
+    "port": 0.5
    },
    "verdict": "pass",
-   "exact": false,
-   "normalisers": [
-    {
-     "name": "validation-error-text",
-     "detail": "both reject with isError: true; wording differs (invalid-missing)",
-     "differencesRemoved": 1
-    }
-   ],
+   "exact": true,
+   "normalisers": [],
    "diffs": []
   },
   {
@@ -4741,17 +3051,11 @@
    "kind": "invalid-type",
    "elapsedMs": {
     "recorded": 2.5,
-    "port": 0.3
+    "port": 0.6
    },
    "verdict": "pass",
-   "exact": false,
-   "normalisers": [
-    {
-     "name": "validation-error-text",
-     "detail": "both reject with isError: true; wording differs (invalid-type)",
-     "differencesRemoved": 1
-    }
-   ],
+   "exact": true,
+   "normalisers": [],
    "diffs": []
   },
   {
@@ -4761,22 +3065,11 @@
    "kind": "valid",
    "elapsedMs": {
     "recorded": 3.2,
-    "port": 0.5
+    "port": 0.8
    },
    "verdict": "pass",
-   "exact": false,
-   "normalisers": [
-    {
-     "name": "default-isError-false",
-     "detail": "isError: false is the default; one side spells it out",
-     "differencesRemoved": 1
-    },
-    {
-     "name": "text-json-whitespace",
-     "detail": "1 text block(s) hold equal JSON spelled differently",
-     "differencesRemoved": 1
-    }
-   ],
+   "exact": true,
+   "normalisers": [],
    "diffs": []
   },
   {
@@ -4786,22 +3079,11 @@
    "kind": "valid",
    "elapsedMs": {
     "recorded": 3.3,
-    "port": 0.5
+    "port": 1.0
    },
    "verdict": "pass",
-   "exact": false,
-   "normalisers": [
-    {
-     "name": "default-isError-false",
-     "detail": "isError: false is the default; one side spells it out",
-     "differencesRemoved": 1
-    },
-    {
-     "name": "text-json-whitespace",
-     "detail": "1 text block(s) hold equal JSON spelled differently",
-     "differencesRemoved": 1
-    }
-   ],
+   "exact": true,
+   "normalisers": [],
    "diffs": []
   },
   {
@@ -4811,22 +3093,11 @@
    "kind": "valid",
    "elapsedMs": {
     "recorded": 3.3,
-    "port": 0.5
+    "port": 1.1
    },
    "verdict": "pass",
-   "exact": false,
-   "normalisers": [
-    {
-     "name": "default-isError-false",
-     "detail": "isError: false is the default; one side spells it out",
-     "differencesRemoved": 1
-    },
-    {
-     "name": "text-json-whitespace",
-     "detail": "1 text block(s) hold equal JSON spelled differently",
-     "differencesRemoved": 1
-    }
-   ],
+   "exact": true,
+   "normalisers": [],
    "diffs": []
   },
   {
@@ -4836,22 +3107,11 @@
    "kind": "valid",
    "elapsedMs": {
     "recorded": 3.1,
-    "port": 0.4
+    "port": 0.9
    },
    "verdict": "pass",
-   "exact": false,
-   "normalisers": [
-    {
-     "name": "default-isError-false",
-     "detail": "isError: false is the default; one side spells it out",
-     "differencesRemoved": 1
-    },
-    {
-     "name": "text-json-whitespace",
-     "detail": "1 text block(s) hold equal JSON spelled differently",
-     "differencesRemoved": 1
-    }
-   ],
+   "exact": true,
+   "normalisers": [],
    "diffs": []
   },
   {
@@ -4861,22 +3121,11 @@
    "kind": "valid",
    "elapsedMs": {
     "recorded": 3.4,
-    "port": 0.5
+    "port": 0.6
    },
    "verdict": "pass",
-   "exact": false,
-   "normalisers": [
-    {
-     "name": "default-isError-false",
-     "detail": "isError: false is the default; one side spells it out",
-     "differencesRemoved": 1
-    },
-    {
-     "name": "text-json-whitespace",
-     "detail": "1 text block(s) hold equal JSON spelled differently",
-     "differencesRemoved": 1
-    }
-   ],
+   "exact": true,
+   "normalisers": [],
    "diffs": []
   },
   {
@@ -4886,7 +3135,7 @@
    "kind": "invalid-missing",
    "elapsedMs": {
     "recorded": 2.5,
-    "port": 0.3
+    "port": 0.6
    },
    "verdict": "pass",
    "exact": false,
@@ -4906,17 +3155,11 @@
    "kind": "invalid-type",
    "elapsedMs": {
     "recorded": 2.1,
-    "port": 0.4
+    "port": 0.8
    },
    "verdict": "pass",
-   "exact": false,
-   "normalisers": [
-    {
-     "name": "validation-error-text",
-     "detail": "both reject with isError: true; wording differs (invalid-type)",
-     "differencesRemoved": 1
-    }
-   ],
+   "exact": true,
+   "normalisers": [],
    "diffs": []
   },
   {
@@ -4926,22 +3169,11 @@
    "kind": "valid",
    "elapsedMs": {
     "recorded": 3.0,
-    "port": 0.5
+    "port": 0.7
    },
    "verdict": "pass",
-   "exact": false,
-   "normalisers": [
-    {
-     "name": "default-isError-false",
-     "detail": "isError: false is the default; one side spells it out",
-     "differencesRemoved": 1
-    },
-    {
-     "name": "text-json-whitespace",
-     "detail": "1 text block(s) hold equal JSON spelled differently",
-     "differencesRemoved": 1
-    }
-   ],
+   "exact": true,
+   "normalisers": [],
    "diffs": []
   },
   {
@@ -4951,22 +3183,11 @@
    "kind": "invalid-extra",
    "elapsedMs": {
     "recorded": 3.0,
-    "port": 0.6
+    "port": 0.8
    },
    "verdict": "pass",
-   "exact": false,
-   "normalisers": [
-    {
-     "name": "default-isError-false",
-     "detail": "isError: false is the default; one side spells it out",
-     "differencesRemoved": 1
-    },
-    {
-     "name": "text-json-whitespace",
-     "detail": "1 text block(s) hold equal JSON spelled differently",
-     "differencesRemoved": 1
-    }
-   ],
+   "exact": true,
+   "normalisers": [],
    "diffs": []
   },
   {
@@ -4976,17 +3197,11 @@
    "kind": "invalid-shape",
    "elapsedMs": {
     "recorded": 13.1,
-    "port": 0.2
+    "port": 0.4
    },
    "verdict": "pass",
-   "exact": false,
-   "normalisers": [
-    {
-     "name": "validation-error-text",
-     "detail": "both reject with JSON-RPC error -32602; wording differs (invalid-shape)",
-     "differencesRemoved": 1
-    }
-   ],
+   "exact": true,
+   "normalisers": [],
    "diffs": []
   },
   {
@@ -4996,22 +3211,11 @@
    "kind": "valid",
    "elapsedMs": {
     "recorded": 6.3,
-    "port": 0.4
+    "port": 0.9
    },
    "verdict": "pass",
-   "exact": false,
-   "normalisers": [
-    {
-     "name": "default-isError-false",
-     "detail": "isError: false is the default; one side spells it out",
-     "differencesRemoved": 1
-    },
-    {
-     "name": "text-json-whitespace",
-     "detail": "1 text block(s) hold equal JSON spelled differently",
-     "differencesRemoved": 1
-    }
-   ],
+   "exact": true,
+   "normalisers": [],
    "diffs": []
   },
   {
@@ -5021,22 +3225,11 @@
    "kind": "valid",
    "elapsedMs": {
     "recorded": 3.8,
-    "port": 0.4
+    "port": 0.9
    },
    "verdict": "pass",
-   "exact": false,
-   "normalisers": [
-    {
-     "name": "default-isError-false",
-     "detail": "isError: false is the default; one side spells it out",
-     "differencesRemoved": 1
-    },
-    {
-     "name": "text-json-whitespace",
-     "detail": "1 text block(s) hold equal JSON spelled differently",
-     "differencesRemoved": 1
-    }
-   ],
+   "exact": true,
+   "normalisers": [],
    "diffs": []
   },
   {
@@ -5046,22 +3239,11 @@
    "kind": "valid",
    "elapsedMs": {
     "recorded": 3.0,
-    "port": 0.4
+    "port": 0.7
    },
    "verdict": "pass",
-   "exact": false,
-   "normalisers": [
-    {
-     "name": "default-isError-false",
-     "detail": "isError: false is the default; one side spells it out",
-     "differencesRemoved": 1
-    },
-    {
-     "name": "text-json-whitespace",
-     "detail": "1 text block(s) hold equal JSON spelled differently",
-     "differencesRemoved": 1
-    }
-   ],
+   "exact": true,
+   "normalisers": [],
    "diffs": []
   },
   {
@@ -5071,17 +3253,11 @@
    "kind": "invalid-missing",
    "elapsedMs": {
     "recorded": 2.8,
-    "port": 0.3
+    "port": 0.6
    },
    "verdict": "pass",
-   "exact": false,
-   "normalisers": [
-    {
-     "name": "validation-error-text",
-     "detail": "both reject with isError: true; wording differs (invalid-missing)",
-     "differencesRemoved": 1
-    }
-   ],
+   "exact": true,
+   "normalisers": [],
    "diffs": []
   },
   {
@@ -5091,17 +3267,11 @@
    "kind": "invalid-type",
    "elapsedMs": {
     "recorded": 2.4,
-    "port": 0.3
+    "port": 0.7
    },
    "verdict": "pass",
-   "exact": false,
-   "normalisers": [
-    {
-     "name": "validation-error-text",
-     "detail": "both reject with isError: true; wording differs (invalid-type)",
-     "differencesRemoved": 1
-    }
-   ],
+   "exact": true,
+   "normalisers": [],
    "diffs": []
   },
   {
@@ -5111,22 +3281,11 @@
    "kind": "valid",
    "elapsedMs": {
     "recorded": 3.0,
-    "port": 0.5
+    "port": 0.7
    },
    "verdict": "pass",
-   "exact": false,
-   "normalisers": [
-    {
-     "name": "default-isError-false",
-     "detail": "isError: false is the default; one side spells it out",
-     "differencesRemoved": 1
-    },
-    {
-     "name": "text-json-whitespace",
-     "detail": "1 text block(s) hold equal JSON spelled differently",
-     "differencesRemoved": 1
-    }
-   ],
+   "exact": true,
+   "normalisers": [],
    "diffs": []
   },
   {
@@ -5136,22 +3295,11 @@
    "kind": "invalid-extra",
    "elapsedMs": {
     "recorded": 3.1,
-    "port": 0.6
+    "port": 0.8
    },
    "verdict": "pass",
-   "exact": false,
-   "normalisers": [
-    {
-     "name": "default-isError-false",
-     "detail": "isError: false is the default; one side spells it out",
-     "differencesRemoved": 1
-    },
-    {
-     "name": "text-json-whitespace",
-     "detail": "1 text block(s) hold equal JSON spelled differently",
-     "differencesRemoved": 1
-    }
-   ],
+   "exact": true,
+   "normalisers": [],
    "diffs": []
   },
   {
@@ -5161,17 +3309,11 @@
    "kind": "invalid-shape",
    "elapsedMs": {
     "recorded": 10.6,
-    "port": 0.2
+    "port": 0.4
    },
    "verdict": "pass",
-   "exact": false,
-   "normalisers": [
-    {
-     "name": "validation-error-text",
-     "detail": "both reject with JSON-RPC error -32602; wording differs (invalid-shape)",
-     "differencesRemoved": 1
-    }
-   ],
+   "exact": true,
+   "normalisers": [],
    "diffs": []
   },
   {
@@ -5181,7 +3323,7 @@
    "kind": "unknown-tool",
    "elapsedMs": {
     "recorded": 3.2,
-    "port": 0.3
+    "port": 0.5
    },
    "verdict": "pass",
    "exact": true,
@@ -5195,17 +3337,11 @@
    "kind": "unknown-resource",
    "elapsedMs": {
     "recorded": 5.3,
-    "port": 0.2
+    "port": 0.5
    },
    "verdict": "pass",
-   "exact": false,
-   "normalisers": [
-    {
-     "name": "validation-error-text",
-     "detail": "both reject with JSON-RPC error 0; wording differs (unknown-resource)",
-     "differencesRemoved": 1
-    }
-   ],
+   "exact": true,
+   "normalisers": [],
    "diffs": []
   },
   {
@@ -5215,17 +3351,11 @@
    "kind": "unknown-prompt",
    "elapsedMs": {
     "recorded": 64.2,
-    "port": 0.2
+    "port": 0.5
    },
    "verdict": "pass",
-   "exact": false,
-   "normalisers": [
-    {
-     "name": "validation-error-text",
-     "detail": "both reject with JSON-RPC error 0; wording differs (unknown-prompt)",
-     "differencesRemoved": 1
-    }
-   ],
+   "exact": true,
+   "normalisers": [],
    "diffs": []
   },
   {
@@ -5235,7 +3365,7 @@
    "kind": "protocol",
    "elapsedMs": {
     "recorded": 2.6,
-    "port": 0.2
+    "port": 0.3
    },
    "verdict": "pass",
    "exact": true,

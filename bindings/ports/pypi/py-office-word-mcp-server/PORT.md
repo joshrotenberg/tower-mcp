@@ -17,8 +17,8 @@ Two import lines in `word_document_server/main.py`: `from fastmcp import FastMCP
 ## How it runs
 
 `port.json` runs `python -m word_document_server.main` with the upstream venv's interpreter and the work
-directory first on `PYTHONPATH`. `TOWER_MCP_SERVER_VERSION=4.2.12` because the original gives its server no
-version and FastMCP then reports its own. FastMCP and the SDK are not imported: after importing the module
+directory first on `PYTHONPATH`. The original gives its server no
+version and FastMCP then reports its own (4.2.12); the port reports that of the `fastmcp` package found installed next to the port (the binding reads the version from the package's `.dist-info` directory name and imports nothing); a server installed without that package passes `version="4.2.12"` to the constructor or sets `TOWER_MCP_SERVER_VERSION`. FastMCP and the SDK are not imported: after importing the module
 and registering the 54 tools, `sys.modules` holds no `fastmcp`, `mcp` or `mcp_types` module.
 
 Every tool of this server is a plain `def` that returns the coroutine of an `async def`; FastMCP awaits it,

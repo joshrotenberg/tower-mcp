@@ -38,6 +38,7 @@ pub mod ctx;
 pub mod dynamic;
 pub mod notify;
 mod post_stream;
+mod progress_numbers;
 pub mod spec;
 mod stdio_gate;
 
@@ -693,16 +694,22 @@ impl Server {
         // Annotation members the engine cannot carry are put back in what is
         // written, which needs streams of our own (see `annotations_extra`).
         let extras = annotations_extra::wanted(&self.spec);
+        // Whole progress numbers are put right in what is written, too.
+        let numbers = self
+            .spec
+            .js_numbers
+            .then_some(progress_numbers::rewrite as annotations_extra::Rewrite);
         if self.spec.stdio_client_requests == Some(true) {
             // The two-way transport lets a handler send sampling, elicitation
             // and roots requests to the client over the pipe.
             let mut transport = tower_mcp::BidirectionalStdioTransport::new(self.router);
-            if self.spec.stdio_handshake_barrier || extras {
+            if self.spec.stdio_handshake_barrier || extras || numbers.is_some() {
                 let announce = self.spec.raw_methods.as_ref().is_some_and(|raw| {
                     raw.methods.iter().any(|m| m == "notifications/initialized")
                 });
                 let (reader, writer) = stdio_gate::streams(announce);
                 let writer = annotations_extra::Writer::new(writer, extras);
+                let writer = annotations_extra::Writer::with(writer, numbers);
                 return match unknown_tool {
                     Some(layer) => {
                         transport
@@ -724,11 +731,26 @@ impl Server {
         if extras && let Some(layer) = unknown_tool.clone() {
             let (reader, writer) = stdio_gate::streams(false);
             let writer = annotations_extra::Writer::new(writer, true);
+            let writer = annotations_extra::Writer::with(writer, numbers);
             return transport
                 .layer(layer)
                 .run_with_streams(reader, writer)
                 .await
                 .map_err(bad);
+        }
+        if numbers.is_some() {
+            let (reader, writer) = stdio_gate::streams(false);
+            let writer = annotations_extra::Writer::with(writer, numbers);
+            return match unknown_tool {
+                Some(layer) => {
+                    transport
+                        .layer(layer)
+                        .run_with_streams(reader, writer)
+                        .await
+                }
+                None => transport.run_with_streams(reader, writer).await,
+            }
+            .map_err(bad);
         }
         match unknown_tool {
             Some(layer) => transport.layer(layer).run().await,
@@ -798,6 +820,10 @@ impl Server {
         if annotations_extra::wanted(&self.spec) {
             // Next to the transport: it rewrites the engine's own answer.
             app = app.layer(axum::middleware::from_fn(annotations_extra::middleware));
+        }
+        if self.spec.js_numbers {
+            // Next to the transport as well: it rewrites the engine's own streams.
+            app = app.layer(progress_numbers::Layer);
         }
         if post_notifications {
             // Progress and log messages of a call go on its own POST response.

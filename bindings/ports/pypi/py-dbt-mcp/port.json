@@ -19,8 +19,7 @@
   "DISABLE_REMOTE": "true",
   "DBT_SEND_ANONYMOUS_USAGE_STATS": "false",
   "DO_NOT_TRACK": "1",
-  "PYTHONPATH": "${ENTRY_DIR}/../../upstream/_work/py-dbt-mcp-port",
-  "TOWER_MCP_SERVER_VERSION": "1.30.0"
+  "PYTHONPATH": "${ENTRY_DIR}/../../upstream/_work/py-dbt-mcp-port"
  },
  "source": "../../upstream/_work/py-dbt-mcp-port",
  "timeoutSec": 120

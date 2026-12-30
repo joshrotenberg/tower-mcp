@@ -168,7 +168,8 @@ def _tool_runner(server, name, handler):
             try:
                 arguments.validate(dict(args))
             except Exception as e:
-                raise _Carried(ToolError(conv.invalid_arguments(name, e))) from None
+                raise _Carried(ToolError(conv.invalid_arguments(
+                    name, e, getattr(call, "function_name", None)))) from None
         return _WireResult(_wire_of(await _run(call, is_async, args, ctx=context.fastmcp_context), wrap_text))
 
     async def run(args, ctx):

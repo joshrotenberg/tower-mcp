@@ -104,6 +104,17 @@ takes the same registrations and SDK 1.x defaults but keeps the registrations
 in the engine (paginated lists, the engine's own lookup and validation), so
 its lists change only through `dynamic: true`. Use the `/sdk` modules to port.
 
+### What a handler returns is sent as the SDK sends it
+
+The SDK-shaped surfaces (`./sdk`, `./v2`) do not check what a handler returns any more than the SDK
+does. SDK 1.0 to 1.23 checks nothing: a text block without `text`, an extra member, a `contents`
+entry with no `uri` all go out as returned. SDK 1.24 and later, and 2.x, check the result of
+`tools/call` only (unknown members of a content block are dropped, a block that does not fit is
+answered with -32602 `Invalid tools/call result: ...`); lists, `resources/read` and `prompts/get`
+are still sent as returned. A low-level `Server` follows the later rule unless its
+`supportedProtocolVersions` option names a list without `2025-11-25` (what a port of a server on an
+old SDK sets); `new Server(info, { toolResultValidation: false })` (or `true`) says it outright.
+
 ## Tools
 
 ```js
@@ -218,6 +229,8 @@ threads (`workers`, default the number of cores up to 4, or
 ```sh
 npm run build     # cargo build --release, then copies the addon next to index.js
 npm test          # node --test: the examples and the API over HTTP and stdio
+                  # every test has a time limit (TOWER_MCP_TEST_TIMEOUT_MS, default 120000);
+                  # a run that hangs fails and takes the servers it started with it
 ```
 
 The layout is the usual napi-rs one: this package holds the JavaScript, and

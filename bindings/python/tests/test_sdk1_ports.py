@@ -117,7 +117,7 @@ class Before110(unittest.TestCase):
         answers = {m["id"]: m["result"] for m in map(json.loads, done.stdout.splitlines()) if "id" in m}
         self.assertEqual(answers[1]["protocolVersion"], "2024-11-05")
         self.assertTrue(all("outputSchema" not in t for t in answers[2]["tools"]))
-        self.assertEqual(answers[3], {"content": [{"type": "text", "text": "3"}]})
+        self.assertEqual(answers[3], {"content": [{"type": "text", "text": "3"}], "isError": False})
         # What JSON cannot hold is written with str(), as 1.6 did.
         self.assertEqual(answers[4]["content"][0]["text"], "{'value': <class 'object'>}")
         self.assertNotIn("structuredContent", answers[4])

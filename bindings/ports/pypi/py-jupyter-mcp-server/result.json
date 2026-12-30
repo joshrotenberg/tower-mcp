@@ -8,13 +8,11 @@
   "failed": 0,
   "skipped": 0,
   "timeouts": 0,
-  "exact": 50,
+  "exact": 98,
   "normalisers": {
-   "default-isError-false": 42,
    "schema-cosmetic": 1,
    "server-info": 1,
-   "unstable-in-original": 11,
-   "validation-error-text": 16
+   "unstable-in-original": 11
   },
   "waivers": [],
   "excludedTools": 0
@@ -79,7 +77,7 @@
    "kind": "protocol",
    "elapsedMs": {
     "recorded": 4503.1,
-    "port": 4435.8
+    "port": 4587.4
    },
    "verdict": "pass",
    "exact": false,
@@ -99,7 +97,7 @@
    "kind": "protocol",
    "elapsedMs": {
     "recorded": 1.8,
-    "port": 0.2
+    "port": 0.4
    },
    "verdict": "pass",
    "exact": true,
@@ -113,7 +111,7 @@
    "kind": "protocol",
    "elapsedMs": {
     "recorded": 1.2,
-    "port": 0.2
+    "port": 0.4
    },
    "verdict": "pass",
    "exact": true,
@@ -127,7 +125,7 @@
    "kind": "list",
    "elapsedMs": {
     "recorded": 3.0,
-    "port": 1.3
+    "port": 1.7
    },
    "verdict": "pass",
    "exact": false,
@@ -147,7 +145,7 @@
    "kind": "list",
    "elapsedMs": {
     "recorded": 1.4,
-    "port": 0.3
+    "port": 0.5
    },
    "verdict": "pass",
    "exact": true,
@@ -161,7 +159,7 @@
    "kind": "list",
    "elapsedMs": {
     "recorded": 1.4,
-    "port": 0.3
+    "port": 0.4
    },
    "verdict": "pass",
    "exact": true,
@@ -175,7 +173,7 @@
    "kind": "list",
    "elapsedMs": {
     "recorded": 1.3,
-    "port": 0.3
+    "port": 0.5
    },
    "verdict": "pass",
    "exact": true,
@@ -189,17 +187,11 @@
    "kind": "valid",
    "elapsedMs": {
     "recorded": 16.2,
-    "port": 14.5
+    "port": 18.6
    },
    "verdict": "pass",
-   "exact": false,
-   "normalisers": [
-    {
-     "name": "default-isError-false",
-     "detail": "isError: false is the default; one side spells it out",
-     "differencesRemoved": 1
-    }
-   ],
+   "exact": true,
+   "normalisers": [],
    "diffs": []
   },
   {
@@ -209,7 +201,7 @@
    "kind": "valid",
    "elapsedMs": {
     "recorded": 1065.0,
-    "port": 1053.2
+    "port": 622.7
    },
    "unstableInOriginal": [
     "$.result.content[0].text",
@@ -222,11 +214,6 @@
      "name": "unstable-in-original",
      "detail": "differs between two runs of the original: $.result.content[0].text, $.result.structuredContent.result",
      "differencesRemoved": 2
-    },
-    {
-     "name": "default-isError-false",
-     "detail": "isError: false is the default; one side spells it out",
-     "differencesRemoved": 1
     }
    ],
    "diffs": []
@@ -238,17 +225,11 @@
    "kind": "valid",
    "elapsedMs": {
     "recorded": 1011.7,
-    "port": 1009.2
+    "port": 1010.9
    },
    "verdict": "pass",
-   "exact": false,
-   "normalisers": [
-    {
-     "name": "default-isError-false",
-     "detail": "isError: false is the default; one side spells it out",
-     "differencesRemoved": 1
-    }
-   ],
+   "exact": true,
+   "normalisers": [],
    "diffs": []
   },
   {
@@ -258,17 +239,11 @@
    "kind": "valid",
    "elapsedMs": {
     "recorded": 1010.6,
-    "port": 1008.2
+    "port": 1012.4
    },
    "verdict": "pass",
-   "exact": false,
-   "normalisers": [
-    {
-     "name": "default-isError-false",
-     "detail": "isError: false is the default; one side spells it out",
-     "differencesRemoved": 1
-    }
-   ],
+   "exact": true,
+   "normalisers": [],
    "diffs": []
   },
   {
@@ -278,17 +253,11 @@
    "kind": "valid",
    "elapsedMs": {
     "recorded": 2.6,
-    "port": 1.7
+    "port": 2.2
    },
    "verdict": "pass",
-   "exact": false,
-   "normalisers": [
-    {
-     "name": "default-isError-false",
-     "detail": "isError: false is the default; one side spells it out",
-     "differencesRemoved": 1
-    }
-   ],
+   "exact": true,
+   "normalisers": [],
    "diffs": []
   },
   {
@@ -298,7 +267,7 @@
    "kind": "valid",
    "elapsedMs": {
     "recorded": 2.4,
-    "port": 0.6
+    "port": 1.1
    },
    "verdict": "pass",
    "exact": true,
@@ -312,7 +281,7 @@
    "kind": "invalid-type",
    "elapsedMs": {
     "recorded": 2.4,
-    "port": 0.6
+    "port": 1.1
    },
    "verdict": "pass",
    "exact": true,
@@ -326,7 +295,7 @@
    "kind": "invalid-type",
    "elapsedMs": {
     "recorded": 2.3,
-    "port": 0.9
+    "port": 1.1
    },
    "verdict": "pass",
    "exact": true,
@@ -340,7 +309,7 @@
    "kind": "valid",
    "elapsedMs": {
     "recorded": 3.7,
-    "port": 0.9
+    "port": 1.0
    },
    "verdict": "pass",
    "exact": true,
@@ -354,17 +323,11 @@
    "kind": "invalid-missing",
    "elapsedMs": {
     "recorded": 4.0,
-    "port": 0.6
+    "port": 1.1
    },
    "verdict": "pass",
-   "exact": false,
-   "normalisers": [
-    {
-     "name": "validation-error-text",
-     "detail": "both reject with isError: true; wording differs (invalid-missing)",
-     "differencesRemoved": 1
-    }
-   ],
+   "exact": true,
+   "normalisers": [],
    "diffs": []
   },
   {
@@ -374,7 +337,7 @@
    "kind": "invalid-type",
    "elapsedMs": {
     "recorded": 2.2,
-    "port": 0.5
+    "port": 1.0
    },
    "verdict": "pass",
    "exact": true,
@@ -388,17 +351,11 @@
    "kind": "valid",
    "elapsedMs": {
     "recorded": 1.7,
-    "port": 1.4
+    "port": 2.0
    },
    "verdict": "pass",
-   "exact": false,
-   "normalisers": [
-    {
-     "name": "default-isError-false",
-     "detail": "isError: false is the default; one side spells it out",
-     "differencesRemoved": 1
-    }
-   ],
+   "exact": true,
+   "normalisers": [],
    "diffs": []
   },
   {
@@ -408,7 +365,7 @@
    "kind": "valid",
    "elapsedMs": {
     "recorded": 2.4,
-    "port": 0.8
+    "port": 1.3
    },
    "verdict": "pass",
    "exact": true,
@@ -422,7 +379,7 @@
    "kind": "invalid-type",
    "elapsedMs": {
     "recorded": 2.1,
-    "port": 0.6
+    "port": 0.9
    },
    "verdict": "pass",
    "exact": true,
@@ -436,7 +393,7 @@
    "kind": "invalid-type",
    "elapsedMs": {
     "recorded": 2.1,
-    "port": 0.5
+    "port": 0.9
    },
    "verdict": "pass",
    "exact": true,
@@ -450,17 +407,11 @@
    "kind": "valid",
    "elapsedMs": {
     "recorded": 1.9,
-    "port": 1.5
+    "port": 2.3
    },
    "verdict": "pass",
-   "exact": false,
-   "normalisers": [
-    {
-     "name": "default-isError-false",
-     "detail": "isError: false is the default; one side spells it out",
-     "differencesRemoved": 1
-    }
-   ],
+   "exact": true,
+   "normalisers": [],
    "diffs": []
   },
   {
@@ -470,7 +421,7 @@
    "kind": "valid",
    "elapsedMs": {
     "recorded": 2.4,
-    "port": 0.8
+    "port": 1.3
    },
    "verdict": "pass",
    "exact": true,
@@ -484,17 +435,11 @@
    "kind": "invalid-missing",
    "elapsedMs": {
     "recorded": 2.0,
-    "port": 0.5
+    "port": 0.9
    },
    "verdict": "pass",
-   "exact": false,
-   "normalisers": [
-    {
-     "name": "validation-error-text",
-     "detail": "both reject with isError: true; wording differs (invalid-missing)",
-     "differencesRemoved": 1
-    }
-   ],
+   "exact": true,
+   "normalisers": [],
    "diffs": []
   },
   {
@@ -504,7 +449,7 @@
    "kind": "invalid-type",
    "elapsedMs": {
     "recorded": 1.9,
-    "port": 0.6
+    "port": 1.0
    },
    "verdict": "pass",
    "exact": true,
@@ -518,17 +463,11 @@
    "kind": "valid",
    "elapsedMs": {
     "recorded": 1010.5,
-    "port": 1008.4
+    "port": 1011.1
    },
    "verdict": "pass",
-   "exact": false,
-   "normalisers": [
-    {
-     "name": "default-isError-false",
-     "detail": "isError: false is the default; one side spells it out",
-     "differencesRemoved": 1
-    }
-   ],
+   "exact": true,
+   "normalisers": [],
    "diffs": []
   },
   {
@@ -538,17 +477,11 @@
    "kind": "valid",
    "elapsedMs": {
     "recorded": 1011.5,
-    "port": 1007.6
+    "port": 1010.4
    },
    "verdict": "pass",
-   "exact": false,
-   "normalisers": [
-    {
-     "name": "default-isError-false",
-     "detail": "isError: false is the default; one side spells it out",
-     "differencesRemoved": 1
-    }
-   ],
+   "exact": true,
+   "normalisers": [],
    "diffs": []
   },
   {
@@ -558,7 +491,7 @@
    "kind": "valid",
    "elapsedMs": {
     "recorded": 8.8,
-    "port": 6.5
+    "port": 9.0
    },
    "verdict": "pass",
    "exact": true,
@@ -572,7 +505,7 @@
    "kind": "invalid-type",
    "elapsedMs": {
     "recorded": 2.3,
-    "port": 0.7
+    "port": 0.9
    },
    "verdict": "pass",
    "exact": true,
@@ -586,7 +519,7 @@
    "kind": "invalid-type",
    "elapsedMs": {
     "recorded": 2.1,
-    "port": 0.7
+    "port": 1.0
    },
    "verdict": "pass",
    "exact": true,
@@ -600,17 +533,11 @@
    "kind": "valid",
    "elapsedMs": {
     "recorded": 1005.3,
-    "port": 1002.1
+    "port": 1002.9
    },
    "verdict": "pass",
-   "exact": false,
-   "normalisers": [
-    {
-     "name": "default-isError-false",
-     "detail": "isError: false is the default; one side spells it out",
-     "differencesRemoved": 1
-    }
-   ],
+   "exact": true,
+   "normalisers": [],
    "diffs": []
   },
   {
@@ -620,17 +547,11 @@
    "kind": "valid",
    "elapsedMs": {
     "recorded": 1007.4,
-    "port": 1002.4
+    "port": 1002.8
    },
    "verdict": "pass",
-   "exact": false,
-   "normalisers": [
-    {
-     "name": "default-isError-false",
-     "detail": "isError: false is the default; one side spells it out",
-     "differencesRemoved": 1
-    }
-   ],
+   "exact": true,
+   "normalisers": [],
    "diffs": []
   },
   {
@@ -640,17 +561,11 @@
    "kind": "valid",
    "elapsedMs": {
     "recorded": 4.8,
-    "port": 2.8
+    "port": 3.4
    },
    "verdict": "pass",
-   "exact": false,
-   "normalisers": [
-    {
-     "name": "default-isError-false",
-     "detail": "isError: false is the default; one side spells it out",
-     "differencesRemoved": 1
-    }
-   ],
+   "exact": true,
+   "normalisers": [],
    "diffs": []
   },
   {
@@ -660,17 +575,11 @@
    "kind": "valid",
    "elapsedMs": {
     "recorded": 1005.8,
-    "port": 1002.9
+    "port": 1003.4
    },
    "verdict": "pass",
-   "exact": false,
-   "normalisers": [
-    {
-     "name": "default-isError-false",
-     "detail": "isError: false is the default; one side spells it out",
-     "differencesRemoved": 1
-    }
-   ],
+   "exact": true,
+   "normalisers": [],
    "diffs": []
   },
   {
@@ -680,17 +589,11 @@
    "kind": "invalid-missing",
    "elapsedMs": {
     "recorded": 4.6,
-    "port": 0.7
+    "port": 1.2
    },
    "verdict": "pass",
-   "exact": false,
-   "normalisers": [
-    {
-     "name": "validation-error-text",
-     "detail": "both reject with isError: true; wording differs (invalid-missing)",
-     "differencesRemoved": 1
-    }
-   ],
+   "exact": true,
+   "normalisers": [],
    "diffs": []
   },
   {
@@ -700,7 +603,7 @@
    "kind": "invalid-type",
    "elapsedMs": {
     "recorded": 2.2,
-    "port": 0.7
+    "port": 1.1
    },
    "verdict": "pass",
    "exact": true,
@@ -714,17 +617,11 @@
    "kind": "valid",
    "elapsedMs": {
     "recorded": 25.8,
-    "port": 25.8
+    "port": 47.8
    },
    "verdict": "pass",
-   "exact": false,
-   "normalisers": [
-    {
-     "name": "default-isError-false",
-     "detail": "isError: false is the default; one side spells it out",
-     "differencesRemoved": 1
-    }
-   ],
+   "exact": true,
+   "normalisers": [],
    "diffs": []
   },
   {
@@ -734,7 +631,7 @@
    "kind": "valid",
    "elapsedMs": {
     "recorded": 2.4,
-    "port": 0.8
+    "port": 1.1
    },
    "verdict": "pass",
    "exact": true,
@@ -748,17 +645,11 @@
    "kind": "invalid-missing",
    "elapsedMs": {
     "recorded": 2.6,
-    "port": 0.6
+    "port": 0.9
    },
    "verdict": "pass",
-   "exact": false,
-   "normalisers": [
-    {
-     "name": "validation-error-text",
-     "detail": "both reject with isError: true; wording differs (invalid-missing)",
-     "differencesRemoved": 1
-    }
-   ],
+   "exact": true,
+   "normalisers": [],
    "diffs": []
   },
   {
@@ -768,7 +659,7 @@
    "kind": "invalid-type",
    "elapsedMs": {
     "recorded": 2.2,
-    "port": 0.7
+    "port": 1.1
    },
    "verdict": "pass",
    "exact": true,
@@ -782,17 +673,11 @@
    "kind": "valid",
    "elapsedMs": {
     "recorded": 1011.7,
-    "port": 1010.5
+    "port": 1011.4
    },
    "verdict": "pass",
-   "exact": false,
-   "normalisers": [
-    {
-     "name": "default-isError-false",
-     "detail": "isError: false is the default; one side spells it out",
-     "differencesRemoved": 1
-    }
-   ],
+   "exact": true,
+   "normalisers": [],
    "diffs": []
   },
   {
@@ -802,17 +687,11 @@
    "kind": "invalid-missing",
    "elapsedMs": {
     "recorded": 2.3,
-    "port": 0.7
+    "port": 1.5
    },
    "verdict": "pass",
-   "exact": false,
-   "normalisers": [
-    {
-     "name": "validation-error-text",
-     "detail": "both reject with isError: true; wording differs (invalid-missing)",
-     "differencesRemoved": 1
-    }
-   ],
+   "exact": true,
+   "normalisers": [],
    "diffs": []
   },
   {
@@ -822,7 +701,7 @@
    "kind": "invalid-type",
    "elapsedMs": {
     "recorded": 2.3,
-    "port": 0.6
+    "port": 0.9
    },
    "verdict": "pass",
    "exact": true,
@@ -836,7 +715,7 @@
    "kind": "valid",
    "elapsedMs": {
     "recorded": 6.9,
-    "port": 5.5
+    "port": 7.7
    },
    "unstableInOriginal": [
     "$.result.content[0].text",
@@ -850,11 +729,6 @@
      "name": "unstable-in-original",
      "detail": "differs between two runs of the original: $.result.content[0].text, $.result.structuredContent.result, $.result.structuredContent.items[2].Last_Modified",
      "differencesRemoved": 3
-    },
-    {
-     "name": "default-isError-false",
-     "detail": "isError: false is the default; one side spells it out",
-     "differencesRemoved": 1
     }
    ],
    "diffs": []
@@ -866,17 +740,11 @@
    "kind": "valid",
    "elapsedMs": {
     "recorded": 3.9,
-    "port": 2.8
+    "port": 4.7
    },
    "verdict": "pass",
-   "exact": false,
-   "normalisers": [
-    {
-     "name": "default-isError-false",
-     "detail": "isError: false is the default; one side spells it out",
-     "differencesRemoved": 1
-    }
-   ],
+   "exact": true,
+   "normalisers": [],
    "diffs": []
   },
   {
@@ -886,7 +754,7 @@
    "kind": "valid",
    "elapsedMs": {
     "recorded": 6.3,
-    "port": 5.2
+    "port": 7.0
    },
    "unstableInOriginal": [
     "$.result.content[0].text",
@@ -900,11 +768,6 @@
      "name": "unstable-in-original",
      "detail": "differs between two runs of the original: $.result.content[0].text, $.result.structuredContent.result, $.result.structuredContent.items[0].Last_Modified",
      "differencesRemoved": 3
-    },
-    {
-     "name": "default-isError-false",
-     "detail": "isError: false is the default; one side spells it out",
-     "differencesRemoved": 1
     }
    ],
    "diffs": []
@@ -916,17 +779,11 @@
    "kind": "valid",
    "elapsedMs": {
     "recorded": 2.8,
-    "port": 2.1
+    "port": 3.9
    },
    "verdict": "pass",
-   "exact": false,
-   "normalisers": [
-    {
-     "name": "default-isError-false",
-     "detail": "isError: false is the default; one side spells it out",
-     "differencesRemoved": 1
-    }
-   ],
+   "exact": true,
+   "normalisers": [],
    "diffs": []
   },
   {
@@ -936,7 +793,7 @@
    "kind": "invalid-type",
    "elapsedMs": {
     "recorded": 2.3,
-    "port": 0.5
+    "port": 1.1
    },
    "verdict": "pass",
    "exact": true,
@@ -950,7 +807,7 @@
    "kind": "invalid-type",
    "elapsedMs": {
     "recorded": 2.1,
-    "port": 0.5
+    "port": 1.3
    },
    "verdict": "pass",
    "exact": true,
@@ -964,7 +821,7 @@
    "kind": "valid",
    "elapsedMs": {
     "recorded": 6.2,
-    "port": 4.1
+    "port": 6.6
    },
    "unstableInOriginal": [
     "$.result.content[0].text",
@@ -981,11 +838,6 @@
      "name": "unstable-in-original",
      "detail": "differs between two runs of the original: $.result.content[0].text, $.result.structuredContent.result, $.result.structuredContent.items[0].ID, $.result.structuredContent.items[0].Last_Activity, $.result.structuredContent.items[1].ID, $.result.structuredContent.items[1].Last_Activity",
      "differencesRemoved": 6
-    },
-    {
-     "name": "default-isError-false",
-     "detail": "isError: false is the default; one side spells it out",
-     "differencesRemoved": 1
     }
    ],
    "diffs": []
@@ -997,7 +849,7 @@
    "kind": "invalid-extra",
    "elapsedMs": {
     "recorded": 5.2,
-    "port": 3.7
+    "port": 6.2
    },
    "unstableInOriginal": [
     "$.result.content[0].text",
@@ -1014,11 +866,6 @@
      "name": "unstable-in-original",
      "detail": "differs between two runs of the original: $.result.content[0].text, $.result.structuredContent.result, $.result.structuredContent.items[0].ID, $.result.structuredContent.items[0].Last_Activity, $.result.structuredContent.items[1].ID, $.result.structuredContent.items[1].Last_Activity",
      "differencesRemoved": 6
-    },
-    {
-     "name": "default-isError-false",
-     "detail": "isError: false is the default; one side spells it out",
-     "differencesRemoved": 1
     }
    ],
    "diffs": []
@@ -1030,17 +877,11 @@
    "kind": "invalid-shape",
    "elapsedMs": {
     "recorded": 1.1,
-    "port": 0.2
+    "port": 0.5
    },
    "verdict": "pass",
-   "exact": false,
-   "normalisers": [
-    {
-     "name": "validation-error-text",
-     "detail": "both reject with JSON-RPC error -32602; wording differs (invalid-shape)",
-     "differencesRemoved": 1
-    }
-   ],
+   "exact": true,
+   "normalisers": [],
    "diffs": []
   },
   {
@@ -1050,7 +891,7 @@
    "kind": "valid",
    "elapsedMs": {
     "recorded": 5.8,
-    "port": 4.2
+    "port": 6.2
    },
    "unstableInOriginal": [
     "$.result.content[0].text",
@@ -1065,11 +906,6 @@
      "name": "unstable-in-original",
      "detail": "differs between two runs of the original: $.result.content[0].text, $.result.structuredContent.result, $.result.structuredContent.items[0].Kernel_ID, $.result.structuredContent.items[1].Kernel_ID",
      "differencesRemoved": 4
-    },
-    {
-     "name": "default-isError-false",
-     "detail": "isError: false is the default; one side spells it out",
-     "differencesRemoved": 1
     }
    ],
    "diffs": []
@@ -1081,7 +917,7 @@
    "kind": "invalid-extra",
    "elapsedMs": {
     "recorded": 4.7,
-    "port": 3.4
+    "port": 6.6
    },
    "unstableInOriginal": [
     "$.result.content[0].text",
@@ -1096,11 +932,6 @@
      "name": "unstable-in-original",
      "detail": "differs between two runs of the original: $.result.content[0].text, $.result.structuredContent.result, $.result.structuredContent.items[0].Kernel_ID, $.result.structuredContent.items[1].Kernel_ID",
      "differencesRemoved": 4
-    },
-    {
-     "name": "default-isError-false",
-     "detail": "isError: false is the default; one side spells it out",
-     "differencesRemoved": 1
     }
    ],
    "diffs": []
@@ -1112,17 +943,11 @@
    "kind": "invalid-shape",
    "elapsedMs": {
     "recorded": 1.2,
-    "port": 0.2
+    "port": 0.5
    },
    "verdict": "pass",
-   "exact": false,
-   "normalisers": [
-    {
-     "name": "validation-error-text",
-     "detail": "both reject with JSON-RPC error -32602; wording differs (invalid-shape)",
-     "differencesRemoved": 1
-    }
-   ],
+   "exact": true,
+   "normalisers": [],
    "diffs": []
   },
   {
@@ -1132,17 +957,11 @@
    "kind": "valid",
    "elapsedMs": {
     "recorded": 2.6,
-    "port": 1.9
+    "port": 2.7
    },
    "verdict": "pass",
-   "exact": false,
-   "normalisers": [
-    {
-     "name": "default-isError-false",
-     "detail": "isError: false is the default; one side spells it out",
-     "differencesRemoved": 1
-    }
-   ],
+   "exact": true,
+   "normalisers": [],
    "diffs": []
   },
   {
@@ -1152,7 +971,7 @@
    "kind": "valid",
    "elapsedMs": {
     "recorded": 2.2,
-    "port": 0.8
+    "port": 1.3
    },
    "verdict": "pass",
    "exact": true,
@@ -1166,7 +985,7 @@
    "kind": "invalid-type",
    "elapsedMs": {
     "recorded": 2.2,
-    "port": 0.6
+    "port": 0.9
    },
    "verdict": "pass",
    "exact": true,
@@ -1180,7 +999,7 @@
    "kind": "invalid-type",
    "elapsedMs": {
     "recorded": 2.3,
-    "port": 0.6
+    "port": 1.1
    },
    "verdict": "pass",
    "exact": true,
@@ -1194,17 +1013,11 @@
    "kind": "valid",
    "elapsedMs": {
     "recorded": 2.0,
-    "port": 1.6
+    "port": 2.3
    },
    "verdict": "pass",
-   "exact": false,
-   "normalisers": [
-    {
-     "name": "default-isError-false",
-     "detail": "isError: false is the default; one side spells it out",
-     "differencesRemoved": 1
-    }
-   ],
+   "exact": true,
+   "normalisers": [],
    "diffs": []
   },
   {
@@ -1214,17 +1027,11 @@
    "kind": "invalid-missing",
    "elapsedMs": {
     "recorded": 2.0,
-    "port": 0.6
+    "port": 1.1
    },
    "verdict": "pass",
-   "exact": false,
-   "normalisers": [
-    {
-     "name": "validation-error-text",
-     "detail": "both reject with isError: true; wording differs (invalid-missing)",
-     "differencesRemoved": 1
-    }
-   ],
+   "exact": true,
+   "normalisers": [],
    "diffs": []
   },
   {
@@ -1234,7 +1041,7 @@
    "kind": "invalid-type",
    "elapsedMs": {
     "recorded": 2.0,
-    "port": 0.7
+    "port": 1.2
    },
    "verdict": "pass",
    "exact": true,
@@ -1248,17 +1055,11 @@
    "kind": "valid",
    "elapsedMs": {
     "recorded": 1.7,
-    "port": 0.9
+    "port": 1.6
    },
    "verdict": "pass",
-   "exact": false,
-   "normalisers": [
-    {
-     "name": "default-isError-false",
-     "detail": "isError: false is the default; one side spells it out",
-     "differencesRemoved": 1
-    }
-   ],
+   "exact": true,
+   "normalisers": [],
    "diffs": []
   },
   {
@@ -1268,17 +1069,11 @@
    "kind": "valid",
    "elapsedMs": {
     "recorded": 1.5,
-    "port": 1.0
+    "port": 1.8
    },
    "verdict": "pass",
-   "exact": false,
-   "normalisers": [
-    {
-     "name": "default-isError-false",
-     "detail": "isError: false is the default; one side spells it out",
-     "differencesRemoved": 1
-    }
-   ],
+   "exact": true,
+   "normalisers": [],
    "diffs": []
   },
   {
@@ -1288,7 +1083,7 @@
    "kind": "valid",
    "elapsedMs": {
     "recorded": 2.2,
-    "port": 0.7
+    "port": 1.5
    },
    "verdict": "pass",
    "exact": true,
@@ -1302,7 +1097,7 @@
    "kind": "invalid-type",
    "elapsedMs": {
     "recorded": 2.0,
-    "port": 0.5
+    "port": 1.0
    },
    "verdict": "pass",
    "exact": true,
@@ -1316,7 +1111,7 @@
    "kind": "invalid-type",
    "elapsedMs": {
     "recorded": 2.1,
-    "port": 0.6
+    "port": 1.4
    },
    "verdict": "pass",
    "exact": true,
@@ -1330,17 +1125,11 @@
    "kind": "valid",
    "elapsedMs": {
     "recorded": 1.7,
-    "port": 1.1
+    "port": 1.5
    },
    "verdict": "pass",
-   "exact": false,
-   "normalisers": [
-    {
-     "name": "default-isError-false",
-     "detail": "isError: false is the default; one side spells it out",
-     "differencesRemoved": 1
-    }
-   ],
+   "exact": true,
+   "normalisers": [],
    "diffs": []
   },
   {
@@ -1350,17 +1139,11 @@
    "kind": "valid",
    "elapsedMs": {
     "recorded": 1.7,
-    "port": 1.0
+    "port": 1.7
    },
    "verdict": "pass",
-   "exact": false,
-   "normalisers": [
-    {
-     "name": "default-isError-false",
-     "detail": "isError: false is the default; one side spells it out",
-     "differencesRemoved": 1
-    }
-   ],
+   "exact": true,
+   "normalisers": [],
    "diffs": []
   },
   {
@@ -1370,17 +1153,11 @@
    "kind": "valid",
    "elapsedMs": {
     "recorded": 1.6,
-    "port": 1.0
+    "port": 1.9
    },
    "verdict": "pass",
-   "exact": false,
-   "normalisers": [
-    {
-     "name": "default-isError-false",
-     "detail": "isError: false is the default; one side spells it out",
-     "differencesRemoved": 1
-    }
-   ],
+   "exact": true,
+   "normalisers": [],
    "diffs": []
   },
   {
@@ -1390,17 +1167,11 @@
    "kind": "valid",
    "elapsedMs": {
     "recorded": 1.5,
-    "port": 0.9
+    "port": 1.6
    },
    "verdict": "pass",
-   "exact": false,
-   "normalisers": [
-    {
-     "name": "default-isError-false",
-     "detail": "isError: false is the default; one side spells it out",
-     "differencesRemoved": 1
-    }
-   ],
+   "exact": true,
+   "normalisers": [],
    "diffs": []
   },
   {
@@ -1410,17 +1181,11 @@
    "kind": "valid",
    "elapsedMs": {
     "recorded": 5.4,
-    "port": 4.5
+    "port": 6.5
    },
    "verdict": "pass",
-   "exact": false,
-   "normalisers": [
-    {
-     "name": "default-isError-false",
-     "detail": "isError: false is the default; one side spells it out",
-     "differencesRemoved": 1
-    }
-   ],
+   "exact": true,
+   "normalisers": [],
    "diffs": []
   },
   {
@@ -1430,17 +1195,11 @@
    "kind": "invalid-missing",
    "elapsedMs": {
     "recorded": 2.2,
-    "port": 0.5
+    "port": 1.2
    },
    "verdict": "pass",
-   "exact": false,
-   "normalisers": [
-    {
-     "name": "validation-error-text",
-     "detail": "both reject with isError: true; wording differs (invalid-missing)",
-     "differencesRemoved": 1
-    }
-   ],
+   "exact": true,
+   "normalisers": [],
    "diffs": []
   },
   {
@@ -1450,7 +1209,7 @@
    "kind": "invalid-type",
    "elapsedMs": {
     "recorded": 2.0,
-    "port": 0.6
+    "port": 0.9
    },
    "verdict": "pass",
    "exact": true,
@@ -1464,17 +1223,11 @@
    "kind": "valid",
    "elapsedMs": {
     "recorded": 127.3,
-    "port": 126.1
+    "port": 229.6
    },
    "verdict": "pass",
-   "exact": false,
-   "normalisers": [
-    {
-     "name": "default-isError-false",
-     "detail": "isError: false is the default; one side spells it out",
-     "differencesRemoved": 1
-    }
-   ],
+   "exact": true,
+   "normalisers": [],
    "diffs": []
   },
   {
@@ -1484,17 +1237,11 @@
    "kind": "valid",
    "elapsedMs": {
     "recorded": 6.1,
-    "port": 4.8
+    "port": 7.7
    },
    "verdict": "pass",
-   "exact": false,
-   "normalisers": [
-    {
-     "name": "default-isError-false",
-     "detail": "isError: false is the default; one side spells it out",
-     "differencesRemoved": 1
-    }
-   ],
+   "exact": true,
+   "normalisers": [],
    "diffs": []
   },
   {
@@ -1504,17 +1251,11 @@
    "kind": "invalid-missing",
    "elapsedMs": {
     "recorded": 2.2,
-    "port": 0.6
+    "port": 0.9
    },
    "verdict": "pass",
-   "exact": false,
-   "normalisers": [
-    {
-     "name": "validation-error-text",
-     "detail": "both reject with isError: true; wording differs (invalid-missing)",
-     "differencesRemoved": 1
-    }
-   ],
+   "exact": true,
+   "normalisers": [],
    "diffs": []
   },
   {
@@ -1524,7 +1265,7 @@
    "kind": "invalid-type",
    "elapsedMs": {
     "recorded": 2.2,
-    "port": 0.6
+    "port": 0.9
    },
    "verdict": "pass",
    "exact": true,
@@ -1538,17 +1279,11 @@
    "kind": "valid",
    "elapsedMs": {
     "recorded": 320.2,
-    "port": 317.9
+    "port": 119.3
    },
    "verdict": "pass",
-   "exact": false,
-   "normalisers": [
-    {
-     "name": "default-isError-false",
-     "detail": "isError: false is the default; one side spells it out",
-     "differencesRemoved": 1
-    }
-   ],
+   "exact": true,
+   "normalisers": [],
    "diffs": []
   },
   {
@@ -1558,17 +1293,11 @@
    "kind": "valid",
    "elapsedMs": {
     "recorded": 4.3,
-    "port": 2.8
+    "port": 4.0
    },
    "verdict": "pass",
-   "exact": false,
-   "normalisers": [
-    {
-     "name": "default-isError-false",
-     "detail": "isError: false is the default; one side spells it out",
-     "differencesRemoved": 1
-    }
-   ],
+   "exact": true,
+   "normalisers": [],
    "diffs": []
   },
   {
@@ -1578,17 +1307,11 @@
    "kind": "invalid-missing",
    "elapsedMs": {
     "recorded": 2.0,
-    "port": 0.5
+    "port": 0.8
    },
    "verdict": "pass",
-   "exact": false,
-   "normalisers": [
-    {
-     "name": "validation-error-text",
-     "detail": "both reject with isError: true; wording differs (invalid-missing)",
-     "differencesRemoved": 1
-    }
-   ],
+   "exact": true,
+   "normalisers": [],
    "diffs": []
   },
   {
@@ -1598,7 +1321,7 @@
    "kind": "invalid-type",
    "elapsedMs": {
     "recorded": 2.2,
-    "port": 0.7
+    "port": 0.9
    },
    "verdict": "pass",
    "exact": true,
@@ -1612,7 +1335,7 @@
    "kind": "valid",
    "elapsedMs": {
     "recorded": 488.4,
-    "port": 1026.3
+    "port": 639.2
    },
    "unstableInOriginal": [
     "$.result.content[0].text",
@@ -1625,11 +1348,6 @@
      "name": "unstable-in-original",
      "detail": "differs between two runs of the original: $.result.content[0].text, $.result.structuredContent.result",
      "differencesRemoved": 2
-    },
-    {
-     "name": "default-isError-false",
-     "detail": "isError: false is the default; one side spells it out",
-     "differencesRemoved": 1
     }
    ],
    "diffs": []
@@ -1641,7 +1359,7 @@
    "kind": "valid",
    "elapsedMs": {
     "recorded": 487.1,
-    "port": 475.8
+    "port": 572.2
    },
    "unstableInOriginal": [
     "$.result.content[0].text",
@@ -1654,11 +1372,6 @@
      "name": "unstable-in-original",
      "detail": "differs between two runs of the original: $.result.content[0].text, $.result.structuredContent.result",
      "differencesRemoved": 2
-    },
-    {
-     "name": "default-isError-false",
-     "detail": "isError: false is the default; one side spells it out",
-     "differencesRemoved": 1
     }
    ],
    "diffs": []
@@ -1670,17 +1383,11 @@
    "kind": "valid",
    "elapsedMs": {
     "recorded": 4.2,
-    "port": 3.7
+    "port": 5.1
    },
    "verdict": "pass",
-   "exact": false,
-   "normalisers": [
-    {
-     "name": "default-isError-false",
-     "detail": "isError: false is the default; one side spells it out",
-     "differencesRemoved": 1
-    }
-   ],
+   "exact": true,
+   "normalisers": [],
    "diffs": []
   },
   {
@@ -1690,17 +1397,11 @@
    "kind": "invalid-missing",
    "elapsedMs": {
     "recorded": 2.1,
-    "port": 0.6
+    "port": 0.8
    },
    "verdict": "pass",
-   "exact": false,
-   "normalisers": [
-    {
-     "name": "validation-error-text",
-     "detail": "both reject with isError: true; wording differs (invalid-missing)",
-     "differencesRemoved": 1
-    }
-   ],
+   "exact": true,
+   "normalisers": [],
    "diffs": []
   },
   {
@@ -1710,7 +1411,7 @@
    "kind": "invalid-type",
    "elapsedMs": {
     "recorded": 2.3,
-    "port": 0.7
+    "port": 0.9
    },
    "verdict": "pass",
    "exact": true,
@@ -1724,7 +1425,7 @@
    "kind": "valid",
    "elapsedMs": {
     "recorded": 1.5,
-    "port": 0.8
+    "port": 0.9
    },
    "unstableInOriginal": [
     "$.result.content[0].text",
@@ -1737,11 +1438,6 @@
      "name": "unstable-in-original",
      "detail": "differs between two runs of the original: $.result.content[0].text, $.result.structuredContent.result",
      "differencesRemoved": 2
-    },
-    {
-     "name": "default-isError-false",
-     "detail": "isError: false is the default; one side spells it out",
-     "differencesRemoved": 1
     }
    ],
    "diffs": []
@@ -1753,17 +1449,11 @@
    "kind": "valid",
    "elapsedMs": {
     "recorded": 1.8,
-    "port": 1.0
+    "port": 1.3
    },
    "verdict": "pass",
-   "exact": false,
-   "normalisers": [
-    {
-     "name": "default-isError-false",
-     "detail": "isError: false is the default; one side spells it out",
-     "differencesRemoved": 1
-    }
-   ],
+   "exact": true,
+   "normalisers": [],
    "diffs": []
   },
   {
@@ -1773,17 +1463,11 @@
    "kind": "valid",
    "elapsedMs": {
     "recorded": 6.3,
-    "port": 6.4
+    "port": 6.3
    },
    "verdict": "pass",
-   "exact": false,
-   "normalisers": [
-    {
-     "name": "default-isError-false",
-     "detail": "isError: false is the default; one side spells it out",
-     "differencesRemoved": 1
-    }
-   ],
+   "exact": true,
+   "normalisers": [],
    "diffs": []
   },
   {
@@ -1793,17 +1477,11 @@
    "kind": "invalid-missing",
    "elapsedMs": {
     "recorded": 2.2,
-    "port": 0.5
+    "port": 0.9
    },
    "verdict": "pass",
-   "exact": false,
-   "normalisers": [
-    {
-     "name": "validation-error-text",
-     "detail": "both reject with isError: true; wording differs (invalid-missing)",
-     "differencesRemoved": 1
-    }
-   ],
+   "exact": true,
+   "normalisers": [],
    "diffs": []
   },
   {
@@ -1813,7 +1491,7 @@
    "kind": "invalid-type",
    "elapsedMs": {
     "recorded": 1.9,
-    "port": 0.5
+    "port": 0.9
    },
    "verdict": "pass",
    "exact": true,
@@ -1827,7 +1505,7 @@
    "kind": "unknown-tool",
    "elapsedMs": {
     "recorded": 2.0,
-    "port": 1.0
+    "port": 0.4
    },
    "verdict": "pass",
    "exact": true,
@@ -1841,7 +1519,7 @@
    "kind": "valid",
    "elapsedMs": {
     "recorded": 1.3,
-    "port": 0.7
+    "port": 1.2
    },
    "verdict": "pass",
    "exact": true,
@@ -1855,7 +1533,7 @@
    "kind": "valid",
    "elapsedMs": {
     "recorded": 1.8,
-    "port": 1.1
+    "port": 1.4
    },
    "unstableInOriginal": [
     "$.result.contents[0].text.$json.cells[2].id",
@@ -1879,7 +1557,7 @@
    "kind": "valid",
    "elapsedMs": {
     "recorded": 5.6,
-    "port": 0.6
+    "port": 0.8
    },
    "verdict": "pass",
    "exact": true,
@@ -1893,7 +1571,7 @@
    "kind": "valid",
    "elapsedMs": {
     "recorded": 1.6,
-    "port": 0.9
+    "port": 1.3
    },
    "verdict": "pass",
    "exact": true,
@@ -1907,7 +1585,7 @@
    "kind": "valid",
    "elapsedMs": {
     "recorded": 4.9,
-    "port": 0.7
+    "port": 1.2
    },
    "verdict": "pass",
    "exact": true,
@@ -1921,7 +1599,7 @@
    "kind": "valid",
    "elapsedMs": {
     "recorded": 1.6,
-    "port": 0.8
+    "port": 1.3
    },
    "verdict": "pass",
    "exact": true,
@@ -1935,7 +1613,7 @@
    "kind": "valid",
    "elapsedMs": {
     "recorded": 5.0,
-    "port": 0.5
+    "port": 0.9
    },
    "verdict": "pass",
    "exact": true,
@@ -1949,17 +1627,11 @@
    "kind": "unknown-resource",
    "elapsedMs": {
     "recorded": 2.0,
-    "port": 0.2
+    "port": 0.4
    },
    "verdict": "pass",
-   "exact": false,
-   "normalisers": [
-    {
-     "name": "validation-error-text",
-     "detail": "both reject with JSON-RPC error -32602; wording differs (unknown-resource)",
-     "differencesRemoved": 1
-    }
-   ],
+   "exact": true,
+   "normalisers": [],
    "diffs": []
   },
   {
@@ -1969,7 +1641,7 @@
    "kind": "valid",
    "elapsedMs": {
     "recorded": 1.8,
-    "port": 0.5
+    "port": 0.7
    },
    "verdict": "pass",
    "exact": true,
@@ -1983,7 +1655,7 @@
    "kind": "valid",
    "elapsedMs": {
     "recorded": 1.2,
-    "port": 0.6
+    "port": 0.8
    },
    "verdict": "pass",
    "exact": true,
@@ -1997,7 +1669,7 @@
    "kind": "valid",
    "elapsedMs": {
     "recorded": 4.9,
-    "port": 3.8
+    "port": 4.4
    },
    "verdict": "pass",
    "exact": true,
@@ -2011,7 +1683,7 @@
    "kind": "valid",
    "elapsedMs": {
     "recorded": 11.2,
-    "port": 3.8
+    "port": 4.7
    },
    "verdict": "pass",
    "exact": true,
@@ -2025,7 +1697,7 @@
    "kind": "valid",
    "elapsedMs": {
     "recorded": 9.8,
-    "port": 3.5
+    "port": 5.2
    },
    "verdict": "pass",
    "exact": true,
@@ -2039,7 +1711,7 @@
    "kind": "valid",
    "elapsedMs": {
     "recorded": 16.8,
-    "port": 6.0
+    "port": 7.5
    },
    "verdict": "pass",
    "exact": true,
@@ -2053,17 +1725,11 @@
    "kind": "prompt-missing-arg",
    "elapsedMs": {
     "recorded": 1.3,
-    "port": 0.2
+    "port": 0.4
    },
    "verdict": "pass",
-   "exact": false,
-   "normalisers": [
-    {
-     "name": "validation-error-text",
-     "detail": "both reject with JSON-RPC error -32602; wording differs (prompt-missing-arg)",
-     "differencesRemoved": 2
-    }
-   ],
+   "exact": true,
+   "normalisers": [],
    "diffs": []
   },
   {
@@ -2073,17 +1739,11 @@
    "kind": "unknown-prompt",
    "elapsedMs": {
     "recorded": 1.3,
-    "port": 0.3
+    "port": 0.5
    },
    "verdict": "pass",
-   "exact": false,
-   "normalisers": [
-    {
-     "name": "validation-error-text",
-     "detail": "both reject with JSON-RPC error -32602; wording differs (unknown-prompt)",
-     "differencesRemoved": 1
-    }
-   ],
+   "exact": true,
+   "normalisers": [],
    "diffs": []
   },
   {
@@ -2093,7 +1753,7 @@
    "kind": "protocol",
    "elapsedMs": {
     "recorded": 1.3,
-    "port": 0.3
+    "port": 0.4
    },
    "verdict": "pass",
    "exact": true,

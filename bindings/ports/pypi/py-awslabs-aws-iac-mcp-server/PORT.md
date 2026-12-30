@@ -33,8 +33,8 @@ so. Without it the search results differ between two runs minutes apart, and the
 network. The original and the port read the same cassette; neither is special-cased.
 
 `port.json` runs `python -m awslabs.aws_iac_mcp_server.server` with the upstream venv's interpreter and the
-work directory first on `PYTHONPATH`; `TOWER_MCP_SERVER_VERSION=3.4.18` because the server has no version of
-its own. `AWS_ACCESS_KEY_ID` / `AWS_SECRET_ACCESS_KEY` are set to the word `replay` in both entries so that
+work directory first on `PYTHONPATH`. The server has no version of its own, so FastMCP reports its own
+(3.4.18) and the port reports that of the `fastmcp` package found installed next to the port (the binding reads the version from the package's `.dist-info` directory name and imports nothing); a server installed without that package passes `version="3.4.18"` to the constructor or sets `TOWER_MCP_SERVER_VERSION`. `AWS_ACCESS_KEY_ID` / `AWS_SECRET_ACCESS_KEY` are set to the word `replay` in both entries so that
 no real credential of the machine is used. FastMCP and the SDK are not imported: after importing the server,
 building the proxied tool and calling a search tool, `sys.modules` holds no `fastmcp`, `mcp` or `mcp_types`
 module.

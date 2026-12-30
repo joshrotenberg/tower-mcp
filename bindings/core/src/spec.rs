@@ -137,6 +137,44 @@ pub struct ServerSpec {
     /// one answer.
     #[serde(default)]
     pub unknown_prompt_code: Option<i32>,
+    /// The `data` member of the `invalidArgumentsError` answer; none when
+    /// absent (the Python frameworks send `""`).
+    #[serde(default)]
+    pub invalid_arguments_data: Option<Value>,
+    /// Write `"isError": false` in every successful `tools/call` result,
+    /// where the engine leaves the member out. The Python frameworks
+    /// serialize the default.
+    #[serde(default)]
+    pub explicit_is_error_false: bool,
+    /// The message for `resources/read` of a URI nothing serves, instead of
+    /// the engine's `Resource not found: <uri>`. `{uri}` stands for the URI
+    /// and `{uri:repr}` for the URI as Python's `repr` writes a string.
+    #[serde(default)]
+    pub unknown_resource_message: Option<String>,
+    /// Whether that answer carries the engine's `data` (`{"uri": ...}`).
+    /// Absent: as before, kept unless `unknownResourceCode` or
+    /// `readErrorCode` changes the code.
+    #[serde(default)]
+    pub unknown_resource_data: Option<bool>,
+    /// The message for `prompts/get` of a name nothing serves, instead of
+    /// the engine's `Prompt not found: <name>`. `{name}` stands for the name,
+    /// `{name:repr}` for the name as Python's `repr` writes a string.
+    #[serde(default)]
+    pub unknown_prompt_message: Option<String>,
+    /// The message for `prompts/get` without an argument the prompt requires.
+    /// `{name}` (or `{name:repr}`) is the prompt, `{names}` the missing arguments joined with
+    /// `, `, and `{names:repr}` the same with each name quoted as Python's
+    /// `repr` does (`'a', 'b'`), for the frameworks that print a set.
+    #[serde(default)]
+    pub missing_prompt_arguments_message: Option<String>,
+    /// The code of that answer instead of the engine's `-32602`; wins over
+    /// `readErrorCode`. As with the other codes, the answer then has no `data`.
+    #[serde(default)]
+    pub missing_prompt_arguments_code: Option<i32>,
+    /// Whether that answer carries the engine's `data`
+    /// (`{"missingArguments": [...]}`). Absent: kept unless the code changes.
+    #[serde(default)]
+    pub missing_prompt_arguments_data: Option<bool>,
     /// Advertise `capabilities.experimental` with these entries.
     #[serde(default)]
     pub experimental_capabilities: Option<std::collections::HashMap<String, serde_json::Value>>,
@@ -174,6 +212,11 @@ pub struct ServerSpec {
     /// served in order. Stdin is then read through tokio's blocking handle.
     #[serde(default)]
     pub stdio_handshake_barrier: bool,
+    /// Write the whole numbers of a progress notification without a
+    /// fraction (`5`, not `5.0`) wherever the engine writes them: what a
+    /// server in JavaScript sends, where a number has no other form.
+    #[serde(default)]
+    pub js_numbers: bool,
     /// Hand whole requests to one tool handler instead of the engine's own
     /// tables (see [`RawMethodsSpec`]). For a binding that offers another
     /// framework's low-level "one handler per method" API.
@@ -217,6 +260,14 @@ pub struct RawMethodsSpec {
     /// `notifications/initialized`: the handler is called once (its result
     /// is dropped) before the first request that follows a handshake.
     pub methods: Vec<String>,
+    /// Send what the handler returns as it is, instead of making it the
+    /// engine's typed result first (which refuses a result with a member
+    /// missing and drops the members it does not know). For a framework that
+    /// does not check what its handlers return. The handler then returns the
+    /// result of the request as the `result` member of `structuredContent`:
+    /// any JSON value; without the member the result is `null`.
+    #[serde(default)]
+    pub verbatim: bool,
 }
 
 /// Keys in listing order, per kind (see [`ServerSpec::list_order`]).

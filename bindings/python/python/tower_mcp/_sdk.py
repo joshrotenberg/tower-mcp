@@ -27,7 +27,7 @@ class ArgModelBase(pydantic.BaseModel):
     """A model of a function's arguments."""
 
     # mcp 2.3 began keeping the rejected input out of validation errors.
-    model_config = pydantic.ConfigDict(arbitrary_types_allowed=True, hide_input_in_errors=_sdk2_release() > (2, 2))
+    model_config = pydantic.ConfigDict(arbitrary_types_allowed=True, hide_input_in_errors=_sdk2_release() > (2, 3))
 
     def model_dump_one_level(self):
         """The fields as keyword arguments; sub-models stay models."""

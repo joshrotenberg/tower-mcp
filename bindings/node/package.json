@@ -54,6 +54,7 @@
     "zod.js",
     "sdk.js",
     "sdk-mrtr.js",
+    "sdk-results.js",
     "sdk-json-schema.js",
     "sdk-v1.js",
     "sdk-v1.mjs",
@@ -80,7 +81,7 @@
   "scripts": {
     "build": "node scripts/build.mjs",
     "build:debug": "node scripts/build.mjs --debug",
-    "test": "node --test test/api.test.mjs test/http.test.mjs test/stdio.test.mjs test/sdk.test.mjs",
+    "test": "node scripts/test.mjs",
     "pack:check": "node scripts/pack-check.mjs"
   },
   "peerDependencies": {

@@ -47,15 +47,38 @@ describe('examples/demo.mjs over stdio', () => {
 
   it('sends progress notifications before the result', async () => {
     client.notifications.length = 0
+    const written = []
+    const keep = line => { if (line.includes('notifications/progress')) written.push(line) }
+    client.lines.on('line', keep)
     const reply = await client.request('tools/call', {
       name: 'slow_count',
       arguments: { n: 3, delayMs: 10 },
       _meta: { progressToken: 7 }
     })
+    client.lines.off('line', keep)
     assert.equal(reply.result.content[0].text, 'counted to 3')
     const progress = client.notifications.filter(m => m.method === 'notifications/progress')
     assert.deepEqual(progress.map(m => m.params.progress), [1, 2, 3])
     assert.equal(progress[0].params.progressToken, 7)
+    // As JSON.stringify writes a number: `1`, not the engine's `1.0`.
+    assert.deepEqual(written.map(line => line.slice(line.indexOf('"params":'))), [1, 2, 3].map(step =>
+      `"params":{"progressToken":7,"progress":${step},"total":3,"message":"step ${step}"}}`))
+  })
+
+  it('writes a progress value that is not whole as it is', async () => {
+    const client = new StdioClient(new URL('./fixtures/progress-numbers.mjs', import.meta.url).pathname)
+    const written = []
+    client.lines.on('line', line => { if (line.includes('notifications/progress')) written.push(line) })
+    await client.initialize()
+    const reply = await client.request('tools/call', { name: 'report', arguments: {}, _meta: { progressToken: 'p' } })
+    // The method as text in a result is no notification: it is left alone.
+    assert.equal(reply.result.content[0].text, '"method":"notifications/progress","params":{"progress":5.0}')
+    assert.deepEqual(written.slice(0, 3).map(line => line.slice(line.indexOf('"progress":'))), [
+      '"progress":0.5,"total":1}}',
+      '"progress":5,"total":10}}',
+      '"progress":2.5}}'
+    ])
+    assert.equal(await client.end(), 0)
   })
 
   it('stops the handler when the client cancels', async () => {

@@ -12,7 +12,6 @@
   "XDG_DATA_HOME": "/home/user/tower-mcp/bindings/ports/upstream/_work/py-chroma-mcp/home/.local/share",
   "XDG_CACHE_HOME": "/home/user/tower-mcp/bindings/ports/upstream/_work/py-chroma-mcp/home/.cache",
   "PYTHONPATH": "${ENTRY_DIR}",
-  "TOWER_MCP_SERVER_VERSION": "1.6.0",
   "OMP_NUM_THREADS": "1"
  },
  "source": "chroma_mcp"

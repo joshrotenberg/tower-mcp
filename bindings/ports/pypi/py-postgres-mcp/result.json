@@ -1,20 +1,18 @@
 {
  "formatVersion": 1,
  "summary": {
-  "verdict": "pass",
-  "pass": true,
+  "verdict": "fail",
+  "pass": false,
   "requests": 81,
-  "passed": 81,
-  "failed": 0,
+  "passed": 75,
+  "failed": 6,
   "skipped": 0,
   "timeouts": 0,
-  "exact": 20,
+  "exact": 73,
   "normalisers": {
-   "default-isError-false": 52,
    "schema-cosmetic": 1,
    "server-info": 1,
-   "unstable-in-original": 5,
-   "validation-error-text": 7
+   "unstable-in-original": 5
   },
   "waivers": [],
   "excludedTools": 0
@@ -35,8 +33,7 @@
    "XDG_CONFIG_HOME": "/home/user/tower-mcp/bindings/ports/upstream/_work/py-postgres-mcp/home/.config",
    "XDG_DATA_HOME": "/home/user/tower-mcp/bindings/ports/upstream/_work/py-postgres-mcp/home/.local/share",
    "XDG_CACHE_HOME": "/home/user/tower-mcp/bindings/ports/upstream/_work/py-postgres-mcp/home/.cache",
-   "PYTHONPATH": "${ENTRY_DIR}/../../upstream/_work/py-postgres-mcp-port",
-   "TOWER_MCP_SERVER_VERSION": "1.30.0"
+   "PYTHONPATH": "${ENTRY_DIR}/../../upstream/_work/py-postgres-mcp-port"
   },
   "source": "../../upstream/_work/py-postgres-mcp-port"
  },
@@ -64,7 +61,7 @@
    "kind": "protocol",
    "elapsedMs": {
     "recorded": 645.2,
-    "port": 454.8
+    "port": 456.1
    },
    "verdict": "pass",
    "exact": false,
@@ -84,7 +81,7 @@
    "kind": "protocol",
    "elapsedMs": {
     "recorded": 2.3,
-    "port": 0.3
+    "port": 0.4
    },
    "verdict": "pass",
    "exact": true,
@@ -98,7 +95,7 @@
    "kind": "list",
    "elapsedMs": {
     "recorded": 9.7,
-    "port": 1.7
+    "port": 1.6
    },
    "verdict": "pass",
    "exact": false,
@@ -118,7 +115,7 @@
    "kind": "list",
    "elapsedMs": {
     "recorded": 2.1,
-    "port": 0.4
+    "port": 0.3
    },
    "verdict": "pass",
    "exact": true,
@@ -132,7 +129,7 @@
    "kind": "list",
    "elapsedMs": {
     "recorded": 2.0,
-    "port": 0.4
+    "port": 0.2
    },
    "verdict": "pass",
    "exact": true,
@@ -146,7 +143,7 @@
    "kind": "list",
    "elapsedMs": {
     "recorded": 2.0,
-    "port": 0.4
+    "port": 0.2
    },
    "verdict": "pass",
    "exact": true,
@@ -160,17 +157,11 @@
    "kind": "valid",
    "elapsedMs": {
     "recorded": 15.9,
-    "port": 2.9
+    "port": 3.6
    },
    "verdict": "pass",
-   "exact": false,
-   "normalisers": [
-    {
-     "name": "default-isError-false",
-     "detail": "isError: false is the default; one side spells it out",
-     "differencesRemoved": 1
-    }
-   ],
+   "exact": true,
+   "normalisers": [],
    "diffs": []
   },
   {
@@ -180,17 +171,11 @@
    "kind": "invalid-extra",
    "elapsedMs": {
     "recorded": 14.6,
-    "port": 2.4
+    "port": 2.0
    },
    "verdict": "pass",
-   "exact": false,
-   "normalisers": [
-    {
-     "name": "default-isError-false",
-     "detail": "isError: false is the default; one side spells it out",
-     "differencesRemoved": 1
-    }
-   ],
+   "exact": true,
+   "normalisers": [],
    "diffs": []
   },
   {
@@ -200,17 +185,11 @@
    "kind": "invalid-shape",
    "elapsedMs": {
     "recorded": 10.8,
-    "port": 0.4
+    "port": 0.3
    },
    "verdict": "pass",
-   "exact": false,
-   "normalisers": [
-    {
-     "name": "validation-error-text",
-     "detail": "both reject with JSON-RPC error -32602; wording differs (invalid-shape)",
-     "differencesRemoved": 1
-    }
-   ],
+   "exact": true,
+   "normalisers": [],
    "diffs": []
   },
   {
@@ -220,17 +199,11 @@
    "kind": "valid",
    "elapsedMs": {
     "recorded": 16.4,
-    "port": 3.4
+    "port": 3.0
    },
    "verdict": "pass",
-   "exact": false,
-   "normalisers": [
-    {
-     "name": "default-isError-false",
-     "detail": "isError: false is the default; one side spells it out",
-     "differencesRemoved": 1
-    }
-   ],
+   "exact": true,
+   "normalisers": [],
    "diffs": []
   },
   {
@@ -240,17 +213,11 @@
    "kind": "valid",
    "elapsedMs": {
     "recorded": 15.7,
-    "port": 3.6
+    "port": 2.6
    },
    "verdict": "pass",
-   "exact": false,
-   "normalisers": [
-    {
-     "name": "default-isError-false",
-     "detail": "isError: false is the default; one side spells it out",
-     "differencesRemoved": 1
-    }
-   ],
+   "exact": true,
+   "normalisers": [],
    "diffs": []
   },
   {
@@ -260,17 +227,11 @@
    "kind": "valid",
    "elapsedMs": {
     "recorded": 14.9,
-    "port": 2.5
+    "port": 1.9
    },
    "verdict": "pass",
-   "exact": false,
-   "normalisers": [
-    {
-     "name": "default-isError-false",
-     "detail": "isError: false is the default; one side spells it out",
-     "differencesRemoved": 1
-    }
-   ],
+   "exact": true,
+   "normalisers": [],
    "diffs": []
   },
   {
@@ -280,17 +241,11 @@
    "kind": "valid",
    "elapsedMs": {
     "recorded": 14.7,
-    "port": 2.0
+    "port": 1.3
    },
    "verdict": "pass",
-   "exact": false,
-   "normalisers": [
-    {
-     "name": "default-isError-false",
-     "detail": "isError: false is the default; one side spells it out",
-     "differencesRemoved": 1
-    }
-   ],
+   "exact": true,
+   "normalisers": [],
    "diffs": []
   },
   {
@@ -300,17 +255,11 @@
    "kind": "valid",
    "elapsedMs": {
     "recorded": 13.6,
-    "port": 0.9
+    "port": 0.7
    },
    "verdict": "pass",
-   "exact": false,
-   "normalisers": [
-    {
-     "name": "default-isError-false",
-     "detail": "isError: false is the default; one side spells it out",
-     "differencesRemoved": 1
-    }
-   ],
+   "exact": true,
+   "normalisers": [],
    "diffs": []
   },
   {
@@ -320,17 +269,11 @@
    "kind": "valid",
    "elapsedMs": {
     "recorded": 15.0,
-    "port": 2.6
+    "port": 1.8
    },
    "verdict": "pass",
-   "exact": false,
-   "normalisers": [
-    {
-     "name": "default-isError-false",
-     "detail": "isError: false is the default; one side spells it out",
-     "differencesRemoved": 1
-    }
-   ],
+   "exact": true,
+   "normalisers": [],
    "diffs": []
   },
   {
@@ -340,17 +283,11 @@
    "kind": "valid",
    "elapsedMs": {
     "recorded": 15.3,
-    "port": 2.1
+    "port": 1.8
    },
    "verdict": "pass",
-   "exact": false,
-   "normalisers": [
-    {
-     "name": "default-isError-false",
-     "detail": "isError: false is the default; one side spells it out",
-     "differencesRemoved": 1
-    }
-   ],
+   "exact": true,
+   "normalisers": [],
    "diffs": []
   },
   {
@@ -360,17 +297,11 @@
    "kind": "invalid-missing",
    "elapsedMs": {
     "recorded": 2.3,
-    "port": 0.7
+    "port": 0.6
    },
    "verdict": "pass",
-   "exact": false,
-   "normalisers": [
-    {
-     "name": "validation-error-text",
-     "detail": "both reject with isError: true; wording differs (invalid-missing)",
-     "differencesRemoved": 1
-    }
-   ],
+   "exact": true,
+   "normalisers": [],
    "diffs": []
   },
   {
@@ -380,7 +311,7 @@
    "kind": "invalid-type",
    "elapsedMs": {
     "recorded": 2.3,
-    "port": 0.7
+    "port": 0.5
    },
    "verdict": "pass",
    "exact": true,
@@ -394,17 +325,11 @@
    "kind": "valid",
    "elapsedMs": {
     "recorded": 22.0,
-    "port": 10.6
+    "port": 9.0
    },
    "verdict": "pass",
-   "exact": false,
-   "normalisers": [
-    {
-     "name": "default-isError-false",
-     "detail": "isError: false is the default; one side spells it out",
-     "differencesRemoved": 1
-    }
-   ],
+   "exact": true,
+   "normalisers": [],
    "diffs": []
   },
   {
@@ -414,17 +339,11 @@
    "kind": "valid",
    "elapsedMs": {
     "recorded": 19.8,
-    "port": 8.4
+    "port": 6.6
    },
    "verdict": "pass",
-   "exact": false,
-   "normalisers": [
-    {
-     "name": "default-isError-false",
-     "detail": "isError: false is the default; one side spells it out",
-     "differencesRemoved": 1
-    }
-   ],
+   "exact": true,
+   "normalisers": [],
    "diffs": []
   },
   {
@@ -434,17 +353,11 @@
    "kind": "valid",
    "elapsedMs": {
     "recorded": 15.1,
-    "port": 1.9
+    "port": 1.6
    },
    "verdict": "pass",
-   "exact": false,
-   "normalisers": [
-    {
-     "name": "default-isError-false",
-     "detail": "isError: false is the default; one side spells it out",
-     "differencesRemoved": 1
-    }
-   ],
+   "exact": true,
+   "normalisers": [],
    "diffs": []
   },
   {
@@ -454,17 +367,11 @@
    "kind": "valid",
    "elapsedMs": {
     "recorded": 14.5,
-    "port": 1.6
+    "port": 1.3
    },
    "verdict": "pass",
-   "exact": false,
-   "normalisers": [
-    {
-     "name": "default-isError-false",
-     "detail": "isError: false is the default; one side spells it out",
-     "differencesRemoved": 1
-    }
-   ],
+   "exact": true,
+   "normalisers": [],
    "diffs": []
   },
   {
@@ -474,17 +381,11 @@
    "kind": "valid",
    "elapsedMs": {
     "recorded": 17.7,
-    "port": 5.2
+    "port": 4.4
    },
    "verdict": "pass",
-   "exact": false,
-   "normalisers": [
-    {
-     "name": "default-isError-false",
-     "detail": "isError: false is the default; one side spells it out",
-     "differencesRemoved": 1
-    }
-   ],
+   "exact": true,
+   "normalisers": [],
    "diffs": []
   },
   {
@@ -494,17 +395,11 @@
    "kind": "valid",
    "elapsedMs": {
     "recorded": 17.1,
-    "port": 5.2
+    "port": 4.3
    },
    "verdict": "pass",
-   "exact": false,
-   "normalisers": [
-    {
-     "name": "default-isError-false",
-     "detail": "isError: false is the default; one side spells it out",
-     "differencesRemoved": 1
-    }
-   ],
+   "exact": true,
+   "normalisers": [],
    "diffs": []
   },
   {
@@ -514,17 +409,11 @@
    "kind": "valid",
    "elapsedMs": {
     "recorded": 17.0,
-    "port": 5.1
+    "port": 4.3
    },
    "verdict": "pass",
-   "exact": false,
-   "normalisers": [
-    {
-     "name": "default-isError-false",
-     "detail": "isError: false is the default; one side spells it out",
-     "differencesRemoved": 1
-    }
-   ],
+   "exact": true,
+   "normalisers": [],
    "diffs": []
   },
   {
@@ -534,17 +423,11 @@
    "kind": "invalid-missing",
    "elapsedMs": {
     "recorded": 2.1,
-    "port": 0.6
+    "port": 0.5
    },
    "verdict": "pass",
-   "exact": false,
-   "normalisers": [
-    {
-     "name": "validation-error-text",
-     "detail": "both reject with isError: true; wording differs (invalid-missing)",
-     "differencesRemoved": 1
-    }
-   ],
+   "exact": true,
+   "normalisers": [],
    "diffs": []
   },
   {
@@ -554,7 +437,7 @@
    "kind": "invalid-type",
    "elapsedMs": {
     "recorded": 2.0,
-    "port": 0.6
+    "port": 0.4
    },
    "verdict": "pass",
    "exact": true,
@@ -568,17 +451,11 @@
    "kind": "valid",
    "elapsedMs": {
     "recorded": 14.8,
-    "port": 2.1
+    "port": 1.8
    },
    "verdict": "pass",
-   "exact": false,
-   "normalisers": [
-    {
-     "name": "default-isError-false",
-     "detail": "isError: false is the default; one side spells it out",
-     "differencesRemoved": 1
-    }
-   ],
+   "exact": true,
+   "normalisers": [],
    "diffs": []
   },
   {
@@ -588,17 +465,11 @@
    "kind": "valid",
    "elapsedMs": {
     "recorded": 14.4,
-    "port": 2.4
+    "port": 2.1
    },
    "verdict": "pass",
-   "exact": false,
-   "normalisers": [
-    {
-     "name": "default-isError-false",
-     "detail": "isError: false is the default; one side spells it out",
-     "differencesRemoved": 1
-    }
-   ],
+   "exact": true,
+   "normalisers": [],
    "diffs": []
   },
   {
@@ -608,17 +479,11 @@
    "kind": "valid",
    "elapsedMs": {
     "recorded": 15.2,
-    "port": 3.2
+    "port": 2.9
    },
    "verdict": "pass",
-   "exact": false,
-   "normalisers": [
-    {
-     "name": "default-isError-false",
-     "detail": "isError: false is the default; one side spells it out",
-     "differencesRemoved": 1
-    }
-   ],
+   "exact": true,
+   "normalisers": [],
    "diffs": []
   },
   {
@@ -628,17 +493,11 @@
    "kind": "valid",
    "elapsedMs": {
     "recorded": 12.9,
-    "port": 0.9
+    "port": 0.7
    },
    "verdict": "pass",
-   "exact": false,
-   "normalisers": [
-    {
-     "name": "default-isError-false",
-     "detail": "isError: false is the default; one side spells it out",
-     "differencesRemoved": 1
-    }
-   ],
+   "exact": true,
+   "normalisers": [],
    "diffs": []
   },
   {
@@ -648,17 +507,11 @@
    "kind": "valid",
    "elapsedMs": {
     "recorded": 14.8,
-    "port": 1.9
+    "port": 1.4
    },
    "verdict": "pass",
-   "exact": false,
-   "normalisers": [
-    {
-     "name": "default-isError-false",
-     "detail": "isError: false is the default; one side spells it out",
-     "differencesRemoved": 1
-    }
-   ],
+   "exact": true,
+   "normalisers": [],
    "diffs": []
   },
   {
@@ -668,17 +521,11 @@
    "kind": "valid",
    "elapsedMs": {
     "recorded": 18.2,
-    "port": 5.2
+    "port": 5.0
    },
    "verdict": "pass",
-   "exact": false,
-   "normalisers": [
-    {
-     "name": "default-isError-false",
-     "detail": "isError: false is the default; one side spells it out",
-     "differencesRemoved": 1
-    }
-   ],
+   "exact": true,
+   "normalisers": [],
    "diffs": []
   },
   {
@@ -688,17 +535,11 @@
    "kind": "valid",
    "elapsedMs": {
     "recorded": 18.1,
-    "port": 5.2
+    "port": 4.4
    },
    "verdict": "pass",
-   "exact": false,
-   "normalisers": [
-    {
-     "name": "default-isError-false",
-     "detail": "isError: false is the default; one side spells it out",
-     "differencesRemoved": 1
-    }
-   ],
+   "exact": true,
+   "normalisers": [],
    "diffs": []
   },
   {
@@ -708,17 +549,11 @@
    "kind": "invalid-missing",
    "elapsedMs": {
     "recorded": 1.8,
-    "port": 0.5
+    "port": 0.3
    },
    "verdict": "pass",
-   "exact": false,
-   "normalisers": [
-    {
-     "name": "validation-error-text",
-     "detail": "both reject with isError: true; wording differs (invalid-missing)",
-     "differencesRemoved": 1
-    }
-   ],
+   "exact": true,
+   "normalisers": [],
    "diffs": []
   },
   {
@@ -742,17 +577,11 @@
    "kind": "valid",
    "elapsedMs": {
     "recorded": 19.1,
-    "port": 6.6
+    "port": 7.1
    },
    "verdict": "pass",
-   "exact": false,
-   "normalisers": [
-    {
-     "name": "default-isError-false",
-     "detail": "isError: false is the default; one side spells it out",
-     "differencesRemoved": 1
-    }
-   ],
+   "exact": true,
+   "normalisers": [],
    "diffs": []
   },
   {
@@ -762,17 +591,11 @@
    "kind": "valid",
    "elapsedMs": {
     "recorded": 15.8,
-    "port": 2.6
+    "port": 2.9
    },
    "verdict": "pass",
-   "exact": false,
-   "normalisers": [
-    {
-     "name": "default-isError-false",
-     "detail": "isError: false is the default; one side spells it out",
-     "differencesRemoved": 1
-    }
-   ],
+   "exact": true,
+   "normalisers": [],
    "diffs": []
   },
   {
@@ -782,17 +605,11 @@
    "kind": "valid",
    "elapsedMs": {
     "recorded": 15.7,
-    "port": 2.6
+    "port": 2.4
    },
    "verdict": "pass",
-   "exact": false,
-   "normalisers": [
-    {
-     "name": "default-isError-false",
-     "detail": "isError: false is the default; one side spells it out",
-     "differencesRemoved": 1
-    }
-   ],
+   "exact": true,
+   "normalisers": [],
    "diffs": []
   },
   {
@@ -802,7 +619,7 @@
    "kind": "invalid-type",
    "elapsedMs": {
     "recorded": 2.3,
-    "port": 0.6
+    "port": 0.4
    },
    "verdict": "pass",
    "exact": true,
@@ -816,7 +633,7 @@
    "kind": "invalid-type",
    "elapsedMs": {
     "recorded": 2.1,
-    "port": 0.6
+    "port": 0.4
    },
    "verdict": "pass",
    "exact": true,
@@ -833,14 +650,8 @@
     "port": 2.5
    },
    "verdict": "pass",
-   "exact": false,
-   "normalisers": [
-    {
-     "name": "default-isError-false",
-     "detail": "isError: false is the default; one side spells it out",
-     "differencesRemoved": 1
-    }
-   ],
+   "exact": true,
+   "normalisers": [],
    "diffs": []
   },
   {
@@ -850,17 +661,11 @@
    "kind": "valid",
    "elapsedMs": {
     "recorded": 13.4,
-    "port": 0.9
+    "port": 0.7
    },
    "verdict": "pass",
-   "exact": false,
-   "normalisers": [
-    {
-     "name": "default-isError-false",
-     "detail": "isError: false is the default; one side spells it out",
-     "differencesRemoved": 1
-    }
-   ],
+   "exact": true,
+   "normalisers": [],
    "diffs": []
   },
   {
@@ -873,14 +678,8 @@
     "port": 0.7
    },
    "verdict": "pass",
-   "exact": false,
-   "normalisers": [
-    {
-     "name": "default-isError-false",
-     "detail": "isError: false is the default; one side spells it out",
-     "differencesRemoved": 1
-    }
-   ],
+   "exact": true,
+   "normalisers": [],
    "diffs": []
   },
   {
@@ -890,17 +689,11 @@
    "kind": "valid",
    "elapsedMs": {
     "recorded": 16.0,
-    "port": 2.5
+    "port": 2.4
    },
    "verdict": "pass",
-   "exact": false,
-   "normalisers": [
-    {
-     "name": "default-isError-false",
-     "detail": "isError: false is the default; one side spells it out",
-     "differencesRemoved": 1
-    }
-   ],
+   "exact": true,
+   "normalisers": [],
    "diffs": []
   },
   {
@@ -910,17 +703,11 @@
    "kind": "valid",
    "elapsedMs": {
     "recorded": 16.0,
-    "port": 2.7
+    "port": 2.0
    },
    "verdict": "pass",
-   "exact": false,
-   "normalisers": [
-    {
-     "name": "default-isError-false",
-     "detail": "isError: false is the default; one side spells it out",
-     "differencesRemoved": 1
-    }
-   ],
+   "exact": true,
+   "normalisers": [],
    "diffs": []
   },
   {
@@ -930,17 +717,11 @@
    "kind": "invalid-missing",
    "elapsedMs": {
     "recorded": 2.3,
-    "port": 0.6
+    "port": 0.4
    },
    "verdict": "pass",
-   "exact": false,
-   "normalisers": [
-    {
-     "name": "validation-error-text",
-     "detail": "both reject with isError: true; wording differs (invalid-missing)",
-     "differencesRemoved": 1
-    }
-   ],
+   "exact": true,
+   "normalisers": [],
    "diffs": []
   },
   {
@@ -950,7 +731,7 @@
    "kind": "invalid-type",
    "elapsedMs": {
     "recorded": 2.4,
-    "port": 0.4
+    "port": 0.5
    },
    "verdict": "pass",
    "exact": true,
@@ -964,27 +745,33 @@
    "kind": "valid",
    "elapsedMs": {
     "recorded": 33.4,
-    "port": 19.6
+    "port": 19.4
    },
    "unstableInOriginal": [
     "$.result.content[0].text",
     "$.result.structuredContent.result[0].text"
    ],
-   "verdict": "pass",
+   "verdict": "fail",
    "exact": false,
    "normalisers": [
     {
      "name": "unstable-in-original",
      "detail": "differs between two runs of the original: $.result.content[0].text, $.result.structuredContent.result[0].text",
-     "differencesRemoved": 2
-    },
-    {
-     "name": "default-isError-false",
-     "detail": "isError: false is the default; one side spells it out",
-     "differencesRemoved": 1
+     "differencesRemoved": 0
     }
    ],
-   "diffs": []
+   "diffs": [
+    {
+     "path": "$.result.content[0].text",
+     "recorded": "Invalid index check: No invalid indexes found.\nDuplicate index check: No duplicate indexes found.\nIndex bloat: No bloated indexes found.\nUnused index check: Rarely used indexes found:\nIndex 'orders_customer_idx' on table 'orders' has only been scanned <unstable> times and uses 0.0MB of space\n",
+     "port": "Invalid index check: No invalid indexes found.\nDuplicate index check: No duplicate indexes found.\nIndex bloat: No bloated indexes found.\nUnused index check: No unused indexes found.\n"
+    },
+    {
+     "path": "$.result.structuredContent.result[0].text",
+     "recorded": "Invalid index check: No invalid indexes found.\nDuplicate index check: No duplicate indexes found.\nIndex bloat: No bloated indexes found.\nUnused index check: Rarely used indexes found:\nIndex 'orders_customer_idx' on table 'orders' has only been scanned <unstable> times and uses 0.0MB of space\n",
+     "port": "Invalid index check: No invalid indexes found.\nDuplicate index check: No duplicate indexes found.\nIndex bloat: No bloated indexes found.\nUnused index check: No unused indexes found.\n"
+    }
+   ]
   },
   {
    "seq": 51,
@@ -993,17 +780,11 @@
    "kind": "valid",
    "elapsedMs": {
     "recorded": 15.7,
-    "port": 2.4
+    "port": 1.8
    },
    "verdict": "pass",
-   "exact": false,
-   "normalisers": [
-    {
-     "name": "default-isError-false",
-     "detail": "isError: false is the default; one side spells it out",
-     "differencesRemoved": 1
-    }
-   ],
+   "exact": true,
+   "normalisers": [],
    "diffs": []
   },
   {
@@ -1013,17 +794,11 @@
    "kind": "valid",
    "elapsedMs": {
     "recorded": 14.8,
-    "port": 2.2
+    "port": 1.6
    },
    "verdict": "pass",
-   "exact": false,
-   "normalisers": [
-    {
-     "name": "default-isError-false",
-     "detail": "isError: false is the default; one side spells it out",
-     "differencesRemoved": 1
-    }
-   ],
+   "exact": true,
+   "normalisers": [],
    "diffs": []
   },
   {
@@ -1033,17 +808,11 @@
    "kind": "valid",
    "elapsedMs": {
     "recorded": 16.8,
-    "port": 5.5
+    "port": 3.8
    },
    "verdict": "pass",
-   "exact": false,
-   "normalisers": [
-    {
-     "name": "default-isError-false",
-     "detail": "isError: false is the default; one side spells it out",
-     "differencesRemoved": 1
-    }
-   ],
+   "exact": true,
+   "normalisers": [],
    "diffs": []
   },
   {
@@ -1053,17 +822,11 @@
    "kind": "valid",
    "elapsedMs": {
     "recorded": 14.8,
-    "port": 3.0
+    "port": 1.8
    },
    "verdict": "pass",
-   "exact": false,
-   "normalisers": [
-    {
-     "name": "default-isError-false",
-     "detail": "isError: false is the default; one side spells it out",
-     "differencesRemoved": 1
-    }
-   ],
+   "exact": true,
+   "normalisers": [],
    "diffs": []
   },
   {
@@ -1073,18 +836,23 @@
    "kind": "valid",
    "elapsedMs": {
     "recorded": 16.5,
-    "port": 3.9
+    "port": 3.5
    },
-   "verdict": "pass",
+   "verdict": "fail",
    "exact": false,
-   "normalisers": [
+   "normalisers": [],
+   "diffs": [
     {
-     "name": "default-isError-false",
-     "detail": "isError: false is the default; one side spells it out",
-     "differencesRemoved": 1
+     "path": "$.result.content[0].text",
+     "recorded": "Buffer health for indexes: Index cache hit rate: 99.9% (above 95.0% threshold)\nBuffer health for tables: Table cache hit rate: 100.0% (above 95.0% threshold)\n",
+     "port": "Buffer health for indexes: Index cache hit rate: 100.0% (above 95.0% threshold)\nBuffer health for tables: Table cache hit rate: 100.0% (above 95.0% threshold)\n"
+    },
+    {
+     "path": "$.result.structuredContent.result[0].text",
+     "recorded": "Buffer health for indexes: Index cache hit rate: 99.9% (above 95.0% threshold)\nBuffer health for tables: Table cache hit rate: 100.0% (above 95.0% threshold)\n",
+     "port": "Buffer health for indexes: Index cache hit rate: 100.0% (above 95.0% threshold)\nBuffer health for tables: Table cache hit rate: 100.0% (above 95.0% threshold)\n"
     }
-   ],
-   "diffs": []
+   ]
   },
   {
    "seq": 56,
@@ -1093,27 +861,33 @@
    "kind": "valid",
    "elapsedMs": {
     "recorded": 31.3,
-    "port": 19.3
+    "port": 17.4
    },
    "unstableInOriginal": [
     "$.result.content[0].text",
     "$.result.structuredContent.result[0].text"
    ],
-   "verdict": "pass",
+   "verdict": "fail",
    "exact": false,
    "normalisers": [
     {
      "name": "unstable-in-original",
      "detail": "differs between two runs of the original: $.result.content[0].text, $.result.structuredContent.result[0].text",
-     "differencesRemoved": 2
-    },
-    {
-     "name": "default-isError-false",
-     "detail": "isError: false is the default; one side spells it out",
-     "differencesRemoved": 1
+     "differencesRemoved": 0
     }
    ],
-   "diffs": []
+   "diffs": [
+    {
+     "path": "$.result.content[0].text",
+     "recorded": "Invalid index check: No invalid indexes found.\nDuplicate index check: No duplicate indexes found.\nIndex bloat: No bloated indexes found.\nUnused index check: Rarely used indexes found:\nIndex 'orders_customer_idx' on table 'orders' has only been scanned <unstable> times and uses 0.0MB of space\nSequence health: No sequences found in the database.\n",
+     "port": "Invalid index check: No invalid indexes found.\nDuplicate index check: No duplicate indexes found.\nIndex bloat: No bloated indexes found.\nUnused index check: No unused indexes found.\nSequence health: No sequences found in the database.\n"
+    },
+    {
+     "path": "$.result.structuredContent.result[0].text",
+     "recorded": "Invalid index check: No invalid indexes found.\nDuplicate index check: No duplicate indexes found.\nIndex bloat: No bloated indexes found.\nUnused index check: Rarely used indexes found:\nIndex 'orders_customer_idx' on table 'orders' has only been scanned <unstable> times and uses 0.0MB of space\nSequence health: No sequences found in the database.\n",
+     "port": "Invalid index check: No invalid indexes found.\nDuplicate index check: No duplicate indexes found.\nIndex bloat: No bloated indexes found.\nUnused index check: No unused indexes found.\nSequence health: No sequences found in the database.\n"
+    }
+   ]
   },
   {
    "seq": 57,
@@ -1122,27 +896,33 @@
    "kind": "valid",
    "elapsedMs": {
     "recorded": 36.9,
-    "port": 19.3
+    "port": 22.7
    },
    "unstableInOriginal": [
     "$.result.content[0].text",
     "$.result.structuredContent.result[0].text"
    ],
-   "verdict": "pass",
+   "verdict": "fail",
    "exact": false,
    "normalisers": [
     {
      "name": "unstable-in-original",
      "detail": "differs between two runs of the original: $.result.content[0].text, $.result.structuredContent.result[0].text",
-     "differencesRemoved": 2
-    },
-    {
-     "name": "default-isError-false",
-     "detail": "isError: false is the default; one side spells it out",
-     "differencesRemoved": 1
+     "differencesRemoved": 0
     }
    ],
-   "diffs": []
+   "diffs": [
+    {
+     "path": "$.result.content[0].text",
+     "recorded": "Invalid index check: No invalid indexes found.\nDuplicate index check: No duplicate indexes found.\nIndex bloat: No bloated indexes found.\nUnused index check: Rarely used indexes found:\nIndex 'orders_customer_idx' on table 'orders' has only been scanned <unstable> times and uses 0.0MB of space\nConnection health: Connections healthy: 8 total, 0 idle\nVacuum health: No tables found with transaction ID wraparound danger.\nSequence health: No sequences found in the database.\nReplication health: This is a primary database.\nNo active replicas connected.\n\nNo replication slots found.\nBuffer health for indexes: Index cache hit rate: 99.9% (above 95.0% threshold)\nBuffer health for tables: Table cache hit rate: 100.0% (above 95.0% threshold)\nConstraint health: No invalid constraints found.\n",
+     "port": "Invalid index check: No invalid indexes found.\nDuplicate index check: No duplicate indexes found.\nIndex bloat: No bloated indexes found.\nUnused index check: No unused indexes found.\nConnection health: Connections healthy: 8 total, 0 idle\nVacuum health: No tables found with transaction ID wraparound danger.\nSequence health: No sequences found in the database.\nReplication health: This is a primary database.\nNo active replicas connected.\n\nNo replication slots found.\nBuffer health for indexes: Index cache hit rate: 100.0% (above 95.0% threshold)\nBuffer health for tables: Table cache hit rate: 100.0% (above 95.0% threshold)\nConstraint health: No invalid constraints found.\n"
+    },
+    {
+     "path": "$.result.structuredContent.result[0].text",
+     "recorded": "Invalid index check: No invalid indexes found.\nDuplicate index check: No duplicate indexes found.\nIndex bloat: No bloated indexes found.\nUnused index check: Rarely used indexes found:\nIndex 'orders_customer_idx' on table 'orders' has only been scanned <unstable> times and uses 0.0MB of space\nConnection health: Connections healthy: 8 total, 0 idle\nVacuum health: No tables found with transaction ID wraparound danger.\nSequence health: No sequences found in the database.\nReplication health: This is a primary database.\nNo active replicas connected.\n\nNo replication slots found.\nBuffer health for indexes: Index cache hit rate: 99.9% (above 95.0% threshold)\nBuffer health for tables: Table cache hit rate: 100.0% (above 95.0% threshold)\nConstraint health: No invalid constraints found.\n",
+     "port": "Invalid index check: No invalid indexes found.\nDuplicate index check: No duplicate indexes found.\nIndex bloat: No bloated indexes found.\nUnused index check: No unused indexes found.\nConnection health: Connections healthy: 8 total, 0 idle\nVacuum health: No tables found with transaction ID wraparound danger.\nSequence health: No sequences found in the database.\nReplication health: This is a primary database.\nNo active replicas connected.\n\nNo replication slots found.\nBuffer health for indexes: Index cache hit rate: 100.0% (above 95.0% threshold)\nBuffer health for tables: Table cache hit rate: 100.0% (above 95.0% threshold)\nConstraint health: No invalid constraints found.\n"
+    }
+   ]
   },
   {
    "seq": 58,
@@ -1151,17 +931,11 @@
    "kind": "valid",
    "elapsedMs": {
     "recorded": 13.4,
-    "port": 0.8
+    "port": 0.6
    },
    "verdict": "pass",
-   "exact": false,
-   "normalisers": [
-    {
-     "name": "default-isError-false",
-     "detail": "isError: false is the default; one side spells it out",
-     "differencesRemoved": 1
-    }
-   ],
+   "exact": true,
+   "normalisers": [],
    "diffs": []
   },
   {
@@ -1171,27 +945,33 @@
    "kind": "valid",
    "elapsedMs": {
     "recorded": 29.6,
-    "port": 18.3
+    "port": 15.8
    },
    "unstableInOriginal": [
     "$.result.content[0].text",
     "$.result.structuredContent.result[0].text"
    ],
-   "verdict": "pass",
+   "verdict": "fail",
    "exact": false,
    "normalisers": [
     {
      "name": "unstable-in-original",
      "detail": "differs between two runs of the original: $.result.content[0].text, $.result.structuredContent.result[0].text",
-     "differencesRemoved": 2
-    },
-    {
-     "name": "default-isError-false",
-     "detail": "isError: false is the default; one side spells it out",
-     "differencesRemoved": 1
+     "differencesRemoved": 0
     }
    ],
-   "diffs": []
+   "diffs": [
+    {
+     "path": "$.result.content[0].text",
+     "recorded": "Invalid index check: No invalid indexes found.\nDuplicate index check: No duplicate indexes found.\nIndex bloat: No bloated indexes found.\nUnused index check: Rarely used indexes found:\nIndex 'orders_customer_idx' on table 'orders' has only been scanned <unstable> times and uses 0.0MB of space\nConnection health: Connections healthy: 8 total, 0 idle\nVacuum health: No tables found with transaction ID wraparound danger.\nSequence health: No sequences found in the database.\nReplication health: This is a primary database.\nNo active replicas connected.\n\nNo replication slots found.\nBuffer health for indexes: Index cache hit rate: 99.9% (above 95.0% threshold)\nBuffer health for tables: Table cache hit rate: 100.0% (above 95.0% threshold)\nConstraint health: No invalid constraints found.\n",
+     "port": "Invalid index check: No invalid indexes found.\nDuplicate index check: No duplicate indexes found.\nIndex bloat: No bloated indexes found.\nUnused index check: No unused indexes found.\nConnection health: Connections healthy: 8 total, 0 idle\nVacuum health: No tables found with transaction ID wraparound danger.\nSequence health: No sequences found in the database.\nReplication health: This is a primary database.\nNo active replicas connected.\n\nNo replication slots found.\nBuffer health for indexes: Index cache hit rate: 100.0% (above 95.0% threshold)\nBuffer health for tables: Table cache hit rate: 100.0% (above 95.0% threshold)\nConstraint health: No invalid constraints found.\n"
+    },
+    {
+     "path": "$.result.structuredContent.result[0].text",
+     "recorded": "Invalid index check: No invalid indexes found.\nDuplicate index check: No duplicate indexes found.\nIndex bloat: No bloated indexes found.\nUnused index check: Rarely used indexes found:\nIndex 'orders_customer_idx' on table 'orders' has only been scanned <unstable> times and uses 0.0MB of space\nConnection health: Connections healthy: 8 total, 0 idle\nVacuum health: No tables found with transaction ID wraparound danger.\nSequence health: No sequences found in the database.\nReplication health: This is a primary database.\nNo active replicas connected.\n\nNo replication slots found.\nBuffer health for indexes: Index cache hit rate: 99.9% (above 95.0% threshold)\nBuffer health for tables: Table cache hit rate: 100.0% (above 95.0% threshold)\nConstraint health: No invalid constraints found.\n",
+     "port": "Invalid index check: No invalid indexes found.\nDuplicate index check: No duplicate indexes found.\nIndex bloat: No bloated indexes found.\nUnused index check: No unused indexes found.\nConnection health: Connections healthy: 8 total, 0 idle\nVacuum health: No tables found with transaction ID wraparound danger.\nSequence health: No sequences found in the database.\nReplication health: This is a primary database.\nNo active replicas connected.\n\nNo replication slots found.\nBuffer health for indexes: Index cache hit rate: 100.0% (above 95.0% threshold)\nBuffer health for tables: Table cache hit rate: 100.0% (above 95.0% threshold)\nConstraint health: No invalid constraints found.\n"
+    }
+   ]
   },
   {
    "seq": 60,
@@ -1200,7 +980,7 @@
    "kind": "invalid-type",
    "elapsedMs": {
     "recorded": 2.4,
-    "port": 0.6
+    "port": 0.4
    },
    "verdict": "pass",
    "exact": true,
@@ -1214,27 +994,33 @@
    "kind": "invalid-extra",
    "elapsedMs": {
     "recorded": 23.7,
-    "port": 11.6
+    "port": 9.8
    },
    "unstableInOriginal": [
     "$.result.content[0].text",
     "$.result.structuredContent.result[0].text"
    ],
-   "verdict": "pass",
+   "verdict": "fail",
    "exact": false,
    "normalisers": [
     {
      "name": "unstable-in-original",
      "detail": "differs between two runs of the original: $.result.content[0].text, $.result.structuredContent.result[0].text",
-     "differencesRemoved": 2
-    },
-    {
-     "name": "default-isError-false",
-     "detail": "isError: false is the default; one side spells it out",
-     "differencesRemoved": 1
+     "differencesRemoved": 0
     }
    ],
-   "diffs": []
+   "diffs": [
+    {
+     "path": "$.result.content[0].text",
+     "recorded": "Invalid index check: No invalid indexes found.\nDuplicate index check: No duplicate indexes found.\nIndex bloat: No bloated indexes found.\nUnused index check: Rarely used indexes found:\nIndex 'orders_customer_idx' on table 'orders' has only been scanned <unstable> times and uses 0.0MB of space\n",
+     "port": "Invalid index check: No invalid indexes found.\nDuplicate index check: No duplicate indexes found.\nIndex bloat: No bloated indexes found.\nUnused index check: No unused indexes found.\n"
+    },
+    {
+     "path": "$.result.structuredContent.result[0].text",
+     "recorded": "Invalid index check: No invalid indexes found.\nDuplicate index check: No duplicate indexes found.\nIndex bloat: No bloated indexes found.\nUnused index check: Rarely used indexes found:\nIndex 'orders_customer_idx' on table 'orders' has only been scanned <unstable> times and uses 0.0MB of space\n",
+     "port": "Invalid index check: No invalid indexes found.\nDuplicate index check: No duplicate indexes found.\nIndex bloat: No bloated indexes found.\nUnused index check: No unused indexes found.\n"
+    }
+   ]
   },
   {
    "seq": 62,
@@ -1243,17 +1029,11 @@
    "kind": "valid",
    "elapsedMs": {
     "recorded": 15.9,
-    "port": 2.5
+    "port": 2.0
    },
    "verdict": "pass",
-   "exact": false,
-   "normalisers": [
-    {
-     "name": "default-isError-false",
-     "detail": "isError: false is the default; one side spells it out",
-     "differencesRemoved": 1
-    }
-   ],
+   "exact": true,
+   "normalisers": [],
    "diffs": []
   },
   {
@@ -1263,17 +1043,11 @@
    "kind": "valid",
    "elapsedMs": {
     "recorded": 15.7,
-    "port": 2.6
+    "port": 2.0
    },
    "verdict": "pass",
-   "exact": false,
-   "normalisers": [
-    {
-     "name": "default-isError-false",
-     "detail": "isError: false is the default; one side spells it out",
-     "differencesRemoved": 1
-    }
-   ],
+   "exact": true,
+   "normalisers": [],
    "diffs": []
   },
   {
@@ -1286,14 +1060,8 @@
     "port": 0.7
    },
    "verdict": "pass",
-   "exact": false,
-   "normalisers": [
-    {
-     "name": "default-isError-false",
-     "detail": "isError: false is the default; one side spells it out",
-     "differencesRemoved": 1
-    }
-   ],
+   "exact": true,
+   "normalisers": [],
    "diffs": []
   },
   {
@@ -1303,17 +1071,11 @@
    "kind": "valid",
    "elapsedMs": {
     "recorded": 16.1,
-    "port": 2.7
+    "port": 2.4
    },
    "verdict": "pass",
-   "exact": false,
-   "normalisers": [
-    {
-     "name": "default-isError-false",
-     "detail": "isError: false is the default; one side spells it out",
-     "differencesRemoved": 1
-    }
-   ],
+   "exact": true,
+   "normalisers": [],
    "diffs": []
   },
   {
@@ -1337,7 +1099,7 @@
    "kind": "invalid-type",
    "elapsedMs": {
     "recorded": 2.0,
-    "port": 0.5
+    "port": 0.6
    },
    "verdict": "pass",
    "exact": true,
@@ -1351,17 +1113,11 @@
    "kind": "valid",
    "elapsedMs": {
     "recorded": 14.7,
-    "port": 2.2
+    "port": 1.7
    },
    "verdict": "pass",
-   "exact": false,
-   "normalisers": [
-    {
-     "name": "default-isError-false",
-     "detail": "isError: false is the default; one side spells it out",
-     "differencesRemoved": 1
-    }
-   ],
+   "exact": true,
+   "normalisers": [],
    "diffs": []
   },
   {
@@ -1371,17 +1127,11 @@
    "kind": "valid",
    "elapsedMs": {
     "recorded": 15.0,
-    "port": 2.2
+    "port": 1.8
    },
    "verdict": "pass",
-   "exact": false,
-   "normalisers": [
-    {
-     "name": "default-isError-false",
-     "detail": "isError: false is the default; one side spells it out",
-     "differencesRemoved": 1
-    }
-   ],
+   "exact": true,
+   "normalisers": [],
    "diffs": []
   },
   {
@@ -1391,17 +1141,11 @@
    "kind": "valid",
    "elapsedMs": {
     "recorded": 15.1,
-    "port": 2.1
+    "port": 1.8
    },
    "verdict": "pass",
-   "exact": false,
-   "normalisers": [
-    {
-     "name": "default-isError-false",
-     "detail": "isError: false is the default; one side spells it out",
-     "differencesRemoved": 1
-    }
-   ],
+   "exact": true,
+   "normalisers": [],
    "diffs": []
   },
   {
@@ -1411,17 +1155,11 @@
    "kind": "valid",
    "elapsedMs": {
     "recorded": 14.9,
-    "port": 1.7
+    "port": 1.4
    },
    "verdict": "pass",
-   "exact": false,
-   "normalisers": [
-    {
-     "name": "default-isError-false",
-     "detail": "isError: false is the default; one side spells it out",
-     "differencesRemoved": 1
-    }
-   ],
+   "exact": true,
+   "normalisers": [],
    "diffs": []
   },
   {
@@ -1431,7 +1169,7 @@
    "kind": "valid",
    "elapsedMs": {
     "recorded": 4.5,
-    "port": 1.6
+    "port": 1.3
    },
    "verdict": "pass",
    "exact": true,
@@ -1445,7 +1183,7 @@
    "kind": "valid",
    "elapsedMs": {
     "recorded": 8.6,
-    "port": 6.3
+    "port": 5.2
    },
    "verdict": "pass",
    "exact": true,
@@ -1459,17 +1197,11 @@
    "kind": "valid",
    "elapsedMs": {
     "recorded": 17.7,
-    "port": 5.0
+    "port": 4.5
    },
    "verdict": "pass",
-   "exact": false,
-   "normalisers": [
-    {
-     "name": "default-isError-false",
-     "detail": "isError: false is the default; one side spells it out",
-     "differencesRemoved": 1
-    }
-   ],
+   "exact": true,
+   "normalisers": [],
    "diffs": []
   },
   {
@@ -1479,7 +1211,7 @@
    "kind": "valid",
    "elapsedMs": {
     "recorded": 4.4,
-    "port": 1.5
+    "port": 1.1
    },
    "verdict": "pass",
    "exact": true,
@@ -1493,7 +1225,7 @@
    "kind": "valid",
    "elapsedMs": {
     "recorded": 7.9,
-    "port": 5.0
+    "port": 4.9
    },
    "verdict": "pass",
    "exact": true,
@@ -1521,17 +1253,11 @@
    "kind": "invalid-extra",
    "elapsedMs": {
     "recorded": 18.4,
-    "port": 5.9
+    "port": 5.6
    },
    "verdict": "pass",
-   "exact": false,
-   "normalisers": [
-    {
-     "name": "default-isError-false",
-     "detail": "isError: false is the default; one side spells it out",
-     "differencesRemoved": 1
-    }
-   ],
+   "exact": true,
+   "normalisers": [],
    "diffs": []
   },
   {
@@ -1541,7 +1267,7 @@
    "kind": "unknown-tool",
    "elapsedMs": {
     "recorded": 2.9,
-    "port": 0.4
+    "port": 0.3
    },
    "verdict": "pass",
    "exact": true,
@@ -1555,17 +1281,11 @@
    "kind": "unknown-resource",
    "elapsedMs": {
     "recorded": 2.1,
-    "port": 0.4
+    "port": 0.3
    },
    "verdict": "pass",
-   "exact": false,
-   "normalisers": [
-    {
-     "name": "validation-error-text",
-     "detail": "both reject with JSON-RPC error 0; wording differs (unknown-resource)",
-     "differencesRemoved": 1
-    }
-   ],
+   "exact": true,
+   "normalisers": [],
    "diffs": []
   },
   {
@@ -1578,14 +1298,8 @@
     "port": 0.3
    },
    "verdict": "pass",
-   "exact": false,
-   "normalisers": [
-    {
-     "name": "validation-error-text",
-     "detail": "both reject with JSON-RPC error 0; wording differs (unknown-prompt)",
-     "differencesRemoved": 1
-    }
-   ],
+   "exact": true,
+   "normalisers": [],
    "diffs": []
   },
   {
@@ -1595,7 +1309,7 @@
    "kind": "protocol",
    "elapsedMs": {
     "recorded": 1.9,
-    "port": 0.3
+    "port": 0.2
    },
    "verdict": "pass",
    "exact": true,

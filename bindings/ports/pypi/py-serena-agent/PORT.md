@@ -33,7 +33,9 @@ interpreter and the work directory first on `PYTHONPATH`:
 `HOME=${TMPDIR}/home` so that Serena's own configuration (`~/.serena`) starts empty in every run. Both
 entries are the same but for the interpreter line.
 
-`TOWER_MCP_SDK_VERSION=2.2.0` in `port.json` states the SDK release the original runs on: mcp 2.0 to 2.2
+The binding keeps the conventions of the SDK release the original runs on, which it finds installed next to
+the port (mcp 2.2.0, read from the name of the package's `.dist-info` directory; nothing is imported). A server
+installed without `mcp` sets `TOWER_MCP_SDK_VERSION=2.2.0`. mcp 2.0 to 2.2
 advertises `capabilities.experimental`, answers a failed `prompts/get` with code 0 and shows the rejected
 input in validation errors; 2.4 does none of that.
 

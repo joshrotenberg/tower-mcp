@@ -3,7 +3,7 @@
 // `--target <triple>` (or with `napi build --platform --release`, which reads
 // the `napi` block in package.json and produces the same file names).
 import { execFileSync } from 'node:child_process'
-import { copyFileSync, existsSync } from 'node:fs'
+import { copyFileSync, existsSync, renameSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
@@ -25,6 +25,10 @@ execFileSync('cargo', ['build', '-p', 'tower-mcp-node', ...(debug ? [] : ['--rel
 const built = join(root, '..', 'target', debug ? 'debug' : 'release', lib)
 if (!existsSync(built)) throw new Error(`cargo did not produce ${built}`)
 for (const to of [join(root, `tower-mcp.${name}.node`), join(root, 'npm', name, `tower-mcp.${name}.node`)]) {
-  copyFileSync(built, to)
+  // Replaced, not overwritten: a server that is running has the old file
+  // mapped, and writing into it takes that process down (SIGBUS or a crash
+  // in whatever code is paged in next).
+  copyFileSync(built, `${to}.new`)
+  renameSync(`${to}.new`, to)
   console.log(`wrote ${to}`)
 }

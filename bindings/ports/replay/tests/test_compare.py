@@ -1,4 +1,5 @@
 import copy
+import json
 import unittest
 
 from replay.compare import RulesError, compare, diff, load_rules, parse_path, unstable_entries
@@ -230,22 +231,117 @@ class SchemaCosmeticTest(unittest.TestCase):
 
 
 class TextJsonTest(unittest.TestCase):
-    def test_same_json_different_spelling(self):
-        v = compare(text('{"a": 1, "b": [1, 2]}'), text('{"b":[1,2],"a":1}'), ctx())
-        self.assertEqual((v["verdict"], names(v)), ("pass", ["text-json-whitespace"]))
+    """`text-json-whitespace` is opt-in: how JSON text is spelled is what a client reads."""
+
+    RULES = {"enable": [{"normaliser": "text-json-whitespace", "reason": REASON}]}
+
+    def test_spelling_is_compared_unless_a_rule_enables_it(self):
+        for a, b in (('{"a": 1, "b": [1, 2]}', '{"b":[1,2],"a":1}'), ('{\n  "a": 1\n}', '{"a":1}'),
+                     ('{"a": "\\u00e9"}', '{"a": "é"}')):
+            self.assertEqual(compare(text(a), text(b), ctx())["verdict"], "fail", a)
+            v = compare(text(a), text(b), ctx(), load_rules(self.RULES))
+            self.assertEqual((v["verdict"], names(v)), ("pass", ["text-json-whitespace"]), a)
+            self.assertTrue(v["normalisers"][0]["waiver"])
 
     def test_different_json(self):
-        self.assertEqual(compare(text('{"a": 1}'), text('{"a": 2}'), ctx())["verdict"], "fail")
-        self.assertEqual(compare(text('{"a": 1}'), text('{"a": "1"}'), ctx())["verdict"], "fail")
+        rules = load_rules(self.RULES)
+        self.assertEqual(compare(text('{"a": 1}'), text('{"a": 2}'), ctx(), rules)["verdict"], "fail")
+        self.assertEqual(compare(text('{"a": 1}'), text('{"a": "1"}'), ctx(), rules)["verdict"], "fail")
 
     def test_plain_text_and_scalars_are_exact(self):
-        self.assertEqual(compare(text("a  b"), text("a b"), ctx())["verdict"], "fail")
-        self.assertEqual(compare(text("1.0"), text("1"), ctx())["verdict"], "fail")
+        rules = load_rules(self.RULES)
+        self.assertEqual(compare(text("a  b"), text("a b"), ctx(), rules)["verdict"], "fail")
+        self.assertEqual(compare(text("1.0"), text("1"), ctx(), rules)["verdict"], "fail")
 
     def test_resource_text(self):
         a = {"result": {"contents": [{"uri": "a://b", "text": '{"a": 1}'}]}}
         b = {"result": {"contents": [{"uri": "a://b", "text": '{"a":1}'}]}}
-        self.assertEqual(compare(a, b, ctx("resources/read"))["verdict"], "pass")
+        self.assertEqual(compare(a, b, ctx("resources/read"))["verdict"], "fail")
+        self.assertEqual(compare(a, b, ctx("resources/read"), load_rules(self.RULES))["verdict"], "pass")
+
+
+class ServerInstallPathTest(unittest.TestCase):
+    ORIGINAL, PORT = "/opt/venv/lib/python3.13/site-packages/pkg", "/repo/ports/pypi/py-pkg/pkg"
+
+    def ctx(self, **extra):
+        return {**ctx(), "serverDirs": {"recorded": [self.ORIGINAL], "port": [self.PORT]}, **extra}
+
+    def trace(self, root, line=12):
+        return text(f'Traceback (most recent call last):\n  File "{root}/server.py", line {line}, in run\nValueError: no',
+                    isError=True)
+
+    def test_each_side_has_its_own_directory_replaced(self):
+        v = compare(self.trace(self.ORIGINAL), self.trace(self.PORT), self.ctx())
+        self.assertEqual((v["verdict"], names(v)), ("pass", ["server-install-path"]))
+        self.assertNotIn("waiver", v["normalisers"][0])
+        self.assertFalse(v["exact"])
+
+    def test_the_rest_of_the_text_is_compared(self):
+        v = compare(self.trace(self.ORIGINAL), self.trace(self.PORT, line=13), self.ctx())
+        self.assertEqual(v["verdict"], "fail")
+        v = compare(text(f"{self.ORIGINAL}/a.py"), text(f"{self.PORT}/b.py"), self.ctx())
+        self.assertEqual(v["verdict"], "fail")
+
+    def test_only_the_whole_directory_is_a_prefix(self):
+        for tail in ("2/server.py", "-old/server.py", ".bak/server.py", "_x"):
+            v = compare(text(self.ORIGINAL + tail), text(self.PORT + tail), self.ctx())
+            self.assertEqual(v["verdict"], "fail", tail)
+        for tail in ("", "/", "/a/b.py:3", "\"", ": gone", ")"):
+            v = compare(text(self.ORIGINAL + tail), text(self.PORT + tail), self.ctx())
+            self.assertEqual(v["verdict"], "pass", tail)
+
+    def test_parent_and_unrelated_directories_are_not_touched(self):
+        v = compare(text("/opt/venv/lib/python3.13/site-packages/other/x.py"),
+                    text("/repo/ports/pypi/py-pkg/other/x.py"), self.ctx())
+        self.assertEqual(v["verdict"], "fail")
+        v = compare(text("/opt/venv/bin/python"), text("/repo/bin/python"), self.ctx())
+        self.assertEqual(v["verdict"], "fail")
+
+    def test_a_port_that_names_the_originals_directory_still_differs(self):
+        # The port answers with the ORIGINAL's path (it would be running the original's code).
+        v = compare(self.trace(self.ORIGINAL), self.trace(self.ORIGINAL), self.ctx())
+        self.assertEqual((v["verdict"], v["exact"]), ("pass", True))
+        v = compare(text(f"{self.PORT}/a.py"), text(f"{self.ORIGINAL}/a.py"), self.ctx())
+        self.assertEqual(v["verdict"], "fail")
+
+    def test_object_keys_and_structured_content(self):
+        a = {"result": {"structuredContent": {f"{self.ORIGINAL}/a.py": {"file": f"{self.ORIGINAL}/a.py"}}}}
+        b = {"result": {"structuredContent": {f"{self.PORT}/a.py": {"file": f"{self.PORT}/a.py"}}}}
+        v = compare(a, b, self.ctx())
+        self.assertEqual((v["verdict"], names(v)), ("pass", ["server-install-path"]))
+
+    def test_nothing_without_directories(self):
+        v = compare(self.trace(self.ORIGINAL), self.trace(self.PORT), ctx())
+        self.assertEqual((v["verdict"], names(v)), ("fail", []))
+
+    def test_directories_come_from_the_entry(self):
+        import os
+        import tempfile
+        from replay.session import server_dirs
+        with tempfile.TemporaryDirectory() as tmp:
+            tmp = os.path.realpath(tmp)
+            os.makedirs(os.path.join(tmp, "port", "pkg"))
+            os.makedirs(os.path.join(tmp, "upstream", "site-packages", "pkg"))
+            script = os.path.join(tmp, "port", "pkg", "server.py")
+            open(script, "w").close()
+            entry_dir = os.path.join(tmp, "port")
+            self.assertEqual(server_dirs({"command": "python", "source": "pkg"}, entry_dir),
+                             [os.path.join(tmp, "port", "pkg")])
+            self.assertEqual(server_dirs({"command": "python", "source": "pkg/server.py"}, entry_dir),
+                             [os.path.join(tmp, "port", "pkg")])
+            self.assertEqual(server_dirs({"command": "python", "source": "../upstream/site-packages/pkg"}, entry_dir),
+                             [os.path.join(tmp, "upstream", "site-packages", "pkg")])
+            # No "source": the directory of the script the entry runs.
+            self.assertEqual(server_dirs({"command": "python", "args": ["-u", "${ENTRY_DIR}/pkg/server.py"]}, entry_dir),
+                             [os.path.join(tmp, "port", "pkg")])
+            # Unknown: a module run by name, a script inside the fixture, a source that is not there.
+            self.assertEqual(server_dirs({"command": "python", "args": ["-m", "pkg"]}, entry_dir), [])
+            self.assertEqual(server_dirs({"command": "python", "args": ["${FIXTURE}/run.py"]}, entry_dir), [])
+            self.assertEqual(server_dirs({"command": "python", "source": "missing"}, entry_dir), [])
+            # A symbolic link is known under both names.
+            os.symlink(os.path.join(tmp, "port", "pkg"), os.path.join(tmp, "port", "link"))
+            self.assertEqual(server_dirs({"command": "python", "source": "link"}, entry_dir),
+                             sorted([os.path.join(tmp, "port", "link"), os.path.join(tmp, "port", "pkg")]))
 
 
 class ValidationTextTest(unittest.TestCase):
@@ -389,8 +485,15 @@ class RulesTest(unittest.TestCase):
 
     def test_volatile_path_into_json_text(self):
         rules = load_rules({"volatile": [{"name": "pid", "path": "$.result.content[0].text.$json.pid", "reason": REASON}]})
-        v = compare(text('{"pid": 10, "ok": true}'), text('{\n "ok": true,\n "pid": 22}'), ctx(), rules)
+        v = compare(text('{"pid": 10, "ok": true}'), text('{"pid": 22, "ok": true}'), ctx(), rules)
         self.assertEqual((v["verdict"], names(v)), ("pass", ["volatile:pid"]))
+        # The rule excuses the value, not how the text around it is written.
+        v = compare(text('{"pid": 10, "ok": true}'), text('{\n "ok": true,\n "pid": 22}'), ctx(), rules)
+        self.assertEqual(v["verdict"], "fail")
+        spelling = load_rules({"volatile": rules["volatile"],
+                               "enable": [{"normaliser": "text-json-whitespace", "reason": REASON}]})
+        v = compare(text('{"pid": 10, "ok": true}'), text('{\n "ok": true,\n "pid": 22}'), ctx(), spelling)
+        self.assertEqual((v["verdict"], sorted(names(v))), ("pass", ["text-json-whitespace", "volatile:pid"]))
         v = compare(text('{"pid": 10, "ok": true}'), text('{"pid": 22, "ok": false}'), ctx(), rules)
         self.assertEqual(v["verdict"], "fail")
 
@@ -511,6 +614,22 @@ class UnstableTest(unittest.TestCase):
         self.check(one, two, {"content": [{"type": "text", "text": "job 2000000000 done in ms"}]}, "fail")
         self.check(one, two, {"content": [{"type": "text", "text": "task 2000000000 done in s"}]}, "fail")
 
+    def test_a_changing_field_inside_json_text_does_not_excuse_how_the_text_is_spelled(self):
+        def block(at, **style):
+            return {"content": [{"type": "text", "text": json.dumps({"at": at, "name": "é", "n": [1, 2]}, **style)}]}
+        for style in ({}, {"indent": 2}, {"separators": (",", ":")}, {"ensure_ascii": False}):
+            one, two = block(1798586410, **style), block(1798586422, **style)
+            self.assertEqual(self.entries(one, two)[0]["path"], "$.result.content[0].text.$json.at")
+            self.check(one, two, block(2000000000, **style), "pass")
+            for other in ({"indent": 4}, {"separators": (", ", ":")}, {"indent": 2, "ensure_ascii": False}):
+                if other != style:
+                    self.check(one, two, block(2000000000, **other), "fail")
+        # Whatever the spelling, the characters around the changing value are compared as they are.
+        odd = lambda at, t="0.000032": {"content": [{"type": "text", "text": '{"at" :%d,\t"t":%s, "s":"\\u00e9"}' % (at, t)}]}  # noqa: E731
+        self.check(odd(1), odd(2), odd(3), "pass")
+        self.check(odd(1), odd(2), odd(3, "3.2e-05"), "fail")
+        self.check(odd(1), odd(2), {"content": [{"type": "text", "text": '{"at" :3,\t"t":0.000032, "s":"é"}'}]}, "fail")
+
     def test_iso_timestamps_are_widened_whole(self):
         entry = self.entries({"at": "2026-12-29T23:04:08Z!"}, {"at": "2026-12-29T23:04:09Z!"})[0]
         self.assertEqual((entry["prefix"], entry["suffix"]), ("", "!"))
@@ -520,9 +639,10 @@ class UnstableTest(unittest.TestCase):
         two = {"content": [{"type": "text", "text": '{"id": "bbb", "unit": "s", "n": 2}'}]}
         self.assertEqual([e["path"] for e in self.entries(one, two)],
                          ["$.result.content[0].text.$json.id", "$.result.content[0].text.$json.n"])
-        self.check(one, two, {"content": [{"type": "text", "text": '{"id":"zzz","unit":"s","n":9}'}]}, "pass")
-        self.check(one, two, {"content": [{"type": "text", "text": '{"id":"zzz","unit":"ms","n":9}'}]}, "fail")
-        self.check(one, two, {"content": [{"type": "text", "text": '{"id":"zzz","unit":"s","n":"9"}'}]}, "fail")
+        self.check(one, two, {"content": [{"type": "text", "text": '{"id": "zzz", "unit": "s", "n": 9}'}]}, "pass")
+        self.check(one, two, {"content": [{"type": "text", "text": '{"id": "zzz", "unit": "ms", "n": 9}'}]}, "fail")
+        self.check(one, two, {"content": [{"type": "text", "text": '{"id": "zzz", "unit": "s", "n": "9"}'}]}, "fail")
+        self.check(one, two, {"content": [{"type": "text", "text": '{"id":"zzz","unit":"s","n":9}'}]}, "fail")
 
     def test_other_paths_stay_exact(self):
         one = {"structuredContent": {"id": 1, "items": [{"v": 1}, {"v": 2}]}}

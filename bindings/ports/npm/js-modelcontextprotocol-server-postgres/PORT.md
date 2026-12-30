@@ -24,8 +24,11 @@ The SDK is not loaded by the port: a module hook that records every ESM resoluti
 found 0 files of `@modelcontextprotocol/*` in the port process (3 in the original's) while it answered
 `initialize` and `tools/list`. `pg` comes from the upstream install.
 
-Cases: `query` (the only tool) with 7 hand-written calls: three selects, an unknown table, a syntax
-error, an insert (refused by the read-only transaction) and a count that shows it left nothing. The
+Cases: `query` (the only tool) with 8 hand-written calls: three selects, an unknown table, a syntax
+error, an insert (refused by the read-only transaction), a count that shows it left nothing, and two
+statements in one call. For those `pg` returns an array of results, so the server's `result.rows` is
+undefined and its text block goes out without `text`: SDK 1.0.1 does not check what a handler returns,
+and the port answers with the same `{"content":[{"type":"text"}],"isError":false}`. The
 auto-generated calls and the invalid calls are sent too. The one resource (`postgres://.../t/schema`)
 is read; `resources/templates/list` and `prompts/list` are not supported by the original (-32601).
 

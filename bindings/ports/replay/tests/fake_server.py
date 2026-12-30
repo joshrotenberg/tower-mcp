@@ -17,6 +17,7 @@ FAKE_VARIANT (comma separated) alters behaviour so the tests can exercise each r
   hang       adds `stall`, which validates its arguments and then never answers
   mute       no tools/call is ever answered
   leak       adds `leak`, which returns the contents of the file named by FAKE_LEAK_FILE
+  jsonstyle  `info` writes its JSON text indented: the same values, spelled differently
   getenv     adds `getenv`, which returns one environment variable of the server
   keys       adds `tree`, whose result is an object keyed by fixture paths
   third      adds `nth`, whose answer changes on the third start (counted in the file FAKE_COUNTER)
@@ -184,7 +185,8 @@ def handle(msg, send):
         elif name == "info":
             data = {"fixture": os.environ.get("REPLAY_FIXTURE"), "files": sorted(os.listdir(os.environ["REPLAY_FIXTURE"])),
                     "pid": os.getpid(), "at": time.time_ns(), "unit": "ns" if "text" not in VARIANT else "s"}
-            reply(text(json.dumps(data, indent=2) if COSMETIC else json.dumps(data, sort_keys=True)))
+            reply(text(json.dumps(data, sort_keys=True, indent=2) if "jsonstyle" in VARIANT
+                       else json.dumps(data, sort_keys=True)))
         elif name == "fail":
             if "success" in VARIANT:
                 reply(text(f"boom: {args['reason']}"))

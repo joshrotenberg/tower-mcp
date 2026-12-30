@@ -37,7 +37,9 @@ class _ArgMetadata1(_ArgMetadata):
     def arg_model(self):
         if self._model is None:
             # 1.x shows the rejected input in validation errors.
-            self._model = _compat.argument_model(self._call.arguments, self._name, False)
+            # Named after the function, as the SDK's is (`name=` can make that differ from the tool).
+            self._model = _compat.argument_model(
+                self._call.arguments, getattr(self._call, "function_name", None) or self._name, False)
             self._call.revalidate(_compat.model_validator(self._model, self._call.arguments))
         return self._model
 

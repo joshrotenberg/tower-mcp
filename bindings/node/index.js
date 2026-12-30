@@ -679,7 +679,8 @@ class Server {
   }
 
   _build (http) {
-    const spec = { name: this.name, version: this.version, toolRpcErrors: true, ...this._options, http }
+    // `jsNumbers`: progress of 5 is written `5` on every path, as JSON.stringify writes it.
+    const spec = { name: this.name, version: this.version, toolRpcErrors: true, jsNumbers: true, ...this._options, http }
     const tables = [[], [], [], [], []]
     const keys = ['tools', 'resources', 'templates', 'prompts']
     for (let kind = 0; kind < 4; kind++) {

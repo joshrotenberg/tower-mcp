@@ -125,6 +125,13 @@ export interface ServerOptions {
   instructions?: string
   /** Options of the tower-mcp engine (`pageSize`, `requestStateKey`, ...). */
   engine?: { [option: string]: unknown }
+  /**
+   * Check the result of `tools/call` as SDK 1.24 and later do (unknown members of a
+   * content block dropped, a malformed block answered with -32602). Default: on,
+   * unless `supportedProtocolVersions` is a list without `2025-11-25`, as on an
+   * older SDK, which sends whatever the handler returns.
+   */
+  toolResultValidation?: boolean
   [option: string]: unknown
 }
 

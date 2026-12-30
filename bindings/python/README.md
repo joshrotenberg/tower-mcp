@@ -179,10 +179,21 @@ works inside a request.
 What is different from the originals:
 
 - `serverInfo.version` is what you pass as `version=`. FastMCP and mcp 1.x report their own package version
-  when none is given; set `TOWER_MCP_SERVER_VERSION` to keep reporting that.
+  when none is given. While that package is still installed next to your server the binding reports the same
+  (it reads the version from the name of the `.dist-info` directory and imports nothing); once it is gone,
+  pass `version=` or set `TOWER_MCP_SERVER_VERSION` to keep reporting it. In the same way `MCPServer` keeps the
+  conventions of the installed mcp 2.x release (2.0 to 2.3 indent JSON text and show the rejected input in
+  validation errors, 2.4 does neither), and `TOWER_MCP_SDK_VERSION` names the release when `mcp` is not installed.
 - A prompt without arguments is listed without `arguments`; the originals list `"arguments": []`.
 - `roots/list` sent by `ctx.session.list_roots()` carries `"params": {}`; the SDK sends none.
-- Texts of validation errors are pydantic's when your program imports pydantic, and shorter ones otherwise.
+- Texts of validation errors are pydantic's own when your program imports pydantic. When it does not, the
+  binding validates by itself and writes the refusal as pydantic would for the common cases (missing or
+  unexpected argument, wrong type for str, int, float, bool, list, dict, `Literal`, `Enum`, `Optional` and
+  unions of those), citing the pydantic version that is installed; other cases, or no pydantic installed, get a
+  shorter text (`name: Input should be ...`).
+- JSON text (a tool result that is not a string, a resource body, a prompt message) is written as the
+  framework you came from writes it: compact for FastMCP and mcp 2.4, indented by two for mcp 1.10 to 2.3,
+  `json.dumps` defaults for mcp before 1.10 and for FastMCP resources.
 - `custom_route` is accepted and not served; the SSE transport, proxying a whole server (`mount` of
   a proxy), OpenAPI import and the frameworks' own auth providers are not there. Auth is the engine's
   (`run(auth=...)`, `ctx.auth`).

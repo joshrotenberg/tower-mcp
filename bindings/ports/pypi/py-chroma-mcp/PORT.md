@@ -15,7 +15,7 @@ Lines changed: +1 -1 (total 2; original 590 lines, port 590 lines)
 
 `port.json` runs `python -c "from chroma_mcp import main; main()" --client-type ephemeral` (the package's
 console script) with the upstream venv's interpreter and this directory on `PYTHONPATH`.
-`TOWER_MCP_SERVER_VERSION=1.6.0` states the SDK version the original reports; the binding takes from it
+The original reports the SDK's version (1.6.0); the port reports that of the `mcp` package found installed next to the port (the binding reads the version from the package's `.dist-info` directory name and imports nothing); a server installed without that package passes `version="1.6.0"` to the constructor or sets `TOWER_MCP_SERVER_VERSION`. The binding takes from that version
 that this is mcp before 1.10 (no `outputSchema`, no `structuredContent`, results that JSON cannot hold
 written with `str()`) and before 1.7 (`initialize` answers `2024-11-05`). `OMP_NUM_THREADS=1` is set for the
 original and the port alike, for the embedding model. The SDK is not imported: after `initialize`,

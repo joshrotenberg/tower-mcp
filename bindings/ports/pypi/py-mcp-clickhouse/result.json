@@ -8,13 +8,11 @@
   "failed": 0,
   "skipped": 0,
   "timeouts": 0,
-  "exact": 20,
+  "exact": 28,
   "normalisers": {
-   "default-isError-false": 13,
    "empty-prompt-arguments": 1,
    "framework-fingerprint": 16,
-   "server-info": 1,
-   "validation-error-text": 8
+   "server-info": 1
   },
   "waivers": [],
   "excludedTools": 0
@@ -70,7 +68,7 @@
    "kind": "protocol",
    "elapsedMs": {
     "recorded": 1563.6,
-    "port": 274.5
+    "port": 355.6
    },
    "verdict": "pass",
    "exact": false,
@@ -95,7 +93,7 @@
    "kind": "protocol",
    "elapsedMs": {
     "recorded": 2.0,
-    "port": 0.1
+    "port": 0.2
    },
    "verdict": "pass",
    "exact": true,
@@ -109,7 +107,7 @@
    "kind": "protocol",
    "elapsedMs": {
     "recorded": 0.9,
-    "port": 0.1
+    "port": 0.4
    },
    "verdict": "pass",
    "exact": true,
@@ -123,7 +121,7 @@
    "kind": "list",
    "elapsedMs": {
     "recorded": 3.0,
-    "port": 3.2
+    "port": 3.4
    },
    "verdict": "pass",
    "exact": false,
@@ -143,7 +141,7 @@
    "kind": "list",
    "elapsedMs": {
     "recorded": 3.2,
-    "port": 0.2
+    "port": 0.3
    },
    "verdict": "pass",
    "exact": true,
@@ -157,7 +155,7 @@
    "kind": "list",
    "elapsedMs": {
     "recorded": 1.1,
-    "port": 0.2
+    "port": 0.4
    },
    "verdict": "pass",
    "exact": true,
@@ -171,7 +169,7 @@
    "kind": "list",
    "elapsedMs": {
     "recorded": 3.1,
-    "port": 0.2
+    "port": 0.4
    },
    "verdict": "pass",
    "exact": false,
@@ -196,16 +194,11 @@
    "kind": "valid",
    "elapsedMs": {
     "recorded": 6.1,
-    "port": 2.6
+    "port": 3.1
    },
    "verdict": "pass",
    "exact": false,
    "normalisers": [
-    {
-     "name": "default-isError-false",
-     "detail": "isError: false is the default; one side spells it out",
-     "differencesRemoved": 1
-    },
     {
      "name": "framework-fingerprint",
      "detail": "ignored: _meta.fastmcp",
@@ -221,16 +214,11 @@
    "kind": "valid",
    "elapsedMs": {
     "recorded": 9.6,
-    "port": 2.8
+    "port": 3.2
    },
    "verdict": "pass",
    "exact": false,
    "normalisers": [
-    {
-     "name": "default-isError-false",
-     "detail": "isError: false is the default; one side spells it out",
-     "differencesRemoved": 1
-    },
     {
      "name": "framework-fingerprint",
      "detail": "ignored: _meta.fastmcp",
@@ -246,7 +234,7 @@
    "kind": "valid",
    "elapsedMs": {
     "recorded": 234.5,
-    "port": 8.5
+    "port": 9.4
    },
    "verdict": "pass",
    "exact": true,
@@ -260,17 +248,11 @@
    "kind": "invalid-extra",
    "elapsedMs": {
     "recorded": 2.8,
-    "port": 0.3
+    "port": 1.0
    },
    "verdict": "pass",
-   "exact": false,
-   "normalisers": [
-    {
-     "name": "validation-error-text",
-     "detail": "both reject with isError: true; wording differs (invalid-extra)",
-     "differencesRemoved": 1
-    }
-   ],
+   "exact": true,
+   "normalisers": [],
    "diffs": []
   },
   {
@@ -280,17 +262,11 @@
    "kind": "invalid-shape",
    "elapsedMs": {
     "recorded": 1.1,
-    "port": 0.2
+    "port": 0.4
    },
    "verdict": "pass",
-   "exact": false,
-   "normalisers": [
-    {
-     "name": "validation-error-text",
-     "detail": "both reject with JSON-RPC error -32602; wording differs (invalid-shape)",
-     "differencesRemoved": 1
-    }
-   ],
+   "exact": true,
+   "normalisers": [],
    "diffs": []
   },
   {
@@ -300,7 +276,7 @@
    "kind": "valid",
    "elapsedMs": {
     "recorded": 299.6,
-    "port": 5.5
+    "port": 7.7
    },
    "verdict": "pass",
    "exact": true,
@@ -314,7 +290,7 @@
    "kind": "valid",
    "elapsedMs": {
     "recorded": 193.5,
-    "port": 5.6
+    "port": 6.2
    },
    "verdict": "pass",
    "exact": true,
@@ -328,7 +304,7 @@
    "kind": "valid",
    "elapsedMs": {
     "recorded": 188.0,
-    "port": 5.0
+    "port": 6.2
    },
    "verdict": "pass",
    "exact": true,
@@ -342,7 +318,7 @@
    "kind": "valid",
    "elapsedMs": {
     "recorded": 188.4,
-    "port": 5.0
+    "port": 6.0
    },
    "verdict": "pass",
    "exact": true,
@@ -356,7 +332,7 @@
    "kind": "invalid-missing",
    "elapsedMs": {
     "recorded": 2.5,
-    "port": 0.4
+    "port": 0.5
    },
    "verdict": "pass",
    "exact": true,
@@ -384,7 +360,7 @@
    "kind": "valid",
    "elapsedMs": {
     "recorded": 6.0,
-    "port": 3.8
+    "port": 5.2
    },
    "verdict": "pass",
    "exact": true,
@@ -398,7 +374,7 @@
    "kind": "valid",
    "elapsedMs": {
     "recorded": 10.7,
-    "port": 3.7
+    "port": 3.9
    },
    "verdict": "pass",
    "exact": true,
@@ -412,7 +388,7 @@
    "kind": "valid",
    "elapsedMs": {
     "recorded": 4.9,
-    "port": 3.3
+    "port": 4.1
    },
    "verdict": "pass",
    "exact": true,
@@ -426,7 +402,7 @@
    "kind": "valid",
    "elapsedMs": {
     "recorded": 2.3,
-    "port": 0.8
+    "port": 1.2
    },
    "verdict": "pass",
    "exact": true,
@@ -440,7 +416,7 @@
    "kind": "valid",
    "elapsedMs": {
     "recorded": 4.7,
-    "port": 3.9
+    "port": 4.7
    },
    "verdict": "pass",
    "exact": true,
@@ -454,7 +430,7 @@
    "kind": "valid",
    "elapsedMs": {
     "recorded": 4.5,
-    "port": 3.4
+    "port": 3.9
    },
    "verdict": "pass",
    "exact": true,
@@ -468,17 +444,11 @@
    "kind": "invalid-missing",
    "elapsedMs": {
     "recorded": 2.8,
-    "port": 0.3
+    "port": 0.5
    },
    "verdict": "pass",
-   "exact": false,
-   "normalisers": [
-    {
-     "name": "validation-error-text",
-     "detail": "both reject with isError: true; wording differs (invalid-missing)",
-     "differencesRemoved": 1
-    }
-   ],
+   "exact": true,
+   "normalisers": [],
    "diffs": []
   },
   {
@@ -488,17 +458,11 @@
    "kind": "invalid-type",
    "elapsedMs": {
     "recorded": 2.4,
-    "port": 0.2
+    "port": 0.5
    },
    "verdict": "pass",
-   "exact": false,
-   "normalisers": [
-    {
-     "name": "validation-error-text",
-     "detail": "both reject with isError: true; wording differs (invalid-type)",
-     "differencesRemoved": 1
-    }
-   ],
+   "exact": true,
+   "normalisers": [],
    "diffs": []
   },
   {
@@ -508,16 +472,11 @@
    "kind": "valid",
    "elapsedMs": {
     "recorded": 12.0,
-    "port": 2.8
+    "port": 3.6
    },
    "verdict": "pass",
    "exact": false,
    "normalisers": [
-    {
-     "name": "default-isError-false",
-     "detail": "isError: false is the default; one side spells it out",
-     "differencesRemoved": 1
-    },
     {
      "name": "framework-fingerprint",
      "detail": "ignored: _meta.fastmcp",
@@ -533,16 +492,11 @@
    "kind": "valid",
    "elapsedMs": {
     "recorded": 4.3,
-    "port": 2.9
+    "port": 3.4
    },
    "verdict": "pass",
    "exact": false,
    "normalisers": [
-    {
-     "name": "default-isError-false",
-     "detail": "isError: false is the default; one side spells it out",
-     "differencesRemoved": 1
-    },
     {
      "name": "framework-fingerprint",
      "detail": "ignored: _meta.fastmcp",
@@ -558,16 +512,11 @@
    "kind": "valid",
    "elapsedMs": {
     "recorded": 4.0,
-    "port": 2.8
+    "port": 4.0
    },
    "verdict": "pass",
    "exact": false,
    "normalisers": [
-    {
-     "name": "default-isError-false",
-     "detail": "isError: false is the default; one side spells it out",
-     "differencesRemoved": 1
-    },
     {
      "name": "framework-fingerprint",
      "detail": "ignored: _meta.fastmcp",
@@ -583,16 +532,11 @@
    "kind": "valid",
    "elapsedMs": {
     "recorded": 4.0,
-    "port": 2.8
+    "port": 3.6
    },
    "verdict": "pass",
    "exact": false,
    "normalisers": [
-    {
-     "name": "default-isError-false",
-     "detail": "isError: false is the default; one side spells it out",
-     "differencesRemoved": 1
-    },
     {
      "name": "framework-fingerprint",
      "detail": "ignored: _meta.fastmcp",
@@ -608,16 +552,11 @@
    "kind": "valid",
    "elapsedMs": {
     "recorded": 3.3,
-    "port": 2.1
+    "port": 3.2
    },
    "verdict": "pass",
    "exact": false,
    "normalisers": [
-    {
-     "name": "default-isError-false",
-     "detail": "isError: false is the default; one side spells it out",
-     "differencesRemoved": 1
-    },
     {
      "name": "framework-fingerprint",
      "detail": "ignored: _meta.fastmcp",
@@ -633,16 +572,11 @@
    "kind": "valid",
    "elapsedMs": {
     "recorded": 3.9,
-    "port": 2.5
+    "port": 4.0
    },
    "verdict": "pass",
    "exact": false,
    "normalisers": [
-    {
-     "name": "default-isError-false",
-     "detail": "isError: false is the default; one side spells it out",
-     "differencesRemoved": 1
-    },
     {
      "name": "framework-fingerprint",
      "detail": "ignored: _meta.fastmcp",
@@ -658,16 +592,11 @@
    "kind": "valid",
    "elapsedMs": {
     "recorded": 3.8,
-    "port": 2.3
+    "port": 3.8
    },
    "verdict": "pass",
    "exact": false,
    "normalisers": [
-    {
-     "name": "default-isError-false",
-     "detail": "isError: false is the default; one side spells it out",
-     "differencesRemoved": 1
-    },
     {
      "name": "framework-fingerprint",
      "detail": "ignored: _meta.fastmcp",
@@ -683,16 +612,11 @@
    "kind": "valid",
    "elapsedMs": {
     "recorded": 3.3,
-    "port": 2.2
+    "port": 3.4
    },
    "verdict": "pass",
    "exact": false,
    "normalisers": [
-    {
-     "name": "default-isError-false",
-     "detail": "isError: false is the default; one side spells it out",
-     "differencesRemoved": 1
-    },
     {
      "name": "framework-fingerprint",
      "detail": "ignored: _meta.fastmcp",
@@ -708,16 +632,11 @@
    "kind": "valid",
    "elapsedMs": {
     "recorded": 3.2,
-    "port": 1.4
+    "port": 2.3
    },
    "verdict": "pass",
    "exact": false,
    "normalisers": [
-    {
-     "name": "default-isError-false",
-     "detail": "isError: false is the default; one side spells it out",
-     "differencesRemoved": 1
-    },
     {
      "name": "framework-fingerprint",
      "detail": "ignored: _meta.fastmcp",
@@ -733,16 +652,11 @@
    "kind": "valid",
    "elapsedMs": {
     "recorded": 2.0,
-    "port": 0.8
+    "port": 1.5
    },
    "verdict": "pass",
    "exact": false,
    "normalisers": [
-    {
-     "name": "default-isError-false",
-     "detail": "isError: false is the default; one side spells it out",
-     "differencesRemoved": 1
-    },
     {
      "name": "framework-fingerprint",
      "detail": "ignored: _meta.fastmcp",
@@ -758,16 +672,11 @@
    "kind": "valid",
    "elapsedMs": {
     "recorded": 3.1,
-    "port": 1.6
+    "port": 2.5
    },
    "verdict": "pass",
    "exact": false,
    "normalisers": [
-    {
-     "name": "default-isError-false",
-     "detail": "isError: false is the default; one side spells it out",
-     "differencesRemoved": 1
-    },
     {
      "name": "framework-fingerprint",
      "detail": "ignored: _meta.fastmcp",
@@ -783,17 +692,11 @@
    "kind": "invalid-missing",
    "elapsedMs": {
     "recorded": 2.7,
-    "port": 0.3
+    "port": 0.6
    },
    "verdict": "pass",
-   "exact": false,
-   "normalisers": [
-    {
-     "name": "validation-error-text",
-     "detail": "both reject with isError: true; wording differs (invalid-missing)",
-     "differencesRemoved": 1
-    }
-   ],
+   "exact": true,
+   "normalisers": [],
    "diffs": []
   },
   {
@@ -803,17 +706,11 @@
    "kind": "invalid-type",
    "elapsedMs": {
     "recorded": 2.6,
-    "port": 0.3
+    "port": 0.6
    },
    "verdict": "pass",
-   "exact": false,
-   "normalisers": [
-    {
-     "name": "validation-error-text",
-     "detail": "both reject with isError: true; wording differs (invalid-type)",
-     "differencesRemoved": 1
-    }
-   ],
+   "exact": true,
+   "normalisers": [],
    "diffs": []
   },
   {
@@ -823,7 +720,7 @@
    "kind": "unknown-tool",
    "elapsedMs": {
     "recorded": 1.7,
-    "port": 0.2
+    "port": 0.4
    },
    "verdict": "pass",
    "exact": true,
@@ -837,17 +734,11 @@
    "kind": "unknown-resource",
    "elapsedMs": {
     "recorded": 1.5,
-    "port": 0.2
+    "port": 0.5
    },
    "verdict": "pass",
-   "exact": false,
-   "normalisers": [
-    {
-     "name": "validation-error-text",
-     "detail": "both reject with JSON-RPC error -32602; wording differs (unknown-resource)",
-     "differencesRemoved": 1
-    }
-   ],
+   "exact": true,
+   "normalisers": [],
    "diffs": []
   },
   {
@@ -857,7 +748,7 @@
    "kind": "valid",
    "elapsedMs": {
     "recorded": 2.0,
-    "port": 0.7
+    "port": 0.9
    },
    "verdict": "pass",
    "exact": true,
@@ -871,17 +762,11 @@
    "kind": "unknown-prompt",
    "elapsedMs": {
     "recorded": 1.6,
-    "port": 0.2
+    "port": 0.4
    },
    "verdict": "pass",
-   "exact": false,
-   "normalisers": [
-    {
-     "name": "validation-error-text",
-     "detail": "both reject with JSON-RPC error -32602; wording differs (unknown-prompt)",
-     "differencesRemoved": 1
-    }
-   ],
+   "exact": true,
+   "normalisers": [],
    "diffs": []
   },
   {
@@ -891,7 +776,7 @@
    "kind": "protocol",
    "elapsedMs": {
     "recorded": 1.1,
-    "port": 0.2
+    "port": 0.4
    },
    "verdict": "pass",
    "exact": true,

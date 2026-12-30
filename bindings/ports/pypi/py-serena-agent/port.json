@@ -1,5 +1,5 @@
 {"command": "${ENTRY_DIR}/../../upstream/pypi/serena-agent/.venv/bin/python",
  "args": ["-c", "import sys; from serena.cli import top_level; sys.argv[0] = 'serena'; top_level()", "start-mcp-server", "--project", "${FIXTURE}/repo", "--enable-web-dashboard", "false", "--open-web-dashboard", "false"],
- "env": {"HOME": "${TMPDIR}/home", "TOWER_MCP_SDK_VERSION": "2.2.0", "PYTHONPATH": "${ENTRY_DIR}/../../upstream/_work/py-serena-agent-port"},
+ "env": {"HOME": "${TMPDIR}/home", "PYTHONPATH": "${ENTRY_DIR}/../../upstream/_work/py-serena-agent-port"},
  "timeoutSec": 90,
  "source": "../../upstream/_work/py-serena-agent-port/serena"}

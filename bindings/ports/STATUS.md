@@ -1,59 +1,147 @@
 # Port replay status
 
-Generated 2026-12-30T02:09:21+00:00 by `bindings/ports/replay/report.py` (every replay re-run).
+Generated 2026-12-30T04:50:54+00:00 by `bindings/ports/replay/report.py` (every replay re-run).
 
-**40 of 40 ports pass their recorded replay with no waiver.** 0 more pass only with hand-written waivers, 0 fail, 0 have no result. 40 pass with every required file present.
+**39 of 40 ports pass their recorded replay with no waiver.** 0 more pass only with hand-written waivers, 1 fail, 0 have no result. 39 pass with every required file present.
 
-- npm: 20/20 pass, 0 pass with waivers, 0 fail, 0 without a result
-- pypi: 20/20 pass, 0 pass with waivers, 0 fail, 0 without a result
+**A pass is not identical bytes.** Of 3658 requests, 3652 matched; 2918 (80%) were answered byte-for-byte as recorded, and 734 matched only after a named normaliser rewrote both sides. "Byte-for-byte" means the answer and its notifications are the same JSON values as the recording before any normaliser runs (object key order and the spelling of a number aside; every string, the text of every content block included, character for character). The normalisers and what each one forgives are in `replay/README.md`.
 
-| Ecosystem | Server | Replay | Tools | Requests | Matched | Byte-for-byte | Skipped | Normalisers fired | Per-server rules | Lines changed | Problems |
-|---|---|---|---|---|---|---|---|---|---|---|---|
-| npm | js-bytebase-dbhub | PASS | 2 | 34 | 34 | 34 | 0 | none | none | +5 -5 |  |
-| npm | js-chrome-devtools-mcp | PASS | 38 | 166 | 166 | 129 | 0 | fixture-path x36, unstable-in-original x3, validation-error-text x1 | none | +2 -2 |  |
-| npm | js-drawio-mcp | PASS | 9 | 68 | 68 | 55 | 0 | fixture-path x11, server-info x1, unstable-in-original x1 | none | +3 -3 |  |
-| npm | js-eslint-mcp | PASS | 1 | 17 | 17 | 13 | 0 | fixture-path x4 | none | +2 -2 |  |
-| npm | js-letoribo-mcp-graphql-enhanced | PASS | 3 | 43 | 43 | 40 | 0 | default-isError-false x1, server-info x1, unstable-in-original x1 | none | +2 -2 |  |
-| npm | js-modelcontextprotocol-server-everything | PASS | 20 | 150 | 150 | 129 | 0 | fixture-path x4, unstable-in-original x9, validation-error-text x8 | none | +25 -25 |  |
-| npm | js-modelcontextprotocol-server-filesystem | PASS | 18 | 109 | 109 | 57 | 0 | fixture-path x48, server-info x1, unstable-in-original x3, validation-error-text x1 | none | +6 -6 |  |
-| npm | js-modelcontextprotocol-server-memory | PASS | 9 | 60 | 60 | 60 | 0 | none | none | +4 -4 |  |
-| npm | js-modelcontextprotocol-server-pdf | PASS | 9 | 57 | 57 | 43 | 0 | fixture-path x10, server-info x1, unstable-in-original x4, validation-error-text x1 | none | +5 -5 |  |
-| npm | js-modelcontextprotocol-server-postgres | PASS | 1 | 22 | 22 | 16 | 0 | default-isError-false x5, server-info x1 | none | +4 -3 |  |
-| npm | js-modelcontextprotocol-server-sequential-thinking | PASS | 1 | 21 | 21 | 21 | 0 | none | none | +4 -4 |  |
-| npm | js-next-devtools-mcp | PASS | 4 | 35 | 35 | 32 | 0 | fixture-path x2, server-info x1 | none | +4 -4 |  |
-| npm | js-pandacss-mcp | PASS | 12 | 61 | 61 | 47 | 0 | default-isError-false x5, fixture-path x7, validation-error-text x7 | none | +2 -2 |  |
-| npm | js-playwright-mcp | PASS | 25 | 136 | 136 | 91 | 0 | fixture-path x43, unstable-in-original x26, validation-error-text x2 | none | +7 -6 |  |
-| npm | js-qwen-code-node-repl-mcp | PASS | 2 | 29 | 29 | 27 | 0 | fixture-path x1, unstable-in-original x1, validation-error-text x1 | none | +2 -2 |  |
-| npm | js-react-grab-mcp | PASS | 1 | 15 | 15 | 14 | 0 | validation-error-text x1 | none | +5 -4 |  |
-| npm | js-shopify-dev-mcp | PASS | 5 | 43 | 43 | 39 | 0 | fixture-path x2, unstable-in-original x3 | none | +3 -2 |  |
-| npm | js-tlaplus-mcp | PASS | 3 | 32 | 32 | 24 | 0 | default-isError-false x4, fixture-path x7, server-info x1, unstable-in-original x7 | none | +3 -3 |  |
-| npm | js-ui5-mcp-server | PASS | 10 | 53 | 53 | 39 | 0 | fixture-path x11, validation-error-text x3 | none | +6 -6 |  |
-| npm | js-wonderwhy-er-desktop-commander | PASS | 25 | 122 | 122 | 79 | 0 | fixture-path x22, server-info x1, unstable-in-original x18, validation-error-text x5 | none | +3 -3 |  |
-| pypi | py-awslabs-aws-documentation-mcp-server | PASS | 5 | 43 | 43 | 24 | 0 | default-isError-false x10, schema-cosmetic x1, server-info x1, unstable-in-original x2, validation-error-text x7 | none | +4 -4 |  |
-| pypi | py-awslabs-aws-iac-mcp-server | PASS | 9 | 60 | 60 | 9 | 0 | default-isError-false x31, framework-fingerprint x26, server-info x1, unstable-in-original x2, validation-error-text x18 | none | +8 -8 |  |
-| pypi | py-basic-memory | PASS | 16 | 226 | 226 | 150 | 0 | default-isError-false x60, fixture-path x6, framework-fingerprint x61, server-info x1, unstable-in-original x24, validation-error-text x4 | none | +81 -75 |  |
-| pypi | py-chroma-mcp | PASS | 13 | 80 | 80 | 39 | 0 | default-isError-false x25, schema-cosmetic x1, server-info x1, unstable-in-original x2, validation-error-text x14 | none | +1 -1 |  |
-| pypi | py-code-review-graph | PASS | 30 | 153 | 153 | 16 | 0 | default-isError-false x71, empty-prompt-arguments x1, fixture-path x35, framework-fingerprint x3, server-info x1, unstable-in-original x5, validation-error-text x62 | none | +9 -6 |  |
-| pypi | py-dbt-mcp | PASS | 13 | 77 | 77 | 34 | 0 | default-isError-false x37, schema-cosmetic x1, server-info x1, text-json-whitespace x9, unstable-in-original x10, validation-error-text x4 | none | +22 -22 |  |
-| pypi | py-duckduckgo-mcp-server | PASS | 3 | 43 | 43 | 11 | 0 | default-isError-false x25, schema-cosmetic x1, server-info x1, validation-error-text x5 | none | +17 -68 |  |
-| pypi | py-excel-mcp-server | PASS | 46 | 315 | 315 | 145 | 0 | default-isError-false x90, fixture-path x87, server-info x1, unstable-in-original x1, validation-error-text x2 | none | +8 -7 |  |
-| pypi | py-jupyter-mcp-server | PASS | 19 | 111 | 111 | 50 | 0 | default-isError-false x42, schema-cosmetic x1, server-info x1, unstable-in-original x11, validation-error-text x16 | none | +27 -27 |  |
-| pypi | py-markitdown-mcp | PASS | 1 | 25 | 25 | 11 | 0 | default-isError-false x9, server-info x1, validation-error-text x4 | none | +5 -29 |  |
-| pypi | py-mcp-brasil | PASS | 7 | 299 | 299 | 210 | 0 | default-isError-false x25, empty-prompt-arguments x1, framework-fingerprint x29, server-info x1, text-json-whitespace x5, validation-error-text x60 | none | +159 -152 |  |
-| pypi | py-mcp-clickhouse | PASS | 4 | 44 | 44 | 20 | 0 | default-isError-false x13, empty-prompt-arguments x1, framework-fingerprint x16, server-info x1, validation-error-text x8 | none | +12 -13 |  |
-| pypi | py-mcp-server-calculator | PASS | 1 | 20 | 20 | 10 | 0 | default-isError-false x4, schema-cosmetic x1, server-info x1, validation-error-text x4 | none | +1 -1 |  |
-| pypi | py-mcp-server-fetch | PASS | 1 | 32 | 32 | 19 | 0 | default-isError-false x7, schema-cosmetic x1, server-info x1, validation-error-text x4 | none | +10 -26 |  |
-| pypi | py-mcp-server-git | PASS | 15 | 134 | 134 | 43 | 0 | default-isError-false x42, fixture-path x29, schema-cosmetic x1, server-info x1, validation-error-text x19 | none | +9 -25 |  |
-| pypi | py-mcp-server-time | PASS | 3 | 39 | 39 | 20 | 0 | default-isError-false x14, schema-cosmetic x1, server-info x1, unstable-in-original x8, validation-error-text x3 | none | +9 -25 |  |
-| pypi | py-office-powerpoint-mcp-server | PASS | 37 | 221 | 221 | 6 | 0 | default-isError-false x142, fixture-path x19, schema-cosmetic x1, server-info x1, text-json-whitespace x142, validation-error-text x71 | none | +16 -16 |  |
-| pypi | py-office-word-mcp-server | PASS | 54 | 336 | 336 | 8 | 0 | default-isError-false x216, fixture-path x36, framework-fingerprint x2, server-info x1, unstable-in-original x1, validation-error-text x110 | none | +2 -2 |  |
-| pypi | py-postgres-mcp | PASS | 9 | 81 | 81 | 20 | 0 | default-isError-false x52, schema-cosmetic x1, server-info x1, unstable-in-original x5, validation-error-text x7 | none | +6 -6 |  |
-| pypi | py-serena-agent | PASS | 3 | 45 | 45 | 11 | 0 | default-isError-false x29, fixture-path x6, schema-cosmetic x1, server-info x1, unstable-in-original x2, validation-error-text x3 | none | +10 -10 |  |
+| Ecosystem | Ports | Pass | With waivers | Fail | Requests | Matched | Byte-for-byte | Matched only normalised |
+|---|---|---|---|---|---|---|---|---|
+| npm | 20 | 20 | 0 | 0 | 1274 | 1274 | 997 (78%) | 277 |
+| pypi | 20 | 19 | 0 | 1 | 2384 | 2378 | 1921 (81%) | 457 |
+
+## Per port
+
+| Ecosystem | Server | Replay | Matched / total | Byte-for-byte | Normalisers fired (requests) | Per-server rules | Tools | Skipped | Lines changed | Problems |
+|---|---|---|---|---|---|---|---|---|---|---|
+| npm | js-bytebase-dbhub | PASS | 34 / 34 | 34 (100%) | none | none | 2 | 0 | +5 -5 |  |
+| npm | js-chrome-devtools-mcp | PASS | 166 / 166 | 129 (78%) | fixture-path x36, unstable-in-original x3, validation-error-text x1 | none | 38 | 0 | +2 -2 |  |
+| npm | js-drawio-mcp | PASS | 68 / 68 | 55 (81%) | fixture-path x11, server-info x1, unstable-in-original x1 | none | 9 | 0 | +3 -3 |  |
+| npm | js-eslint-mcp | PASS | 17 / 17 | 13 (76%) | fixture-path x4 | none | 1 | 0 | +2 -2 |  |
+| npm | js-letoribo-mcp-graphql-enhanced | PASS | 43 / 43 | 41 (95%) | server-info x1, unstable-in-original x1 | none | 3 | 0 | +2 -2 |  |
+| npm | js-modelcontextprotocol-server-everything | PASS | 150 / 150 | 129 (86%) | fixture-path x4, unstable-in-original x9, validation-error-text x8 | none | 20 | 0 | +25 -25 |  |
+| npm | js-modelcontextprotocol-server-filesystem | PASS | 109 / 109 | 57 (52%) | fixture-path x48, server-info x1, unstable-in-original x3, validation-error-text x1 | none | 18 | 0 | +6 -6 |  |
+| npm | js-modelcontextprotocol-server-memory | PASS | 60 / 60 | 60 (100%) | none | none | 9 | 0 | +4 -4 |  |
+| npm | js-modelcontextprotocol-server-pdf | PASS | 57 / 57 | 43 (75%) | fixture-path x10, server-info x1, unstable-in-original x4, validation-error-text x1 | none | 9 | 0 | +5 -5 |  |
+| npm | js-modelcontextprotocol-server-postgres | PASS | 23 / 23 | 22 (96%) | server-info x1 | none | 1 | 0 | +4 -3 |  |
+| npm | js-modelcontextprotocol-server-sequential-thinking | PASS | 21 / 21 | 21 (100%) | none | none | 1 | 0 | +4 -4 |  |
+| npm | js-next-devtools-mcp | PASS | 35 / 35 | 32 (91%) | fixture-path x2, server-info x1 | none | 4 | 0 | +4 -4 |  |
+| npm | js-pandacss-mcp | PASS | 61 / 61 | 47 (77%) | fixture-path x7, validation-error-text x7 | none | 12 | 0 | +2 -2 |  |
+| npm | js-playwright-mcp | PASS | 136 / 136 | 91 (67%) | fixture-path x43, unstable-in-original x26, validation-error-text x2 | none | 25 | 0 | +7 -6 |  |
+| npm | js-qwen-code-node-repl-mcp | PASS | 29 / 29 | 27 (93%) | fixture-path x1, unstable-in-original x1, validation-error-text x1 | none | 2 | 0 | +2 -2 |  |
+| npm | js-react-grab-mcp | PASS | 15 / 15 | 14 (93%) | validation-error-text x1 | none | 1 | 0 | +5 -4 |  |
+| npm | js-shopify-dev-mcp | PASS | 43 / 43 | 39 (91%) | fixture-path x2, unstable-in-original x3 | none | 5 | 0 | +3 -2 |  |
+| npm | js-tlaplus-mcp | PASS | 32 / 32 | 24 (75%) | fixture-path x7, server-info x1, unstable-in-original x7 | none | 3 | 0 | +3 -3 |  |
+| npm | js-ui5-mcp-server | PASS | 53 / 53 | 39 (74%) | fixture-path x11, validation-error-text x3 | none | 10 | 0 | +6 -6 |  |
+| npm | js-wonderwhy-er-desktop-commander | PASS | 122 / 122 | 80 (66%) | fixture-path x22, unstable-in-original x18, validation-error-text x5 | none | 25 | 0 | +3 -3 |  |
+| pypi | py-awslabs-aws-documentation-mcp-server | PASS | 43 / 43 | 41 (95%) | schema-cosmetic x1, server-info x1 | none | 5 | 0 | +4 -4 |  |
+| pypi | py-awslabs-aws-iac-mcp-server | PASS | 60 / 60 | 34 (57%) | framework-fingerprint x26, server-info x1, unstable-in-original x2 | none | 9 | 0 | +8 -8 |  |
+| pypi | py-basic-memory | PASS | 226 / 226 | 157 (69%) | fixture-path x6, framework-fingerprint x61, server-info x1, unstable-in-original x24, validation-error-text x1 | none | 16 | 0 | +81 -75 |  |
+| pypi | py-chroma-mcp | PASS | 80 / 80 | 73 (91%) | schema-cosmetic x1, server-info x1, unstable-in-original x2, validation-error-text x3 | none | 13 | 0 | +1 -1 |  |
+| pypi | py-code-review-graph | PASS | 153 / 153 | 111 (73%) | empty-prompt-arguments x1, fixture-path x35, framework-fingerprint x3, server-info x1, unstable-in-original x5 | none | 30 | 0 | +9 -6 |  |
+| pypi | py-dbt-mcp | PASS | 77 / 77 | 65 (84%) | schema-cosmetic x1, server-info x1, unstable-in-original x10 | none | 13 | 0 | +22 -22 |  |
+| pypi | py-duckduckgo-mcp-server | PASS | 43 / 43 | 41 (95%) | schema-cosmetic x1, server-info x1 | none | 3 | 0 | +17 -68 |  |
+| pypi | py-excel-mcp-server | PASS | 315 / 315 | 227 (72%) | fixture-path x87, server-info x1, unstable-in-original x1 | none | 46 | 0 | +8 -7 |  |
+| pypi | py-jupyter-mcp-server | PASS | 111 / 111 | 98 (88%) | schema-cosmetic x1, server-info x1, unstable-in-original x11 | none | 19 | 0 | +27 -27 |  |
+| pypi | py-markitdown-mcp | PASS | 25 / 25 | 24 (96%) | server-info x1 | none | 1 | 0 | +5 -29 |  |
+| pypi | py-mcp-brasil | PASS | 299 / 299 | 270 (90%) | empty-prompt-arguments x1, framework-fingerprint x29, server-info x1 | none | 7 | 0 | +159 -152 |  |
+| pypi | py-mcp-clickhouse | PASS | 44 / 44 | 28 (64%) | empty-prompt-arguments x1, framework-fingerprint x16, server-info x1 | none | 4 | 0 | +12 -13 |  |
+| pypi | py-mcp-server-calculator | PASS | 20 / 20 | 18 (90%) | schema-cosmetic x1, server-info x1 | none | 1 | 0 | +1 -1 |  |
+| pypi | py-mcp-server-fetch | PASS | 32 / 32 | 29 (91%) | schema-cosmetic x1, server-info x1, validation-error-text x1 | none | 1 | 0 | +10 -26 |  |
+| pypi | py-mcp-server-git | PASS | 134 / 134 | 104 (78%) | fixture-path x29, schema-cosmetic x1, server-info x1 | none | 15 | 0 | +9 -25 |  |
+| pypi | py-mcp-server-time | PASS | 39 / 39 | 37 (95%) | schema-cosmetic x1, server-info x1 | none | 3 | 0 | +9 -25 |  |
+| pypi | py-office-powerpoint-mcp-server | PASS | 221 / 221 | 183 (83%) | fixture-path x19, schema-cosmetic x1, server-info x1, validation-error-text x17 | none | 37 | 0 | +16 -16 |  |
+| pypi | py-office-word-mcp-server | PASS | 336 / 336 | 271 (81%) | fixture-path x36, framework-fingerprint x2, server-info x1, unstable-in-original x1, validation-error-text x26 | none | 54 | 0 | +2 -2 |  |
+| pypi | py-postgres-mcp | FAIL | 75 / 81 | 73 (90%) | schema-cosmetic x1, server-info x1, unstable-in-original x5 | none | 9 | 0 | +6 -6 |  |
+| pypi | py-serena-agent | PASS | 45 / 45 | 37 (82%) | fixture-path x6, schema-cosmetic x1, server-info x1, unstable-in-original x2 | none | 3 | 0 | +10 -10 |  |
+
+## Normalisers
+
+Requests on which each rule changed what differed (a request can need more than one).
+
+| Normaliser | npm | pypi | All |
+|---|---|---|---|
+| `empty-prompt-arguments` | 0 | 3 | 3 |
+| `fixture-path` | 208 | 218 | 426 |
+| `framework-fingerprint` | 0 | 137 | 137 |
+| `schema-cosmetic` | 0 | 12 | 12 |
+| `server-info` | 7 | 20 | 27 |
+| `unstable-in-original` | 76 | 63 | 139 |
+| `validation-error-text` | 30 | 48 | 78 |
+
+<!-- report.py writes everything above this line; what follows is kept as it is -->
+
+## What "lines changed" does not count
+
+Added by hand (fidelity pass, 2026-12-30). `Lines changed` is the diff between the original server's
+source and the port's. A small number there is possible only because of code that the number leaves out:
+
+| What | Where | Lines (`wc -l`, 2026-12-30) |
+|---|---|---|
+| The Python layer that stands in for FastMCP 3.x / 4.x and the mcp SDK 1.x / 2.x | `bindings/python/python` (66 `.py` files) | 7,242 |
+| The JavaScript layer that stands in for `@modelcontextprotocol/sdk` | `bindings/node/*.js` and `bindings/node/sdk*` (12 files) | 3,819 |
+| The host both sit on (spec, compatibility layer) | `bindings/core/src` | 4,855 |
+| The two native modules | `bindings/python/src`, `bindings/node/src` | 952 + 693 |
+
+(The Node and core counts are of a tree another change was being made in when they were taken.)
+
+Nor does it count environment. Until this pass nine Python entries (`port.json`) set a variable that told
+the binding which framework release to imitate: `TOWER_MCP_SERVER_VERSION` in py-awslabs-aws-iac-mcp-server
+(3.4.18), py-basic-memory (4.2.6), py-chroma-mcp (1.6.0), py-dbt-mcp, py-mcp-server-calculator,
+py-office-powerpoint-mcp-server, py-postgres-mcp (1.30.0 each) and py-office-word-mcp-server (4.2.12), and
+`TOWER_MCP_SDK_VERSION=2.2.0` in py-serena-agent. All nine are gone: the binding now reads the version of
+the `fastmcp` / `mcp` package installed next to the server from the name of its `.dist-info` directory
+(nothing is imported), reports it as `serverInfo.version` where the original gave none, and keeps that
+release's conventions. That works here because every port runs in its original's virtualenv, where the
+framework is still installed. A user who uninstalls the framework writes instead:
+
+- for the eight `TOWER_MCP_SERVER_VERSION` ports, `version="<what the original reported>"` in the
+  constructor (`FastMCP("name", version="4.2.12")`): one changed line in the port, which `Lines changed`
+  would count, or the environment variable, which it would not. py-chroma-mcp needs the mcp release
+  either way: the binding takes from "1.6.0" that this is mcp before 1.10;
+- for py-serena-agent, `TOWER_MCP_SDK_VERSION=2.2.0` (there is no constructor argument for the SDK release).
+
+## What "byte-for-byte" and "pass" mean after the fidelity pass
+
+Added by hand (2026-12-30). The tables above this line are `report.py`'s; for the 20 pypi ports they are
+from three `check-port` runs on one wheel (sha256 `e57321fd49e4...e64975`), no recording made again.
+
+- `text-json-whitespace` is now opt-in and no port enables it: every JSON text a pypi port returns is
+  spelled as its original spells it (indentation, separators, escapes, key order, floats). A value masked
+  inside JSON text (`unstable-in-original`, `volatile`) no longer rewrites the rest of that text.
+- `server-install-path` is a new built-in; it has not fired on any port yet.
+- pypi, 2,384 requests, all matched: byte-for-byte 856 before, 1,122 after. `validation-error-text` fired
+  425 times before, 159 after; `text-json-whitespace` 156 before, 0 after (and off); the other rules are
+  unchanged (`default-isError-false` 944, `fixture-path` 218, `framework-fingerprint` 137,
+  `unstable-in-original` 63, `server-info` 20, `schema-cosmetic` 12, `empty-prompt-arguments` 3).
+- The ceiling is not 2,384. Each ORIGINAL replayed against its own recording answers 2,066 requests
+  byte-for-byte: `fixture-path` (218), `unstable-in-original` (63) and `validation-error-text` (47) fire
+  for the original itself. The 47 are an artefact of 13 recordings made before the harness kept argument
+  order (`keyOrder` absent in the session header): pydantic prints the arguments it was given, the
+  recording has them in the order first sent and the replay sends them sorted.
+- What still differs, and where it would have to change:
+  - `"isError": false` (944): every original sends it on every successful call; the engine's result type
+    leaves a false `isError` out, so the Python layer cannot send it. 689 of the 944 requests differ in
+    nothing else. Needs a change in `bindings/core`.
+  - Refusals the engine words itself, before any Python runs (112 of the 159): `prompts/get` with a
+    required argument missing (59), unknown prompt (20), unknown resource (20), and `tools/call` whose
+    `arguments` is not an object (13, where the originals add `"data": ""`). Needs `bindings/core`.
+  - The 47 above (recordings).
+  - `server-info` (20), `framework-fingerprint` (137), `schema-cosmetic` (12), `empty-prompt-arguments` (3):
+    listings and `initialize`, not looked at in this pass.
+- py-postgres-mcp passed two of the three runs. In the second, `analyze_db_health` reported 9 connections
+  where the recording has 8, while js-modelcontextprotocol-server-postgres was being recorded against the
+  same PostgreSQL (the two must not run together). It passed three further runs alone.
+- Not re-run here: the 20 npm ports. Their rows are their own `result.json`. Nine of their requests have
+  an unstable value inside JSON text (js-tlaplus-mcp 7, js-drawio-mcp 1, js-letoribo-mcp-graphql-enhanced 1)
+  and so are compared more strictly by the harness than when those results were written.
 
 ## Integration rerun: three runs of every port from one build
 
-Everything below this line was added by hand after the rerun; the section above is `report.py`'s own
-output (a fourth, sequential replay of every port, made after the three runs counted here).
+This section was added by hand after an earlier rerun (commit `7d0e375`), before the fidelity pass
+described above: its counts are of that build and of the harness as it was then (`text-json-whitespace`
+still built in).
 
 - Commit `7d0e375` (`fix(bindings): Python 3.10 to 3.12 support in the SDK shim; test it in CI`).
 - Python wheel `tower_mcp-0.1.0-cp310-abi3-manylinux_2_38_x86_64.whl`, sha256 `28da9622c446...4ededc`

@@ -40,6 +40,11 @@ struct Settings {
     read_error_code: Option<i32>,
     unknown_resource_code: Option<i32>,
     unknown_prompt_code: Option<i32>,
+    invalid_arguments_data: Option<Value>,
+    explicit_is_error_false: bool,
+    /// The wording of the refusals of `resources/read` and `prompts/get`;
+    /// `None` when the spec changes none of it.
+    refusals: Option<Refusals>,
     experimental: Option<HashMap<String, Value>>,
     unlisted_tools: Option<std::collections::HashSet<String>>,
     listed_templates: Option<HashMap<String, String>>,
@@ -52,10 +57,116 @@ struct Settings {
     handshaken: std::sync::atomic::AtomicBool,
 }
 
+/// See the spec fields of the same names.
+struct Refusals {
+    unknown_resource_message: Option<String>,
+    unknown_resource_data: Option<bool>,
+    unknown_prompt_message: Option<String>,
+    missing_prompt_arguments_message: Option<String>,
+    missing_prompt_arguments_code: Option<i32>,
+    missing_prompt_arguments_data: Option<bool>,
+}
+
+impl Refusals {
+    fn from_spec(spec: &ServerSpec) -> Option<Self> {
+        let refusals = Self {
+            unknown_resource_message: spec.unknown_resource_message.clone(),
+            unknown_resource_data: spec.unknown_resource_data,
+            unknown_prompt_message: spec.unknown_prompt_message.clone(),
+            missing_prompt_arguments_message: spec.missing_prompt_arguments_message.clone(),
+            missing_prompt_arguments_code: spec.missing_prompt_arguments_code,
+            missing_prompt_arguments_data: spec.missing_prompt_arguments_data,
+        };
+        let any = refusals.unknown_resource_message.is_some()
+            || refusals.unknown_resource_data.is_some()
+            || refusals.unknown_prompt_message.is_some()
+            || refusals.missing_prompt_arguments_message.is_some()
+            || refusals.missing_prompt_arguments_code.is_some()
+            || refusals.missing_prompt_arguments_data.is_some();
+        any.then_some(refusals)
+    }
+}
+
+/// A string as Python's `repr` writes it.
+fn python_repr(text: &str) -> String {
+    let quote = if text.contains('\'') && !text.contains('"') {
+        '"'
+    } else {
+        '\''
+    };
+    let mut out = String::with_capacity(text.len() + 2);
+    out.push(quote);
+    for c in text.chars() {
+        match c {
+            '\\' => out.push_str("\\\\"),
+            '\n' => out.push_str("\\n"),
+            '\r' => out.push_str("\\r"),
+            '\t' => out.push_str("\\t"),
+            c if c == quote => {
+                out.push('\\');
+                out.push(c);
+            }
+            c => out.push(c),
+        }
+    }
+    out.push(quote);
+    out
+}
+
+/// The message of the spec for a `prompts/get` the engine refused for the
+/// arguments `missing` (the engine's `data.missingArguments`).
+fn missing_arguments_message(template: &str, name: &str, missing: &[Value]) -> String {
+    let names: Vec<&str> = missing.iter().filter_map(Value::as_str).collect();
+    let quoted: Vec<String> = names.iter().map(|name| python_repr(name)).collect();
+    let template = template
+        .replace("{names:repr}", &quoted.join(", "))
+        .replace("{names}", &names.join(", "));
+    named(&template, "name", name)
+}
+
+/// `template` with `{key}` replaced by `value` and `{key:repr}` by `value`
+/// as Python's `repr` writes it.
+fn named(template: &str, key: &str, value: &str) -> String {
+    let quoted = format!("{{{key}:repr}}");
+    let template = if template.contains(&quoted) {
+        template.replace(&quoted, &python_repr(value))
+    } else {
+        template.to_owned()
+    };
+    template.replace(&format!("{{{key}}}"), value)
+}
+
+/// A successful `tools/call` result with the `isError` member the engine
+/// leaves out when it is false.
+fn explicit_is_error(result: &CallToolResult) -> Option<McpResponse> {
+    let Ok(Value::Object(mut members)) = serde_json::to_value(result) else {
+        return None;
+    };
+    // Where the engine writes the member when it is true: after `content`.
+    let at = members
+        .keys()
+        .position(|key| key == "content")
+        .map_or(0, |at| at + 1);
+    members.shift_insert(at, "isError".to_owned(), Value::Bool(false));
+    Some(McpResponse::Raw(Value::Object(members)))
+}
+
 /// See [`RawMethodsSpec`](crate::spec::RawMethodsSpec).
 struct Raw {
     tool: String,
     methods: std::collections::HashSet<String>,
+    verbatim: bool,
+}
+
+/// The result of a request from what the handler of a `verbatim` spec
+/// returned: the `result` member, untouched.
+fn verbatim_response(mut returned: Value) -> McpResponse {
+    McpResponse::Raw(
+        returned
+            .get_mut("result")
+            .map(Value::take)
+            .unwrap_or(Value::Null),
+    )
 }
 
 /// Key in the `_meta` of a tool result that stands for a JSON-RPC error.
@@ -186,6 +297,8 @@ impl CompatLayer {
             && spec.read_error_code.is_none()
             && spec.unknown_resource_code.is_none()
             && spec.unknown_prompt_code.is_none()
+            && !spec.explicit_is_error_false
+            && Refusals::from_spec(spec).is_none()
             && spec.experimental_capabilities.is_none()
             && spec.unlisted_tools.is_none()
             && spec.listed_templates.is_none()
@@ -225,6 +338,9 @@ impl CompatLayer {
                 read_error_code: spec.read_error_code,
                 unknown_resource_code: spec.unknown_resource_code,
                 unknown_prompt_code: spec.unknown_prompt_code,
+                invalid_arguments_data: spec.invalid_arguments_data.clone(),
+                explicit_is_error_false: spec.explicit_is_error_false,
+                refusals: Refusals::from_spec(spec),
                 experimental: spec.experimental_capabilities.clone(),
                 unlisted_tools: spec
                     .unlisted_tools
@@ -243,6 +359,7 @@ impl CompatLayer {
                 raw: spec.raw_methods.as_ref().map(|raw| Raw {
                     tool: raw.tool.clone(),
                     methods: raw.methods.iter().cloned().collect(),
+                    verbatim: raw.verbatim,
                 }),
             }),
         })
@@ -321,6 +438,7 @@ where
             let params = serde_json::to_value(params).unwrap_or(Value::Null);
             let call = json!({ "name": raw.tool, "arguments": { "method": "initialize", "params": params } });
             let mut handler = request.clone();
+            let verbatim = raw.verbatim;
             let engine = self.dispatch(request);
             let handler = match serde_json::from_value(call) {
                 Ok(params) => {
@@ -339,6 +457,9 @@ where
                         response.inner = match take_rpc_error(&result) {
                             Some(error) => Err(error),
                             None if result.is_error => Err(internal(result.all_text())),
+                            None if verbatim => Ok(verbatim_response(
+                                result.structured_content.take().unwrap_or(Value::Null),
+                            )),
                             None => serde_json::from_value(
                                 result.structured_content.take().unwrap_or(Value::Null),
                             )
@@ -360,9 +481,9 @@ where
             let (method, params) = raw_parts(&request.inner)?;
             raw.methods
                 .contains(method)
-                .then(|| (method, params, raw.tool.clone()))
+                .then(|| (method, params, raw.tool.clone(), raw.verbatim))
         });
-        if let Some((method, params, tool)) = raw {
+        if let Some((method, params, tool, verbatim)) = raw {
             // The request becomes a call of the one tool that answers whole
             // requests; its `_meta` goes along so progress keeps working.
             let meta = params.get("_meta").cloned().unwrap_or(Value::Null);
@@ -380,6 +501,7 @@ where
                 }
             }
             let extras = method == "tools/list" && self.settings.annotation_extras.is_some();
+            let explicit = self.settings.explicit_is_error_false;
             let future = self.inner.call(request);
             return Box::pin(async move {
                 let mut response = future.await?;
@@ -387,13 +509,26 @@ where
                     response.inner = match take_rpc_error(result) {
                         Some(error) => Err(error),
                         None if result.is_error => Err(internal(result.all_text())),
+                        None if verbatim => Ok(verbatim_response(
+                            result.structured_content.take().unwrap_or(Value::Null),
+                        )),
                         None => {
                             let mut listed =
                                 result.structured_content.take().unwrap_or(Value::Null);
                             if extras {
                                 crate::annotations_extra::stash(&mut listed);
                             }
-                            raw_response(method, listed)
+                            // A `tools/call` the language side answered whole
+                            // is a tool result like any other.
+                            match raw_response(method, listed) {
+                                Ok(McpResponse::CallTool(result))
+                                    if explicit && !result.is_error =>
+                                {
+                                    Ok(explicit_is_error(&result)
+                                        .unwrap_or(McpResponse::CallTool(result)))
+                                }
+                                other => other,
+                            }
                         }
                     };
                 }
@@ -403,13 +538,19 @@ where
         if matches!(request.inner, McpRequest::CallTool(_)) {
             // A tool with `rpcErrors` answers a JSON-RPC error through a
             // marked result (see `RPC_ERROR_KEY`).
+            let explicit = self.settings.explicit_is_error_false;
             let future = self.dispatch(request);
             return Box::pin(async move {
                 let mut response = future.await?;
-                if let Ok(McpResponse::CallTool(result)) = &response.inner
-                    && let Some(error) = take_rpc_error(result)
-                {
-                    response.inner = Err(error);
+                if let Ok(McpResponse::CallTool(result)) = &response.inner {
+                    if let Some(error) = take_rpc_error(result) {
+                        response.inner = Err(error);
+                    } else if explicit
+                        && !result.is_error
+                        && let Some(raw) = explicit_is_error(result)
+                    {
+                        response.inner = Ok(raw);
+                    }
                 }
                 Ok(response)
             });
@@ -424,6 +565,72 @@ where
     S::Future: Send + 'static,
     S::Error: Send + 'static,
 {
+    /// `resources/read` and `prompts/get` for a spec with [`Refusals`]: the
+    /// engine's refusals in the spec's words, codes and with or without data.
+    fn refuse(&mut self, request: RouterRequest) -> BoxFuture<Result<RouterResponse, S::Error>> {
+        let settings = Arc::clone(&self.settings);
+        let (uri, name) = match &request.inner {
+            McpRequest::ReadResource(params) => (Some(params.uri.clone()), None),
+            McpRequest::GetPrompt(params) => (None, Some(params.name.clone())),
+            _ => (None, None),
+        };
+        let future = self.inner.call(request);
+        Box::pin(async move {
+            let mut response = future.await?;
+            let (Err(error), Some(refusals)) = (&mut response.inner, &settings.refusals) else {
+                return Ok(response);
+            };
+            // Each refusal is known by the engine's own words for it.
+            let unknown_resource = uri
+                .as_ref()
+                .is_some_and(|uri| error.message == format!("Resource not found: {uri}"));
+            let unknown_prompt = name
+                .as_ref()
+                .is_some_and(|name| error.message == format!("Prompt not found: {name}"));
+            let missing = match (&name, &error.data) {
+                (Some(_), Some(data)) if error.code == -32602 => data
+                    .get("missingArguments")
+                    .and_then(Value::as_array)
+                    .cloned(),
+                _ => None,
+            };
+            let code = if unknown_resource {
+                settings.unknown_resource_code
+            } else if unknown_prompt {
+                settings.unknown_prompt_code
+            } else if missing.is_some() {
+                refusals.missing_prompt_arguments_code
+            } else {
+                None
+            }
+            .or(settings.read_error_code);
+            if let Some(code) = code {
+                error.code = code;
+            }
+            // As before these options: a changed code comes without data.
+            let mut keep = code.is_none();
+            if unknown_resource {
+                if let (Some(template), Some(uri)) = (&refusals.unknown_resource_message, &uri) {
+                    error.message = named(template, "uri", uri);
+                }
+                keep = refusals.unknown_resource_data.unwrap_or(keep);
+            } else if unknown_prompt {
+                if let (Some(template), Some(name)) = (&refusals.unknown_prompt_message, &name) {
+                    error.message = named(template, "name", name);
+                }
+            } else if let (Some(missing), Some(name)) = (&missing, &name) {
+                if let Some(template) = &refusals.missing_prompt_arguments_message {
+                    error.message = missing_arguments_message(template, name, missing);
+                }
+                keep = refusals.missing_prompt_arguments_data.unwrap_or(keep);
+            }
+            if !keep {
+                error.data = None;
+            }
+            Ok(response)
+        })
+    }
+
     fn dispatch(&mut self, request: RouterRequest) -> BoxFuture<Result<RouterResponse, S::Error>> {
         let settings = &self.settings;
         match &request.inner {
@@ -436,7 +643,7 @@ where
                         inner: Err(JsonRpcError {
                             code: -32602,
                             message: message.clone(),
-                            data: None,
+                            data: settings.invalid_arguments_data.clone(),
                         }),
                     };
                     return Box::pin(async move { Ok(response) });
@@ -526,8 +733,12 @@ where
             McpRequest::ReadResource(_) | McpRequest::GetPrompt(_)
                 if settings.read_error_code.is_some()
                     || settings.unknown_resource_code.is_some()
-                    || settings.unknown_prompt_code.is_some() =>
+                    || settings.unknown_prompt_code.is_some()
+                    || settings.refusals.is_some() =>
             {
+                if settings.refusals.is_some() {
+                    return self.refuse(request);
+                }
                 let code = settings.read_error_code;
                 // The engine's own answer for a URI or a prompt name nothing serves, and its code here.
                 let unknown = match &request.inner {

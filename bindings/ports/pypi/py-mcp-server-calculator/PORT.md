@@ -14,8 +14,8 @@ Lines changed: +1 -1 (total 2; original 63 lines, port 63 lines)
 ## How it runs
 
 `port.json` runs `python -m mcp_server_calculator` with the upstream venv's interpreter, this directory on
-`PYTHONPATH` and the tower-mcp wheel installed in that venv. `TOWER_MCP_SERVER_VERSION=1.30.0` states the
-version the original reports (an mcp 1.x server without `version=` reports the SDK's). The SDK is not
+`PYTHONPATH` and the tower-mcp wheel installed in that venv. An mcp 1.x server without `version=` reports the SDK's
+version (1.30.0); the port reports that of the `mcp` package found installed next to the port (the binding reads the version from the package's `.dist-info` directory name and imports nothing); a server installed without that package passes `version="1.30.0"` to the constructor or sets `TOWER_MCP_SERVER_VERSION`. The SDK is not
 imported: after `initialize`, `tools/list` and a call, `sys.modules` of the port holds no `mcp`, `mcp.*` or
 `fastmcp` module.
 

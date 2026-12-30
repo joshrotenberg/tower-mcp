@@ -48,7 +48,8 @@ const TYPED: [&str; 5] = [
 ];
 
 /// Whether `spec` can list a tool with such members: it names some, or the
-/// language side answers `tools/list` itself.
+/// language side answers `tools/list` itself with a result that becomes
+/// typed (a `verbatim` one never does, so it loses nothing).
 pub(crate) fn wanted(spec: &ServerSpec) -> bool {
     spec.tools.iter().any(|tool| {
         tool.annotations_extra
@@ -57,7 +58,7 @@ pub(crate) fn wanted(spec: &ServerSpec) -> bool {
     }) || spec
         .raw_methods
         .as_ref()
-        .is_some_and(|raw| raw.methods.iter().any(|method| method == "tools/list"))
+        .is_some_and(|raw| !raw.verbatim && raw.methods.iter().any(|method| method == "tools/list"))
 }
 
 fn marker(members: Map<String, Value>, bare: bool) -> Value {
@@ -203,16 +204,25 @@ fn restore_event(frame: &[u8]) -> Option<Vec<u8>> {
 /// With `enabled` false it only hands on what it is given.
 pub(crate) struct Writer<W> {
     inner: W,
-    enabled: bool,
+    /// What is done to a message; `None` hands on what it is given.
+    rewrite: Option<Rewrite>,
     /// A restored message `inner` has not taken whole yet.
     out: Vec<u8>,
 }
 
+/// A message as it should be written, or `None` to write it as it is.
+pub(crate) type Rewrite = fn(&[u8]) -> Option<Vec<u8>>;
+
 impl<W> Writer<W> {
     pub(crate) fn new(inner: W, enabled: bool) -> Self {
+        Self::with(inner, enabled.then_some(restore as Rewrite))
+    }
+
+    /// The same writer for another rewrite of whole messages.
+    pub(crate) fn with(inner: W, rewrite: Option<Rewrite>) -> Self {
         Self {
             inner,
-            enabled,
+            rewrite,
             out: Vec::new(),
         }
     }
@@ -238,11 +248,11 @@ impl<W: AsyncWrite + Unpin> AsyncWrite for Writer<W> {
         buf: &[u8],
     ) -> Poll<std::io::Result<usize>> {
         let this = &mut *self;
-        if !this.enabled {
+        let Some(rewrite) = this.rewrite else {
             return Pin::new(&mut this.inner).poll_write(cx, buf);
-        }
+        };
         ready!(this.poll_drain(cx))?;
-        let Some(restored) = restore(buf) else {
+        let Some(restored) = rewrite(buf) else {
             return Pin::new(&mut this.inner).poll_write(cx, buf);
         };
         // The message is taken whole; what `inner` does not take at once

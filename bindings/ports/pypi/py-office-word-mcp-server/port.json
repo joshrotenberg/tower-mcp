@@ -5,7 +5,6 @@
   "word_document_server.main"
  ],
  "env": {
-  "TOWER_MCP_SERVER_VERSION": "4.2.12",
   "PYTHONPATH": "${ENTRY_DIR}/../../upstream/_work/py-office-word-mcp-server-port",
   "HOME": "${ENTRY_DIR}/../../upstream/_work/py-office-word-mcp-server/home"
  },

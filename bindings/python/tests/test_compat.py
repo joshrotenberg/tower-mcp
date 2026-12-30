@@ -89,6 +89,12 @@ class Served(unittest.TestCase):
     def tearDownClass(cls):
         cls.running.stop()
 
+    def ok(self, name, arguments=None):
+        """A successful result, without the `isError: false` the frameworks write."""
+        result = self.client.call(name, arguments)
+        self.assertIs(result.pop("isError", None), False, result)
+        return result
+
     def error_text(self, name, arguments=None):
         result = self.client.call(name, arguments)
         self.assertTrue(result.get("isError"), result)
@@ -305,9 +311,10 @@ class FastMCPConventions(Served):
             self.assertNotIn("outputSchema", listed[name], name)
 
     def test_results(self):
-        call = self.client.call
-        self.assertEqual(call("zeta", {"text": "hi"}), {
-            "content": [{"type": "text", "text": "hi"}], "structuredContent": {"result": "hi"}})
+        # `isError` is written when false too, as FastMCP writes it.
+        self.assertEqual(self.client.call("zeta", {"text": "hi"}), {
+            "content": [{"type": "text", "text": "hi"}], "isError": False, "structuredContent": {"result": "hi"}})
+        call = self.ok
         self.assertEqual(call("add_numbers", {"a": 2}), {
             "content": [{"type": "text", "text": "3"}], "structuredContent": {"result": 3}})
         self.assertEqual(call("as_dict"), {
@@ -342,6 +349,7 @@ class FastMCPConventions(Served):
         with self.assertRaises(RpcError) as caught:
             self.client.request("tools/call", {"name": "zeta", "arguments": "text"})
         self.assertEqual((caught.exception.code, caught.exception.message), (-32602, "Invalid request parameters"))
+        self.assertEqual(caught.exception.data, "")
 
     def test_error_texts(self):
         self.assertEqual(self.error_text("tool_error"), "as written")
@@ -355,7 +363,8 @@ class FastMCPConventions(Served):
 
     def test_whole_results_and_content_types(self):
         self.assertEqual(self.client.call("whole"), {
-            "content": [{"type": "text", "text": "shown"}], "structuredContent": {"n": 1}, "_meta": {"k": "v"}})
+            "content": [{"type": "text", "text": "shown"}], "isError": False, "structuredContent": {"n": 1},
+            "_meta": {"k": "v"}})
         self.assertEqual(self.client.call("blocks")["content"], [
             {"type": "text", "text": "a"}, {"type": "image", "data": "eA==", "mimeType": "image/png"}])
         embedded = self.client.call("attachment")["content"][0]
@@ -397,7 +406,12 @@ class FastMCPConventions(Served):
         self.assertEqual(failure("res://broken"), (-32603, "Error reading resource 'res://broken': bad read"))
         self.assertEqual(failure("res://refused"), (-32603, "refused as written"))
         self.assertEqual(failure("item://a/seven"), (-32602, "Invalid int value for ident: 'seven'"))
-        self.assertEqual(failure("res://none")[0], -32602)
+        # FastMCP 4.2's words for a URI nothing serves; `data` is the engine's.
+        with self.assertRaises(RpcError) as caught:
+            self.client.request("resources/read", {"uri": "res://none"})
+        self.assertEqual((caught.exception.code, caught.exception.message, caught.exception.data),
+                         (-32602, "Resource not found: 'res://none'", {"uri": "res://none"}))
+        self.assertEqual(failure("res://it's"), (-32602, "Resource not found: \"res://it's\""))
 
     def test_prompts(self):
         listed = {p["name"]: p for p in self.client.request("prompts/list")["prompts"]}
@@ -420,6 +434,12 @@ class FastMCPConventions(Served):
             return caught.exception.code, caught.exception.message
 
         self.assertEqual(failure("failing", {"x": "1"}), (-32603, "Error rendering prompt 'failing': no prompt"))
+        # As FastMCP 4.2 words them: the name quoted, the missing names as a set, no `data`.
+        self.assertEqual(failure("nope", {}), (-32602, "Unknown prompt: 'nope'"))
+        with self.assertRaises(RpcError) as caught:
+            self.client.request("prompts/get", {"name": "ask", "arguments": {}})
+        self.assertEqual((caught.exception.code, caught.exception.message, caught.exception.data),
+                         (-32602, "Missing required arguments: {'topic'}", None))
         code, message = failure("ask", {"topic": "t", "depth": "deep"})
         self.assertEqual(code, -32602)
         self.assertTrue(message.startswith("Could not convert argument 'depth' with value 'deep'"), message)
@@ -498,6 +518,22 @@ def sdk_server(cls=MCPServer):
 class SDKConventions(Served):
     build = staticmethod(sdk_server)
 
+    def test_refusals_in_the_words_of_the_sdk(self):
+        def failure(method, params):
+            with self.assertRaises(RpcError) as caught:
+                self.client.request(method, params)
+            return caught.exception.code, caught.exception.message, caught.exception.data
+
+        # Measured with mcp 2.x: bare names, the missing arguments as a set, `data` only for the URI.
+        self.assertEqual(failure("resources/read", {"uri": "res://none"}),
+                         (-32602, "Unknown resource: res://none", {"uri": "res://none"}))
+        self.assertEqual(failure("prompts/get", {"name": "nope", "arguments": {}}),
+                         (-32602, "Unknown prompt: nope", None))
+        self.assertEqual(failure("prompts/get", {"name": "ask", "arguments": {}}),
+                         (-32602, "Missing required arguments: {'topic'}", None))
+        self.assertEqual(failure("tools/call", {"name": "zeta", "arguments": [1]}),
+                         (-32602, "Invalid request parameters", ""))
+
     def test_initialize(self):
         self.assertEqual(self.client.init["serverInfo"]["version"], "")
 
@@ -515,9 +551,10 @@ class SDKConventions(Served):
         self.assertNotIn("outputSchema", listed["unstructured"])
 
     def test_results(self):
-        call = self.client.call
-        self.assertEqual(call("add", {"a": 2}), {
-            "content": [{"type": "text", "text": "3"}], "structuredContent": {"result": 3}})
+        # `isError` is written when false too, as the SDK writes it.
+        self.assertEqual(self.client.call("add", {"a": 2}), {
+            "content": [{"type": "text", "text": "3"}], "isError": False, "structuredContent": {"result": 3}})
+        call = self.ok
         self.assertEqual(call("bare"), {"content": [{"type": "text", "text": '{"a":1}'}]})
         self.assertEqual(call("nothing"), {"content": [], "structuredContent": {"result": None}})
         self.assertEqual(call("several"), {
@@ -1328,8 +1365,12 @@ class SDK22(unittest.TestCase):
             del os.environ["TOWER_MCP_SDK_VERSION"]
         self.assertEqual(server._conv.engine["experimentalCapabilities"], {})
         self.assertEqual(server._conv.engine["unknownPromptCode"], 0)
-        error = server._conv.prompt_error("p", ValueError("why"))
+        self.assertEqual(server._conv.engine["missingPromptArgumentsCode"], 0)
+        error = server._conv.prompt_error("p", ValueError("why"), False)
         self.assertEqual((error.code, str(error)), (0, "why"))
+        # What the prompt function raises: mcp 2.0 to 2.3 say only that rendering failed.
+        error = server._conv.prompt_error("p", ValueError("why"))
+        self.assertEqual((error.code, str(error)), (0, "Error rendering prompt p"))
         self.assertNotIn("experimentalCapabilities", MCPServer("new")._conv.engine)
 
 

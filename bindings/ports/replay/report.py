@@ -5,7 +5,12 @@
     python bindings/ports/replay/report.py --trust-results  # quick look: read each port's result.json instead
 
 Three states per port: `pass` (no hand-written rule was needed), `pass-with-waivers`, `fail`.
-Only `pass` counts toward the headline number.
+Only `pass` counts toward the headline number. A pass is not "identical bytes": next to matched /
+total the report gives, per port, how many answers were equal before any normaliser ran
+("byte-for-byte") and how often each normaliser was needed.
+
+STATUS.md may carry hand-written sections below the line MARKER; they are kept when the file is
+written again.
 
 A port lives at bindings/ports/<ecosystem>/<id>/ (see README.md for the files it must hold).
 """
@@ -22,6 +27,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 PORTS = os.path.dirname(HERE)
 NOT_ECOSYSTEMS = {"replay", "upstream", "manifest"}
 REQUIRED = ["original.json", "port.json", "cases.json", "rules.json", "session.jsonl", "result.json", "PORT.md"]
+MARKER = "<!-- report.py writes everything above this line; what follows is kept as it is -->"
 LINES_CHANGED = re.compile(r"^Lines changed:\s*\+(\d+)\s+-(\d+)", re.MULTILINE)
 
 
@@ -90,7 +96,8 @@ def session_coverage(path):
 
 def inspect(ecosystem, port_id, port_dir, verify=False):
     row = {"ecosystem": ecosystem, "id": port_id, "verdict": "missing", "requests": 0, "passed": 0,
-           "failed": 0, "skipped": 0, "exact": 0, "tools": None, "normalisers": {}, "waivers": [], "rules": {},
+           "failed": 0, "skipped": 0, "exact": 0, "normalised": 0, "tools": None, "normalisers": {}, "waivers": [],
+           "rules": {},
            "linesChanged": None,
            "problems": []}
     for name in REQUIRED:
@@ -162,21 +169,49 @@ def collect(root, verify=False):
     return rows
 
 
+def _sum(rows):
+    """Requests, matches, byte-for-byte matches and normaliser firings over some ports."""
+    total = {"ports": len(rows), "requests": 0, "matched": 0, "byteForByte": 0, "normalised": 0, "normalisers": {}}
+    for row in rows:
+        total["requests"] += row["requests"]
+        total["matched"] += row["passed"]
+        total["byteForByte"] += row["exact"]
+        total["normalised"] += row["normalised"]
+        for name, count in row["normalisers"].items():
+            total["normalisers"][name] = total["normalisers"].get(name, 0) + count
+    total["normalisers"] = dict(sorted(total["normalisers"].items()))
+    return total
+
+
 def build_status(rows, verified):
     totals = {"ports": len(rows), "pass": 0, "pass-with-waivers": 0, "fail": 0, "missing": 0, "complete": 0,
               "byEcosystem": {}}
     for row in rows:
+        # Matched only after a normaliser rewrote both sides (or, rarely, as a timeout on both).
+        row["normalised"] = max(row["passed"] - row["exact"], 0)
         totals[row["verdict"]] += 1
         totals["complete"] += 1 if row["verdict"] == "pass" and not row["problems"] else 0
         eco = totals["byEcosystem"].setdefault(row["ecosystem"], {"ports": 0, "pass": 0, "pass-with-waivers": 0, "fail": 0, "missing": 0})
         eco["ports"] += 1
         eco[row["verdict"]] += 1
+    totals["answers"] = _sum(rows)
+    for name, eco in totals["byEcosystem"].items():
+        eco["answers"] = _sum([row for row in rows if row["ecosystem"] == name])
     return {"generatedAt": datetime.datetime.now(datetime.timezone.utc).isoformat(timespec="seconds"),
             "verified": verified, "totals": totals, "ports": rows}
 
 
+def _share(part, whole):
+    return f"{part} ({100 * part / whole:.0f}%)" if whole else str(part)
+
+
+def _fired(normalisers):
+    return ", ".join(f"{k} x{v}" for k, v in normalisers.items()) or "none"
+
+
 def render_markdown(status):
     totals = status["totals"]
+    answers = totals["answers"]
     lines = [
         "# Port replay status",
         "",
@@ -187,23 +222,48 @@ def render_markdown(status):
         f"{totals['pass-with-waivers']} more pass only with hand-written waivers, {totals['fail']} fail, "
         f"{totals['missing']} have no result. {totals['complete']} pass with every required file present.",
         "",
+        f"**A pass is not identical bytes.** Of {answers['requests']} requests, {answers['matched']} matched; "
+        f"{_share(answers['byteForByte'], answers['requests'])} were answered byte-for-byte as recorded, and "
+        f"{answers['normalised']} matched only after a named normaliser rewrote both sides. "
+        "\"Byte-for-byte\" means the answer and its notifications are the same JSON values as the recording "
+        "before any normaliser runs (object key order and the spelling of a number aside; every string, "
+        "the text of every content block included, character for character). The normalisers and what "
+        "each one forgives are in `replay/README.md`.",
+        "",
+        "| Ecosystem | Ports | Pass | With waivers | Fail | Requests | Matched | Byte-for-byte | Matched only normalised |",
+        "|---|---|---|---|---|---|---|---|---|",
     ]
     for eco, t in totals["byEcosystem"].items():
-        lines.append(f"- {eco}: {t['pass']}/{t['ports']} pass, {t['pass-with-waivers']} pass with waivers, "
-                     f"{t['fail']} fail, {t['missing']} without a result")
+        a = t["answers"]
+        lines.append(f"| {eco} | {t['ports']} | {t['pass']} | {t['pass-with-waivers']} | {t['fail']} | {a['requests']} | "
+                     f"{a['matched']} | {_share(a['byteForByte'], a['requests'])} | {a['normalised']} |")
     lines += [
         "",
-        "| Ecosystem | Server | Replay | Tools | Requests | Matched | Byte-for-byte | Skipped | Normalisers fired | Per-server rules | Lines changed | Problems |",
-        "|---|---|---|---|---|---|---|---|---|---|---|---|",
+        "## Per port",
+        "",
+        "| Ecosystem | Server | Replay | Matched / total | Byte-for-byte | Normalisers fired (requests) | Per-server rules | Tools | Skipped | Lines changed | Problems |",
+        "|---|---|---|---|---|---|---|---|---|---|---|",
     ]
     for row in status["ports"]:
-        fired = ", ".join(f"{k} x{v}" for k, v in row["normalisers"].items()) or "none"
         rules = ", ".join(f"{k} {v}" for k, v in row["rules"].items()) or "none"
         loc = f"+{row['linesChanged']['added']} -{row['linesChanged']['removed']}" if row["linesChanged"] else "?"
         lines.append(f"| {row['ecosystem']} | {row['id']} | {row['verdict'].upper()} | "
-                     f"{'?' if row['tools'] is None else row['tools']} | {row['requests']} | "
-                     f"{row['passed']} | {row['exact']} | {row['skipped']} | {fired} | {rules} | {loc} | "
+                     f"{row['passed']} / {row['requests']} | {_share(row['exact'], row['requests'])} | "
+                     f"{_fired(row['normalisers'])} | {rules} | "
+                     f"{'?' if row['tools'] is None else row['tools']} | {row['skipped']} | {loc} | "
                      f"{'; '.join(row['problems']) or ''} |")
+    lines += [
+        "",
+        "## Normalisers",
+        "",
+        "Requests on which each rule changed what differed (a request can need more than one).",
+        "",
+        "| Normaliser | " + " | ".join(totals["byEcosystem"]) + " | All |",
+        "|---|" + "---|" * (len(totals["byEcosystem"]) + 1),
+    ]
+    for name in answers["normalisers"]:
+        per = [str(t["answers"]["normalisers"].get(name, 0)) for t in totals["byEcosystem"].values()]
+        lines.append(f"| `{name}` | " + " | ".join(per) + f" | {answers['normalisers'][name]} |")
     waived = [row for row in status["ports"] if row["waivers"]]
     if waived:
         lines += ["", "## Waivers", "", "Each is a hand-written rule the replay needed; the reason is the porter's."]
@@ -214,6 +274,17 @@ def render_markdown(status):
                              f"({', '.join(waiver['requests'][:3])}{', ...' if len(waiver['requests']) > 3 else ''}): "
                              f"{waiver['reason']}")
     return "\n".join(lines) + "\n"
+
+
+def kept_sections(path):
+    """The hand-written part of an existing STATUS.md: MARKER and everything after it."""
+    try:
+        with open(path, encoding="utf-8") as fh:
+            text = fh.read()
+    except OSError:
+        return ""
+    at = text.find(MARKER)
+    return "\n" + text[at:] if at >= 0 else ""
 
 
 def main(argv=None):
@@ -230,8 +301,9 @@ def main(argv=None):
     with open(os.path.join(out, "STATUS.json"), "w", encoding="utf-8") as fh:
         json.dump(status, fh, indent=1)
         fh.write("\n")
+    kept = kept_sections(os.path.join(out, "STATUS.md"))
     with open(os.path.join(out, "STATUS.md"), "w", encoding="utf-8") as fh:
-        fh.write(render_markdown(status))
+        fh.write(render_markdown(status) + kept)
     t = status["totals"]
     print(f"{t['pass']}/{t['ports']} ports pass, {t['pass-with-waivers']} pass with waivers "
           f"({t['fail']} fail, {t['missing']} without a result); "

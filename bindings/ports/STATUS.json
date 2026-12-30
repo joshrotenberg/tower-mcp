@@ -1,27 +1,72 @@
 {
- "generatedAt": "2026-12-30T02:09:21+00:00",
+ "generatedAt": "2026-12-30T04:50:54+00:00",
  "verified": true,
  "totals": {
   "ports": 40,
-  "pass": 40,
+  "pass": 39,
   "pass-with-waivers": 0,
-  "fail": 0,
+  "fail": 1,
   "missing": 0,
-  "complete": 40,
+  "complete": 39,
   "byEcosystem": {
    "npm": {
     "ports": 20,
     "pass": 20,
     "pass-with-waivers": 0,
     "fail": 0,
-    "missing": 0
+    "missing": 0,
+    "answers": {
+     "ports": 20,
+     "requests": 1274,
+     "matched": 1274,
+     "byteForByte": 997,
+     "normalised": 277,
+     "normalisers": {
+      "fixture-path": 208,
+      "server-info": 7,
+      "unstable-in-original": 76,
+      "validation-error-text": 30
+     }
+    }
    },
    "pypi": {
     "ports": 20,
-    "pass": 20,
+    "pass": 19,
     "pass-with-waivers": 0,
-    "fail": 0,
-    "missing": 0
+    "fail": 1,
+    "missing": 0,
+    "answers": {
+     "ports": 20,
+     "requests": 2384,
+     "matched": 2378,
+     "byteForByte": 1921,
+     "normalised": 457,
+     "normalisers": {
+      "empty-prompt-arguments": 3,
+      "fixture-path": 218,
+      "framework-fingerprint": 137,
+      "schema-cosmetic": 12,
+      "server-info": 20,
+      "unstable-in-original": 63,
+      "validation-error-text": 48
+     }
+    }
+   }
+  },
+  "answers": {
+   "ports": 40,
+   "requests": 3658,
+   "matched": 3652,
+   "byteForByte": 2918,
+   "normalised": 734,
+   "normalisers": {
+    "empty-prompt-arguments": 3,
+    "fixture-path": 426,
+    "framework-fingerprint": 137,
+    "schema-cosmetic": 12,
+    "server-info": 27,
+    "unstable-in-original": 139,
+    "validation-error-text": 78
    }
   }
  },
@@ -35,6 +80,7 @@
    "failed": 0,
    "skipped": 0,
    "exact": 34,
+   "normalised": 0,
    "tools": 2,
    "normalisers": {},
    "waivers": [],
@@ -55,6 +101,7 @@
    "failed": 0,
    "skipped": 0,
    "exact": 129,
+   "normalised": 37,
    "tools": 38,
    "normalisers": {
     "fixture-path": 36,
@@ -79,6 +126,7 @@
    "failed": 0,
    "skipped": 0,
    "exact": 55,
+   "normalised": 13,
    "tools": 9,
    "normalisers": {
     "fixture-path": 11,
@@ -103,6 +151,7 @@
    "failed": 0,
    "skipped": 0,
    "exact": 13,
+   "normalised": 4,
    "tools": 1,
    "normalisers": {
     "fixture-path": 4
@@ -124,10 +173,10 @@
    "passed": 43,
    "failed": 0,
    "skipped": 0,
-   "exact": 40,
+   "exact": 41,
+   "normalised": 2,
    "tools": 3,
    "normalisers": {
-    "default-isError-false": 1,
     "server-info": 1,
     "unstable-in-original": 1
    },
@@ -149,6 +198,7 @@
    "failed": 0,
    "skipped": 0,
    "exact": 129,
+   "normalised": 21,
    "tools": 20,
    "normalisers": {
     "fixture-path": 4,
@@ -173,6 +223,7 @@
    "failed": 0,
    "skipped": 0,
    "exact": 57,
+   "normalised": 52,
    "tools": 18,
    "normalisers": {
     "fixture-path": 48,
@@ -198,6 +249,7 @@
    "failed": 0,
    "skipped": 0,
    "exact": 60,
+   "normalised": 0,
    "tools": 9,
    "normalisers": {},
    "waivers": [],
@@ -218,6 +270,7 @@
    "failed": 0,
    "skipped": 0,
    "exact": 43,
+   "normalised": 14,
    "tools": 9,
    "normalisers": {
     "fixture-path": 10,
@@ -238,14 +291,14 @@
    "ecosystem": "npm",
    "id": "js-modelcontextprotocol-server-postgres",
    "verdict": "pass",
-   "requests": 22,
-   "passed": 22,
+   "requests": 23,
+   "passed": 23,
    "failed": 0,
    "skipped": 0,
-   "exact": 16,
+   "exact": 22,
+   "normalised": 1,
    "tools": 1,
    "normalisers": {
-    "default-isError-false": 5,
     "server-info": 1
    },
    "waivers": [],
@@ -266,6 +319,7 @@
    "failed": 0,
    "skipped": 0,
    "exact": 21,
+   "normalised": 0,
    "tools": 1,
    "normalisers": {},
    "waivers": [],
@@ -286,6 +340,7 @@
    "failed": 0,
    "skipped": 0,
    "exact": 32,
+   "normalised": 3,
    "tools": 4,
    "normalisers": {
     "fixture-path": 2,
@@ -309,9 +364,9 @@
    "failed": 0,
    "skipped": 0,
    "exact": 47,
+   "normalised": 14,
    "tools": 12,
    "normalisers": {
-    "default-isError-false": 5,
     "fixture-path": 7,
     "validation-error-text": 7
    },
@@ -333,6 +388,7 @@
    "failed": 0,
    "skipped": 0,
    "exact": 91,
+   "normalised": 45,
    "tools": 25,
    "normalisers": {
     "fixture-path": 43,
@@ -357,6 +413,7 @@
    "failed": 0,
    "skipped": 0,
    "exact": 27,
+   "normalised": 2,
    "tools": 2,
    "normalisers": {
     "fixture-path": 1,
@@ -381,6 +438,7 @@
    "failed": 0,
    "skipped": 0,
    "exact": 14,
+   "normalised": 1,
    "tools": 1,
    "normalisers": {
     "validation-error-text": 1
@@ -403,6 +461,7 @@
    "failed": 0,
    "skipped": 0,
    "exact": 39,
+   "normalised": 4,
    "tools": 5,
    "normalisers": {
     "fixture-path": 2,
@@ -426,9 +485,9 @@
    "failed": 0,
    "skipped": 0,
    "exact": 24,
+   "normalised": 8,
    "tools": 3,
    "normalisers": {
-    "default-isError-false": 4,
     "fixture-path": 7,
     "server-info": 1,
     "unstable-in-original": 7
@@ -451,6 +510,7 @@
    "failed": 0,
    "skipped": 0,
    "exact": 39,
+   "normalised": 14,
    "tools": 10,
    "normalisers": {
     "fixture-path": 11,
@@ -473,11 +533,11 @@
    "passed": 122,
    "failed": 0,
    "skipped": 0,
-   "exact": 79,
+   "exact": 80,
+   "normalised": 42,
    "tools": 25,
    "normalisers": {
     "fixture-path": 22,
-    "server-info": 1,
     "unstable-in-original": 18,
     "validation-error-text": 5
    },
@@ -498,14 +558,12 @@
    "passed": 43,
    "failed": 0,
    "skipped": 0,
-   "exact": 24,
+   "exact": 41,
+   "normalised": 2,
    "tools": 5,
    "normalisers": {
-    "default-isError-false": 10,
     "schema-cosmetic": 1,
-    "server-info": 1,
-    "unstable-in-original": 2,
-    "validation-error-text": 7
+    "server-info": 1
    },
    "waivers": [],
    "rules": {},
@@ -524,14 +582,13 @@
    "passed": 60,
    "failed": 0,
    "skipped": 0,
-   "exact": 9,
+   "exact": 34,
+   "normalised": 26,
    "tools": 9,
    "normalisers": {
-    "default-isError-false": 31,
     "framework-fingerprint": 26,
     "server-info": 1,
-    "unstable-in-original": 2,
-    "validation-error-text": 18
+    "unstable-in-original": 2
    },
    "waivers": [],
    "rules": {},
@@ -550,15 +607,15 @@
    "passed": 226,
    "failed": 0,
    "skipped": 0,
-   "exact": 150,
+   "exact": 157,
+   "normalised": 69,
    "tools": 16,
    "normalisers": {
-    "default-isError-false": 60,
     "fixture-path": 6,
     "framework-fingerprint": 61,
     "server-info": 1,
     "unstable-in-original": 24,
-    "validation-error-text": 4
+    "validation-error-text": 1
    },
    "waivers": [],
    "rules": {},
@@ -577,14 +634,14 @@
    "passed": 80,
    "failed": 0,
    "skipped": 0,
-   "exact": 39,
+   "exact": 73,
+   "normalised": 7,
    "tools": 13,
    "normalisers": {
-    "default-isError-false": 25,
     "schema-cosmetic": 1,
     "server-info": 1,
     "unstable-in-original": 2,
-    "validation-error-text": 14
+    "validation-error-text": 3
    },
    "waivers": [],
    "rules": {},
@@ -603,16 +660,15 @@
    "passed": 153,
    "failed": 0,
    "skipped": 0,
-   "exact": 16,
+   "exact": 111,
+   "normalised": 42,
    "tools": 30,
    "normalisers": {
-    "default-isError-false": 71,
     "empty-prompt-arguments": 1,
     "fixture-path": 35,
     "framework-fingerprint": 3,
     "server-info": 1,
-    "unstable-in-original": 5,
-    "validation-error-text": 62
+    "unstable-in-original": 5
    },
    "waivers": [],
    "rules": {},
@@ -631,15 +687,13 @@
    "passed": 77,
    "failed": 0,
    "skipped": 0,
-   "exact": 34,
+   "exact": 65,
+   "normalised": 12,
    "tools": 13,
    "normalisers": {
-    "default-isError-false": 37,
     "schema-cosmetic": 1,
     "server-info": 1,
-    "text-json-whitespace": 9,
-    "unstable-in-original": 10,
-    "validation-error-text": 4
+    "unstable-in-original": 10
    },
    "waivers": [],
    "rules": {},
@@ -658,13 +712,12 @@
    "passed": 43,
    "failed": 0,
    "skipped": 0,
-   "exact": 11,
+   "exact": 41,
+   "normalised": 2,
    "tools": 3,
    "normalisers": {
-    "default-isError-false": 25,
     "schema-cosmetic": 1,
-    "server-info": 1,
-    "validation-error-text": 5
+    "server-info": 1
    },
    "waivers": [],
    "rules": {},
@@ -683,14 +736,13 @@
    "passed": 315,
    "failed": 0,
    "skipped": 0,
-   "exact": 145,
+   "exact": 227,
+   "normalised": 88,
    "tools": 46,
    "normalisers": {
-    "default-isError-false": 90,
     "fixture-path": 87,
     "server-info": 1,
-    "unstable-in-original": 1,
-    "validation-error-text": 2
+    "unstable-in-original": 1
    },
    "waivers": [],
    "rules": {},
@@ -709,14 +761,13 @@
    "passed": 111,
    "failed": 0,
    "skipped": 0,
-   "exact": 50,
+   "exact": 98,
+   "normalised": 13,
    "tools": 19,
    "normalisers": {
-    "default-isError-false": 42,
     "schema-cosmetic": 1,
     "server-info": 1,
-    "unstable-in-original": 11,
-    "validation-error-text": 16
+    "unstable-in-original": 11
    },
    "waivers": [],
    "rules": {},
@@ -735,12 +786,11 @@
    "passed": 25,
    "failed": 0,
    "skipped": 0,
-   "exact": 11,
+   "exact": 24,
+   "normalised": 1,
    "tools": 1,
    "normalisers": {
-    "default-isError-false": 9,
-    "server-info": 1,
-    "validation-error-text": 4
+    "server-info": 1
    },
    "waivers": [],
    "rules": {},
@@ -759,15 +809,13 @@
    "passed": 299,
    "failed": 0,
    "skipped": 0,
-   "exact": 210,
+   "exact": 270,
+   "normalised": 29,
    "tools": 7,
    "normalisers": {
-    "default-isError-false": 25,
     "empty-prompt-arguments": 1,
     "framework-fingerprint": 29,
-    "server-info": 1,
-    "text-json-whitespace": 5,
-    "validation-error-text": 60
+    "server-info": 1
    },
    "waivers": [],
    "rules": {},
@@ -786,14 +834,13 @@
    "passed": 44,
    "failed": 0,
    "skipped": 0,
-   "exact": 20,
+   "exact": 28,
+   "normalised": 16,
    "tools": 4,
    "normalisers": {
-    "default-isError-false": 13,
     "empty-prompt-arguments": 1,
     "framework-fingerprint": 16,
-    "server-info": 1,
-    "validation-error-text": 8
+    "server-info": 1
    },
    "waivers": [],
    "rules": {},
@@ -812,13 +859,12 @@
    "passed": 20,
    "failed": 0,
    "skipped": 0,
-   "exact": 10,
+   "exact": 18,
+   "normalised": 2,
    "tools": 1,
    "normalisers": {
-    "default-isError-false": 4,
     "schema-cosmetic": 1,
-    "server-info": 1,
-    "validation-error-text": 4
+    "server-info": 1
    },
    "waivers": [],
    "rules": {},
@@ -837,13 +883,13 @@
    "passed": 32,
    "failed": 0,
    "skipped": 0,
-   "exact": 19,
+   "exact": 29,
+   "normalised": 3,
    "tools": 1,
    "normalisers": {
-    "default-isError-false": 7,
     "schema-cosmetic": 1,
     "server-info": 1,
-    "validation-error-text": 4
+    "validation-error-text": 1
    },
    "waivers": [],
    "rules": {},
@@ -862,14 +908,13 @@
    "passed": 134,
    "failed": 0,
    "skipped": 0,
-   "exact": 43,
+   "exact": 104,
+   "normalised": 30,
    "tools": 15,
    "normalisers": {
-    "default-isError-false": 42,
     "fixture-path": 29,
     "schema-cosmetic": 1,
-    "server-info": 1,
-    "validation-error-text": 19
+    "server-info": 1
    },
    "waivers": [],
    "rules": {},
@@ -888,14 +933,12 @@
    "passed": 39,
    "failed": 0,
    "skipped": 0,
-   "exact": 20,
+   "exact": 37,
+   "normalised": 2,
    "tools": 3,
    "normalisers": {
-    "default-isError-false": 14,
     "schema-cosmetic": 1,
-    "server-info": 1,
-    "unstable-in-original": 8,
-    "validation-error-text": 3
+    "server-info": 1
    },
    "waivers": [],
    "rules": {},
@@ -914,15 +957,14 @@
    "passed": 221,
    "failed": 0,
    "skipped": 0,
-   "exact": 6,
+   "exact": 183,
+   "normalised": 38,
    "tools": 37,
    "normalisers": {
-    "default-isError-false": 142,
     "fixture-path": 19,
     "schema-cosmetic": 1,
     "server-info": 1,
-    "text-json-whitespace": 142,
-    "validation-error-text": 71
+    "validation-error-text": 17
    },
    "waivers": [],
    "rules": {},
@@ -941,15 +983,15 @@
    "passed": 336,
    "failed": 0,
    "skipped": 0,
-   "exact": 8,
+   "exact": 271,
+   "normalised": 65,
    "tools": 54,
    "normalisers": {
-    "default-isError-false": 216,
     "fixture-path": 36,
     "framework-fingerprint": 2,
     "server-info": 1,
     "unstable-in-original": 1,
-    "validation-error-text": 110
+    "validation-error-text": 26
    },
    "waivers": [],
    "rules": {},
@@ -963,19 +1005,18 @@
   {
    "ecosystem": "pypi",
    "id": "py-postgres-mcp",
-   "verdict": "pass",
+   "verdict": "fail",
    "requests": 81,
-   "passed": 81,
-   "failed": 0,
+   "passed": 75,
+   "failed": 6,
    "skipped": 0,
-   "exact": 20,
+   "exact": 73,
+   "normalised": 2,
    "tools": 9,
    "normalisers": {
-    "default-isError-false": 52,
     "schema-cosmetic": 1,
     "server-info": 1,
-    "unstable-in-original": 5,
-    "validation-error-text": 7
+    "unstable-in-original": 5
    },
    "waivers": [],
    "rules": {},
@@ -994,15 +1035,14 @@
    "passed": 45,
    "failed": 0,
    "skipped": 0,
-   "exact": 11,
+   "exact": 37,
+   "normalised": 8,
    "tools": 3,
    "normalisers": {
-    "default-isError-false": 29,
     "fixture-path": 6,
     "schema-cosmetic": 1,
     "server-info": 1,
-    "unstable-in-original": 2,
-    "validation-error-text": 3
+    "unstable-in-original": 2
    },
    "waivers": [],
    "rules": {},

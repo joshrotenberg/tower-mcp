@@ -89,6 +89,7 @@ def stacks():
             "optional": tower_node,
             "http": ["node", tower_node, "http", "{port}"],
             "stdio": ["node", tower_node, "stdio"],
+            "mixed": ["node", os.path.join(BINDINGS, "node", "examples", "mixed.mjs"), "http", "{port}"],
             "bare": ["node", "-e", "0"],
             "size": lambda: None,
         },
@@ -97,6 +98,7 @@ def stacks():
             "label": "@modelcontextprotocol/sdk (Node)",
             "http": ["node", os.path.join(node_dir, "node_sdk_echo.mjs"), "http", "{port}"],
             "stdio": ["node", os.path.join(node_dir, "node_sdk_echo.mjs"), "stdio"],
+            "mixed": ["node", os.path.join(node_dir, "node_sdk_mixed.mjs"), "http", "{port}"],
             "bare": ["node", "-e", "0"],
             "import": ["node", "--input-type=module", "-e",
                        "import '@modelcontextprotocol/sdk/server/mcp.js';"

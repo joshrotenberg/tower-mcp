@@ -187,6 +187,17 @@ class EndToEndTest(unittest.TestCase):
         self.assertEqual(fired["absent-capability"], 2)
         self.assertLess(result["summary"]["exact"], result["summary"]["requests"])
 
+    def test_json_text_spelled_differently_fails_unless_a_rule_enables_it(self):
+        result = self.run_replay("jsonstyle")
+        self.assertEqual(result["summary"]["verdict"], "fail")
+        failed = self.failed(result)
+        self.assertTrue(failed and all(label.startswith("tools/call:info:") for label in failed), failed)
+        rules = write(os.path.join(self.dir, "spelling-rules.json"), {
+            "enable": [{"normaliser": "text-json-whitespace", "reason": REASON}]})
+        result = self.run_replay("jsonstyle", rules)
+        self.assertEqual(result["summary"]["verdict"], "pass-with-waivers")
+        self.assertEqual(result["summary"]["waivers"][0]["rule"], "text-json-whitespace")
+
     def test_real_differences_fail(self):
         expectations = {
             "desc": {"tools/list"},
@@ -387,7 +398,27 @@ class ReportTest(unittest.TestCase):
             self.assertIn("**1 of 4 ports pass their recorded replay with no waiver.** 1 more pass only with", text)
             self.assertIn("- `ignore:$.result._meta` on 2 request(s) (a, b): client never reads it", text)
             self.assertIn("(NOT re-run)", text)
-            self.assertIn("| python | good | PASS | 1 | 30 | 30 | 20 | 0 | schema-cosmetic x1, validation-error-text x9 | volatile 1 | +3 -2 |", text)
+            self.assertIn("| python | good | PASS | 30 / 30 | 20 (67%) | schema-cosmetic x1, validation-error-text x9 | "
+                          "volatile 1 | 1 | 0 | +3 -2 |", text)
+            self.assertIn("**A pass is not identical bytes.** Of 70 requests, 68 matched; 48 (69%) were answered "
+                          "byte-for-byte as recorded, and 20 matched only after a named normaliser", text)
+            self.assertIn("| python | 2 | 1 | 1 | 0 | 60 | 60 | 40 (67%) | 20 |", text)
+            self.assertIn("| `validation-error-text` | 0 | 18 | 18 |", text)
+            self.assertEqual(totals["answers"]["byteForByte"], 48)
+            self.assertEqual(rows["good"]["normalised"], 10)
+
+    def test_hand_written_sections_are_kept(self):
+        with tempfile.TemporaryDirectory() as root:
+            os.makedirs(os.path.join(root, "python", "empty"))
+            write(os.path.join(root, "STATUS.md"), "# old\n\nold table\n\n" + report.MARKER + "\n\n## Notes\n\nkept\n")
+            for _ in range(2):
+                self.assertEqual(report.main(["--root", root, "--trust-results"]), 0)
+                with open(os.path.join(root, "STATUS.md"), encoding="utf-8") as fh:
+                    text = fh.read()
+                self.assertNotIn("old table", text)
+                self.assertEqual(text.count(report.MARKER), 1)
+                self.assertTrue(text.endswith(report.MARKER + "\n\n## Notes\n\nkept\n"))
+                self.assertIn("# Port replay status", text.split(report.MARKER)[0])
 
 
 if __name__ == "__main__":

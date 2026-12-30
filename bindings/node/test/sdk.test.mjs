@@ -556,6 +556,19 @@ describe('multi-round-trip tools of SDK 2.x for a 2025 client (test/fixtures/sdk
   })
 })
 
+describe('what SDK 2.x does not list of a resource (test/fixtures/sdk-v2-cachehint.mjs)', () => {
+  it('keeps cacheHint and scopeChallenge out of the lists', async () => {
+    const client = new StdioClient(fixture('sdk-v2-cachehint.mjs'))
+    await client.request('initialize', CLIENT)
+    client.notify('notifications/initialized')
+    const listed = await client.request('resources/list', {})
+    assert.deepEqual(listed.result.resources, [{ uri: 'memo://one', name: 'one', title: 'One' }])
+    const templates = await client.request('resources/templates/list', {})
+    assert.deepEqual(templates.result.resourceTemplates, [{ name: 'any', title: 'Any', uriTemplate: 'memo://any/{key}' }])
+    assert.equal(await client.end(), 0)
+  })
+})
+
 // The replay harness on the sample server: the original runs on the official
 // SDK, the port is the same file with three imports changed. Needs python3
 // and `npm install` in both directories (git-ignored), so it is skipped

@@ -66,6 +66,9 @@ struct Call {
 /// the request's own task, so an answer given right after a notification can
 /// overtake it (see `bindings/ENGINE_PROPOSALS.md`). A client that stops
 /// listening at the answer would then never see the last progress report.
+/// Not needed, and not done, for what is written on the call's own POST
+/// response: there the order is kept (`ctx::reports_on_post`), and the wait
+/// would only make every call that reports progress this much slower.
 const NOTIFICATION_HEAD_START: Duration = Duration::from_millis(2);
 
 struct Shared {
@@ -93,12 +96,19 @@ impl Shared {
             == Status::Ok
     }
 
-    /// The context of call `id`, noting that the handler sends a notification.
-    fn notifying(&self, id: u32) -> Result<RequestContext> {
+    /// The context of call `id`, noting that the handler sends a
+    /// notification, unless `ordered` says the answer cannot overtake it.
+    fn notifying(
+        &self,
+        id: u32,
+        ordered: impl Fn(&RequestContext) -> bool,
+    ) -> Result<RequestContext> {
         if id != 0
             && let Some(call) = self.calls.lock().unwrap().get_mut(&id)
         {
-            call.notified = true;
+            if !call.notified && !ordered(&call.ctx) {
+                call.notified = true;
+            }
             return Ok(call.ctx.clone());
         }
         self.ctx(id)
@@ -389,7 +399,7 @@ impl Native {
 
     /// Report progress without building an arguments object.
     fn progress(&self, id: u32, progress: f64, total: Option<f64>, message: Option<String>) {
-        if let Ok(ctx) = self.shared.notifying(id) {
+        if let Ok(ctx) = self.shared.notifying(id, ctx::progress_in_order) {
             ctx::progress(
                 &ctx,
                 js_number(progress),
@@ -407,7 +417,11 @@ impl Native {
         // that is a no-op, not an exception in the user's background work.
         let sends = name == "log" || name == "progress" || name.starts_with("notify_");
         let ctx = if sends {
-            self.shared.notifying(id)
+            self.shared.notifying(id, |ctx| match name.as_str() {
+                "progress" => ctx::progress_in_order(ctx),
+                "log" => ctx::reports_on_post(ctx),
+                _ => false,
+            })
         } else {
             self.shared.ctx(id)
         };

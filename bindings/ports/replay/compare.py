@@ -28,13 +28,14 @@ REJECTION_KINDS = {
     "unknown-tool", "unknown-resource", "unknown-prompt", "prompt-missing-arg",
 }
 
-BUILTIN = ["fixture-path", "unstable-in-original", "default-isError-false", "framework-fingerprint",
-           "server-info", "opaque-cursor", "absent-capability", "schema-cosmetic",
-           "text-json-whitespace", "validation-error-text", "empty-prompt-arguments"]
+BUILTIN = ["fixture-path", "server-install-path", "unstable-in-original", "default-isError-false",
+           "framework-fingerprint", "server-info", "opaque-cursor", "absent-capability", "schema-cosmetic",
+           "validation-error-text", "empty-prompt-arguments"]
 _LIST_CAPABILITY = {"tools/list": "tools", "resources/list": "resources",
                     "resources/templates/list": "resources", "prompts/list": "prompts"}
 UI_EXTENSION = "io.modelcontextprotocol/ui"
-OPT_IN = ["list-order", "trailing-whitespace"]
+OPT_IN = ["list-order", "trailing-whitespace", "text-json-whitespace"]
+SERVER_DIR_TOKEN = "${SERVER_DIR}"
 
 
 class RulesError(Exception):
@@ -153,7 +154,8 @@ _PATH_TOKEN = re.compile(r"\.([^.\[\]]+)|\[(\d+|\*)\]")
 
 
 def parse_path(path):
-    """`$.result.content[0].text`, with `*` / `[*]` wildcards and `.$json` to enter JSON held in a string."""
+    """`$.result.content[0].text`, with `*` / `[*]` wildcards and `.$json` to enter JSON held in a string
+    (the string keeps its own spelling around the values a rule changes, see `respell`)."""
     if not isinstance(path, str) or not path.startswith("$"):
         raise RulesError(f"JSON path must start with '$': {path!r}")
     tokens, pos = [], 1
@@ -167,6 +169,82 @@ def parse_path(path):
     if not tokens or tokens[-1] == "$json" or tokens[0] == "$json":
         raise RulesError(f"JSON path {path!r} must select a value inside the message (and inside $json)")
     return tokens
+
+
+_JSON_WS = " \t\n\r"
+_JSON_DECODER = json.JSONDecoder()
+
+
+def _json_spans(text, i=0):
+    """Where each value of the JSON `text` is written: `(start, end, children)`, with the children
+    of an object by key and of an array in order, None for a scalar. Raises ValueError or
+    IndexError on text that is not JSON."""
+    def blank(i):
+        while text[i] in _JSON_WS:
+            i += 1
+        return i
+    start = i = blank(i)
+    opener = text[i]
+    if opener not in "{[":
+        return (start, _JSON_DECODER.raw_decode(text, i)[1], None), None
+    children, i = ({} if opener == "{" else []), blank(i + 1)
+    while text[i] not in "}]":
+        if opener == "{":
+            key, i = _JSON_DECODER.raw_decode(text, i)
+            i = blank(i)
+            if not isinstance(key, str) or text[i] != ":":
+                raise ValueError("not an object")
+            i += 1
+        (child, _), i = _json_spans(text, i), None
+        i = blank(child[1])
+        if opener == "{":
+            children[key] = child
+        else:
+            children.append(child)
+        if text[i] == ",":
+            i = blank(i + 1)
+        elif text[i] not in "}]":
+            raise ValueError("not JSON")
+    return (start, i + 1, children), None
+
+
+def respell(text, before, after):
+    """`text` (JSON that parses to `before`) with the values that differ in `after` replaced, and
+    every other character kept.
+
+    A value inside JSON text is masked by parsing the text and changing the parsed value. Writing
+    the whole value out again would lose how the text was spelled (indentation, separators, key
+    order, `\\uXXXX` escapes, the digits of a number) and so make two differently spelled texts
+    equal, which no rule asked for. Only where a rule removed or added a member is the text
+    written anew, in one canonical form.
+    """
+    edits = []
+
+    def walk(span, one, two):
+        start, end, children = span
+        if isinstance(one, dict) and isinstance(two, dict) and isinstance(children, dict):
+            if list(one) != list(two) or set(one) != set(children):
+                raise ValueError("members changed")
+            for key in one:
+                walk(children[key], one[key], two[key])
+        elif isinstance(one, list) and isinstance(two, list) and isinstance(children, list):
+            if not len(one) == len(two) == len(children):
+                raise ValueError("members changed")
+            for child, x, y in zip(children, one, two):
+                walk(child, x, y)
+        elif type(one) is not type(two) or one != two:
+            edits.append((start, end, json.dumps(two, ensure_ascii=False)))
+
+    try:
+        span, _ = _json_spans(text)
+        if text[span[1]:].strip():
+            raise ValueError("text after the value")
+        walk(span, before, after)
+    except (ValueError, IndexError, TypeError, RecursionError):
+        return json.dumps(after, sort_keys=True, ensure_ascii=False)
+    for start, end, new in sorted(edits, reverse=True):
+        text = text[:start] + new + text[end:]
+    return text
 
 
 def visit_path(root, tokens, fn):
@@ -187,14 +265,15 @@ def visit_path(root, tokens, fn):
             if last:
                 fn(node, key)
             elif tokens[i + 1] == "$json":
-                # Step into JSON carried as text; the text is written back in canonical form.
+                # Step into JSON carried as text; the text keeps its spelling around what changes.
                 try:
                     inner = json.loads(node[key]) if isinstance(node[key], str) else None
                 except ValueError:
                     inner = None
                 if isinstance(inner, (dict, list)):
+                    before = copy.deepcopy(inner)
                     walk(inner, i + 2)
-                    node[key] = json.dumps(inner, sort_keys=True, ensure_ascii=False)
+                    node[key] = respell(node[key], before, inner)
             else:
                 walk(node[key], i + 1)
     walk(root, 0)
@@ -227,6 +306,36 @@ def n_fixture_path(ctx, a, b):
     a2, b2 = scrub(a), scrub(b)
     a.clear(), a.update(a2), b.clear(), b.update(b2)
     return "fixture / temp directory paths written as ${FIXTURE} / ${TMPDIR}"
+
+
+def _dir_pattern(directory):
+    """Matches `directory` only as a whole path prefix: followed by a separator or by the end of the path."""
+    return re.compile(re.escape(directory) + r"(?![A-Za-z0-9_.~+@%-])")
+
+
+def n_server_install_path(ctx, a, b):
+    """The directory each server's own code lives in, written as ${SERVER_DIR}.
+
+    The original and the port are installed in different places, so a stack trace or a message
+    that prints the server's own file differs in that prefix and nowhere else. Each side has only
+    its own directory replaced: a port that names the ORIGINAL's directory still differs.
+    """
+    dirs = ctx.get("serverDirs") or {}
+    hit = False
+    for side, key in ((a, "recorded"), (b, "port")):
+        patterns = [_dir_pattern(d) for d in sorted(set(dirs.get(key) or []), key=len, reverse=True)]
+        if not patterns:
+            continue
+
+        def fix(text, patterns=patterns):
+            for pattern in patterns:
+                text = pattern.sub(lambda _: SERVER_DIR_TOKEN, text)
+            return text
+        new = map_strings(side, fix, keys=True)
+        if new != side:
+            hit = True
+            side.clear(), side.update(new)
+    return f"the directory of each server's own code written as {SERVER_DIR_TOKEN}" if hit else None
 
 
 def _json_type(value):
@@ -549,6 +658,7 @@ def n_trailing_whitespace(ctx, a, b):
 
 _NORMALISERS = {
     "fixture-path": n_fixture_path,
+    "server-install-path": n_server_install_path,
     "unstable-in-original": n_unstable_in_original,
     "default-isError-false": n_default_is_error_false,
     "framework-fingerprint": n_framework_fingerprint,
@@ -748,7 +858,8 @@ def compare(recorded, port, ctx, rules=None, tokens=False):
 
     `recorded` / `port`: {"result" | "error": ..., "events": [...]}.
     `ctx`: {"method", "kind", "label", "tool", "pathTokens"} plus, from the session, "unstable",
-    "originalCapabilities", "originalHasUiResources" and "unknownTool".
+    "originalCapabilities", "originalHasUiResources", "unknownTool" and "serverDirs"
+    ({"recorded": [...], "port": [...]}: where each server's own code is installed).
     Returns {"verdict": "pass" | "fail", "exact": bool, "normalisers": [...], "diffs": [...]}.
     A normaliser that came from rules.json is marked "waiver": true.
     """

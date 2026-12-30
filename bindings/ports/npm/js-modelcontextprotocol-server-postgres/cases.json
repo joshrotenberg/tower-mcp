@@ -40,6 +40,12 @@
     "sql": "select count(*) from t where id = 99"
    },
    "note": "the insert left nothing"
+  },
+  {
+   "args": {
+    "sql": "select 1 as a; select 2 as b"
+   },
+   "note": "two statements: pg returns an array of results, so `result.rows` is undefined and the text block goes out without `text`"
   }
  ],
  "$resources": {}

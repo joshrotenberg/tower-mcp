@@ -7,6 +7,19 @@ import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
 export const root = dirname(dirname(fileURLToPath(import.meta.url)))
+
+// Every server a test starts. A test that fails half way does not reach the
+// line that stops its server; the server would then outlive the test file,
+// keep its port, and (holding the file's pipes) keep the file from ending.
+const started = new Set()
+function track (child) {
+  started.add(child)
+  child.once('exit', () => started.delete(child))
+  return child
+}
+process.on('exit', () => {
+  for (const child of started) child.kill('SIGKILL')
+})
 export const example = name => join(root, 'examples', name)
 
 export const INIT = {
@@ -84,7 +97,7 @@ export class HttpClient {
 
 /** Spawn `node <script> ...args` and wait until its HTTP port accepts an initialize. */
 export async function spawnHttp (script, port, extra = []) {
-  const child = spawn(process.execPath, [script, 'http', String(port), ...extra], { stdio: ['ignore', 'inherit', 'inherit'] })
+  const child = track(spawn(process.execPath, [script, 'http', String(port), ...extra], { stdio: ['ignore', 'inherit', 'inherit'] }))
   const url = `http://127.0.0.1:${port}/mcp`
   const deadline = Date.now() + 10_000
   for (;;) {
@@ -112,7 +125,7 @@ export async function stop (child) {
 /** A newline-delimited JSON-RPC client over a child's stdio. */
 export class StdioClient {
   constructor (script, extra = []) {
-    this.child = spawn(process.execPath, [script, 'stdio', ...extra], { stdio: ['pipe', 'pipe', 'inherit'] })
+    this.child = track(spawn(process.execPath, [script, 'stdio', ...extra], { stdio: ['pipe', 'pipe', 'inherit'] }))
     this.id = 0
     this.waiting = new Map()
     this.notifications = []
@@ -173,6 +186,8 @@ export class StdioClient {
  */
 export function follow (response, abort) {
   const seen = []
+  // The events as they were written, for what parsing would hide (`5` or `5.0`).
+  const raw = []
   const waiters = new Set()
   const pump = (async () => {
     const decoder = new TextDecoder()
@@ -184,6 +199,7 @@ export function follow (response, abort) {
         while ((end = buffer.search(/\r?\n\r?\n/)) >= 0) {
           const event = buffer.slice(0, end)
           buffer = buffer.slice(end).replace(/^\r?\n\r?\n/, '')
+          raw.push(event)
           seen.push(...messages('text/event-stream', event))
           for (const check of waiters) check()
         }
@@ -194,6 +210,7 @@ export function follow (response, abort) {
   })()
   return {
     seen,
+    raw,
     until: (predicate, timeoutMs = 5000) => new Promise((resolve, reject) => {
       const timer = setTimeout(() => {
         waiters.delete(check)

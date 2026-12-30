@@ -81,9 +81,48 @@ def _fallback(obj):
         return str(obj)
 
 
-def json_text(plain):
+def json_text(plain, indent=None):
+    """JSON text as the frameworks write it. They call `pydantic_core.to_json`
+    (no space after `,` and `:`, non-ASCII characters as they are, `indent`
+    where a release indents), so when pydantic is loaded the bytes are its
+    own; `json.dumps` is told to write the same without it."""
+    core = sys.modules.get("pydantic_core")
+    if core is not None:
+        try:
+            return core.to_json(plain, indent=indent, fallback=str).decode()
+        except Exception:
+            pass
     import json
-    return json.dumps(plain, ensure_ascii=False, separators=(",", ":"))
+    separators = (",", ":") if indent is None else (",", ": ")
+    text = json.dumps(plain, ensure_ascii=False, separators=separators, indent=indent)
+    if "e-" in text or "e+" in text:
+        # Perhaps a float Python writes with an exponent: pydantic writes those another way.
+        encoder = json.encoder
+        text = "".join(encoder._make_iterencode(
+            None, str, encoder.py_encode_basestring, None if indent is None else " " * indent, _float_text,
+            separators[1], separators[0], False, False, False)(plain, 0))
+    return text
+
+
+def _float_text(value):
+    """A float as pydantic's serialiser writes it: like `repr`, but `0.00001` down to five
+    decimal places and exponents without padding (`1e-6`, where Python writes `1e-06`)."""
+    text = float.__repr__(value)
+    if "e" not in text:
+        return {"nan": "NaN", "inf": "Infinity", "-inf": "-Infinity"}.get(text, text)
+    mantissa, exponent = text.split("e")
+    sign, digits = ("-", mantissa[1:]) if mantissa[0] == "-" else ("", mantissa)
+    digits, exponent = digits.replace(".", ""), int(exponent)
+    if exponent == -5:
+        return f"{sign}0.0000{digits}"
+    return f"{sign}{digits[0]}{'.' if len(digits) > 1 else ''}{digits[1:]}e{'+' if exponent > 0 else ''}{exponent}"
+
+
+def json_dumps_text(plain):
+    """`json.dumps` with its defaults (", " and ": ", non-ASCII escaped): what
+    FastMCP writes for a resource and mcp before 1.10 for everything."""
+    import json
+    return json.dumps(plain)
 
 
 def is_content(obj):
@@ -125,6 +164,26 @@ def _resolve(schema, defs):
 def is_object_schema(schema):
     schema = _resolve(schema, schema.get("$defs", {}))
     return schema.get("type") == "object" or "properties" in schema
+
+
+def _keyword_order(node):
+    """A schema with its keywords sorted, as pydantic's generator leaves them: names under
+    `properties` and `$defs` keep their order, and a `default`, `const`, `enum` or `examples`
+    is a value, not a schema."""
+    if isinstance(node, list):
+        return [_keyword_order(n) for n in node]
+    if not isinstance(node, dict):
+        return node
+    out = {}
+    for key in sorted(node):
+        value = node[key]
+        if key in ("properties", "$defs", "patternProperties") and isinstance(value, dict):
+            out[key] = {k: _keyword_order(v) for k, v in value.items()}
+        elif key in ("default", "const", "enum", "examples", "required"):
+            out[key] = value
+        else:
+            out[key] = _keyword_order(value)
+    return out
 
 
 def tidy(schema, inline=True, titles=True):
@@ -218,10 +277,11 @@ def type_schema(tp, mode="validation"):
 
 
 def wrap_schema(base):
-    out = {"type": "object", "properties": {"result": {k: v for k, v in base.items() if k != "$defs"}},
-           "required": ["result"]}
-    if base.get("$defs"):
-        out["$defs"] = base["$defs"]
+    # Keys in the order pydantic writes them: a server that prints its own tool
+    # definitions as JSON text (a tool search) then prints the same text.
+    out = {"$defs": base["$defs"]} if base.get("$defs") else {}
+    out.update(properties={"result": {k: v for k, v in base.items() if k != "$defs"}},
+               required=["result"], type="object")
     return out
 
 
@@ -230,11 +290,82 @@ def wrap_schema(base):
 # ---------------------------------------------------------------------------
 
 class Invalid(Exception):
-    """An argument that does not fit its parameter."""
+    """An argument that does not fit its parameter.
+
+    `errors` lists every problem as `(location, message, kind, value)`, where
+    `kind` is the name pydantic gives that error, so a framework's conventions
+    can word the refusal as pydantic does (`pydantic_wording`). None when some
+    problem has no such name; the text of the exception is then all there is."""
+
+    errors = None
 
 
-def _fail(message):
-    raise Invalid(message)
+def _fail(message, kind=None, value=None, wording=None):
+    e = Invalid(message)
+    if kind is not None:
+        e.errors = [((), wording or message, kind, value)]
+    raise e
+
+
+def _nested(found, text):
+    """The `Invalid` for the problems `found` inside a value: (key, Invalid) pairs."""
+    e = Invalid(text)
+    if all(inner.errors is not None for _, inner in found):
+        e.errors = [((key,) + loc, message, kind, value)
+                    for key, inner in found for loc, message, kind, value in inner.errors]
+    return e
+
+
+_installed_cache = {}
+
+
+def installed_version(dist):
+    """Version of an installed distribution, read from the name of its
+    `.dist-info` directory: nothing is imported, not the distribution and not
+    `importlib.metadata`. None when it is not installed."""
+    if dist not in _installed_cache:
+        import os
+        found, prefix = None, dist + "-"
+        for path in sys.path:
+            try:
+                names = os.listdir(path or ".")
+            except OSError:
+                continue
+            found = next((n[len(prefix):-10] for n in names
+                          if n.startswith(prefix) and n.endswith(".dist-info")), None)
+            if found:
+                break
+        _installed_cache[dist] = found
+    return _installed_cache[dist]
+
+
+def _short_repr(value):
+    text = repr(value)
+    return text if len(text) <= 50 else f"{text[:25]}...{text[-24:]}"
+
+
+def pydantic_wording(exc, title, hide_input=False, missing=("Missing required argument", "missing_argument")):
+    """The text pydantic's `ValidationError` has for the problems in `exc`, for a
+    server that did not load pydantic itself (FastMCP and the SDK validate every
+    call with it, and a client sees that text). None when the problems have no
+    pydantic name, or pydantic is not installed, so there is no version to cite."""
+    errors = exc.errors
+    if not errors:
+        return None
+    pyd = sys.modules.get("pydantic")
+    version = getattr(pyd, "VERSION", None) or installed_version("pydantic")
+    if not version:
+        return None
+    docs = "https://errors.pydantic.dev/" + ".".join(version.split(".")[:2]) + "/v/"
+    lines = [f"{len(errors)} validation error{'' if len(errors) == 1 else 's'} for {title}"]
+    for loc, message, kind, value in errors:
+        if kind == "missing":
+            message, kind = missing
+        shown = "" if hide_input else f", input_value={_short_repr(value)}, input_type={type(value).__name__}"
+        lines.append(".".join(str(part) for part in loc))
+        lines.append(f"  {message} [type={kind}{shown}]")
+        lines.append(f"    For further information visit {docs}{kind}")
+    return "\n".join(lines)
 
 
 def _c_str(v):
@@ -242,7 +373,7 @@ def _c_str(v):
         return v
     if isinstance(v, str):
         return str(v)
-    _fail("Input should be a valid string")
+    _fail("Input should be a valid string", "string_type", v)
 
 
 def _c_int(v):
@@ -252,9 +383,11 @@ def _c_int(v):
     if t is bool:
         return int(v)
     if t is float:
-        if v == int(v):
+        if v == v and v not in (float("inf"), float("-inf")) and v == int(v):
             return int(v)
-        _fail("Input should be a valid integer, got a number with a fractional part")
+        if v != v or v in (float("inf"), float("-inf")):
+            _fail("Input should be a finite number", "finite_number", v)
+        _fail("Input should be a valid integer, got a number with a fractional part", "int_from_float", v)
     if t is str:
         try:
             return int(v.strip())
@@ -265,8 +398,8 @@ def _c_int(v):
                     return int(f)
             except (ValueError, OverflowError):
                 pass
-            _fail("Input should be a valid integer, unable to parse string as an integer")
-    _fail("Input should be a valid integer")
+            _fail("Input should be a valid integer, unable to parse string as an integer", "int_parsing", v)
+    _fail("Input should be a valid integer", "int_type", v)
 
 
 def _c_float(v):
@@ -279,8 +412,8 @@ def _c_float(v):
         try:
             return float(v)
         except ValueError:
-            _fail("Input should be a valid number, unable to parse string as a number")
-    _fail("Input should be a valid number")
+            _fail("Input should be a valid number, unable to parse string as a number", "float_parsing", v)
+    _fail("Input should be a valid number", "float_type", v)
 
 
 _TRUE = frozenset(("1", "true", "t", "yes", "y", "on"))
@@ -299,13 +432,16 @@ def _c_bool(v):
             return False
     elif t in (int, float) and v in (0, 1):
         return bool(v)
-    _fail("Input should be a valid boolean")
+    if t is str or t is int:
+        _fail("Input should be a valid boolean", "bool_parsing", v,
+              "Input should be a valid boolean, unable to interpret input")
+    _fail("Input should be a valid boolean", "bool_type", v)
 
 
 def _c_none(v):
     if v is None:
         return None
-    _fail("Input should be None")
+    _fail("Input should be None", "none_required", v)
 
 
 def _c_bytes(v):
@@ -345,6 +481,44 @@ def _from_text(tp, what):
     return convert
 
 
+def _one_of(values):
+    """`'a'`, `'a' or 'b'`, `'a', 'b' or 3`: how pydantic lists what is allowed."""
+    shown = [repr(v) for v in values]
+    return shown[0] if len(shown) == 1 else ", ".join(shown[:-1]) + " or " + shown[-1]
+
+
+def _each(items, convert):
+    """Every item that does not convert, as one `Invalid` (pydantic names them all, by index or key)."""
+    found = []
+    for key, x in items:
+        try:
+            convert(x)
+        except Invalid as e:
+            found.append((key, e))
+    return _nested(found, str(found[0][1]))
+
+
+_LABELS = {str: "str", int: "int", float: "float", bool: "bool", bytes: "bytes"}
+
+
+def _union_label(tp):
+    """What pydantic calls a member of a union in an error's location (`x.str`,
+    `x.list[str]`), for the plain cases; None when this does not know."""
+    label = _LABELS.get(tp)
+    if label is not None:
+        return label
+    if _is_any(tp):
+        return "any"
+    origin, args = getattr(tp, "__origin__", None), getattr(tp, "__args__", ()) or ()
+    if tp is list or origin is list:
+        inner = _union_label(args[0]) if args else "any"
+        return inner and f"list[{inner}]"
+    if tp is dict or origin is dict:
+        inner = [_union_label(a) for a in args] if args else ["any", "any"]
+        return all(inner) and f"dict[{','.join(inner)}]" or None
+    return None
+
+
 def coercer(tp):
     """A function that turns a JSON value into an instance of `tp` (or raises
     `Invalid`), or None when any value is acceptable as it is."""
@@ -370,12 +544,21 @@ def coercer(tp):
             for kinds, c in exact:
                 if t in kinds and not (t is bool and bool not in kinds):
                     return c(v)
-            for _, c in options:
+            found = []
+            for a, c in options:
                 try:
                     return c(v)
-                except Invalid:
-                    pass
-            _fail("Input does not match any of the allowed types")
+                except Invalid as e:
+                    if a is not _NoneType and a is not None:
+                        found.append((a, e))
+            if len(found) == 1:
+                # `Optional[X]`: the value is wrong for X, and pydantic says only that.
+                raise found[0][1]
+            e = Invalid("Input does not match any of the allowed types")
+            labels = [_union_label(a) for a, _ in found]
+            if found and all(labels):
+                e = _nested(list(zip(labels, (inner for _, inner in found))), str(e))
+            raise e
         return union
     if getattr(origin, "_name", None) == "Literal" or type(tp).__name__ == "_LiteralGenericAlias":
         allowed = tuple(args)
@@ -384,7 +567,7 @@ def coercer(tp):
             for a in allowed:
                 if a == v and type(a) is type(v):
                     return a
-            _fail("Input should be " + " or ".join(repr(a) for a in allowed))
+            _fail("Input should be " + _one_of(allowed), "literal_error", v)
         return literal
     base = origin or tp
     if base in (list, set, frozenset, tuple) or getattr(base, "__name__", "") in (
@@ -395,16 +578,21 @@ def coercer(tp):
             fixed = [coercer(a) for a in args]
         item = coercer(args[0]) if args and fixed is None else None
 
+        kind = {set: "set", frozenset: "frozenset", tuple: "tuple"}.get(base, "list")
+
         def sequence(v):
             if not isinstance(v, (list, tuple)):
-                _fail("Input should be a valid list")
+                _fail("Input should be a valid list", kind + "_type", v, f"Input should be a valid {kind}")
             if fixed is not None:
                 if len(v) != len(fixed):
                     _fail(f"Input should have {len(fixed)} items")
                 return tuple(x if c is None else c(x) for c, x in zip(fixed, v))
             if item is None:
                 return v if make is list and type(v) is list else make(v)
-            return make([item(x) for x in v])
+            try:
+                return make([item(x) for x in v])
+            except Invalid:
+                raise _each(enumerate(v), item) from None
         return sequence
     if base is dict or getattr(base, "__name__", "") in ("Mapping", "MutableMapping"):
         value = coercer(args[1]) if len(args) == 2 else None
@@ -412,10 +600,15 @@ def coercer(tp):
 
         def mapping(v):
             if type(v) is not dict:
-                _fail("Input should be a valid dictionary")
+                _fail("Input should be a valid dictionary", "dict_type", v)
             if value is None and key is None:
                 return v
-            return {(k if key is None else key(k)): (x if value is None else value(x)) for k, x in v.items()}
+            try:
+                return {(k if key is None else key(k)): (x if value is None else value(x)) for k, x in v.items()}
+            except Invalid:
+                if key is None:
+                    raise _each(v.items(), value) from None
+                raise
         return mapping
     if isinstance(tp, type):
         enum = sys.modules.get("enum")
@@ -426,7 +619,7 @@ def coercer(tp):
                 try:
                     return tp(v)
                 except ValueError:
-                    _fail("Input should be " + " or ".join(repr(m.value) for m in tp))
+                    _fail("Input should be " + _one_of([m.value for m in tp]), "enum", v)
             return member
         if hasattr(tp, "model_validate"):
             def model(v):
@@ -534,6 +727,24 @@ class Arguments:
                 self._own(conv)
         else:
             self._own(conv)
+            if pyd is not None and conv.forbid_extra_arguments:
+                # No parameters: nothing to convert, but an argument sent all the same is
+                # refused in pydantic's words, as for any other tool. Built when it happens.
+                own, built, tool = self.validate, [], name or fn.__name__
+
+                def strict(args):
+                    if not args:
+                        return {}
+                    if not built:
+                        schema = self.schema
+                        try:
+                            self._pydantic(pyd, fn, conv, tool)
+                            built.append(self.validate)
+                        except Exception:
+                            built.append(own)
+                        self.schema, self.validate = schema, strict
+                    return built[0](args)
+                self.validate = strict
         props = self.schema.get("properties", {})
         if conv.unannotated_schema is not None:
             for n in self.names:
@@ -602,7 +813,12 @@ class Arguments:
         self.schema = tidy(adapter.json_schema(), conv.inline_definitions, conv.strip_titles)
         self.schema.setdefault("properties", {})
         validate = adapter.validate_python
-        if conv.forbid_extra_arguments:
+        if getattr(conv, "validate_with_pydantic", False):
+            # The SDK validates a call with a model that has one field per parameter, so a
+            # missing argument reads "Field required", not "Missing required argument".
+            model = argument_model(self, getattr(fn, "__name__", name), conv.hide_input_in_errors)
+            self.validate = lambda args: model.model_validate(args).model_dump_one_level()
+        elif conv.forbid_extra_arguments:
             self.validate = validate
         else:
             known = frozenset(self.names)
@@ -641,29 +857,62 @@ class Arguments:
         if defs:
             self.schema["$defs"] = defs
             self.schema = tidy(self.schema, conv.inline_definitions, conv.strip_titles)
+        # Keywords in the order pydantic writes them (sorted), as the frameworks' schemas are:
+        # a server that prints its own tool definitions as text then prints the same text.
+        self.schema = _keyword_order(self.schema)
         forbid = conv.forbid_extra_arguments
         count = len(plan)
         self.fast = not any(c for _, c, _ in plan)
 
         def validate(args):
-            seen = 0
+            seen, sent = 0, None
             for n, convert, needed in plan:
                 if n in args:
                     seen += 1
                     if convert is not None:
+                        value = args[n]
                         try:
-                            args[n] = convert(args[n])
+                            new = convert(value)
                         except Invalid as e:
-                            raise Invalid(f"{n}: {e}") from None
+                            raise refused(args, sent, f"{n}: {e}") from None
+                        if new is not value:
+                            if sent is None:
+                                sent = {}
+                            sent[n] = value
+                            args[n] = new
                 elif needed:
-                    raise Invalid(f"{n}: Missing required argument")
+                    raise refused(args, sent, f"{n}: Missing required argument")
             if seen != len(args):
                 extra = [k for k in args if k not in known]
                 if forbid:
-                    raise Invalid(f"{extra[0]}: Unexpected keyword argument")
+                    raise refused(args, sent, f"{extra[0]}: Unexpected keyword argument")
                 for k in extra:
                     del args[k]
             return args
+
+        def refused(args, sent, text):
+            """The refusal of a call, naming every problem in it (pydantic reports them all,
+            in the order of the parameters). `sent` holds what the client sent for the
+            arguments already converted."""
+            if sent:
+                args.update(sent)
+            e, errors = Invalid(text), []
+            for n, convert, needed in plan:
+                if n not in args:
+                    if needed:
+                        errors.append(((n,), "Missing required argument", "missing", args))
+                elif convert is not None:
+                    try:
+                        convert(args[n])
+                    except Invalid as inner:
+                        if inner.errors is None:
+                            return e
+                        errors.extend(((n,) + loc, m, kind, v) for loc, m, kind, v in inner.errors)
+            if forbid:
+                errors.extend(((k,), "Unexpected keyword argument", "unexpected_keyword_argument", v)
+                              for k, v in args.items() if k not in known)
+            e.errors = errors
+            return e
         known = frozenset(self.names)
         if count == 0 and not forbid:
             self.validate = lambda args: {}
@@ -841,6 +1090,12 @@ class Conventions:
     # A plain `def` tool that returns an awaitable (it called an `async def`
     # without awaiting): FastMCP awaits it and answers with its result.
     await_results = False
+    # Indentation of the JSON text made of a value that is not a str: mcp 1.10
+    # to 2.3 indent by two, FastMCP and mcp 2.4 write it compact.
+    json_indent = None
+
+    def json(self, plain):
+        return json_text(plain, self.json_indent)
 
     # -- tools/list -----------------------------------------------------------
     def describe(self, fn):
@@ -891,9 +1146,8 @@ class Conventions:
             out["structuredContent"] = plain
         return out
 
-    @staticmethod
-    def _text_block(plain):
-        return {"type": "text", "text": plain if type(plain) is str else json_text(plain)}
+    def _text_block(self, plain):
+        return {"type": "text", "text": plain if type(plain) is str else self.json(plain)}
 
     def _value_block(self, value, plain):
         """The text block of a returned `value` whose JSON form is `plain`."""
@@ -912,7 +1166,7 @@ class Conventions:
     # -- resources -------------------------------------------------------------
     def resource_text(self, value):
         """Text of a resource for a value that is neither str nor bytes."""
-        return json_text(to_plain(value))
+        return self.json(to_plain(value))
 
     def resource_error(self, uri, exc, template=False):
         return exc
@@ -929,8 +1183,19 @@ class FastMCPConventions(Conventions):
     resource_mime = "text/plain"
     # FastMCP advertises resources and prompts and lists them (empty) when the
     # server has none; attaching the dynamic registries does that here.
+    # FastMCP writes `"isError": false` in every successful result, sends
+    # `"data": ""` with the refusal of `arguments` that is no object, and words
+    # the other refusals with Python's `repr` (measured with 4.2: an unknown
+    # URI, an unknown prompt, a prompt called without a required argument,
+    # whose names it prints as a set).
     engine = {"unknownToolResult": "Unknown tool: '{name}'", "registrationOrder": True,
-              "invalidArgumentsError": "Invalid request parameters", "dynamic": True}
+              "invalidArgumentsError": "Invalid request parameters", "invalidArgumentsData": "",
+              "explicitIsErrorFalse": True,
+              "unknownResourceMessage": "Resource not found: {uri:repr}",
+              "unknownPromptMessage": "Unknown prompt: {name:repr}",
+              "missingPromptArgumentsMessage": "Missing required arguments: {{names:repr}}",
+              "missingPromptArgumentsData": False,
+              "dynamic": True}
     decode_uri_variables = True
     default_transport = "stdio"
     structured_dicts = True
@@ -964,8 +1229,12 @@ class FastMCPConventions(Conventions):
                 return None, 0
         return super().output(annotation)
 
-    def invalid_arguments(self, name, exc):
-        return str(exc)
+    def invalid_arguments(self, name, exc, function=None):
+        # FastMCP validates a call with pydantic's adapter for the function, which pydantic
+        # names `call[<function>]` (and `@tool(name=...)` can make that differ from the tool).
+        title = f"call[{function or name}]"
+        return (type(exc) is Invalid and pydantic_wording(exc, title, self.hide_input_in_errors)) \
+            or str(exc).replace(f" for call[{name}]\n", f" for {title}\n", 1)
 
     def tool_error(self, name, exc):
         if self.mask_errors:
@@ -977,8 +1246,8 @@ class FastMCPConventions(Conventions):
 
     def resource_text(self, value):
         if value is None or isinstance(value, (dict, list, tuple, int, float, bool)):
-            import json
-            return json.dumps(to_plain(value), ensure_ascii=False)
+            # `json.dumps(contents)` there: its default separators, ASCII only.
+            return json_dumps_text(to_plain(value))
         raise TypeError(f"contents must be str, bytes, or list[ResourceContent], got {type(value).__name__}")
 
     def _own_error(self, exc):
@@ -1019,8 +1288,13 @@ class FastMCP3Conventions(FastMCPConventions):
     drop_null_defaults = False
     # 3.x advertises `experimental`, answers every failed resources/read and
     # prompts/get with code 0, and a URI nothing serves with -32002.
+    # The wording is that of 3.4.18: the unknown URI is reported twice over, and
+    # a missing prompt argument as an error of rendering the prompt.
     engine = {**FastMCPConventions.engine, "experimentalCapabilities": {}, "readErrorCode": 0,
-              "unknownResourceCode": -32002}
+              "unknownResourceCode": -32002,
+              "unknownResourceMessage": "Resource not found: Unknown resource: {uri:repr}",
+              "missingPromptArgumentsMessage":
+                  "Error rendering prompt {name:repr}: Missing required arguments: {{names:repr}}"}
 
     def title(self, name, title, annotations):
         # The title given, or the one in the annotations; none is made from the name.
@@ -1028,10 +1302,29 @@ class FastMCP3Conventions(FastMCPConventions):
 
     def _value_block(self, value, plain):
         # Anything but a str is written as JSON, so a date is in quotes.
-        return {"type": "text", "text": plain if isinstance(value, str) else json_text(plain)}
+        return {"type": "text", "text": plain if isinstance(value, str) else self.json(plain)}
 
     def json_argument_note(self, schema):
         return f"Provide as a JSON string matching the following schema: {schema}"
+
+    def template_mime(self, value, mime):
+        """3.x gives what a template returns the MIME type of the value, not the
+        template's: text/plain for a str, application/octet-stream for bytes,
+        application/json for anything `json.dumps` writes. A list has to hold
+        `ResourceContent` objects."""
+        if isinstance(value, str):
+            return "text/plain"
+        if isinstance(value, (bytes, bytearray, memoryview)):
+            return "application/octet-stream"
+        if isinstance(value, list):
+            for index, item in enumerate(value):
+                if not hasattr(item, "_entry"):
+                    raise TypeError(f"contents[{index}] must be ResourceContent, got {type(item).__name__}. "
+                                    f"Use ResourceContent({item!r}) to wrap the value.")
+            return mime
+        if value is None or isinstance(value, (dict, tuple, int, float, bool)):
+            return "application/json"
+        return mime
 
     def variable_error(self, key, value, kind):
         """The error 3.x raises for a URI variable that does not convert: Python's own."""
@@ -1058,8 +1351,19 @@ class SDKConventions(Conventions):
     resource_mime = "text/plain"
     # mcp 2.x advertises resources and prompts and lists them (empty) when the
     # server has none; attaching the dynamic registries does that here.
+    # The SDK writes `"isError": false` in every successful result, sends
+    # `"data": ""` with the refusal of `arguments` that is no object, and has
+    # its own words for an unknown URI, an unknown prompt and a prompt called
+    # without a required argument (the names printed as a Python set). The
+    # same texts were measured with 1.6, 1.x, 2.1, 2.2, 2.3 and 2.x.
     engine = {"unknownToolResult": "Unknown tool: {name}", "registrationOrder": True,
-              "invalidArgumentsError": "Invalid request parameters", "dynamic": True}
+              "invalidArgumentsError": "Invalid request parameters", "invalidArgumentsData": "",
+              "explicitIsErrorFalse": True,
+              "unknownResourceMessage": "Unknown resource: {uri}",
+              "unknownPromptMessage": "Unknown prompt: {name}",
+              "missingPromptArgumentsMessage": "Missing required arguments: {{names:repr}}",
+              "missingPromptArgumentsData": False,
+              "dynamic": True}
     decode_uri_variables = True
     validate_with_pydantic = True
     default_transport = "stdio"
@@ -1134,12 +1438,15 @@ class SDKConventions(Conventions):
         elif isinstance(value, str):
             out.append({"type": "text", "text": value})
         else:
-            out.append({"type": "text", "text": json_text(to_plain(value))})
+            out.append({"type": "text", "text": self.json(to_plain(value))})
 
     def invalid_arguments(self, name, exc, function=None):
         # The SDK validates with a model named after the function (which
         # `@tool(name=...)` can make differ from the tool's name).
-        text = str(exc).replace(f" for call[{name}]\n", f" for {function or name}Arguments\n", 1)
+        text = type(exc) is Invalid and pydantic_wording(
+            exc, f"{function or name}Arguments", self.hide_input_in_errors, ("Field required", "missing"))
+        if not text:
+            text = str(exc).replace(f" for call[{name}]\n", f" for {function or name}Arguments\n", 1)
         return f"Error executing tool {name}: {text}"
 
     def tool_error(self, name, exc):
@@ -1148,7 +1455,7 @@ class SDKConventions(Conventions):
         return f"Error executing tool {name}: {exc}"
 
     def resource_text(self, value):
-        return json_text(to_plain(value))
+        return self.json(to_plain(value))
 
     def resource_error(self, uri, exc, template=False):
         if isinstance(exc, McpError):
@@ -1167,23 +1474,34 @@ class SDKConventions(Conventions):
 
 
 class SDK22Conventions(SDKConventions):
-    """mcp 2.0 to 2.2 (observed with 2.2.0): `capabilities.experimental` is
-    advertised, a failed `prompts/get` is answered with code 0 and the
-    exception's text, and validation errors show the rejected input."""
+    """mcp 2.0 to 2.3 (observed with 2.1.1, 2.2.0 and 2.3.0): a failed
+    `prompts/get` is answered with code 0 and the exception's text, validation
+    errors show the rejected input, and JSON text is indented by two.
+    `capabilities.experimental` is advertised up to 2.2 (`SDK23Conventions`
+    is 2.3, which no longer does)."""
 
     hide_input_in_errors = False
-    engine = {**SDKConventions.engine, "experimentalCapabilities": {}, "unknownPromptCode": 0}
+    json_indent = 2
+    engine = {**SDKConventions.engine, "experimentalCapabilities": {}, "unknownPromptCode": 0,
+              "missingPromptArgumentsCode": 0}
 
-    def prompt_error(self, name, exc):
+    def prompt_error(self, name, exc, rendering=True):
         if isinstance(exc, McpError):
             return exc
-        return McpError(0, str(exc))
+        # What the prompt function raises is reported without its text; an error of the
+        # server's own `get_prompt` (an override) with it.
+        return McpError(0, f"Error rendering prompt {name}" if rendering else str(exc))
+
+
+class SDK23Conventions(SDK22Conventions):
+    engine = {**SDKConventions.engine, "unknownPromptCode": 0, "missingPromptArgumentsCode": 0}
 
 
 class SDK1Conventions(SDKConventions):
     """`mcp.server.fastmcp.FastMCP` of the official SDK's 1.x line."""
 
     name = "mcp1"
+    json_indent = 2
     mask_errors = False
     contents_meta = False
     error_code = 0
@@ -1285,6 +1603,11 @@ class SDK1LegacyConventions(SDK1Conventions):
     structured content, and results written with `json.dumps`."""
 
     name = "mcp1-legacy"
+    # What `prompts/get` answers has no description before 1.10.
+    prompt_result_description = False
+
+    def json(self, plain):
+        return json_dumps_text(plain)
 
     def output(self, annotation, structured_output=None):
         return None, 0
@@ -1362,7 +1685,7 @@ def register_tool(server, fn, *, name=None, title=None, description=None, input_
 
     invalid, failed = conv.invalid_arguments, conv.tool_error
     function_name = getattr(target, "__name__", name)
-    if function_name != name and isinstance(conv, SDKConventions):
+    if function_name != name and isinstance(conv, (SDKConventions, FastMCPConventions)):
         def invalid(name, exc, shown=invalid):
             return shown(name, exc, function_name)
     settle = conv.await_results
@@ -1379,7 +1702,7 @@ def register_tool(server, fn, *, name=None, title=None, description=None, input_
 
         def call(args, ctx=None):
             try:
-                kwargs = validate(args)
+                kwargs = validate(args if args is not None else {})
             except Exception as e:
                 raise ToolError(invalid(name, e)) from None
             if ctx_name is not None:
@@ -1388,7 +1711,7 @@ def register_tool(server, fn, *, name=None, title=None, description=None, input_
     else:
         def call(args, ctx=None):
             try:
-                kwargs = validate(args)
+                kwargs = validate(args if args is not None else {})
             except Exception as e:
                 raise ToolError(invalid(name, e)) from None
             if ctx_name is not None:
@@ -1407,7 +1730,7 @@ def register_tool(server, fn, *, name=None, title=None, description=None, input_
         # `server._tool_manager.get_tool(name).fn_metadata.arg_model = Model` (mcp 2.x).
         nonlocal validate
         validate = new
-    call.revalidate, call.arguments = revalidate, arguments
+    call.revalidate, call.arguments, call.function_name = revalidate, arguments, function_name
     call.wraps_result = mode == 2
 
     flags = (FLAG_WRAP_TEXT if wrap_text else 0) | (FLAG_NO_CTX if ctx_name is None else 0)
@@ -1444,12 +1767,19 @@ def argument_model(arguments, name, hide_input=True):
         model_config = pyd.ConfigDict(arbitrary_types_allowed=True, hide_input_in_errors=hide_input)
 
         def model_dump_one_level(self):
-            return {field: getattr(self, field) for field in type(self).model_fields}
+            return {info.alias or field: getattr(self, field) for field, info in type(self).model_fields.items()}
 
     fields = {}
     for n in arguments.names:
-        tp = typing.Annotated[arguments.hints.get(n, typing.Any), pyd.Field()]
-        fields[n] = (tp, arguments.defaults[n]) if n in arguments.defaults else tp
+        field = n
+        if callable(getattr(pyd.BaseModel, n, None)):
+            # A parameter named like a method of BaseModel (`copy`, `json`): the SDK
+            # keeps it as an alias of `field_<name>`.
+            field, info = f"field_{n}", pyd.Field(alias=n)
+        else:
+            info = pyd.Field()
+        tp = typing.Annotated[arguments.hints.get(n, typing.Any), info]
+        fields[field] = (tp, arguments.defaults[n]) if n in arguments.defaults else tp
     return pyd.create_model(f"{name}Arguments", __base__=ArgModelBase, **fields)
 
 
@@ -1562,8 +1892,11 @@ def register_resource(server, uri, fn, *, name=None, title=None, description=Non
 
     stamp = meta if getattr(conv, "contents_meta", False) else None
 
+    template_mime = getattr(conv, "template_mime", None) if template else None
+
     def finish(value, args):
-        result = resource_result(conv, value, args.get("uri") or uri, mime)
+        result = resource_result(conv, value, args.get("uri") or uri,
+                                 template_mime(value, mime) if template_mime else mime)
         if stamp:
             # mcp 2.x: what is read carries the `_meta` of the resource it came from.
             for entry in result.value["contents"]:
@@ -1801,7 +2134,10 @@ def _message(conv, item):
             elif is_content(content):
                 content = block(content)
             return {"role": item["role"], "content": content}
-        return {"role": "user", "content": {"type": "text", "text": json_text(to_plain(item))}}
+        if isinstance(item, dict):
+            # The SDK validates a dict as a message; one without a role is not one.
+            raise ValueError(f"Could not convert prompt result to message: {item}")
+        return {"role": "user", "content": {"type": "text", "text": conv.json(to_plain(item))}}
     return None
 
 
@@ -1831,6 +2167,7 @@ def prompt_result(conv, value, description):
         items = value if isinstance(value, (list, tuple)) else [value]
         messages = [_message(conv, item) for item in items]
     out = {"messages": messages}
-    if description is not None and (description or conv.empty_description is not None):
+    if getattr(conv, "prompt_result_description", True) and description is not None and (
+            description or conv.empty_description is not None):
         out["description"] = description
     return out

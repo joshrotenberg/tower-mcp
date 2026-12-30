@@ -254,12 +254,27 @@ turns a timeout on one side into a pass.
 | `empty-prompt-arguments` | `prompts/list` | a prompt with `arguments: []` on one side and no `arguments` key on the other | a non-empty list on either side |
 | `framework-fingerprint` | results and definitions | keys named `fastmcp` (or `_fastmcp...`) inside `_meta`; schema keys starting with `x-fastmcp-`; `execution: {"taskSupport": "forbidden"}` on a tool definition (the TypeScript SDK writes the default out); `capabilities.extensions["io.modelcontextprotocol/ui"]` when the original lists no `ui://` resource or template | every other `_meta` key, the schemas themselves, any other `execution` value, any other extension |
 | `fixture-path` | everything, object keys included | this run's fixture / temp path where the recording says `${FIXTURE}` / `${TMPDIR}` | the rest of the string |
+| `server-install-path` | everything, object keys included | the directory each server's own code is installed in, written as `${SERVER_DIR}` on both sides (below) | the rest of the string: file name below that directory, line number, message; every other path |
 | `server-info` | `initialize` | extra `serverInfo` fields in the port; capabilities the port adds (a new key, or `false` becoming `true`) | `serverInfo.name`, `serverInfo.version`, `instructions`, `protocolVersion` equal; every recorded capability present in the port |
 | `schema-cosmetic` | `inputSchema` / `outputSchema` in `tools/list` | schemas whose normal forms are identical (below) | types, required sets, enums, defaults, descriptions, constraints, hand-written titles, property sets |
 | `validation-error-text` | requests of kind `invalid-*`, `unknown-*`, `prompt-missing-arg` | the wording of the rejection: the text blocks of an `isError` result, or `message` / `data` of a JSON-RPC error | same outcome kind; same error `code`; every other field; and for `invalid-*` calls both sides must reject for the same reason (below) |
-| `text-json-whitespace` | text content blocks and resource `text` | two texts that both parse as a JSON object or array with equal values | the parsed values; plain text and JSON scalars stay exact |
 | `absent-capability` | list methods whose capability the original did not advertise in `initialize` | original answers `-32601`, port answers an empty list | the port's list is empty and has no cursor; an original that advertises the capability is matched exactly |
 | `opaque-cursor` | the four list methods | the value of `nextCursor` when both sides return one (replay continues with the port's cursor) | both have a cursor or neither; page contents |
+
+`server-install-path` exists because the original and the port cannot be installed in the same place:
+a stack trace or message that prints the server's own file (`File ".../site-packages/pkg/server.py",
+line 12`) differs in that prefix. The directory comes from the entry: the directory `"source"` names
+(the directory holding it when `"source"` is a file), else the directory of the first script
+(`.py`, `.js`, `.mjs`, `.cjs`, `.ts`) among `command` and `args`; as written and with symbolic links
+resolved. `record` keeps the original's in the session header (`serverDirs`); a session recorded
+before that uses the directory its recorded entry names next to `port.json`. Each side has only its
+own directory replaced, so a port that prints the ORIGINAL's directory still differs, and only a
+whole directory prefix counts (`.../pkg` in `.../pkg/server.py`, never in `.../pkg2/` or
+`.../pkg-old/`). The parent directories, the interpreter and every dependency are compared as they are.
+
+How JSON text is spelled (indentation, the space after `:` and `,`, `\uXXXX` escapes, key order
+inside the text) is what a client reads, so it is compared: `text-json-whitespace` is opt-in (see
+`enable` below) and a port that needs it is `pass-with-waivers`.
 
 `validation-error-text` never applies to a `valid` call, so a message the server author wrote
 (`raise ToolError("...")`, `throw new Error("...")`) must match character for character.
@@ -314,7 +329,7 @@ tool names, for `tools/call`), `kinds` (list) and `labels` (regular expression o
 | `kindMismatch` (waiver) | `error-kind` | Accepts the stated `recorded` → `port` outcome kinds (`result`, `tool-error`, `rpc-error`) for the listed rejection `kinds`; the bodies are then not compared. |
 | `notifications` (waiver) | `notifications:<mode>` | `unordered`: same events in any order. `presence`: at least one event per method on both sides. `ignore`: events dropped. `notificationMethods` limits which events. |
 | `skip` (waiver) | verdict `skipped` | Allowed only for requests marked `unstable` in the session; a skip that covers a request the original answers identically twice, or that matches nothing, makes the rules file invalid (exit 2). The request is still sent (state stays in step) but not compared. |
-| `enable` (waiver) | the normaliser's name | Opt-in normalisers: `list-order` (listing order ignored), `trailing-whitespace` (trailing spaces and final newlines in text blocks ignored). |
+| `enable` (waiver) | the normaliser's name | Opt-in normalisers: `list-order` (listing order ignored), `trailing-whitespace` (trailing spaces and final newlines in text blocks ignored), `text-json-whitespace` (two text blocks or resource texts that both parse as a JSON object or array with equal values match however they are spelled; plain text and JSON scalars stay exact). |
 
 Whenever one of these is needed for a request to match, the port is `pass-with-waivers`, and the
 rule, its reason and the requests it was used on are listed in `summary.waivers` and in
@@ -323,7 +338,7 @@ rule, its reason and the requests it was used on are listed in `summary.waivers`
 unnecessary now: record twice and the evidence excuses the changing value.
 
 Paths are `$.result...`, `$.error...` or `$.events[...]...`, with `[n]`, `[*]`, `.*`, and `.$json`
-to step into JSON held in a string (the string is then rewritten in canonical form). A `volatile`
+to step into JSON held in a string (the rest of the string keeps its spelling, so indentation, separators, key order and escapes are still compared; only a rule that removes a member makes the string be rewritten in canonical form). A `volatile`
 regex that masks an unquoted number inside JSON text makes that text unparseable; use a `.$json`
 path for those.
 

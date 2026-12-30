@@ -393,6 +393,34 @@ def _record_once(entry, entry_path, cases, fixture, timeout, stderr_path, log):
         sandbox.close()
 
 
+_SCRIPT_SUFFIXES = (".py", ".js", ".mjs", ".cjs", ".ts")
+
+
+def server_dirs(entry, entry_dir, sandbox=None):
+    """Where a server's own code is installed, from its entry: the directory `source` names (the
+    directory holding it, when `source` is a file), else the directory of the first script among
+    `command` and `args`. Returned as written and with symbolic links resolved; [] when unknown.
+    A directory inside the run's fixture or temp directory is left to `fixture-path`."""
+    def absolute(path):
+        path = path.replace("${ENTRY_DIR}", entry_dir)
+        return os.path.normpath(os.path.join(entry_dir, path))
+
+    found = None
+    source = entry.get("source")
+    if isinstance(source, str) and "${" not in source.replace("${ENTRY_DIR}", ""):
+        path = absolute(source)
+        found = path if os.path.isdir(path) else os.path.dirname(path) if os.path.isfile(path) else None
+    else:
+        for arg in [entry.get("command"), *(entry.get("args") or [])]:
+            if isinstance(arg, str) and arg.endswith(_SCRIPT_SUFFIXES) and "${FIXTURE}" not in arg \
+                    and "${TMPDIR}" not in arg and os.path.isfile(absolute(arg)):
+                found = os.path.dirname(absolute(arg))
+                break
+    if not found or found == os.path.sep:
+        return []
+    return sorted({found, os.path.realpath(found)})
+
+
 def session_context(lines):
     """Facts about the ORIGINAL that some rules depend on, read from its recorded answers."""
     capabilities, has_ui, unknown = None, False, None
@@ -419,7 +447,7 @@ def _line_ctx(line, shared, path_tokens):
             "pathTokens": path_tokens, "unstable": line.get("unstable"),
             "originalCapabilities": shared.get("originalCapabilities"),
             "originalHasUiResources": shared.get("originalHasUiResources"),
-            "unknownTool": shared.get("unknownTool")}
+            "unknownTool": shared.get("unknownTool"), "serverDirs": shared.get("serverDirs")}
 
 
 def mark_unstable(first, second):
@@ -506,6 +534,8 @@ def record(entry_path, out_path, fixture=None, cases_path=None, timeout=30.0, lo
               "casesSha256": tree_digest(cases_path), "fixtureSha256": tree_digest(fixture),
               "recordedAt": datetime.datetime.now(datetime.timezone.utc).isoformat(timespec="seconds")}
     header["keyOrder"] = "as-sent"
+    # Where the original's own code was when it was recorded: its answers may print that path.
+    header["serverDirs"] = server_dirs(entry, os.path.dirname(os.path.abspath(entry_path)))
     if done != 2:
         header["runs"] = done
     if excluded:
@@ -702,6 +732,12 @@ def replay(entry_path, session_path, out_path, fixture=None, rules_path=None, ti
     check_skip_rules(rules, lines, shared)
     timeout = float(entry.get("timeoutSec", timeout))
     sandbox = Sandbox(fixture, entry_path)
+    # The original's directory as recorded, or (a session recorded before that was kept) where
+    # its entry puts it on this machine; original.json sits next to port.json.
+    recorded_dirs = header.get("serverDirs")
+    if not isinstance(recorded_dirs, list):
+        recorded_dirs = server_dirs(header.get("entry") or {}, sandbox.entry_dir)
+    shared["serverDirs"] = {"recorded": recorded_dirs, "port": server_dirs(entry, sandbox.entry_dir)}
     stderr_path = out_path + ".stderr.log"
     answers = []
     transport = None

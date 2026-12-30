@@ -207,6 +207,11 @@ describe('examples/demo.mjs over HTTP', () => {
       assert.equal((await response.json()).result.content[0].text, 'counted to 2')
       // Such a client still gets them where the engine sends them: the GET stream.
       await stream.until(m => m.method === 'notifications/progress' && m.params.progress === 2)
+      // Written there as on the POST response: a whole number has no fraction.
+      const written = stream.raw.filter(event => event.includes('notifications/progress'))
+      assert.equal(written.length, 2)
+      assert.match(written[0], /"params":\{"progressToken":"tok-j","progress":1,"total":2,"message":"step 1"\}/)
+      assert.match(written[1], /"progress":2,"total":2,/)
     } finally {
       await stream.close()
     }

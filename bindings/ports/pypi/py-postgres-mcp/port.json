@@ -11,8 +11,7 @@
   "XDG_CONFIG_HOME": "/home/user/tower-mcp/bindings/ports/upstream/_work/py-postgres-mcp/home/.config",
   "XDG_DATA_HOME": "/home/user/tower-mcp/bindings/ports/upstream/_work/py-postgres-mcp/home/.local/share",
   "XDG_CACHE_HOME": "/home/user/tower-mcp/bindings/ports/upstream/_work/py-postgres-mcp/home/.cache",
-  "PYTHONPATH": "${ENTRY_DIR}/../../upstream/_work/py-postgres-mcp-port",
-  "TOWER_MCP_SERVER_VERSION": "1.30.0"
+  "PYTHONPATH": "${ENTRY_DIR}/../../upstream/_work/py-postgres-mcp-port"
  },
  "source": "../../upstream/_work/py-postgres-mcp-port"
 }

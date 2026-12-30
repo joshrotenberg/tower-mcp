@@ -33,8 +33,8 @@ All served by the binding's `tower_mcp.fastmcp` surface.
 
 `port.json` runs `python -m basic_memory.cli.main mcp` (stdio) with the upstream venv's interpreter and the
 work directory first on `PYTHONPATH`. `fastmcp` and `mcp` are not imported by the port (`sys.modules` checked
-after importing the server and tool modules). `TOWER_MCP_SERVER_VERSION=4.2.6` is set for the port because
-upstream names no version and FastMCP then reports its own.
+after importing the server and tool modules). Upstream names no version and FastMCP then reports its own
+(4.2.6); the port reports that of the `fastmcp` package found installed next to the port (the binding reads the version from the package's `.dist-info` directory name and imports nothing); a server installed without that package passes `version="4.2.6"` to the constructor or sets `TOWER_MCP_SERVER_VERSION`.
 
 Environment shared by the original and the port, and why:
 

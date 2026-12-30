@@ -19,8 +19,7 @@
   "FASTEMBED_CACHE_PATH": "${ENTRY_DIR}/../../upstream/_work/py-basic-memory-fastembed",
   "HF_HUB_OFFLINE": "1",
   "BASIC_MEMORY_INDEX_CHANGES": "false",
-  "BASIC_MEMORY_SQLITE_WAL_AUTOCHECKPOINT": "1",
-  "TOWER_MCP_SERVER_VERSION": "4.2.6"
+  "BASIC_MEMORY_SQLITE_WAL_AUTOCHECKPOINT": "1"
  },
  "timeoutSec": 60,
  "source": "../../upstream/_work/py-basic-memory-port/basic_memory"

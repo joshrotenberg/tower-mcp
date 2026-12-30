@@ -7,15 +7,19 @@ import sys
 
 from . import (Audio, Context, Image, McpError, Server, ToolError, _b64, _DONE, _is_async, _sample_params)
 from . import _compat
-from ._compat import _MISSING
+from ._compat import _MISSING, installed_version
 
 __version__ = "0.1.0"
 
 
-def _default_version(fallback):
-    # A port can state the version the original reported without editing the source.
+def _default_version(fallback, dist=None):
+    """The version a server reports when its author gave none. FastMCP and the
+    SDK's 1.x line report their own package version there, so a server moved
+    over with that package still installed keeps reporting it; `version=` in
+    the constructor, or `TOWER_MCP_SERVER_VERSION`, says it outright."""
     os = sys.modules.get("os")
-    return (os.environ.get("TOWER_MCP_SERVER_VERSION") if os is not None else None) or fallback
+    return (os.environ.get("TOWER_MCP_SERVER_VERSION") if os is not None else None) \
+        or (dist and installed_version(dist)) or fallback
 
 
 # ---------------------------------------------------------------------------
@@ -374,7 +378,10 @@ class _ArgMetadata:
     @property
     def arg_model(self):
         if self._model is None:
-            self._model = _compat.argument_model(self._call.arguments, self._name, _sdk2_release() > (2, 2))
+            # Named after the function, as the SDK's is (`@tool(name=...)` can make that differ).
+            self._model = _compat.argument_model(
+                self._call.arguments, getattr(self._call, "function_name", None) or self._name,
+                _sdk2_release() > (2, 3))
         return self._model
 
     @arg_model.setter
@@ -1268,7 +1275,7 @@ class FastMCP(CompatServer):
 
     def __init__(self, name=None, instructions=None, *, version=None, lifespan=None, tools=None,
                  mask_error_details=None, title=None, host=None, port=None, **options):
-        self._setup(name, str(version) if version is not None else _default_version(__version__),
+        self._setup(name, str(version) if version is not None else _default_version(__version__, "fastmcp"),
                     instructions, title, lifespan, options, host=host, port=port)
         if mask_error_details:
             self._conv.mask_errors = True
@@ -1382,8 +1389,8 @@ class MCPServer(CompatServer):
         if extensions is not None and not isinstance(extensions, dict):
             # `Extension` objects, as mcp 2.x takes them; the engine is given their settings.
             self._extensions, options["extensions"] = list(extensions), None
-        if self._conv_class is _compat.SDKConventions and _sdk2_release() <= (2, 2):
-            self._conv_class = _compat.SDK22Conventions
+        if self._conv_class is _compat.SDKConventions and _sdk2_release() <= (2, 3):
+            self._conv_class = _compat.SDK22Conventions if _sdk2_release() <= (2, 2) else _compat.SDK23Conventions
         self._setup(name, version if version is not None else _default_version(self._default_version),
                     instructions, title, lifespan, options, host=host, port=port, path=streamable_http_path)
         for fn in tools or ():
@@ -1522,6 +1529,8 @@ def _through_method(server, handler, kind, name=None):
         except Exception as exc:
             if kind == "read":
                 raise server._conv.resource_error(key, exc) from exc
+            if isinstance(server._conv, _compat.SDK22Conventions):
+                raise server._conv.prompt_error(name, exc, False) from exc
             raise server._conv.prompt_error(name, exc) from exc
         finally:
             _PENDING.set(None)
@@ -1557,7 +1566,11 @@ class SDK1FastMCP(MCPServer):
                  lifespan=None, host=None, port=None, streamable_http_path=None, tools=None, **options):
         # 1.x reports the SDK's own version, so the version a port states says
         # which release's conventions its clients saw.
-        release = _sdk1_release(version if version is not None else _default_version(None))
+        if version is None:
+            # An installed mcp 2.x is not what a 1.x server reported.
+            installed = installed_version("mcp")
+            version = _default_version(installed if _sdk1_release(installed) != (1, 999) else None)
+        release = _sdk1_release(version)
         if release < (1, 10):
             self._conv_class = _compat.SDK1LegacyConventions
         MCPServer.__init__(self, name, None, None, instructions, website_url, icons, version,
@@ -1648,13 +1661,15 @@ class TransportSecuritySettings:
 
 
 def _sdk2_release():
-    """(2, minor) of the mcp 2.x release whose conventions `MCPServer` keeps: the
-    newest known, unless `TOWER_MCP_SDK_VERSION` names an earlier one (a port
-    states the release its original ran on without editing the source)."""
+    """(2, minor) of the mcp 2.x release whose conventions `MCPServer` keeps:
+    the one `TOWER_MCP_SDK_VERSION` names, else the mcp 2.x that is installed
+    next to this package (the release the server's clients saw until now),
+    else the newest known."""
     os = sys.modules.get("os")
-    parts = ((os.environ.get("TOWER_MCP_SDK_VERSION") if os is not None else None) or "").split(".")
-    if len(parts) >= 2 and parts[0] == "2" and parts[1].isdigit():
-        return 2, int(parts[1])
+    for version in ((os.environ.get("TOWER_MCP_SDK_VERSION") if os is not None else None), installed_version("mcp")):
+        parts = (version or "").split(".")
+        if len(parts) >= 2 and parts[0] == "2" and parts[1].isdigit():
+            return 2, int(parts[1])
     return 2, 999
 
 
