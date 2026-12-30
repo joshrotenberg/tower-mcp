@@ -1,0 +1,30 @@
+diff -ruN a/server/main.ts b/server/main.ts
+--- a/server/main.ts	2026-12-30 01:02:39.222767151 +0000
++++ b/server/main.ts	2026-12-30 01:02:39.226632026 +0000
+@@ -6,10 +6,10 @@
+ 
+ import fs from "node:fs";
+ import path from "node:path";
+-import { createMcpExpressApp } from "@modelcontextprotocol/express";
+-import { NodeStreamableHTTPServerTransport } from "@modelcontextprotocol/node";
+-import type { McpServer } from "@modelcontextprotocol/server";
+-import { StdioServerTransport } from "@modelcontextprotocol/server/stdio";
++import { createMcpExpressApp } from "@tower-mcp/server/v2/express";
++import { NodeStreamableHTTPServerTransport } from "@tower-mcp/server/v2/node";
++import type { McpServer } from "@tower-mcp/server/v2";
++import { StdioServerTransport } from "@tower-mcp/server/v2/stdio";
+ import cors from "cors";
+ import type { Request, Response } from "express";
+ import {
+diff -ruN a/server/server.ts b/server/server.ts
+--- a/server/server.ts	2026-12-30 01:02:39.222922539 +0000
++++ b/server/server.ts	2026-12-30 01:02:39.226660120 +0000
+@@ -26,7 +26,7 @@
+   type PrimitiveSchemaDefinition,
+   type ReadResourceResult,
+   type Server,
+-} from "@modelcontextprotocol/server";
++} from "@tower-mcp/server/v2";
+ // Stub DOMMatrix/ImageData/Path2D before pdfjs-dist loads — its legacy
+ // build instantiates DOMMatrix at module scope and the @napi-rs/canvas
+ // polyfill is unreliable under npx. See ./pdfjs-polyfill.ts for details.

@@ -1,0 +1,5 @@
+{
+ "command": "node",
+ "args": ["/home/user/tower-mcp/bindings/ports/upstream/npm/modelcontextprotocol__server-pdf/node_modules/@modelcontextprotocol/server-pdf/dist/index.js", "--stdio", "${FIXTURE}/sample.pdf"],
+ "source": "/home/user/tower-mcp/bindings/ports/upstream/npm/modelcontextprotocol__server-pdf/source/examples/pdf-server"
+}

@@ -1,0 +1,8 @@
+[pdf-server] Registered local file: /tmp/replay-jdr_pnxv/fixture/sample.pdf
+[pdf-server] Ready (1 URL(s) configured)
+[pdf-server] Root directory allowed: /tmp/replay-jdr_pnxv/fixture
+[pdf-server] Local file not in allowed list: /etc/hostname
+  Allowed dirs: /tmp/replay-jdr_pnxv/fixture
+[interact] uuid=view-1 step 1/1 (navigate) failed after 0ms: navigate requires `page`
+[pdf-server] Local file not in allowed list: /etc/replay-not-allowed.pdf
+  Allowed dirs: /tmp/replay-jdr_pnxv/fixture

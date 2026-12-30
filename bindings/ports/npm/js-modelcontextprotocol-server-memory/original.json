@@ -1,0 +1,6 @@
+{
+ "command": "node",
+ "args": ["/home/user/tower-mcp/bindings/ports/upstream/npm/modelcontextprotocol__server-memory/node_modules/@modelcontextprotocol/server-memory/dist/index.js"],
+ "env": {"MEMORY_FILE_PATH": "${FIXTURE}/memory.jsonl"},
+ "source": "/home/user/tower-mcp/bindings/ports/upstream/npm/modelcontextprotocol__server-memory/node_modules/@modelcontextprotocol/server-memory/dist"
+}

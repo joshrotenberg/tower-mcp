@@ -1,0 +1,6 @@
+Secure MCP Filesystem Server running on stdio
+Effective allowed directories (from the command line):
+  /tmp/replay-285gqutp/fixture
+Updated allowed directories from MCP roots: 1 valid directories
+Effective allowed directories (from the client's Roots, which replaced the command-line directories):
+  /tmp/replay-285gqutp/fixture

@@ -1,0 +1,73 @@
+{
+  "read_file": [
+    {"args": {"path": "${FIXTURE}/hello.txt"}, "note": "whole file"},
+    {"args": {"path": "lines.txt", "tail": 3}, "note": "relative to the allowed directory, last lines"}
+  ],
+  "read_text_file": [
+    {"args": {"path": "${FIXTURE}/lines.txt", "head": 2}, "note": "first lines"},
+    {"args": {"path": "${FIXTURE}/notes/deep/data.json"}, "note": "nested file"},
+    {"args": {"path": "/etc/hostname"}, "note": "outside the allowed directories: the server's own refusal"}
+  ],
+  "read_media_file": [
+    {"args": {"path": "${FIXTURE}/pixel.png"}, "note": "image block, base64"}
+  ],
+  "read_multiple_files": [
+    {"args": {"paths": ["${FIXTURE}/hello.txt", "${FIXTURE}/notes/todo.md", "${FIXTURE}/missing.txt"]}, "note": "two present, one missing"}
+  ],
+  "write_file": [
+    {"args": {"path": "${FIXTURE}/written.txt", "content": "first line\nsecond line\n"}, "note": "new file"},
+    {"args": {"path": "${FIXTURE}/hello.txt", "content": "Hello again.\n"}, "note": "overwrite"}
+  ],
+  "append_file": [
+    {"args": {"path": "${FIXTURE}/written.txt", "content": "third line\n"}, "note": "append to the file written above"}
+  ],
+  "edit_file": [
+    {"args": {"path": "${FIXTURE}/notes/todo.md", "edits": [{"oldText": "- replay it", "newText": "- replay it twice"}], "dryRun": true}, "note": "dry run: diff only"},
+    {"args": {"path": "${FIXTURE}/notes/todo.md", "edits": [{"oldText": "# Todo", "newText": "# Done"}, {"oldText": "- port the server", "newText": "- ported the server"}]}, "note": "two edits applied"},
+    {"args": {"path": "${FIXTURE}/notes/todo.md", "edits": [{"oldText": "no such text", "newText": "x"}]}, "note": "text not found: the server's own error"}
+  ],
+  "create_directory": [
+    {"args": {"path": "${FIXTURE}/newdir/sub"}, "note": "nested, created in one call"},
+    {"args": {"path": "${FIXTURE}/notes"}, "note": "already there"}
+  ],
+  "list_directory": [
+    {"args": {"path": "${FIXTURE}"}, "note": "files and directories"},
+    {"args": {"path": "${FIXTURE}/notes"}, "note": "subdirectory"}
+  ],
+  "list_directory_with_sizes": [
+    {"args": {"path": "${FIXTURE}", "sortBy": "size"}, "note": "sorted by size, with the summary"}
+  ],
+  "directory_tree": [
+    {"args": {"path": "${FIXTURE}/notes"}, "note": "JSON tree"},
+    {"args": {"path": "${FIXTURE}", "excludePatterns": ["notes", "*.png"], "depth": 2}, "note": "exclusions and depth"}
+  ],
+  "move_file": [
+    {"args": {"source": "${FIXTURE}/to-move.txt", "destination": "${FIXTURE}/newdir/moved.txt"}, "note": "into the directory created above"},
+    {"args": {"source": "${FIXTURE}/hello.txt", "destination": "${FIXTURE}/lines.txt"}, "note": "destination exists: refused"}
+  ],
+  "copy_file": [
+    {"args": {"source": "${FIXTURE}/pixel.png", "destination": "${FIXTURE}/newdir/pixel-copy.png"}, "note": "binary copy"},
+    {"args": {"source": "${FIXTURE}/hello.txt", "destination": "${FIXTURE}/lines.txt"}, "note": "never overwrites"}
+  ],
+  "delete_file": [
+    {"args": {"path": "${FIXTURE}/to-delete.txt"}, "note": "asks the client first (elicitation), then deletes"},
+    {"args": {"path": "${FIXTURE}/notes"}, "note": "a directory: refused"},
+    {"args": {"path": "${FIXTURE}/never-there.txt"}, "note": "missing"}
+  ],
+  "delete_directory": [
+    {"args": {"path": "${FIXTURE}/newdir/sub"}, "note": "empty: asks, then deletes"},
+    {"args": {"path": "${FIXTURE}/notes"}, "note": "not empty: refused"}
+  ],
+  "search_files": [
+    {"args": {"path": "${FIXTURE}", "pattern": "**/*.md"}, "note": "glob"},
+    {"args": {"path": "${FIXTURE}", "pattern": "*.txt", "excludePatterns": ["lines.txt"]}, "note": "with an exclusion"},
+    {"args": {"path": "${FIXTURE}", "pattern": "*.nothing"}, "note": "no match"}
+  ],
+  "get_file_info": [
+    {"args": {"path": "${FIXTURE}/lines.txt"}, "note": "file: size, times, permissions"},
+    {"args": {"path": "${FIXTURE}/notes"}, "note": "directory"}
+  ],
+  "$resources": {
+    "file://{+path}": ["file://${FIXTURE}/lines.txt", "file://${FIXTURE}/pixel.png", "file://${FIXTURE}/notes", "file://${FIXTURE}/missing.txt", "file:///etc/hostname"]
+  }
+}

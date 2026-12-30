@@ -1,0 +1,62 @@
+diff -ruN a/server/confirm-delete.js b/server/confirm-delete.js
+--- a/server/confirm-delete.js	2026-12-30 00:40:59.083289820 +0000
++++ b/server/confirm-delete.js	2026-12-30 00:40:59.084615006 +0000
+@@ -27,7 +27,7 @@
+ // the server with --allow-unconfirmed-delete. The flag covers only those
+ // clients: one that can be asked is asked whatever the flag says.
+ import { createHash, randomUUID } from "crypto";
+-import { acceptedContent, CLIENT_CAPABILITIES_META_KEY, createRequestStateCodec, inputRequired, inputResponse, } from "@modelcontextprotocol/server";
++import { acceptedContent, CLIENT_CAPABILITIES_META_KEY, createRequestStateCodec, inputRequired, inputResponse, } from "@tower-mcp/server/v2";
+ import { z } from "zod";
+ /** The command-line option that lets a client that cannot be asked delete. */
+ export const ALLOW_UNCONFIRMED_DELETE = "--allow-unconfirmed-delete";
+diff -ruN a/server/file-resources.js b/server/file-resources.js
+--- a/server/file-resources.js	2026-12-30 00:40:59.083310811 +0000
++++ b/server/file-resources.js	2026-12-30 00:40:59.084633100 +0000
+@@ -19,7 +19,7 @@
+ // directories, at the same moment, as a tool call would.
+ import path from "path";
+ import { fileURLToPath } from "url";
+-import { ProtocolError, ProtocolErrorCode, ResourceNotFoundError, ResourceTemplate, } from "@modelcontextprotocol/server";
++import { ProtocolError, ProtocolErrorCode, ResourceNotFoundError, ResourceTemplate, } from "@tower-mcp/server/v2";
+ import { FsTimeoutError, validatePath } from "./lib.js";
+ import { readFileInDirectory } from "./pinned-directory.js";
+ /** The URI template every file resource matches (RFC 6570 reserved expansion). */
+diff -ruN a/server/http.js b/server/http.js
+--- a/server/http.js	2026-12-30 00:40:59.083326027 +0000
++++ b/server/http.js	2026-12-30 00:40:59.084648745 +0000
+@@ -15,8 +15,8 @@
+ // server's HTTP transports (#5371). `startHttpServer()` resolves once the port
+ // is bound and rejects when it cannot be, so a launcher sees the failure.
+ import { createServer as createNodeServer } from "node:http";
+-import { createMcpHandler, } from "@modelcontextprotocol/server";
+-import { localhostOriginValidation, toNodeHandler, } from "@modelcontextprotocol/node";
++import { createMcpHandler, } from "@tower-mcp/server/v2";
++import { localhostOriginValidation, toNodeHandler, } from "@tower-mcp/server/v2/node";
+ /** The interface bound when `HOST` is unset: loopback only. */
+ export const DEFAULT_HOST = "127.0.0.1";
+ /** The port bound when `PORT` is unset. */
+diff -ruN a/server/index.js b/server/index.js
+--- a/server/index.js	2026-12-30 00:40:59.083340215 +0000
++++ b/server/index.js	2026-12-30 00:40:59.084662316 +0000
+@@ -15,7 +15,7 @@
+ import fs from "fs/promises";
+ import path from "path";
+ import { fileURLToPath } from "url";
+-import { serveStdio, StdioServerTransport, } from "@modelcontextprotocol/server/stdio";
++import { serveStdio, StdioServerTransport, } from "@tower-mcp/server/v2/stdio";
+ import { assertRepresentableDirectoryArgument, assertRepresentableDirectoryPath, normalizePathFormat, expandHome, realpathWithRetry, } from "./path-utils.js";
+ import { createServer } from "./server.js";
+ import { httpEndpoint, startHttpServer, } from "./http.js";
+diff -ruN a/server/server.js b/server/server.js
+--- a/server/server.js	2026-12-30 00:40:59.083494357 +0000
++++ b/server/server.js	2026-12-30 00:40:59.084811348 +0000
+@@ -4,7 +4,7 @@
+ // lets the tests drive a real Client against it in-process over an in-memory
+ // transport (#4854), and holding the allow-list in this closure rather than in
+ // a module global lets two instances coexist in one process.
+-import { McpServer } from "@modelcontextprotocol/server";
++import { McpServer } from "@tower-mcp/server/v2";
+ import path from "path";
+ import { pathToFileURL } from "url";
+ import { z } from "zod";

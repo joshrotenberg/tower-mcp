@@ -1,0 +1,283 @@
+diff -ruN a/server/prompts/completions.js b/server/prompts/completions.js
+--- a/server/prompts/completions.js	2026-12-30 00:58:34.713417685 +0000
++++ b/server/prompts/completions.js	2026-12-30 00:58:34.715716840 +0000
+@@ -1,5 +1,5 @@
+ import { z } from "zod";
+-import { completable } from "@modelcontextprotocol/server";
++import { completable } from "@tower-mcp/server/v2";
+ import { PROMPT_ICONS } from "../server/icons.js";
+ /**
+  * Register a prompt with completable arguments
+diff -ruN a/server/prompts/resource.js b/server/prompts/resource.js
+--- a/server/prompts/resource.js	2026-12-30 00:58:34.713441849 +0000
++++ b/server/prompts/resource.js	2026-12-30 00:58:34.715699826 +0000
+@@ -1,4 +1,4 @@
+-import { ProtocolError, ProtocolErrorCode, } from "@modelcontextprotocol/server";
++import { ProtocolError, ProtocolErrorCode, } from "@tower-mcp/server/v2";
+ import { z } from "zod";
+ import { resourceTypeCompleter, resourceIdForPromptCompleter, } from "../resources/templates.js";
+ import { textResource, textResourceUri, blobResourceUri, blobResource, RESOURCE_TYPE_BLOB, RESOURCE_TYPE_TEXT, RESOURCE_TYPES, } from "../resources/templates.js";
+diff -ruN a/server/resources/collections.js b/server/resources/collections.js
+--- a/server/resources/collections.js	2026-12-30 00:58:34.713676426 +0000
++++ b/server/resources/collections.js	2026-12-30 00:58:34.715974483 +0000
+@@ -17,7 +17,7 @@
+  * constant, so the module keeps no state and serves both protocol eras alike.
+  * Adapted from the example in olaservo's gist linked on the issue.
+  */
+-import { ResourceNotFoundError, ResourceTemplate, } from "@modelcontextprotocol/server";
++import { ResourceNotFoundError, ResourceTemplate, } from "@tower-mcp/server/v2";
+ import { RESOURCE_ICONS, RESOURCE_TEMPLATE_ICONS } from "../server/icons.js";
+ /** The example catalog the collections are drawn from. */
+ export const COLLECTION_ITEMS = [
+diff -ruN a/server/resources/minted.js b/server/resources/minted.js
+--- a/server/resources/minted.js	2026-12-30 00:58:34.713718982 +0000
++++ b/server/resources/minted.js	2026-12-30 00:58:34.715988483 +0000
+@@ -13,7 +13,7 @@
+ // expires after ten minutes; an expired or unknown URI reads as not found
+ // (-32602).
+ import { randomUUID } from "node:crypto";
+-import { ResourceNotFoundError, ResourceTemplate, } from "@modelcontextprotocol/server";
++import { ResourceNotFoundError, ResourceTemplate, } from "@tower-mcp/server/v2";
+ import { RESOURCE_ICONS, RESOURCE_TEMPLATE_ICONS } from "../server/icons.js";
+ /** How long a minted resource stays readable, in milliseconds. */
+ export const MINTED_RESOURCE_TTL_MS = 10 * 60_000;
+diff -ruN a/server/resources/templates.js b/server/resources/templates.js
+--- a/server/resources/templates.js	2026-12-30 00:58:34.713762966 +0000
++++ b/server/resources/templates.js	2026-12-30 00:58:34.715921831 +0000
+@@ -1,5 +1,5 @@
+ import { z } from "zod";
+-import { ResourceNotFoundError, ResourceTemplate, completable, } from "@modelcontextprotocol/server";
++import { ResourceNotFoundError, ResourceTemplate, completable, } from "@tower-mcp/server/v2";
+ import { RESOURCE_TEMPLATE_ICONS } from "../server/icons.js";
+ // Resource types
+ export const RESOURCE_TYPE_TEXT = "Text";
+diff -ruN a/server/server/events-webhook.js b/server/server/events-webhook.js
+--- a/server/server/events-webhook.js	2026-12-30 00:58:34.713811837 +0000
++++ b/server/server/events-webhook.js	2026-12-30 00:58:34.716159839 +0000
+@@ -15,7 +15,7 @@
+ //
+ // This module validates a request and turns an event type into a feed. What
+ // is done with the feed is `webhook-subscriptions.ts`.
+-import { ProtocolError, ProtocolErrorCode, } from "@modelcontextprotocol/server";
++import { ProtocolError, ProtocolErrorCode, } from "@tower-mcp/server/v2";
+ import { z } from "zod";
+ import { ClockTickArguments, CustomEventArguments, customOccurrence, EventsErrorCode, findType, followTicks, formatCursor, listenForCustomEvents, parseArguments, requireDelivery, startFor, SubscriptionParams, terminationError, tickOccurrence, } from "./events.js";
+ import { parseWebhookSecret } from "./webhook-signature.js";
+diff -ruN a/server/server/events.js b/server/server/events.js
+--- a/server/server/events.js	2026-12-30 00:58:34.713828234 +0000
++++ b/server/server/events.js	2026-12-30 00:58:34.716142543 +0000
+@@ -26,7 +26,7 @@
+ // to a request that has one. The extension is served on 2026-07-28 only; a
+ // 2025-era client gets -32601 for every `events/*` method.
+ import { randomUUID } from "node:crypto";
+-import { ProtocolError, ProtocolErrorCode, } from "@modelcontextprotocol/server";
++import { ProtocolError, ProtocolErrorCode, } from "@tower-mcp/server/v2";
+ import { z } from "zod";
+ /** The extension's identifier, as declared in `capabilities.extensions`. */
+ export const EVENTS_EXTENSION = "io.modelcontextprotocol/events";
+diff -ruN a/server/server/index.js b/server/server/index.js
+--- a/server/server/index.js	2026-12-30 00:58:34.713861977 +0000
++++ b/server/server/index.js	2026-12-30 00:58:34.716099995 +0000
+@@ -19,7 +19,7 @@
+ //   registered up front and the SDK refuses an embedded request the client
+ //   did not declare (-32021). The tasks and events extensions are served here
+ //   only.
+-import { createRequestStateCodec, McpServer, } from "@modelcontextprotocol/server";
++import { createRequestStateCodec, McpServer, } from "@tower-mcp/server/v2";
+ import { setSubscriptionHandlers } from "../resources/subscriptions.js";
+ import { registerConditionalTools, registerLegacyTools, registerModernTools, registerTools, } from "../tools/index.js";
+ import { registerResources, readInstructions } from "../resources/index.js";
+diff -ruN a/server/server/tasks.js b/server/server/tasks.js
+--- a/server/server/tasks.js	2026-12-30 00:58:34.713920341 +0000
++++ b/server/server/tasks.js	2026-12-30 00:58:34.716085068 +0000
+@@ -20,7 +20,7 @@
+ // The extension is served on 2026-07-28 only. The 2025-11-25 revision had its
+ // own, different task methods in the core protocol; they are not served.
+ import { randomUUID } from "node:crypto";
+-import { CLIENT_CAPABILITIES_META_KEY, MissingRequiredClientCapabilityError, ProtocolError, ProtocolErrorCode, } from "@modelcontextprotocol/server";
++import { CLIENT_CAPABILITIES_META_KEY, MissingRequiredClientCapabilityError, ProtocolError, ProtocolErrorCode, } from "@tower-mcp/server/v2";
+ import { z } from "zod";
+ /** The extension's identifier, as declared in `capabilities.extensions`. */
+ export const TASKS_EXTENSION = "io.modelcontextprotocol/tasks";
+diff -ruN a/server/server/webhook-subscriptions.js b/server/server/webhook-subscriptions.js
+--- a/server/server/webhook-subscriptions.js	2026-12-30 00:58:34.713979498 +0000
++++ b/server/server/webhook-subscriptions.js	2026-12-30 00:58:34.716069586 +0000
+@@ -25,7 +25,7 @@
+ // One instance belongs to one Streamable HTTP app, which closes it on
+ // shutdown. Nothing here logs, and no error carries a secret.
+ import { createHash, randomBytes, randomUUID, timingSafeEqual, } from "node:crypto";
+-import { ProtocolError, ProtocolErrorCode } from "@modelcontextprotocol/server";
++import { ProtocolError, ProtocolErrorCode } from "@tower-mcp/server/v2";
+ import { EventsErrorCode } from "./events.js";
+ import { deliveryErrorOf, SUBSCRIPTION_ID_HEADER, WebhookOutbox, } from "./webhook-outbox.js";
+ import { createWebhookSender, parseAllowedOrigins, } from "./webhook-sender.js";
+diff -ruN a/server/tools/get-header-params.js b/server/tools/get-header-params.js
+--- a/server/tools/get-header-params.js	2026-12-30 00:58:34.714067135 +0000
++++ b/server/tools/get-header-params.js	2026-12-30 00:58:34.716459023 +0000
+@@ -11,7 +11,7 @@
+ //   body, and the server rejects a call whose header is missing or disagrees
+ //   with the body (-32020). The tool reports the header it was sent, which is
+ //   null on stdio and for a 2025-era client, which mirrors nothing.
+-import { fromJsonSchema, } from "@modelcontextprotocol/server";
++import { fromJsonSchema, } from "@tower-mcp/server/v2";
+ import { TOOL_ICONS } from "../server/icons.js";
+ /**
+  * The keyword that asks a 2026-07-28 client to mirror an argument into the
+diff -ruN a/server/tools/get-roots-list.js b/server/tools/get-roots-list.js
+--- a/server/tools/get-roots-list.js	2026-12-30 00:58:34.714107883 +0000
++++ b/server/tools/get-roots-list.js	2026-12-30 00:58:34.716568598 +0000
+@@ -6,7 +6,7 @@
+ // answer. A 2026-07-28 client does that in-band; for a 2025-era client the
+ // SDK's legacy shim sends a real `roots/list` request and re-enters the
+ // handler with the answer. Roots is deprecated as of 2026-07-28 (SEP-2577).
+-import { inputRequired, inputResponse, } from "@modelcontextprotocol/server";
++import { inputRequired, inputResponse, } from "@tower-mcp/server/v2";
+ import { TOOL_ICONS } from "../server/icons.js";
+ // Tool configuration
+ const name = "get-roots-list";
+diff -ruN a/server/tools/simulate-research-query.js b/server/tools/simulate-research-query.js
+--- a/server/tools/simulate-research-query.js	2026-12-30 00:58:34.714193334 +0000
++++ b/server/tools/simulate-research-query.js	2026-12-30 00:58:34.716592332 +0000
+@@ -13,7 +13,7 @@
+ //
+ // SDK v2 removed the experimental 2025-11-25 tasks layer this tool was first
+ // built on (SEP-1686), so it is registered for 2026-07-28 clients only.
+-import { acceptedContent, inputRequired, inputResponse, } from "@modelcontextprotocol/server";
++import { acceptedContent, inputRequired, inputResponse, } from "@tower-mcp/server/v2";
+ import { z } from "zod";
+ import { clientSupportsFormElicitation, createTask, } from "../server/tasks.js";
+ import { TOOL_ICONS } from "../server/icons.js";
+diff -ruN a/server/tools/trigger-elicitation-request-async.js b/server/tools/trigger-elicitation-request-async.js
+--- a/server/tools/trigger-elicitation-request-async.js	2026-12-30 00:58:34.714238397 +0000
++++ b/server/tools/trigger-elicitation-request-async.js	2026-12-30 00:58:34.716339169 +0000
+@@ -8,7 +8,7 @@
+ // around: the call returns a handle to a server task whose status is
+ // `input_required`, carrying the elicitation. The client shows it to the user
+ // and answers with `tasks/update`, and the task completes with a summary.
+-import { acceptedContent, inputRequired, inputResponse, } from "@modelcontextprotocol/server";
++import { acceptedContent, inputRequired, inputResponse, } from "@tower-mcp/server/v2";
+ import { z } from "zod";
+ import { createTask } from "../server/tasks.js";
+ import { TOOL_ICONS } from "../server/icons.js";
+diff -ruN a/server/tools/trigger-elicitation-request.js b/server/tools/trigger-elicitation-request.js
+--- a/server/tools/trigger-elicitation-request.js	2026-12-30 00:58:34.714253538 +0000
++++ b/server/tools/trigger-elicitation-request.js	2026-12-30 00:58:34.716299265 +0000
+@@ -8,7 +8,7 @@
+ // the answer, and the retry summarizes it. A 2026-07-28 client does that
+ // in-band; for a 2025-era client the SDK's legacy shim sends a real
+ // `elicitation/create` request and re-enters the handler with the answer.
+-import { inputRequired, inputResponse, } from "@modelcontextprotocol/server";
++import { inputRequired, inputResponse, } from "@tower-mcp/server/v2";
+ import { TOOL_ICONS } from "../server/icons.js";
+ // Tool configuration
+ const name = "trigger-elicitation-request";
+diff -ruN a/server/tools/trigger-multi-step-elicitation.js b/server/tools/trigger-multi-step-elicitation.js
+--- a/server/tools/trigger-multi-step-elicitation.js	2026-12-30 00:58:34.714322952 +0000
++++ b/server/tools/trigger-multi-step-elicitation.js	2026-12-30 00:58:34.716313632 +0000
+@@ -15,7 +15,7 @@
+ // Written once for both protocol eras: for a 2025-era client the SDK's legacy
+ // shim sends each round as a real `elicitation/create` request and replays
+ // the state between rounds.
+-import { acceptedContent, inputRequired, inputResponse, } from "@modelcontextprotocol/server";
++import { acceptedContent, inputRequired, inputResponse, } from "@tower-mcp/server/v2";
+ import { z } from "zod";
+ import { roundStateCodec } from "../server/index.js";
+ import { TOOL_ICONS } from "../server/icons.js";
+diff -ruN a/server/tools/trigger-sampling-request-async.js b/server/tools/trigger-sampling-request-async.js
+--- a/server/tools/trigger-sampling-request-async.js	2026-12-30 00:58:34.714352024 +0000
++++ b/server/tools/trigger-sampling-request-async.js	2026-12-30 00:58:34.716555440 +0000
+@@ -9,7 +9,7 @@
+ // `input_required`, carrying the sampling request. The client runs it and
+ // answers with `tasks/update`, and the task completes with the result.
+ // Sampling is deprecated as of 2026-07-28 (SEP-2577).
+-import { inputRequired, inputResponse, } from "@modelcontextprotocol/server";
++import { inputRequired, inputResponse, } from "@tower-mcp/server/v2";
+ import { z } from "zod";
+ import { createTask } from "../server/tasks.js";
+ import { TOOL_ICONS } from "../server/icons.js";
+diff -ruN a/server/tools/trigger-sampling-request.js b/server/tools/trigger-sampling-request.js
+--- a/server/tools/trigger-sampling-request.js	2026-12-30 00:58:34.714367859 +0000
++++ b/server/tools/trigger-sampling-request.js	2026-12-30 00:58:34.716385770 +0000
+@@ -8,7 +8,7 @@
+ // 2025-era client the SDK's legacy shim sends a real `sampling/createMessage`
+ // request and re-enters the handler with the answer. Sampling is deprecated
+ // as of 2026-07-28 (SEP-2577).
+-import { inputRequired, inputResponse, } from "@modelcontextprotocol/server";
++import { inputRequired, inputResponse, } from "@tower-mcp/server/v2";
+ import { z } from "zod";
+ import { TOOL_ICONS } from "../server/icons.js";
+ // Tool input schema
+diff -ruN a/server/tools/trigger-url-elicitation.js b/server/tools/trigger-url-elicitation.js
+--- a/server/tools/trigger-url-elicitation.js	2026-12-30 00:58:34.714381429 +0000
++++ b/server/tools/trigger-url-elicitation.js	2026-12-30 00:58:34.716513374 +0000
+@@ -12,7 +12,7 @@
+ //   retries with the user's answer. The in-band request has no
+ //   `elicitationId`, and `errorPath` changes nothing.
+ import { randomUUID } from "node:crypto";
+-import { inputRequired, inputResponse, UrlElicitationRequiredError, } from "@modelcontextprotocol/server";
++import { inputRequired, inputResponse, UrlElicitationRequiredError, } from "@tower-mcp/server/v2";
+ import { z } from "zod";
+ import { TOOL_ICONS } from "../server/icons.js";
+ // Tool input schema
+diff -ruN a/server/transports/bearer-auth.js b/server/transports/bearer-auth.js
+--- a/server/transports/bearer-auth.js	2026-12-30 00:58:34.713520189 +0000
++++ b/server/transports/bearer-auth.js	2026-12-30 00:58:34.715863960 +0000
+@@ -18,7 +18,7 @@
+ // (a malformed entry is named by its position), or handed on to a request
+ // handler. The variable's `AUTH` segment makes the `get-env` tool mask it.
+ import { createHash } from "node:crypto";
+-import { bearerAuthChallengeResponse, OAuthError, OAuthErrorCode, verifyBearerToken, } from "@modelcontextprotocol/server";
++import { bearerAuthChallengeResponse, OAuthError, OAuthErrorCode, verifyBearerToken, } from "@tower-mcp/server/v2";
+ /** The variable that turns authentication on. */
+ export const AUTH_TOKENS_VAR = "MCP_AUTH_TOKENS";
+ /** The shortest token accepted, so that one cannot be guessed. */
+diff -ruN a/server/transports/idle-sessions.js b/server/transports/idle-sessions.js
+--- a/server/transports/idle-sessions.js	2026-12-30 00:58:34.713538902 +0000
++++ b/server/transports/idle-sessions.js	2026-12-30 00:58:34.715850289 +0000
+@@ -29,7 +29,7 @@
+ // `streamableHttp.ts` so the timing can be tested with fake timers and no
+ // HTTP. The HTTP+SSE transport needs none of this: its session is its
+ // `GET /sse` stream, and it is cleaned up when that stream's socket closes.
+-import { isJSONRPCErrorResponse, isJSONRPCRequest, isJSONRPCResultResponse, isSpecType, } from "@modelcontextprotocol/server";
++import { isJSONRPCErrorResponse, isJSONRPCRequest, isJSONRPCResultResponse, isSpecType, } from "@tower-mcp/server/v2";
+ /** How long a session may sit idle before it is evicted, by default: 30 minutes. */
+ export const DEFAULT_SESSION_IDLE_TIMEOUT_MILLIS = 30 * 60 * 1000;
+ /**
+diff -ruN a/server/transports/sse.js b/server/transports/sse.js
+--- a/server/transports/sse.js	2026-12-30 00:58:34.713610194 +0000
++++ b/server/transports/sse.js	2026-12-30 00:58:34.715828955 +0000
+@@ -12,7 +12,7 @@
+ // test can serve it on a free port and drive it with a real client, and each
+ // app has its own session map. `startSseServer()` is what the launcher runs.
+ import { SSEServerTransport } from "@modelcontextprotocol/server-legacy/sse";
+-import { localhostOriginValidation } from "@modelcontextprotocol/node";
++import { localhostOriginValidation } from "@tower-mcp/server/v2/node";
+ import express from "express";
+ import { createServer } from "../server/index.js";
+ import cors from "cors";
+diff -ruN a/server/transports/stdio.js b/server/transports/stdio.js
+--- a/server/transports/stdio.js	2026-12-30 00:58:34.713624430 +0000
++++ b/server/transports/stdio.js	2026-12-30 00:58:34.715877360 +0000
+@@ -14,7 +14,7 @@
+ // can drive the same code in-process over a pair of streams and call the
+ // SIGINT handler directly, while `index.ts` still starts it the way a user
+ // launches the binary.
+-import { serveStdio, StdioServerTransport, } from "@modelcontextprotocol/server/stdio";
++import { serveStdio, StdioServerTransport, } from "@tower-mcp/server/v2/stdio";
+ import { createServer } from "../server/index.js";
+ /**
+  * The main method
+diff -ruN a/server/transports/streamableHttp.js b/server/transports/streamableHttp.js
+--- a/server/transports/streamableHttp.js	2026-12-30 00:58:34.713638621 +0000
++++ b/server/transports/streamableHttp.js	2026-12-30 00:58:34.715891245 +0000
+@@ -35,8 +35,8 @@
+ // a real client, and call its shutdown handler directly; each app has its own
+ // session map and its own 2026-07-28 handler. `startStreamableHttpServer()` is
+ // what the launcher runs.
+-import { createMcpHandler, isJSONRPCRequest, isLegacyRequest, } from "@modelcontextprotocol/server";
+-import { localhostOriginValidation, NodeStreamableHTTPServerTransport, toNodeHandler, toWebRequest, } from "@modelcontextprotocol/node";
++import { createMcpHandler, isJSONRPCRequest, isLegacyRequest, } from "@tower-mcp/server/v2";
++import { localhostOriginValidation, NodeStreamableHTTPServerTransport, toNodeHandler, toWebRequest, } from "@tower-mcp/server/v2/node";
+ import express from "express";
+ import { createServer } from "../server/index.js";
+ import { randomUUID } from "node:crypto";

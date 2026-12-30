@@ -1,0 +1,6 @@
+{
+ "comment": "Started with an empty environment (env -i), as the original is.",
+ "command": "env",
+ "args": ["-i", "PATH=/opt/node22/bin:/usr/bin:/bin", "HOME=${TMPDIR}", "node", "${ENTRY_DIR}/../../upstream/_work/js-modelcontextprotocol-server-everything-port/server/index.js", "stdio"],
+ "source": "../../upstream/_work/js-modelcontextprotocol-server-everything-port/server"
+}

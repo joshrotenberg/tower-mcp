@@ -1,0 +1,6 @@
+{
+ "command": "node",
+ "args": ["${ENTRY_DIR}/server/index.js"],
+ "env": {"MEMORY_FILE_PATH": "${FIXTURE}/memory.jsonl"},
+ "source": "server"
+}
