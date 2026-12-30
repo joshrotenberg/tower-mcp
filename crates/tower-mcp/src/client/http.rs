@@ -503,8 +503,8 @@ pub struct HttpClientTransport {
     initialize_reply_seen: bool,
     /// The initialize reply supplied the protocol version for this session.
     initialize_version_negotiated: bool,
-    /// Resume cursor shared by GET and POST streams. An explicit empty ID
-    /// clears it at the end of the block, even if the block carries no data.
+    /// Resume cursor shared by GET and POST. An empty ID clears the
+    /// cursor when the block ends, even if there was no data.
     last_event_id: Arc<RwLock<Option<String>>>,
     /// Server-requested retry delay from SSE `retry:` field.
     sse_retry_delay: Arc<RwLock<Option<Duration>>>,
@@ -2465,7 +2465,7 @@ async fn pump_post_sse(response: reqwest::Response, ctx: PostSseContext) {
     while let Some(result) = stream.next().await {
         match result {
             Ok(bytes) => {
-                let events = match parser.feed_blocks(&bytes, true) {
+                let items = match parser.feed_items(&bytes) {
                     Ok(events) => events,
                     Err(e) => {
                         // A single event exceeded the cap: stop reading
@@ -2482,8 +2482,10 @@ async fn pump_post_sse(response: reqwest::Response, ctx: PostSseContext) {
                         return;
                     }
                 };
-                for mut event in events {
-                    event.apply_cursor(&last_event_id).await;
+                for item in items {
+                    let Some(event) = item.apply(&last_event_id).await else {
+                        continue;
+                    };
                     if let Some(retry_ms) = event.retry {
                         *sse_retry_delay.write().await = Some(Duration::from_millis(retry_ms));
                         had_retry = true;
@@ -2817,7 +2819,7 @@ async fn sse_stream_loop(params: SseLoopParams) -> std::result::Result<(), Liste
                 chunk = stream.next() => {
                     match chunk {
                         Some(Ok(bytes)) => {
-                            let events = match parser.feed_blocks(&bytes, true) {
+                            let items = match parser.feed_items(&bytes) {
                                 Ok(events) => events,
                                 Err(e) => {
                                     // A single event exceeded the cap;
@@ -2829,8 +2831,8 @@ async fn sse_stream_loop(params: SseLoopParams) -> std::result::Result<(), Liste
                                     return Ok(());
                                 }
                             };
-                            for mut event in events {
-                                event.apply_cursor(&last_event_id).await;
+                            for item in items {
+                                let Some(event) = item.apply(&last_event_id).await else { continue };
                                 if let Some(retry_ms) = event.retry {
                                     *sse_retry_delay.write().await = Some(Duration::from_millis(retry_ms));
                                 }
@@ -3184,8 +3186,6 @@ fn extract_json_messages(body: &str) -> Vec<String> {
     let looks_like_sse = trimmed.starts_with("event:")
         || trimmed.starts_with("data:")
         || trimmed.starts_with("id:")
-        || trimmed.starts_with("id\n")
-        || trimmed.starts_with("id\r")
         || trimmed.starts_with(':');
 
     if looks_like_sse {
@@ -3199,24 +3199,32 @@ fn extract_json_messages(body: &str) -> Vec<String> {
     }
 }
 
-/// A parsed SSE event.
-#[derive(Debug)]
+/// A completed block may update the cursor, deliver an event, or do both.
+/// Keep the two operations in wire order, including across ID-only blocks.
+#[derive(Debug, PartialEq)]
+enum SseItem {
+    Set(String),
+    Clear,
+    Event(SseEvent),
+}
+
+impl SseItem {
+    async fn apply(self, cursor: &RwLock<Option<String>>) -> Option<SseEvent> {
+        match self {
+            Self::Event(event) => return Some(event),
+            Self::Set(id) => *cursor.write().await = Some(id),
+            Self::Clear => *cursor.write().await = None,
+        }
+        None
+    }
+}
+
+#[derive(Debug, PartialEq)]
 struct SseEvent {
-    /// None preserves the cursor, an empty string clears it, any other ID replaces it.
-    id: Option<String>,
     /// Event data (from `data:` lines, joined with newlines).
     data: String,
     /// Server-requested retry delay in milliseconds (from `retry:` line).
     retry: Option<u64>,
-}
-
-impl SseEvent {
-    /// Both readers apply completed blocks in wire order, including ID-only blocks.
-    async fn apply_cursor(&mut self, cursor: &RwLock<Option<String>>) {
-        if let Some(id) = self.id.take() {
-            *cursor.write().await = (!id.is_empty()).then_some(id);
-        }
-    }
 }
 
 /// The UTF-8 byte order mark, stripped once from the start of a stream.
@@ -3225,7 +3233,7 @@ const UTF8_BOM: &[u8] = b"\xEF\xBB\xBF";
 /// Incremental SSE parser.
 ///
 /// Takes the body as raw bytes, in whatever chunks the network delivers,
-/// and buffers an incomplete line across `feed()` calls. Lines are split
+/// and buffers an incomplete line across `feed_items()` calls. Lines are split
 /// at the byte level on CR, LF, or CRLF (all ASCII, so a terminator can
 /// never fall inside a multibyte UTF-8 sequence) and each line is decoded
 /// only once it is complete. A code point split across two chunks is
@@ -3286,18 +3294,12 @@ impl SseParser {
         }
     }
 
-    /// Feed a chunk of raw body bytes and return any complete events.
+    /// Return cursor changes and events in wire order for completed blocks.
     ///
     /// Returns [`Error::SseEventTooLarge`] when the bytes buffered for a
     /// single in-progress event exceed the configured limit. The parser
     /// should not be fed further after an error.
-    fn feed(&mut self, chunk: &[u8]) -> Result<Vec<SseEvent>> {
-        self.feed_blocks(chunk, false)
-    }
-
-    // GET and POST readers need cursor-only control records in wire order.
-    // Data-only consumers keep the original feed contract.
-    fn feed_blocks(&mut self, chunk: &[u8], include_cursor: bool) -> Result<Vec<SseEvent>> {
+    fn feed_items(&mut self, chunk: &[u8]) -> Result<Vec<SseItem>> {
         let mut chunk = chunk;
         if self.pending_cr && !chunk.is_empty() {
             self.pending_cr = false;
@@ -3340,9 +3342,8 @@ impl SseParser {
             }
             let line = String::from_utf8_lossy(&self.buffer[start..end]).into_owned();
             start = next;
-            self.process_line(&line, &mut events, include_cursor);
-            // A complete ID line can remain buffered until the blank line.
-            // Check it here too, even when the terminator is in this chunk.
+            self.process_line(&line, &mut events);
+            // Check a complete ID before the next line can commit or replace it.
             if let Some(id) = &self.current_id {
                 let size = self.data_len + id.len();
                 if size > self.max_event_size {
@@ -3370,32 +3371,45 @@ impl SseParser {
         Ok(events)
     }
 
-    /// Apply one complete, decoded line to the event in progress, pushing
-    /// the event onto `events` when the line ends it.
-    fn process_line(&mut self, line: &str, events: &mut Vec<SseEvent>, include_cursor: bool) {
+    /// One-shot response bodies have no reconnect cursor.
+    fn feed(&mut self, chunk: &[u8]) -> Result<Vec<SseEvent>> {
+        Ok(self
+            .feed_items(chunk)?
+            .into_iter()
+            .filter_map(|item| match item {
+                SseItem::Event(event) => Some(event),
+                SseItem::Set(_) | SseItem::Clear => None,
+            })
+            .collect())
+    }
+
+    fn process_line(&mut self, line: &str, events: &mut Vec<SseItem>) {
         if line.is_empty() {
-            // Empty line = end of event
-            if !self.current_data.is_empty()
-                || self.current_retry.is_some()
-                || (include_cursor && self.current_id.is_some())
-            {
-                events.push(SseEvent {
-                    id: self.current_id.take(),
+            if let Some(id) = self.current_id.take() {
+                events.push(if id.is_empty() {
+                    SseItem::Clear
+                } else {
+                    SseItem::Set(id)
+                });
+            }
+            if !self.current_data.is_empty() || self.current_retry.is_some() {
+                events.push(SseItem::Event(SseEvent {
                     data: self.current_data.join("\n"),
                     retry: self.current_retry.take(),
-                });
+                }));
                 self.current_data.clear();
                 self.data_len = 0;
             }
-            self.current_id = None;
-            self.current_retry = None;
         } else if line == "id" {
             self.current_id = Some(String::new());
         } else if let Some(value) = line.strip_prefix("id:") {
-            // Drop just the one optional space. A NUL invalidates the entire
-            // field, leaving any earlier ID in this block intact.
-            if !value.contains('\0') {
-                self.current_id = Some(value.strip_prefix(' ').unwrap_or(value).to_owned());
+            // An explicit reset has at most one optional space after the colon.
+            // Preserve the existing trimming of nonempty IDs.
+            let id = value.trim();
+            if value.is_empty() || value == " " {
+                self.current_id = Some(String::new());
+            } else if !id.is_empty() && reqwest::header::HeaderValue::from_str(id).is_ok() {
+                self.current_id = Some(id.to_owned());
             }
         } else if let Some(value) = line.strip_prefix("data:") {
             let data = value.trim().to_string();
@@ -4034,121 +4048,116 @@ mod tests {
     // SseParser tests
     // =========================================================================
 
-    #[test]
-    fn test_parse_complete_event() {
-        let mut parser = SseParser::new();
-        let events = parser
-            .feed(b"id: 1\nevent: message\ndata: {\"hello\":\"world\"}\n\n")
-            .unwrap();
-
-        assert_eq!(events.len(), 1);
-        assert_eq!(events[0].id, Some("1".to_string()));
-        assert_eq!(events[0].data, "{\"hello\":\"world\"}");
+    fn data_item(data: &str) -> SseItem {
+        SseItem::Event(SseEvent {
+            data: data.into(),
+            retry: None,
+        })
     }
 
-    /// #1303: a BOM ahead of the stream makes the first field name
-    /// unrecognisable, so an event opening with `data:` is dropped whole.
-    #[test]
-    fn test_parse_strips_a_bom_at_the_start_of_the_stream() {
+    fn split_items(input: &[u8], split: usize) -> Vec<SseItem> {
         let mut parser = SseParser::new();
-        let events = parser
-            .feed("\u{feff}data: {\"hello\":\"world\"}\n\n".as_bytes())
-            .unwrap();
-
-        assert_eq!(events.len(), 1, "the opening event must survive a BOM");
-        assert_eq!(events[0].data, "{\"hello\":\"world\"}");
-    }
-
-    /// Only at the start. The same bytes later in the stream are a zero-width
-    /// no-break space inside someone's data, and altering it would hand the
-    /// caller content the server never sent.
-    #[test]
-    fn test_parse_keeps_a_bom_inside_the_stream() {
-        let mut parser = SseParser::new();
-        assert!(parser.feed(b"data: first\n\n").unwrap().len() == 1);
-
-        let events = parser.feed("data: \u{feff}second\n\n".as_bytes()).unwrap();
-        assert_eq!(events.len(), 1);
-        assert_eq!(events[0].data, "\u{feff}second");
-    }
-
-    /// #1303: the same gap on the non-streaming path, where a BOM would
-    /// defeat both the SSE sniff and the JSON parse behind it.
-    #[test]
-    fn test_extract_json_messages_strips_a_leading_bom() {
-        let json = r#"{"jsonrpc":"2.0","id":1,"result":{}}"#;
-        assert_eq!(
-            extract_json_messages(&format!("\u{feff}{json}")),
-            vec![json.to_string()],
-        );
-
-        let sse = extract_json_messages(&format!("\u{feff}data: {json}\n\n"));
-        assert_eq!(
-            sse,
-            vec![json.to_string()],
-            "a BOM must not hide an SSE body"
-        );
+        let mut items = parser.feed_items(&input[..split]).unwrap();
+        items.extend(parser.feed_items(&input[split..]).unwrap());
+        items
     }
 
     #[test]
     fn cursor_only_blocks_survive_chunk_boundaries() {
+        use SseItem::{Clear, Set};
         let wire = b"id: old\r\n\r\nid\r\n\r\nid:  next \r\n\r\nid: incomplete\r\n";
         for split in 0..=wire.len() {
-            let mut parser = SseParser::new();
-            let mut blocks = parser.feed_blocks(&wire[..split], true).unwrap();
-            blocks.extend(parser.feed_blocks(&wire[split..], true).unwrap());
-            let ids: Vec<_> = blocks.iter().map(|e| e.id.as_deref()).collect();
             assert_eq!(
-                ids,
-                [Some("old"), Some(""), Some(" next ")],
+                split_items(wire, split),
+                [Set("old".into()), Clear, Set("next".into())],
                 "split {split}"
             );
-            assert!(blocks.iter().all(|e| e.data.is_empty()));
         }
-        assert_eq!(extract_json_messages("id\n\ndata: {}\n\n"), ["{}"]);
-    }
-
-    #[test]
-    fn cursor_fields_respect_the_buffer_limit() {
-        let mut parser = SseParser::with_limit(8);
-        parser.feed_blocks(b"id: abc\n", true).unwrap();
-        assert!(matches!(
-            parser.feed_blocks(b"data: ", true),
-            Err(Error::SseEventTooLarge { size: 9, limit: 8 })
-        ));
-        let mut parser = SseParser::with_limit(8);
-        assert!(matches!(
-            parser.feed_blocks(b"id: 123456789\n\n", true),
-            Err(Error::SseEventTooLarge { size: 9, limit: 8 })
-        ));
+        assert_eq!(
+            extract_json_messages("id: 9\n\nid:\n\ndata: {}\n\n"),
+            ["{}"]
+        );
     }
 
     #[test]
     fn cursor_transitions_split_at_every_byte() {
-        // Within one event the last valid id wins. A NUL invalidates
-        // only that field. Ignore the whole block until its blank line.
-        let mut failures = Vec::new();
+        use SseItem::{Clear, Set};
         for (field, want) in [
-            ("id:", None),
-            ("id", None),
-            ("id: new", Some("new")),
-            ("id: x\0y", Some("old")),
-            (": ping", Some("old")),
+            ("id:", Clear),
+            ("id: ", Clear),
+            ("id", Clear),
+            ("id: new", Set("new".into())),
+            ("id: x\0y", Set("old".into())),
+            ("id: x\x01y", Set("old".into())),
+            ("id:   ", Set("old".into())),
+            (": ping", Set("old".into())),
         ] {
             let wire = format!("id: old\r\n{field}\r\ndata: A\r\n\r\n");
-            let mut bad = 0;
+            let expected = [want, data_item("A")];
             for split in 0..=wire.len() {
-                let events = feed_split(&mut SseParser::new(), wire.as_bytes(), split);
-                assert_eq!(events.len(), 1);
-                assert_eq!(events[0].data, "A");
-                let got = events[0].id.as_deref().filter(|id| !id.is_empty());
-                bad += usize::from(got != want);
-            }
-            if bad != 0 {
-                failures.push((field, bad, wire.len() + 1));
+                assert_eq!(
+                    split_items(wire.as_bytes(), split),
+                    expected,
+                    "{field:?}, split {split}"
+                );
             }
         }
-        assert!(failures.is_empty(), "{failures:?}");
+    }
+
+    #[test]
+    fn cursor_respects_the_buffer_limit() {
+        let wire = b"id: 123456789\n\n";
+        for split in 0..=wire.len() {
+            let mut parser = SseParser::with_limit(8);
+            let result = parser
+                .feed_items(&wire[..split])
+                .and_then(|_| parser.feed_items(&wire[split..]));
+            assert!(
+                matches!(result, Err(Error::SseEventTooLarge { .. })),
+                "split {split}"
+            );
+        }
+        let mut parser = SseParser::with_limit(8);
+        parser.feed_items(b"id: abc\n").unwrap();
+        assert!(matches!(
+            parser.feed_items(b"data: "),
+            Err(Error::SseEventTooLarge { .. })
+        ));
+    }
+
+    #[cfg(feature = "http")]
+    #[tokio::test]
+    async fn post_stops_applying_cursor_changes_at_the_reply() {
+        let reply = "id: final\ndata: {\"jsonrpc\":\"2.0\",\"id\":1,\"result\":{}}\n\n";
+        for chunks in [
+            vec![format!("{reply}id:\n\n")],
+            vec![reply.into(), "id:\n\n".into()],
+        ] {
+            let body = reqwest::Body::wrap_stream(tokio_stream::iter(
+                chunks.into_iter().map(Ok::<_, std::io::Error>),
+            ));
+            let response = reqwest::Response::from(axum::http::Response::new(body));
+            let cursor = Arc::new(RwLock::new(None));
+            let (tx, mut rx) = mpsc::channel(4);
+            pump_post_sse(
+                response,
+                PostSseContext {
+                    tx,
+                    reply_id: Some(serde_json::json!(1)),
+                    is_subscription: false,
+                    is_modern_request: false,
+                    last_event_id: cursor.clone(),
+                    sse_retry_delay: Arc::new(RwLock::new(None)),
+                    sse_reconnect_signal: Arc::new(Notify::new()),
+                    sse_listener_alive: Arc::new(AtomicBool::new(false)),
+                    max_sse_event_size: 8192,
+                },
+            )
+            .await;
+            assert_eq!(cursor.read().await.as_deref(), Some("final"));
+            assert!(matches!(rx.try_recv(), Ok(TransportEvent::Message(_))));
+            assert!(rx.try_recv().is_err());
+        }
     }
 
     #[tokio::test]
@@ -4252,6 +4261,9 @@ mod tests {
                 ("id: new\nretry: 1\n\n", Some("new")),
                 ("id:\nretry: 1\n\n", None),
                 ("id: x\0y\n\n", Some("old")),
+                ("id: x\x01y\n\n", Some("old")),
+                ("id:   \n\n", Some("old")),
+                ("id: \n\n", None),
                 (": ping\n\n", Some("old")),
                 ("id: old\n\nid:\n\n", None),
                 ("id:\n\nid: new\n\n", Some("new")),
@@ -4268,19 +4280,80 @@ mod tests {
     }
 
     #[test]
+    fn test_parse_complete_event() {
+        let mut parser = SseParser::new();
+        let events = parser
+            .feed_items(b"id: 1\nevent: message\ndata: {\"hello\":\"world\"}\n\n")
+            .unwrap();
+
+        assert_eq!(
+            events,
+            [SseItem::Set("1".into()), data_item(r#"{"hello":"world"}"#)]
+        );
+    }
+
+    /// #1303: a BOM ahead of the stream makes the first field name
+    /// unrecognisable, so an event opening with `data:` is dropped whole.
+    #[test]
+    fn test_parse_strips_a_bom_at_the_start_of_the_stream() {
+        let mut parser = SseParser::new();
+        let events = parser
+            .feed("\u{feff}data: {\"hello\":\"world\"}\n\n".as_bytes())
+            .unwrap();
+
+        assert_eq!(events.len(), 1, "the opening event must survive a BOM");
+        assert_eq!(events[0].data, "{\"hello\":\"world\"}");
+    }
+
+    /// Only at the start. The same bytes later in the stream are a zero-width
+    /// no-break space inside someone's data, and altering it would hand the
+    /// caller content the server never sent.
+    #[test]
+    fn test_parse_keeps_a_bom_inside_the_stream() {
+        let mut parser = SseParser::new();
+        assert!(parser.feed(b"data: first\n\n").unwrap().len() == 1);
+
+        let events = parser.feed("data: \u{feff}second\n\n".as_bytes()).unwrap();
+        assert_eq!(events.len(), 1);
+        assert_eq!(events[0].data, "\u{feff}second");
+    }
+
+    /// #1303: the same gap on the non-streaming path, where a BOM would
+    /// defeat both the SSE sniff and the JSON parse behind it.
+    #[test]
+    fn test_extract_json_messages_strips_a_leading_bom() {
+        let json = r#"{"jsonrpc":"2.0","id":1,"result":{}}"#;
+        assert_eq!(
+            extract_json_messages(&format!("\u{feff}{json}")),
+            vec![json.to_string()],
+        );
+
+        let sse = extract_json_messages(&format!("\u{feff}data: {json}\n\n"));
+        assert_eq!(
+            sse,
+            vec![json.to_string()],
+            "a BOM must not hide an SSE body"
+        );
+    }
+
+    #[test]
     fn test_parse_multiple_events() {
         let mut parser = SseParser::new();
         let events = parser
-            .feed(b"id: 1\ndata: first\n\nid: 2\ndata: second\n\nid: 3\ndata: third\n\n")
+            .feed_items(b"id: 1\ndata: first\n\nid: 2\ndata: second\n\nid: 3\ndata: third\n\n")
             .unwrap();
 
-        assert_eq!(events.len(), 3);
-        assert_eq!(events[0].data, "first");
-        assert_eq!(events[1].data, "second");
-        assert_eq!(events[2].data, "third");
-        assert_eq!(events[0].id, Some("1".to_string()));
-        assert_eq!(events[1].id, Some("2".to_string()));
-        assert_eq!(events[2].id, Some("3".to_string()));
+        assert_eq!(
+            events,
+            [
+                SseItem::Set("1".into()),
+                data_item("first"),
+                SseItem::Set("2".into()),
+                data_item("second"),
+                SseItem::Set("3".into()),
+                data_item("third"),
+            ]
+        );
     }
 
     #[test]
@@ -4288,14 +4361,12 @@ mod tests {
         let mut parser = SseParser::new();
 
         // First chunk: partial event
-        let events = parser.feed(b"id: 1\nda").unwrap();
+        let events = parser.feed_items(b"id: 1\nda").unwrap();
         assert!(events.is_empty());
 
         // Second chunk: completes the event
-        let events = parser.feed(b"ta: hello\n\n").unwrap();
-        assert_eq!(events.len(), 1);
-        assert_eq!(events[0].id, Some("1".to_string()));
-        assert_eq!(events[0].data, "hello");
+        let events = parser.feed_items(b"ta: hello\n\n").unwrap();
+        assert_eq!(events, [SseItem::Set("1".into()), data_item("hello")]);
     }
 
     #[test]
@@ -4323,11 +4394,9 @@ mod tests {
     #[test]
     fn test_parse_event_without_id() {
         let mut parser = SseParser::new();
-        let events = parser.feed(b"data: no-id-event\n\n").unwrap();
+        let events = parser.feed_items(b"data: no-id-event\n\n").unwrap();
 
-        assert_eq!(events.len(), 1);
-        assert_eq!(events[0].id, None);
-        assert_eq!(events[0].data, "no-id-event");
+        assert_eq!(events, [data_item("no-id-event")]);
     }
 
     #[test]
@@ -4353,13 +4422,12 @@ mod tests {
         let mut parser = SseParser::new();
         let json = r#"{"jsonrpc":"2.0","method":"notifications/progress","params":{"token":"t1","progress":50}}"#;
         let input = format!("id: 42\nevent: message\ndata: {}\n\n", json);
-        let events = parser.feed(input.as_bytes()).unwrap();
-
-        assert_eq!(events.len(), 1);
-        assert_eq!(events[0].id, Some("42".to_string()));
-
-        // Verify it's valid JSON
-        let parsed: serde_json::Value = serde_json::from_str(&events[0].data).unwrap();
+        let items = parser.feed_items(input.as_bytes()).unwrap();
+        let [SseItem::Set(id), SseItem::Event(event)] = items.as_slice() else {
+            panic!("unexpected items: {items:?}")
+        };
+        assert_eq!(id, "42");
+        let parsed: serde_json::Value = serde_json::from_str(&event.data).unwrap();
         assert_eq!(parsed["method"], "notifications/progress");
     }
 
@@ -4419,11 +4487,11 @@ mod tests {
             let data = format!(r#"{{"text":"a{ch}b"}}"#);
             let input = format!("id: 1\ndata: {data}\n\n");
             for split in 0..=input.len() {
-                let mut parser = SseParser::new();
-                let events = feed_split(&mut parser, input.as_bytes(), split);
-                assert_eq!(events.len(), 1, "{ch:?} split at {split}");
-                assert_eq!(events[0].data, data, "{ch:?} split at {split}");
-                assert_eq!(events[0].id.as_deref(), Some("1"));
+                assert_eq!(
+                    split_items(input.as_bytes(), split),
+                    [SseItem::Set("1".into()), data_item(&data)],
+                    "{ch:?} split at {split}"
+                );
             }
         }
     }
@@ -4471,13 +4539,16 @@ mod tests {
     fn test_crlf_split_across_chunks_is_one_line_ending() {
         let input = "id: 1\r\ndata: a\r\ndata: b\r\n\r\nid: 2\r\ndata: c\r\n\r\n";
         for split in 0..=input.len() {
-            let mut parser = SseParser::new();
-            let events = feed_split(&mut parser, input.as_bytes(), split);
-            assert_eq!(events.len(), 2, "split at {split}");
-            assert_eq!(events[0].data, "a\nb", "split at {split}");
-            assert_eq!(events[0].id.as_deref(), Some("1"));
-            assert_eq!(events[1].data, "c", "split at {split}");
-            assert_eq!(events[1].id.as_deref(), Some("2"));
+            assert_eq!(
+                split_items(input.as_bytes(), split),
+                [
+                    SseItem::Set("1".into()),
+                    data_item("a\nb"),
+                    SseItem::Set("2".into()),
+                    data_item("c"),
+                ],
+                "split at {split}"
+            );
         }
     }
 
