@@ -2,6 +2,17 @@
 
 All notable changes to this project will be documented in this file.
 
+## [0.31.2] - 2027-01-02
+
+### Bug Fixes
+
+- **client:** Deliver buffered HTTP replies before session loss ([#1792](https://github.com/joshrotenberg/tower-mcp/pull/1792))
+- **http:** Serialize session restore and removal ([#1793](https://github.com/joshrotenberg/tower-mcp/pull/1793))
+- **client:** Honor empty SSE event IDs when reconnecting ([#1822](https://github.com/joshrotenberg/tower-mcp/pull/1822))
+- **oauth:** Require iss and aud claims when expected values are set ([#1819](https://github.com/joshrotenberg/tower-mcp/pull/1819))
+
+
+
 ## [0.31.1] - 2026-12-29
 
 ### Features

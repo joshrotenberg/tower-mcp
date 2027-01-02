@@ -2,6 +2,10 @@
 
 All notable changes to this project will be documented in this file.
 
+## [0.31.2] - 2027-01-02
+
+
+
 ## [0.31.1] - 2026-12-29
 
 
