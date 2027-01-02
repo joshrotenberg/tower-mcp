@@ -1,0 +1,14 @@
+{
+ "command": "node",
+ "args": [
+  "${ENTRY_DIR}/../../upstream/npm/drawio__mcp/node_modules/@drawio/mcp/src/index.js"
+ ],
+ "env": {
+  "HOME": "${TMPDIR}/home",
+  "XDG_CACHE_HOME": "${TMPDIR}/home/.cache",
+  "XDG_CONFIG_HOME": "${TMPDIR}/home/.config",
+  "DRAWIO_ICON_SERVICE_URL": "off"
+ },
+ "source": "../../upstream/npm/drawio__mcp/node_modules/@drawio/mcp/src",
+ "timeoutSec": 90
+}

@@ -1,0 +1,802 @@
+{
+ "$sequence": [
+  {
+   "tool": "new_page",
+   "args": {
+    "url": "file://${FIXTURE}/page.html"
+   },
+   "note": "page 2: the fixture page every later call works on"
+  },
+  {
+   "tool": "take_snapshot",
+   "args": {
+    "pageId": 2
+   },
+   "note": "snapshot 1: gives the uids (1_N) used below"
+  },
+  {
+   "tool": "new_page",
+   "args": {
+    "url": "file://${FIXTURE}/second.html",
+    "background": true
+   },
+   "note": "page 3, opened in the background; closed later by close_page"
+  },
+  {
+   "tool": "click",
+   "args": {
+    "pageId": 2,
+    "uid": "1_17"
+   },
+   "note": "the Ask button opens a confirm() dialog"
+  },
+  {
+   "tool": "handle_dialog",
+   "args": {
+    "pageId": 2,
+    "action": "accept"
+   },
+   "note": "accept the open dialog"
+  },
+  {
+   "tool": "evaluate_script",
+   "args": {
+    "pageId": 2,
+    "function": "() => document.getElementById('status').textContent"
+   },
+   "note": "the page saw the accepted dialog"
+  },
+  {
+   "tool": "performance_start_trace",
+   "args": {
+    "pageId": 3,
+    "reload": false,
+    "autoStop": false
+   },
+   "note": "start a trace on the idle second page"
+  },
+  {
+   "tool": "performance_stop_trace",
+   "args": {
+    "pageId": 3
+   },
+   "note": "stop it: summary of an empty trace"
+  },
+  {
+   "tool": "screencast_start",
+   "args": {
+    "pageId": 3,
+    "filePath": "${FIXTURE}/cast.mp4"
+   },
+   "note": "start recording page 3"
+  },
+  {
+   "tool": "screencast_stop",
+   "args": {
+    "pageId": 3
+   },
+   "note": "stop recording"
+  }
+ ],
+ "click": {
+  "auto": false,
+  "cases": [
+   {
+    "args": {
+     "pageId": 2,
+     "uid": "1_16"
+    },
+    "note": "Count button"
+   },
+   {
+    "args": {
+     "pageId": 2,
+     "uid": "1_16",
+     "dblClick": true,
+     "includeSnapshot": true
+    },
+    "note": "double click, with the snapshot in the answer"
+   },
+   {
+    "args": {
+     "pageId": 2,
+     "uid": "9_99"
+    },
+    "note": "a uid that is in no snapshot"
+   }
+  ]
+ },
+ "close_page": {
+  "auto": false,
+  "cases": [
+   {
+    "args": {
+     "pageId": 3
+    },
+    "note": "close the second page"
+   },
+   {
+    "args": {
+     "pageId": 3
+    },
+    "note": "already closed"
+   }
+  ]
+ },
+ "drag": {
+  "auto": false,
+  "cases": [
+   {
+    "args": {
+     "pageId": 2,
+     "from_uid": "1_18",
+     "to_uid": "1_19",
+     "includeSnapshot": true
+    },
+    "note": "drag the box onto the drop target"
+   }
+  ]
+ },
+ "emulate": {
+  "auto": false,
+  "cases": [
+   {
+    "args": {
+     "pageId": 2,
+     "colorScheme": "dark",
+     "viewport": "800x600"
+    },
+    "note": "dark scheme and a viewport"
+   },
+   {
+    "args": {
+     "pageId": 2,
+     "userAgent": "ReplayAgent/1.0",
+     "prefersReducedMotion": "reduce"
+    },
+    "note": "replaces the previous settings"
+   }
+  ]
+ },
+ "evaluate_script": {
+  "auto": false,
+  "cases": [
+   {
+    "args": {
+     "pageId": 2,
+     "function": "() => ({ title: document.title, dark: matchMedia('(prefers-color-scheme: dark)').matches, ua: navigator.userAgent, width: innerWidth })"
+    },
+    "note": "object result; shows the emulation"
+   },
+   {
+    "args": {
+     "pageId": 2,
+     "function": "(el) => el.textContent",
+     "args": [
+      "1_1"
+     ]
+    },
+    "note": "element argument by uid"
+   },
+   {
+    "args": {
+     "pageId": 2,
+     "sourcePath": "${FIXTURE}/title.js"
+    },
+    "note": "source read from a file inside the roots"
+   },
+   {
+    "args": {
+     "pageId": 2,
+     "function": "() => { throw new RangeError('from the page') }"
+    },
+    "note": "the script throws"
+   },
+   {
+    "args": {
+     "pageId": 2,
+     "function": "async () => { await new Promise(r => setTimeout(r, 20)); return [1, 'two', null] }"
+    },
+    "note": "async function"
+   }
+  ]
+ },
+ "fill": {
+  "auto": false,
+  "cases": [
+   {
+    "args": {
+     "pageId": 2,
+     "uid": "1_5",
+     "value": "Ada"
+    },
+    "note": "text input"
+   },
+   {
+    "args": {
+     "pageId": 2,
+     "uid": "1_7",
+     "value": "green",
+     "includeSnapshot": true
+    },
+    "note": "select an option"
+   }
+  ]
+ },
+ "fill_form": {
+  "auto": false,
+  "cases": [
+   {
+    "args": {
+     "pageId": 2,
+     "elements": [
+      {
+       "uid": "1_5",
+       "value": "Grace"
+      },
+      {
+       "uid": "1_7",
+       "value": "blue"
+      },
+      {
+       "uid": "1_11",
+       "value": "true"
+      }
+     ],
+     "includeSnapshot": true
+    },
+    "note": "three controls at once"
+   }
+  ]
+ },
+ "get_console_message": {
+  "auto": false,
+  "cases": [
+   {
+    "args": {
+     "pageId": 2,
+     "msgid": 1
+    },
+    "note": "the first log line"
+   },
+   {
+    "args": {
+     "pageId": 2,
+     "msgid": 3
+    },
+    "note": "the console.error"
+   },
+   {
+    "args": {
+     "pageId": 2,
+     "msgid": 4242
+    },
+    "note": "no such message"
+   }
+  ]
+ },
+ "get_css_styles": {
+  "auto": false,
+  "cases": [
+   {
+    "args": {
+     "pageId": 2,
+     "uid": "1_1",
+     "computedProperties": [
+      "font-size",
+      "color",
+      "margin-top"
+     ]
+    },
+    "note": "heading styles"
+   }
+  ]
+ },
+ "get_devtools_comments": {
+  "auto": false,
+  "cases": [
+   {
+    "args": {
+     "pageId": 2,
+     "timeout": 0
+    },
+    "note": "no comments pending"
+   }
+  ]
+ },
+ "get_network_request": {
+  "auto": false,
+  "cases": [
+   {
+    "args": {
+     "pageId": 2,
+     "reqid": 1
+    },
+    "note": "the document request"
+   },
+   {
+    "args": {
+     "pageId": 2,
+     "reqid": 777
+    },
+    "note": "no such request"
+   }
+  ]
+ },
+ "handle_dialog": {
+  "auto": false,
+  "cases": [
+   {
+    "args": {
+     "pageId": 2,
+     "action": "dismiss"
+    },
+    "note": "no dialog is open now (the accepted one is in the opening sequence)"
+   }
+  ]
+ },
+ "hover": {
+  "auto": false,
+  "cases": [
+   {
+    "args": {
+     "pageId": 2,
+     "uid": "1_16"
+    },
+    "note": "hover the Count button"
+   }
+  ]
+ },
+ "lighthouse_audit": {
+  "auto": false,
+  "cases": [
+   {
+    "args": {
+     "pageId": 2,
+     "mode": "snapshot",
+     "outputDirPath": "${FIXTURE}/lh"
+    },
+    "note": "snapshot audit of the fixture page"
+   }
+  ]
+ },
+ "list_console_messages": {
+  "auto": false,
+  "cases": [
+   {
+    "args": {
+     "pageId": 2
+    },
+    "note": "everything since the navigation"
+   },
+   {
+    "args": {
+     "pageId": 2,
+     "types": [
+      "error",
+      "warn"
+     ],
+     "pageSize": 1
+    },
+    "note": "filtered, one per page"
+   },
+   {
+    "args": {
+     "pageId": 2,
+     "types": [
+      "error",
+      "warn"
+     ],
+     "pageSize": 1,
+     "pageIdx": 1
+    },
+    "note": "second page of the same"
+   }
+  ]
+ },
+ "list_network_requests": {
+  "auto": false,
+  "cases": [
+   {
+    "args": {
+     "pageId": 2
+    },
+    "note": "all requests"
+   },
+   {
+    "args": {
+     "pageId": 2,
+     "resourceTypes": [
+      "image"
+     ]
+    },
+    "note": "filter that matches nothing"
+   }
+  ]
+ },
+ "list_pages": {
+  "auto": false,
+  "cases": [
+   {
+    "args": {},
+    "note": "open pages"
+   }
+  ]
+ },
+ "navigate_page": {
+  "auto": false,
+  "cases": [
+   {
+    "args": {
+     "pageId": 1,
+     "type": "url",
+     "url": "file://${FIXTURE}/second.html"
+    },
+    "note": "page 1 goes to the second fixture"
+   },
+   {
+    "args": {
+     "pageId": 1,
+     "type": "back"
+    },
+    "note": "back to about:blank"
+   },
+   {
+    "args": {
+     "pageId": 1,
+     "type": "forward"
+    },
+    "note": "forward again"
+   },
+   {
+    "args": {
+     "pageId": 1,
+     "type": "reload"
+    },
+    "note": "reload"
+   }
+  ]
+ },
+ "new_page": {
+  "auto": false,
+  "cases": [
+   {
+    "args": {
+     "url": "file://${FIXTURE}/second.html"
+    },
+    "note": "a new foreground page"
+   },
+   {
+    "args": {
+     "url": "about:blank",
+     "background": true
+    },
+    "note": "a background page"
+   }
+  ]
+ },
+ "open_devtools": {
+  "auto": false,
+  "cases": [
+   {
+    "args": {
+     "pageId": 2
+    },
+    "note": "DevTools window for the fixture page"
+   }
+  ]
+ },
+ "performance_analyze_custom_track": {
+  "auto": false,
+  "cases": [
+   {
+    "args": {
+     "pageId": 3,
+     "trackName": "replay"
+    },
+    "note": "page was closed"
+   },
+   {
+    "args": {
+     "pageId": 2,
+     "trackName": "replay"
+    },
+    "note": "no trace recorded on this page"
+   }
+  ]
+ },
+ "performance_analyze_insight": {
+  "auto": false,
+  "cases": [
+   {
+    "args": {
+     "pageId": 2,
+     "insightSetId": "NAVIGATION_0",
+     "insightName": "LCPBreakdown"
+    },
+    "note": "no trace recorded on this page"
+   }
+  ]
+ },
+ "performance_start_trace": {
+  "auto": false,
+  "cases": [
+   {
+    "args": {
+     "pageId": 2,
+     "reload": false,
+     "autoStop": false
+    },
+    "note": "start without reloading"
+   }
+  ]
+ },
+ "performance_stop_trace": {
+  "auto": false,
+  "cases": [
+   {
+    "args": {
+     "pageId": 2
+    },
+    "note": "stop the trace started just before"
+   },
+   {
+    "args": {
+     "pageId": 2
+    },
+    "note": "nothing is recording"
+   }
+  ]
+ },
+ "press_key": {
+  "auto": false,
+  "cases": [
+   {
+    "args": {
+     "pageId": 2,
+     "key": "Tab"
+    },
+    "note": "move focus"
+   },
+   {
+    "args": {
+     "pageId": 2,
+     "key": "Control+A",
+     "includeSnapshot": true
+    },
+    "note": "a key combination"
+   }
+  ]
+ },
+ "resize_page": {
+  "auto": false,
+  "cases": [
+   {
+    "args": {
+     "pageId": 2,
+     "width": 900,
+     "height": 700
+    },
+    "note": "resize the fixture page"
+   }
+  ]
+ },
+ "resolve_devtools_comment": {
+  "auto": false,
+  "cases": [
+   {
+    "args": {
+     "pageId": 2,
+     "threadId": "none",
+     "replyText": "done"
+    },
+    "note": "unknown thread"
+   }
+  ]
+ },
+ "reveal_in_devtools": {
+  "auto": false,
+  "cases": [
+   {
+    "args": {
+     "pageId": 2,
+     "panelName": "console"
+    },
+    "note": "console panel"
+   },
+   {
+    "args": {
+     "pageId": 2,
+     "uid": "1_1"
+    },
+    "note": "a DOM node"
+   }
+  ]
+ },
+ "screencast_start": {
+  "auto": false,
+  "cases": [
+   {
+    "args": {
+     "pageId": 2,
+     "filePath": "${FIXTURE}/cast2.mp4"
+    },
+    "note": "record the fixture page"
+   }
+  ]
+ },
+ "screencast_stop": {
+  "auto": false,
+  "cases": [
+   {
+    "args": {
+     "pageId": 2
+    },
+    "note": "stop and save"
+   },
+   {
+    "args": {
+     "pageId": 2
+    },
+    "note": "nothing is recording"
+   }
+  ]
+ },
+ "select_page": {
+  "auto": false,
+  "cases": [
+   {
+    "args": {
+     "pageId": 1
+    },
+    "note": "select page 1"
+   },
+   {
+    "args": {
+     "pageId": 2,
+     "bringToFront": true
+    },
+    "note": "back to the fixture page"
+   },
+   {
+    "args": {
+     "pageId": 99
+    },
+    "note": "no such page"
+   }
+  ]
+ },
+ "set_logpoints": {
+  "auto": false,
+  "cases": [
+   {
+    "args": {
+     "pageId": 2,
+     "logpoints": []
+    },
+    "note": "clear all logpoints"
+   }
+  ]
+ },
+ "take_heapsnapshot": {
+  "auto": false,
+  "cases": [
+   {
+    "args": {
+     "pageId": 2,
+     "filePath": "${FIXTURE}/heap.heapsnapshot"
+    },
+    "note": "written into the fixture directory"
+   }
+  ]
+ },
+ "take_screenshot": {
+  "auto": false,
+  "cases": [
+   {
+    "args": {
+     "pageId": 2,
+     "filePath": "${FIXTURE}/shot.png"
+    },
+    "note": "saved to a file"
+   },
+   {
+    "args": {
+     "pageId": 2,
+     "format": "jpeg",
+     "quality": 50,
+     "uid": "1_1"
+    },
+    "note": "one element, returned inline"
+   }
+  ]
+ },
+ "take_snapshot": {
+  "auto": false,
+  "cases": [
+   {
+    "args": {
+     "pageId": 2
+    },
+    "note": "current state of the form"
+   },
+   {
+    "args": {
+     "pageId": 2,
+     "verbose": true,
+     "filePath": "${FIXTURE}/snapshot.txt"
+    },
+    "note": "verbose, to a file"
+   }
+  ]
+ },
+ "type_text": {
+  "auto": false,
+  "cases": [
+   {
+    "args": {
+     "pageId": 2,
+     "text": "typed"
+    },
+    "note": "types into whatever has the focus"
+   },
+   {
+    "args": {
+     "pageId": 2,
+     "text": "more",
+     "submitKey": "Enter"
+    },
+    "note": "with a submit key"
+   }
+  ]
+ },
+ "upload_file": {
+  "auto": false,
+  "cases": [
+   {
+    "args": {
+     "pageId": 2,
+     "uid": "1_14",
+     "filePaths": [
+      "${FIXTURE}/upload.txt"
+     ]
+    },
+    "note": "choose a file inside the roots"
+   },
+   {
+    "args": {
+     "pageId": 2,
+     "uid": "1_14",
+     "filePaths": [
+      "/etc/hostname"
+     ]
+    },
+    "note": "outside the roots"
+   }
+  ]
+ },
+ "wait_for": {
+  "auto": false,
+  "cases": [
+   {
+    "args": {
+     "pageId": 2,
+     "text": [
+      "Fixture page"
+     ]
+    },
+    "note": "text that is there"
+   },
+   {
+    "args": {
+     "pageId": 2,
+     "text": [
+      "never there"
+     ],
+     "timeout": 300
+    },
+    "note": "times out"
+   }
+  ]
+ }
+}

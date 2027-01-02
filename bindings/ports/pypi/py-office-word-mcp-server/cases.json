@@ -1,0 +1,1107 @@
+{
+ "$sequence": [
+  {
+   "tool": "create_document",
+   "args": {
+    "filename": "report.docx",
+    "title": "Quarterly Report",
+    "author": "Ada"
+   }
+  },
+  {
+   "tool": "add_heading",
+   "args": {
+    "filename": "report.docx",
+    "text": "Introduction",
+    "level": 1
+   }
+  },
+  {
+   "tool": "add_paragraph",
+   "args": {
+    "filename": "report.docx",
+    "text": "The quick brown fox jumps over the lazy dog."
+   }
+  },
+  {
+   "tool": "add_paragraph",
+   "args": {
+    "filename": "report.docx",
+    "text": "Revenue grew by ten percent in the second quarter."
+   }
+  },
+  {
+   "tool": "add_heading",
+   "args": {
+    "filename": "report.docx",
+    "text": "Details",
+    "level": 2
+   }
+  },
+  {
+   "tool": "add_paragraph",
+   "args": {
+    "filename": "report.docx",
+    "text": "Details paragraph one."
+   }
+  },
+  {
+   "tool": "add_paragraph",
+   "args": {
+    "filename": "report.docx",
+    "text": "Details paragraph two."
+   }
+  },
+  {
+   "tool": "add_heading",
+   "args": {
+    "filename": "report.docx",
+    "text": "Summary",
+    "level": 1
+   }
+  },
+  {
+   "tool": "add_paragraph",
+   "args": {
+    "filename": "report.docx",
+    "text": "The old summary."
+   }
+  },
+  {
+   "tool": "add_heading",
+   "args": {
+    "filename": "report.docx",
+    "text": "Manual block",
+    "level": 1
+   }
+  },
+  {
+   "tool": "add_paragraph",
+   "args": {
+    "filename": "report.docx",
+    "text": "START"
+   }
+  },
+  {
+   "tool": "add_paragraph",
+   "args": {
+    "filename": "report.docx",
+    "text": "between the anchors"
+   }
+  },
+  {
+   "tool": "add_paragraph",
+   "args": {
+    "filename": "report.docx",
+    "text": "END"
+   }
+  },
+  {
+   "tool": "add_table",
+   "args": {
+    "filename": "report.docx",
+    "rows": 3,
+    "cols": 3,
+    "data": [
+     [
+      "Name",
+      "Qty",
+      "Price"
+     ],
+     [
+      "Apple",
+      "3",
+      "1.50"
+     ],
+     [
+      "Pear",
+      "5",
+      "2.25"
+     ]
+    ]
+   }
+  },
+  {
+   "tool": "add_table",
+   "args": {
+    "filename": "report.docx",
+    "rows": 4,
+    "cols": 4
+   }
+  },
+  {
+   "tool": "create_document",
+   "args": {
+    "filename": "notes.docx"
+   }
+  },
+  {
+   "tool": "add_paragraph",
+   "args": {
+    "filename": "notes.docx",
+    "text": "A note about the fox and the hound."
+   }
+  },
+  {
+   "tool": "add_paragraph",
+   "args": {
+    "filename": "notes.docx",
+    "text": "Second note paragraph."
+   }
+  },
+  {
+   "tool": "add_paragraph",
+   "args": {
+    "filename": "notes.docx",
+    "text": "Third note paragraph."
+   }
+  },
+  {
+   "tool": "create_document",
+   "args": {
+    "filename": "secret.docx",
+    "title": "Secret"
+   }
+  },
+  {
+   "tool": "add_paragraph",
+   "args": {
+    "filename": "secret.docx",
+    "text": "classified"
+   }
+  }
+ ],
+ "create_document": [
+  {
+   "args": {
+    "filename": "fresh.docx",
+    "title": "Fresh",
+    "author": "Bob"
+   }
+  },
+  {
+   "args": {
+    "filename": "plain"
+   }
+  }
+ ],
+ "copy_document": [
+  {
+   "args": {
+    "source_filename": "report.docx",
+    "destination_filename": "copy.docx"
+   }
+  },
+  {
+   "args": {
+    "source_filename": "notes.docx"
+   }
+  },
+  {
+   "args": {
+    "source_filename": "missing.docx"
+   }
+  }
+ ],
+ "get_document_info": [
+  {
+   "args": {
+    "filename": "report.docx"
+   }
+  },
+  {
+   "args": {
+    "filename": "missing.docx"
+   }
+  }
+ ],
+ "get_document_text": [
+  {
+   "args": {
+    "filename": "report.docx"
+   }
+  },
+  {
+   "args": {
+    "filename": "notes.docx"
+   }
+  }
+ ],
+ "get_document_outline": [
+  {
+   "args": {
+    "filename": "report.docx"
+   }
+  }
+ ],
+ "list_available_documents": [
+  {
+   "args": {}
+  },
+  {
+   "args": {
+    "directory": "."
+   }
+  },
+  {
+   "args": {
+    "directory": "no_such_dir"
+   }
+  }
+ ],
+ "get_document_xml": [
+  {
+   "args": {
+    "filename": "notes.docx"
+   }
+  }
+ ],
+ "insert_header_near_text": [
+  {
+   "args": {
+    "filename": "report.docx",
+    "target_text": "Revenue grew",
+    "header_title": "Finance",
+    "position": "before",
+    "header_style": "Heading 2"
+   }
+  },
+  {
+   "args": {
+    "filename": "report.docx",
+    "target_paragraph_index": 1,
+    "header_title": "By Index"
+   }
+  },
+  {
+   "args": {
+    "filename": "report.docx",
+    "target_text": "not in the document",
+    "header_title": "X"
+   }
+  }
+ ],
+ "insert_line_or_paragraph_near_text": [
+  {
+   "args": {
+    "filename": "report.docx",
+    "target_text": "quick brown fox",
+    "line_text": "An inserted line.",
+    "position": "after"
+   }
+  },
+  {
+   "args": {
+    "filename": "report.docx",
+    "target_paragraph_index": 0,
+    "line_text": "Very first line",
+    "position": "before",
+    "line_style": "Normal"
+   }
+  }
+ ],
+ "insert_numbered_list_near_text": [
+  {
+   "args": {
+    "filename": "report.docx",
+    "target_text": "Details paragraph two.",
+    "list_items": [
+     "one",
+     "two",
+     "three"
+    ],
+    "position": "after",
+    "bullet_type": "number"
+   }
+  },
+  {
+   "args": {
+    "filename": "report.docx",
+    "target_text": "Details paragraph one.",
+    "list_items": [
+     "a",
+     "b"
+    ]
+   }
+  }
+ ],
+ "add_paragraph": [
+  {
+   "args": {
+    "filename": "report.docx",
+    "text": "Styled paragraph.",
+    "font_name": "Arial",
+    "font_size": 14,
+    "bold": true,
+    "italic": true,
+    "color": "FF0000"
+   }
+  },
+  {
+   "args": {
+    "filename": "report.docx",
+    "text": "With style",
+    "style": "Normal"
+   }
+  },
+  {
+   "args": {
+    "filename": "missing.docx",
+    "text": "x"
+   }
+  }
+ ],
+ "add_heading": [
+  {
+   "args": {
+    "filename": "report.docx",
+    "text": "Appendix",
+    "level": 2,
+    "font_name": "Georgia",
+    "font_size": 18,
+    "bold": true,
+    "border_bottom": true
+   }
+  },
+  {
+   "args": {
+    "filename": "report.docx",
+    "text": "Level 3",
+    "level": 3
+   }
+  }
+ ],
+ "add_picture": [
+  {
+   "args": {
+    "filename": "report.docx",
+    "image_path": "pixel.png",
+    "width": 1.5
+   }
+  },
+  {
+   "args": {
+    "filename": "report.docx",
+    "image_path": "pixel.png"
+   }
+  },
+  {
+   "args": {
+    "filename": "report.docx",
+    "image_path": "nope.png"
+   }
+  }
+ ],
+ "add_table": [
+  {
+   "args": {
+    "filename": "notes.docx",
+    "rows": 2,
+    "cols": 2,
+    "data": [
+     [
+      "a",
+      "b"
+     ],
+     [
+      "c",
+      "d"
+     ]
+    ]
+   }
+  },
+  {
+   "args": {
+    "filename": "notes.docx",
+    "rows": 1,
+    "cols": 3
+   }
+  }
+ ],
+ "add_page_break": [
+  {
+   "args": {
+    "filename": "notes.docx"
+   }
+  }
+ ],
+ "delete_paragraph": [
+  {
+   "args": {
+    "filename": "notes.docx",
+    "paragraph_index": 1
+   }
+  },
+  {
+   "args": {
+    "filename": "notes.docx",
+    "paragraph_index": 99
+   }
+  }
+ ],
+ "search_and_replace": [
+  {
+   "args": {
+    "filename": "report.docx",
+    "find_text": "lazy dog",
+    "replace_text": "sleepy cat"
+   }
+  },
+  {
+   "args": {
+    "filename": "report.docx",
+    "find_text": "zzz-not-there",
+    "replace_text": "x"
+   }
+  }
+ ],
+ "create_custom_style": [
+  {
+   "args": {
+    "filename": "report.docx",
+    "style_name": "Fancy",
+    "bold": true,
+    "italic": true,
+    "font_size": 13,
+    "font_name": "Verdana",
+    "color": "0000FF",
+    "base_style": "Normal"
+   }
+  },
+  {
+   "args": {
+    "filename": "report.docx",
+    "style_name": "Bare"
+   }
+  }
+ ],
+ "format_text": [
+  {
+   "args": {
+    "filename": "report.docx",
+    "paragraph_index": 2,
+    "start_pos": 0,
+    "end_pos": 5,
+    "bold": true,
+    "italic": true,
+    "underline": true,
+    "color": "00FF00",
+    "font_size": 16,
+    "font_name": "Courier New"
+   }
+  },
+  {
+   "args": {
+    "filename": "report.docx",
+    "paragraph_index": 2,
+    "start_pos": 4,
+    "end_pos": 9,
+    "bold": true
+   }
+  },
+  {
+   "args": {
+    "filename": "report.docx",
+    "paragraph_index": 500,
+    "start_pos": 0,
+    "end_pos": 1
+   }
+  }
+ ],
+ "format_table": [
+  {
+   "args": {
+    "filename": "report.docx",
+    "table_index": 0,
+    "has_header_row": true,
+    "border_style": "single",
+    "shading": [
+     "D9D9D9",
+     "FFFFFF",
+     "F2F2F2"
+    ]
+   }
+  },
+  {
+   "args": {
+    "filename": "report.docx",
+    "table_index": 0
+   }
+  },
+  {
+   "args": {
+    "filename": "report.docx",
+    "table_index": 9
+   }
+  }
+ ],
+ "set_table_cell_shading": [
+  {
+   "args": {
+    "filename": "report.docx",
+    "table_index": 0,
+    "row_index": 1,
+    "col_index": 1,
+    "fill_color": "FFFF00"
+   }
+  },
+  {
+   "args": {
+    "filename": "report.docx",
+    "table_index": 0,
+    "row_index": 1,
+    "col_index": 2,
+    "fill_color": "00FFFF",
+    "pattern": "solid"
+   }
+  }
+ ],
+ "apply_table_alternating_rows": [
+  {
+   "args": {
+    "filename": "report.docx",
+    "table_index": 0
+   }
+  },
+  {
+   "args": {
+    "filename": "report.docx",
+    "table_index": 1,
+    "color1": "EEEEEE",
+    "color2": "CCCCCC"
+   }
+  }
+ ],
+ "highlight_table_header": [
+  {
+   "args": {
+    "filename": "report.docx",
+    "table_index": 0
+   }
+  },
+  {
+   "args": {
+    "filename": "report.docx",
+    "table_index": 1,
+    "header_color": "000000",
+    "text_color": "FFFF00"
+   }
+  }
+ ],
+ "merge_table_cells": [
+  {
+   "args": {
+    "filename": "report.docx",
+    "table_index": 1,
+    "start_row": 0,
+    "start_col": 0,
+    "end_row": 1,
+    "end_col": 1
+   }
+  },
+  {
+   "args": {
+    "filename": "report.docx",
+    "table_index": 1,
+    "start_row": 9,
+    "start_col": 0,
+    "end_row": 9,
+    "end_col": 1
+   }
+  }
+ ],
+ "merge_table_cells_horizontal": [
+  {
+   "args": {
+    "filename": "report.docx",
+    "table_index": 1,
+    "row_index": 2,
+    "start_col": 0,
+    "end_col": 2
+   }
+  }
+ ],
+ "merge_table_cells_vertical": [
+  {
+   "args": {
+    "filename": "report.docx",
+    "table_index": 1,
+    "col_index": 3,
+    "start_row": 1,
+    "end_row": 3
+   }
+  }
+ ],
+ "set_table_cell_alignment": [
+  {
+   "args": {
+    "filename": "report.docx",
+    "table_index": 0,
+    "row_index": 0,
+    "col_index": 0,
+    "horizontal": "center",
+    "vertical": "center"
+   }
+  },
+  {
+   "args": {
+    "filename": "report.docx",
+    "table_index": 0,
+    "row_index": 1,
+    "col_index": 0
+   }
+  }
+ ],
+ "set_table_alignment_all": [
+  {
+   "args": {
+    "filename": "report.docx",
+    "table_index": 0,
+    "horizontal": "right",
+    "vertical": "bottom"
+   }
+  },
+  {
+   "args": {
+    "filename": "report.docx",
+    "table_index": 0
+   }
+  }
+ ],
+ "protect_document": [
+  {
+   "args": {
+    "filename": "secret.docx",
+    "password": "hunter2"
+   }
+  }
+ ],
+ "unprotect_document": [
+  {
+   "args": {
+    "filename": "secret.docx",
+    "password": "wrong"
+   }
+  },
+  {
+   "args": {
+    "filename": "secret.docx",
+    "password": "hunter2"
+   }
+  },
+  {
+   "args": {
+    "filename": "notes.docx",
+    "password": "x"
+   }
+  }
+ ],
+ "add_footnote_to_document": [
+  {
+   "args": {
+    "filename": "report.docx",
+    "paragraph_index": 2,
+    "footnote_text": "First footnote."
+   }
+  }
+ ],
+ "add_footnote_after_text": [
+  {
+   "args": {
+    "filename": "report.docx",
+    "search_text": "Revenue",
+    "footnote_text": "After-text footnote."
+   }
+  },
+  {
+   "args": {
+    "filename": "report.docx",
+    "search_text": "Revenue",
+    "footnote_text": "To another file.",
+    "output_filename": "fn_after.docx"
+   }
+  },
+  {
+   "args": {
+    "filename": "report.docx",
+    "search_text": "zzz-not-there",
+    "footnote_text": "x"
+   }
+  }
+ ],
+ "add_footnote_before_text": [
+  {
+   "args": {
+    "filename": "report.docx",
+    "search_text": "percent",
+    "footnote_text": "Before-text footnote."
+   }
+  },
+  {
+   "args": {
+    "filename": "report.docx",
+    "search_text": "percent",
+    "footnote_text": "y",
+    "output_filename": "fn_before.docx"
+   }
+  }
+ ],
+ "add_footnote_enhanced": [
+  {
+   "args": {
+    "filename": "report.docx",
+    "paragraph_index": 3,
+    "footnote_text": "Enhanced footnote."
+   }
+  },
+  {
+   "args": {
+    "filename": "report.docx",
+    "paragraph_index": 3,
+    "footnote_text": "Enhanced 2.",
+    "output_filename": "fn_enh.docx"
+   }
+  }
+ ],
+ "add_endnote_to_document": [
+  {
+   "args": {
+    "filename": "report.docx",
+    "paragraph_index": 2,
+    "endnote_text": "An endnote."
+   }
+  }
+ ],
+ "customize_footnote_style": [
+  {
+   "args": {
+    "filename": "report.docx"
+   }
+  },
+  {
+   "args": {
+    "filename": "report.docx",
+    "numbering_format": "i, ii, iii",
+    "start_number": 3,
+    "font_name": "Arial",
+    "font_size": 9
+   }
+  }
+ ],
+ "delete_footnote_from_document": [
+  {
+   "args": {
+    "filename": "report.docx",
+    "footnote_id": 1
+   }
+  },
+  {
+   "args": {
+    "filename": "report.docx",
+    "search_text": "percent"
+   }
+  },
+  {
+   "args": {
+    "filename": "report.docx",
+    "footnote_id": 77
+   }
+  }
+ ],
+ "add_footnote_robust": [
+  {
+   "args": {
+    "filename": "report.docx",
+    "search_text": "Details paragraph one",
+    "footnote_text": "Robust by text."
+   }
+  },
+  {
+   "args": {
+    "filename": "report.docx",
+    "paragraph_index": 2,
+    "footnote_text": "Robust by index.",
+    "validate_location": true,
+    "auto_repair": true
+   }
+  },
+  {
+   "args": {
+    "filename": "report.docx",
+    "footnote_text": "neither"
+   }
+  }
+ ],
+ "validate_document_footnotes": [
+  {
+   "args": {
+    "filename": "report.docx"
+   }
+  },
+  {
+   "args": {
+    "filename": "notes.docx"
+   }
+  }
+ ],
+ "delete_footnote_robust": [
+  {
+   "args": {
+    "filename": "report.docx",
+    "footnote_id": 2
+   }
+  },
+  {
+   "args": {
+    "filename": "report.docx",
+    "search_text": "Details paragraph one",
+    "clean_orphans": false
+   }
+  },
+  {
+   "args": {
+    "filename": "report.docx"
+   }
+  }
+ ],
+ "get_paragraph_text_from_document": [
+  {
+   "args": {
+    "filename": "report.docx",
+    "paragraph_index": 0
+   }
+  },
+  {
+   "args": {
+    "filename": "report.docx",
+    "paragraph_index": 3
+   }
+  },
+  {
+   "args": {
+    "filename": "report.docx",
+    "paragraph_index": 999
+   }
+  }
+ ],
+ "find_text_in_document": [
+  {
+   "args": {
+    "filename": "report.docx",
+    "text_to_find": "fox"
+   }
+  },
+  {
+   "args": {
+    "filename": "report.docx",
+    "text_to_find": "FOX",
+    "match_case": false,
+    "whole_word": true
+   }
+  },
+  {
+   "args": {
+    "filename": "report.docx",
+    "text_to_find": "zzz"
+   }
+  }
+ ],
+ "convert_to_pdf": [
+  {
+   "args": {
+    "filename": "notes.docx"
+   }
+  },
+  {
+   "args": {
+    "filename": "notes.docx",
+    "output_filename": "out.pdf"
+   }
+  }
+ ],
+ "replace_paragraph_block_below_header": [
+  {
+   "args": {
+    "filename": "report.docx",
+    "header_text": "Summary",
+    "new_paragraphs": [
+     "New summary one.",
+     "New summary two."
+    ]
+   }
+  },
+  {
+   "args": {
+    "filename": "report.docx",
+    "header_text": "No Such Header",
+    "new_paragraphs": [
+     "x"
+    ]
+   }
+  }
+ ],
+ "replace_block_between_manual_anchors": [
+  {
+   "args": {
+    "filename": "report.docx",
+    "start_anchor_text": "START",
+    "new_paragraphs": [
+     "replaced A",
+     "replaced B"
+    ],
+    "end_anchor_text": "END",
+    "new_paragraph_style": "Normal"
+   }
+  },
+  {
+   "args": {
+    "filename": "report.docx",
+    "start_anchor_text": "zzz-no-anchor",
+    "new_paragraphs": [
+     "x"
+    ]
+   }
+  }
+ ],
+ "get_all_comments": [
+  {
+   "args": {
+    "filename": "report.docx"
+   }
+  }
+ ],
+ "get_comments_by_author": [
+  {
+   "args": {
+    "filename": "report.docx",
+    "author": "Ada"
+   }
+  }
+ ],
+ "get_comments_for_paragraph": [
+  {
+   "args": {
+    "filename": "report.docx",
+    "paragraph_index": 1
+   }
+  }
+ ],
+ "set_table_column_width": [
+  {
+   "args": {
+    "filename": "report.docx",
+    "table_index": 0,
+    "col_index": 0,
+    "width": 120.5
+   }
+  },
+  {
+   "args": {
+    "filename": "report.docx",
+    "table_index": 0,
+    "col_index": 1,
+    "width": 30,
+    "width_type": "percent"
+   }
+  }
+ ],
+ "set_table_column_widths": [
+  {
+   "args": {
+    "filename": "report.docx",
+    "table_index": 0,
+    "widths": [
+     100,
+     80.5,
+     60
+    ]
+   }
+  },
+  {
+   "args": {
+    "filename": "report.docx",
+    "table_index": 0,
+    "widths": [
+     2,
+     1,
+     1
+    ],
+    "width_type": "inches"
+   }
+  }
+ ],
+ "set_table_width": [
+  {
+   "args": {
+    "filename": "report.docx",
+    "table_index": 0,
+    "width": 400
+   }
+  },
+  {
+   "args": {
+    "filename": "report.docx",
+    "table_index": 0,
+    "width": 100,
+    "width_type": "percent"
+   }
+  }
+ ],
+ "auto_fit_table_columns": [
+  {
+   "args": {
+    "filename": "report.docx",
+    "table_index": 0
+   }
+  }
+ ],
+ "format_table_cell_text": [
+  {
+   "args": {
+    "filename": "report.docx",
+    "table_index": 0,
+    "row_index": 1,
+    "col_index": 0,
+    "text_content": "Apple!",
+    "bold": true,
+    "italic": true,
+    "underline": true,
+    "color": "FF0000",
+    "font_size": 12,
+    "font_name": "Arial"
+   }
+  },
+  {
+   "args": {
+    "filename": "report.docx",
+    "table_index": 0,
+    "row_index": 2,
+    "col_index": 0
+   }
+  }
+ ],
+ "set_table_cell_padding": [
+  {
+   "args": {
+    "filename": "report.docx",
+    "table_index": 0,
+    "row_index": 0,
+    "col_index": 0,
+    "top": 2,
+    "bottom": 2.5,
+    "left": 4,
+    "right": 4
+   }
+  },
+  {
+   "args": {
+    "filename": "report.docx",
+    "table_index": 0,
+    "row_index": 0,
+    "col_index": 1,
+    "top": 1,
+    "unit": "dxa"
+   }
+  }
+ ]
+}

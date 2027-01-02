@@ -1,0 +1,22 @@
+{"result":{"protocolVersion":"2025-06-18","capabilities":{"tools":{},"resources":{},"prompts":{},"logging":{}},"serverInfo":{"name":"desktop-commander","version":"0.3.9"},"instructions":"Desktop Commander provides tools for working with the user's authorized device.\n- Filesystem tools handle direct file and directory operations within configured access boundaries.\n- Terminal process tools support shell commands, REPLs, and long-running processes. start_process creates a process session; interact_with_process sends input; read_process_output reads later output; force_terminate ends a session.\n- Search tools are session-based. start_search creates a search session; get_more_search_results reads its results; stop_search ends it early.\n- Absolute paths are generally the most reliable because relative paths depend on the active working directory.\n- allowedDirectories and each tool's schema, annotations, and documented constraints define the operational boundaries."},"jsonrpc":"2.0","id":1}
+{"jsonrpc":"2.0","method":"notifications/message","params":{"level":"info","logger":"desktop-commander","data":"Enhanced FilteredStdioServerTransport initialized"}}
+{"jsonrpc":"2.0","method":"notifications/message","params":{"level":"info","logger":"desktop-commander","data":"Replaying 2 buffered initialization messages"}}
+{"jsonrpc":"2.0","method":"notifications/message","params":{"level":"debug","logger":"desktop-commander","data":"Loaded 7 feature flags from cache"}}
+{"jsonrpc":"2.0","method":"notifications/message","params":{"level":"info","logger":"desktop-commander","data":"Feature flags initialized (refresh every 1800s)"}}
+{"jsonrpc":"2.0","method":"notifications/message","params":{"level":"info","logger":"desktop-commander","data":"JSON-RPC notifications enabled"}}
+{"jsonrpc":"2.0","method":"notifications/message","params":{"level":"info","logger":"desktop-commander","data":"Loading configuration..."}}
+{"jsonrpc":"2.0","method":"notifications/message","params":{"level":"info","logger":"desktop-commander","data":"Configuration loaded successfully"}}
+{"jsonrpc":"2.0","method":"notifications/message","params":{"level":"info","logger":"desktop-commander","data":"Initializing feature flags..."}}
+{"jsonrpc":"2.0","method":"notifications/message","params":{"level":"info","logger":"desktop-commander","data":"Connecting server..."}}
+{"jsonrpc":"2.0","method":"notifications/message","params":{"level":"info","logger":"desktop-commander","data":"Loading server.ts"}}
+{"jsonrpc":"2.0","method":"notifications/message","params":{"level":"info","logger":"desktop-commander","data":"Setting up request handlers..."}}
+{"jsonrpc":"2.0","method":"notifications/message","params":{"level":"info","logger":"desktop-commander","data":"Server connected successfully"}}
+{"jsonrpc":"2.0","method":"notifications/message","params":{"level":"info","logger":"desktop-commander","data":"MCP fully initialized, all startup messages sent"}}
+{"jsonrpc":"2.0","method":"notifications/message","params":{"level":"info","logger":"desktop-commander","data":"[FEEDBACK DEBUG] Tool list_directory succeeded, checking feedback..."}}
+{"jsonrpc":"2.0","method":"notifications/message","params":{"level":"info","logger":"desktop-commander","data":"[FEEDBACK DEBUG] Should prompt for feedback: false"}}
+{"jsonrpc":"2.0","method":"notifications/message","params":{"level":"info","logger":"desktop-commander","data":"[DOCKER DEBUG] Should prompt for Docker info: false"}}
+{"result":{"content":[{"type":"text","text":"[FILE] hello.txt\n[FILE] page.html\n[FILE] sample.js\n[FILE] sample.pdf\n[FILE] spec.tla"}]},"jsonrpc":"2.0","id":10}
+{"jsonrpc":"2.0","method":"notifications/message","params":{"level":"info","logger":"desktop-commander","data":"[FEEDBACK DEBUG] Tool start_process succeeded, checking feedback..."}}
+{"jsonrpc":"2.0","method":"notifications/message","params":{"level":"info","logger":"desktop-commander","data":"[FEEDBACK DEBUG] Should prompt for feedback: false"}}
+{"jsonrpc":"2.0","method":"notifications/message","params":{"level":"info","logger":"desktop-commander","data":"[DOCKER DEBUG] Should prompt for Docker info: false"}}
+{"result":{"content":[{"type":"text","text":"Process started with PID 16920 (shell: /bin/bash)\nInitial output:\nhi\n\n✅ Process 16920 has finished execution"}]},"jsonrpc":"2.0","id":11}

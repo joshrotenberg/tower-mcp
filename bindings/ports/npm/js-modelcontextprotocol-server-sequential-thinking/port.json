@@ -1,0 +1,6 @@
+{
+ "command": "node",
+ "args": ["${ENTRY_DIR}/server/index.js"],
+ "env": {"DISABLE_THOUGHT_LOGGING": "true"},
+ "source": "server"
+}

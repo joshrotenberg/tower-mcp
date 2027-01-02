@@ -1,0 +1,11 @@
+{
+  "sequentialthinking": [
+    {"args": {"thought": "Split the problem in two", "nextThoughtNeeded": true, "thoughtNumber": 1, "totalThoughts": 3}, "note": "first thought"},
+    {"args": {"thought": "Second step", "nextThoughtNeeded": "true", "thoughtNumber": "2", "totalThoughts": "3"}, "note": "numbers and booleans sent as strings are coerced"},
+    {"args": {"thought": "Step one was wrong", "nextThoughtNeeded": true, "thoughtNumber": 3, "totalThoughts": 3, "isRevision": true, "revisesThought": 1}, "note": "revision"},
+    {"args": {"thought": "Another way", "nextThoughtNeeded": true, "thoughtNumber": 4, "totalThoughts": 3, "branchFromThought": 2, "branchId": "alt"}, "note": "branch, and thoughtNumber above totalThoughts"},
+    {"args": {"thought": "Done", "nextThoughtNeeded": false, "thoughtNumber": 5, "totalThoughts": 5, "needsMoreThoughts": false}, "note": "last thought"},
+    {"args": {"thought": "x", "nextThoughtNeeded": "maybe", "thoughtNumber": 1, "totalThoughts": 1}, "note": "custom coercion issue text"},
+    {"args": {"thought": "x", "nextThoughtNeeded": false, "thoughtNumber": 0, "totalThoughts": 1}, "note": "below the minimum"}
+  ]
+}

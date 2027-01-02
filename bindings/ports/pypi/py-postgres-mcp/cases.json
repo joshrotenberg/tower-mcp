@@ -1,0 +1,276 @@
+{
+ "list_schemas": [
+  {
+   "args": {}
+  }
+ ],
+ "list_objects": [
+  {
+   "args": {
+    "schema_name": "shop"
+   }
+  },
+  {
+   "args": {
+    "schema_name": "shop",
+    "object_type": "view"
+   }
+  },
+  {
+   "args": {
+    "schema_name": "shop",
+    "object_type": "sequence"
+   }
+  },
+  {
+   "args": {
+    "schema_name": "public",
+    "object_type": "extension"
+   }
+  },
+  {
+   "args": {
+    "schema_name": "shop",
+    "object_type": "nonsense"
+   },
+   "note": "unsupported type"
+  }
+ ],
+ "get_object_details": [
+  {
+   "args": {
+    "schema_name": "shop",
+    "object_name": "orders"
+   }
+  },
+  {
+   "args": {
+    "schema_name": "shop",
+    "object_name": "paid_orders",
+    "object_type": "view"
+   }
+  },
+  {
+   "args": {
+    "schema_name": "shop",
+    "object_name": "invoice_no",
+    "object_type": "sequence"
+   }
+  },
+  {
+   "args": {
+    "schema_name": "public",
+    "object_name": "plpgsql",
+    "object_type": "extension"
+   }
+  },
+  {
+   "args": {
+    "schema_name": "shop",
+    "object_name": "missing"
+   }
+  }
+ ],
+ "explain_query": [
+  {
+   "args": {
+    "sql": "select * from shop.orders where customer_id = 7"
+   }
+  },
+  {
+   "args": {
+    "sql": "select c.name, sum(o.total) from shop.orders o join shop.customers c on c.id = o.customer_id group by c.name"
+   }
+  },
+  {
+   "args": {
+    "sql": "select * from shop.orders where note = 'gift'",
+    "hypothetical_indexes": [
+     {
+      "table": "shop.orders",
+      "columns": [
+       "note"
+      ]
+     }
+    ]
+   },
+   "note": "needs hypopg, which the fixture cluster lacks: the server's own message"
+  },
+  {
+   "args": {
+    "sql": "select * from shop.customers where id = 3",
+    "analyze": true,
+    "hypothetical_indexes": [
+     {
+      "table": "shop.customers",
+      "columns": [
+       "name"
+      ]
+     }
+    ]
+   },
+   "note": "analyze with hypothetical indexes is refused"
+  },
+  {
+   "args": {
+    "sql": "select * from shop.nope"
+   },
+   "note": "unknown table"
+  }
+ ],
+ "analyze_workload_indexes": [
+  {
+   "args": {}
+  },
+  {
+   "args": {
+    "max_index_size_mb": 100,
+    "method": "dta"
+   }
+  }
+ ],
+ "analyze_query_indexes": [
+  {
+   "args": {
+    "queries": [
+     "select * from shop.orders where note = 'gift'"
+    ]
+   }
+  },
+  {
+   "args": {
+    "queries": []
+   },
+   "note": "nothing to analyze"
+  },
+  {
+   "args": {
+    "queries": [
+     "select 1",
+     "select 2",
+     "select 3",
+     "select 4",
+     "select 5",
+     "select 6",
+     "select 7",
+     "select 8",
+     "select 9",
+     "select 10",
+     "select 11"
+    ]
+   },
+   "note": "over the limit"
+  }
+ ],
+ "analyze_db_health": [
+  {
+   "args": {
+    "health_type": "index"
+   }
+  },
+  {
+   "args": {
+    "health_type": "sequence"
+   }
+  },
+  {
+   "args": {
+    "health_type": "constraint"
+   }
+  },
+  {
+   "args": {
+    "health_type": "replication"
+   }
+  },
+  {
+   "args": {
+    "health_type": "connection"
+   },
+   "note": "counts the connections of the run's own cluster"
+  },
+  {
+   "args": {
+    "health_type": "vacuum"
+   }
+  },
+  {
+   "args": {
+    "health_type": "buffer"
+   }
+  },
+  {
+   "args": {
+    "health_type": "index,sequence"
+   }
+  },
+  {
+   "args": {
+    "health_type": "all"
+   }
+  },
+  {
+   "args": {
+    "health_type": "nonsense"
+   }
+  }
+ ],
+ "get_top_queries": [
+  {
+   "args": {}
+  },
+  {
+   "args": {
+    "sort_by": "total_time",
+    "limit": 3
+   }
+  },
+  {
+   "args": {
+    "sort_by": "nonsense"
+   }
+  }
+ ],
+ "execute_sql": [
+  {
+   "args": {
+    "sql": "select id, name, email, created from shop.customers where id <= 3 order by id"
+   }
+  },
+  {
+   "args": {
+    "sql": "select status, count(*) as n, sum(total) as total from shop.orders group by status order by status"
+   }
+  },
+  {
+   "args": {
+    "sql": "update shop.orders set note = 'gift' where id = 10 returning id, note"
+   },
+   "note": "writes the value the row already has"
+  },
+  {
+   "args": {
+    "sql": "select 1 as a, null as b, true as c, 1.5::numeric as d, '{1,2}'::int[] as e, '{\"k\": 1}'::jsonb as f"
+   },
+   "note": "value types"
+  },
+  {
+   "args": {
+    "sql": "select * from shop.nope"
+   },
+   "note": "ToolError from the handler"
+  },
+  {
+   "args": {
+    "sql": "selec 1"
+   },
+   "note": "syntax error"
+  },
+  {
+   "args": {
+    "sql": "select 1 where false"
+   },
+   "note": "no rows"
+  }
+ ]
+}

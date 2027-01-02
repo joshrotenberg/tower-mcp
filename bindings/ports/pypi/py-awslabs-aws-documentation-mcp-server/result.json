@@ -1,0 +1,709 @@
+{
+ "formatVersion": 1,
+ "summary": {
+  "verdict": "pass",
+  "pass": true,
+  "requests": 43,
+  "passed": 43,
+  "failed": 0,
+  "skipped": 0,
+  "timeouts": 0,
+  "exact": 41,
+  "normalisers": {
+   "schema-cosmetic": 1,
+   "server-info": 1
+  },
+  "waivers": [],
+  "excludedTools": 0
+ },
+ "session": "/home/user/tower-mcp/bindings/ports/pypi/py-awslabs-aws-documentation-mcp-server/session.jsonl",
+ "recordedTwice": true,
+ "excludedTools": [],
+ "server": {
+  "command": "python3",
+  "args": [
+   "${ENTRY_DIR}/cassette/run.py",
+   "${ENTRY_DIR}/../../upstream/pypi/awslabs.aws-documentation-mcp-server/.venv/bin/python",
+   "-m",
+   "awslabs.aws_documentation_mcp_server.server"
+  ],
+  "env": {
+   "FASTMCP_LOG_LEVEL": "ERROR",
+   "PYTHONPATH": "${ENTRY_DIR}/../../upstream/_work/py-awslabs-aws-documentation-mcp-server-port"
+  },
+  "source": "../../upstream/_work/py-awslabs-aws-documentation-mcp-server-port/awslabs"
+ },
+ "original": {
+  "command": "python3",
+  "args": [
+   "${ENTRY_DIR}/cassette/run.py",
+   "${ENTRY_DIR}/../../upstream/pypi/awslabs.aws-documentation-mcp-server/.venv/bin/awslabs.aws-documentation-mcp-server"
+  ],
+  "env": {
+   "FASTMCP_LOG_LEVEL": "ERROR"
+  },
+  "source": "../../upstream/pypi/awslabs.aws-documentation-mcp-server/.venv/lib/python3.13/site-packages/awslabs"
+ },
+ "rules": {},
+ "stderr": "/home/user/tower-mcp/bindings/ports/pypi/py-awslabs-aws-documentation-mcp-server/result.json.stderr.log",
+ "binding": {
+  "loaded": [
+   {
+    "kind": "python",
+    "path": "/home/user/tower-mcp/bindings/ports/upstream/pypi/awslabs.aws-documentation-mcp-server/.venv/lib/python3.13/site-packages/tower_mcp/_native.abi3.so",
+    "nativeSha256": "3ccd7d330c359a33d491530e2a77c5bcec0c5bac3baafc1b9a463b06a29f988e",
+    "packageSha256": "1c0f1671f37fb62a5fb2f4feac5e98796e723afd73879166365761089517644a",
+    "packageFiles": 67
+   }
+  ]
+ },
+ "requests": [
+  {
+   "seq": 1,
+   "label": "initialize:2025-11-25",
+   "method": "initialize",
+   "kind": "protocol",
+   "elapsedMs": {
+    "recorded": 615.4,
+    "port": 316.0
+   },
+   "verdict": "pass",
+   "exact": false,
+   "normalisers": [
+    {
+     "name": "server-info",
+     "detail": "port advertises more: capabilities.tools.listChanged (false -> true), capabilities.resources.subscribe (false -> true), capabilities.resources.listChanged (false -> true), capabilities.prompts.listChanged (false -> true), capabilities.logging",
+     "differencesRemoved": 5
+    }
+   ],
+   "diffs": []
+  },
+  {
+   "seq": 3,
+   "label": "ping:first",
+   "method": "ping",
+   "kind": "protocol",
+   "elapsedMs": {
+    "recorded": 1.3,
+    "port": 0.3
+   },
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  },
+  {
+   "seq": 4,
+   "label": "tools/list",
+   "method": "tools/list",
+   "kind": "list",
+   "elapsedMs": {
+    "recorded": 1.4,
+    "port": 0.9
+   },
+   "verdict": "pass",
+   "exact": false,
+   "normalisers": [
+    {
+     "name": "schema-cosmetic",
+     "detail": "schemas compared in normal form: read_documentation.inputSchema, read_sections.inputSchema, search_table.inputSchema, search_table.outputSchema, search_documentation.inputSchema, search_documentation.outputSchema, recommend.inputSchema, recommend.outputSchema",
+     "differencesRemoved": 65
+    }
+   ],
+   "diffs": []
+  },
+  {
+   "seq": 5,
+   "label": "resources/list",
+   "method": "resources/list",
+   "kind": "list",
+   "elapsedMs": {
+    "recorded": 1.0,
+    "port": 0.3
+   },
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  },
+  {
+   "seq": 6,
+   "label": "resources/templates/list",
+   "method": "resources/templates/list",
+   "kind": "list",
+   "elapsedMs": {
+    "recorded": 1.0,
+    "port": 0.3
+   },
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  },
+  {
+   "seq": 7,
+   "label": "prompts/list",
+   "method": "prompts/list",
+   "kind": "list",
+   "elapsedMs": {
+    "recorded": 1.0,
+    "port": 0.4
+   },
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  },
+  {
+   "seq": 8,
+   "label": "tools/call:read_documentation:valid:0",
+   "method": "tools/call",
+   "kind": "valid",
+   "elapsedMs": {
+    "recorded": 24.8,
+    "port": 35.7
+   },
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  },
+  {
+   "seq": 9,
+   "label": "tools/call:read_documentation:valid:1",
+   "method": "tools/call",
+   "kind": "valid",
+   "elapsedMs": {
+    "recorded": 6.2,
+    "port": 6.8
+   },
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  },
+  {
+   "seq": 10,
+   "label": "tools/call:read_documentation:valid:2",
+   "method": "tools/call",
+   "kind": "valid",
+   "elapsedMs": {
+    "recorded": 6.0,
+    "port": 7.2
+   },
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  },
+  {
+   "seq": 11,
+   "label": "tools/call:read_documentation:valid:3",
+   "method": "tools/call",
+   "kind": "valid",
+   "elapsedMs": {
+    "recorded": 2.4,
+    "port": 0.7
+   },
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  },
+  {
+   "seq": 12,
+   "label": "tools/call:read_documentation:valid:4",
+   "method": "tools/call",
+   "kind": "valid",
+   "elapsedMs": {
+    "recorded": 38.7,
+    "port": 38.6
+   },
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  },
+  {
+   "seq": 13,
+   "label": "tools/call:read_documentation:valid:5",
+   "method": "tools/call",
+   "kind": "valid",
+   "elapsedMs": {
+    "recorded": 1.8,
+    "port": 3.8
+   },
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  },
+  {
+   "seq": 14,
+   "label": "tools/call:read_documentation:valid:6",
+   "method": "tools/call",
+   "kind": "valid",
+   "elapsedMs": {
+    "recorded": 2.2,
+    "port": 0.7
+   },
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  },
+  {
+   "seq": 15,
+   "label": "tools/call:read_documentation:valid:7",
+   "method": "tools/call",
+   "kind": "valid",
+   "elapsedMs": {
+    "recorded": 2.0,
+    "port": 0.7
+   },
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  },
+  {
+   "seq": 16,
+   "label": "tools/call:read_documentation:invalid-missing:0",
+   "method": "tools/call",
+   "kind": "invalid-missing",
+   "elapsedMs": {
+    "recorded": 1.5,
+    "port": 0.5
+   },
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  },
+  {
+   "seq": 17,
+   "label": "tools/call:read_documentation:invalid-type:1",
+   "method": "tools/call",
+   "kind": "invalid-type",
+   "elapsedMs": {
+    "recorded": 1.6,
+    "port": 0.5
+   },
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  },
+  {
+   "seq": 18,
+   "label": "tools/call:read_sections:valid:0",
+   "method": "tools/call",
+   "kind": "valid",
+   "elapsedMs": {
+    "recorded": 7.0,
+    "port": 7.2
+   },
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  },
+  {
+   "seq": 19,
+   "label": "tools/call:read_sections:valid:1",
+   "method": "tools/call",
+   "kind": "valid",
+   "elapsedMs": {
+    "recorded": 7.5,
+    "port": 7.2
+   },
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  },
+  {
+   "seq": 20,
+   "label": "tools/call:read_sections:valid:2",
+   "method": "tools/call",
+   "kind": "valid",
+   "elapsedMs": {
+    "recorded": 2.1,
+    "port": 0.7
+   },
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  },
+  {
+   "seq": 21,
+   "label": "tools/call:read_sections:valid:3",
+   "method": "tools/call",
+   "kind": "valid",
+   "elapsedMs": {
+    "recorded": 1.9,
+    "port": 0.7
+   },
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  },
+  {
+   "seq": 22,
+   "label": "tools/call:read_sections:invalid-missing:0",
+   "method": "tools/call",
+   "kind": "invalid-missing",
+   "elapsedMs": {
+    "recorded": 1.6,
+    "port": 0.5
+   },
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  },
+  {
+   "seq": 23,
+   "label": "tools/call:read_sections:invalid-type:1",
+   "method": "tools/call",
+   "kind": "invalid-type",
+   "elapsedMs": {
+    "recorded": 1.7,
+    "port": 0.6
+   },
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  },
+  {
+   "seq": 24,
+   "label": "tools/call:search_table:valid:0",
+   "method": "tools/call",
+   "kind": "valid",
+   "elapsedMs": {
+    "recorded": 111.6,
+    "port": 118.0
+   },
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  },
+  {
+   "seq": 25,
+   "label": "tools/call:search_table:valid:1",
+   "method": "tools/call",
+   "kind": "valid",
+   "elapsedMs": {
+    "recorded": 102.6,
+    "port": 103.7
+   },
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  },
+  {
+   "seq": 26,
+   "label": "tools/call:search_table:valid:2",
+   "method": "tools/call",
+   "kind": "valid",
+   "elapsedMs": {
+    "recorded": 102.8,
+    "port": 104.6
+   },
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  },
+  {
+   "seq": 27,
+   "label": "tools/call:search_table:valid:3",
+   "method": "tools/call",
+   "kind": "valid",
+   "elapsedMs": {
+    "recorded": 2.7,
+    "port": 0.7
+   },
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  },
+  {
+   "seq": 28,
+   "label": "tools/call:search_table:valid:4",
+   "method": "tools/call",
+   "kind": "valid",
+   "elapsedMs": {
+    "recorded": 2.2,
+    "port": 0.7
+   },
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  },
+  {
+   "seq": 29,
+   "label": "tools/call:search_table:valid:5",
+   "method": "tools/call",
+   "kind": "valid",
+   "elapsedMs": {
+    "recorded": 2.4,
+    "port": 0.7
+   },
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  },
+  {
+   "seq": 30,
+   "label": "tools/call:search_table:invalid-missing:0",
+   "method": "tools/call",
+   "kind": "invalid-missing",
+   "elapsedMs": {
+    "recorded": 1.9,
+    "port": 0.4
+   },
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  },
+  {
+   "seq": 31,
+   "label": "tools/call:search_table:invalid-type:1",
+   "method": "tools/call",
+   "kind": "invalid-type",
+   "elapsedMs": {
+    "recorded": 1.7,
+    "port": 0.4
+   },
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  },
+  {
+   "seq": 32,
+   "label": "tools/call:search_documentation:valid:0",
+   "method": "tools/call",
+   "kind": "valid",
+   "elapsedMs": {
+    "recorded": 6.8,
+    "port": 6.7
+   },
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  },
+  {
+   "seq": 33,
+   "label": "tools/call:search_documentation:valid:1",
+   "method": "tools/call",
+   "kind": "valid",
+   "elapsedMs": {
+    "recorded": 6.6,
+    "port": 6.3
+   },
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  },
+  {
+   "seq": 34,
+   "label": "tools/call:search_documentation:valid:2",
+   "method": "tools/call",
+   "kind": "valid",
+   "elapsedMs": {
+    "recorded": 1.8,
+    "port": 0.5
+   },
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  },
+  {
+   "seq": 35,
+   "label": "tools/call:search_documentation:invalid-missing:0",
+   "method": "tools/call",
+   "kind": "invalid-missing",
+   "elapsedMs": {
+    "recorded": 1.8,
+    "port": 0.4
+   },
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  },
+  {
+   "seq": 36,
+   "label": "tools/call:search_documentation:invalid-type:1",
+   "method": "tools/call",
+   "kind": "invalid-type",
+   "elapsedMs": {
+    "recorded": 1.8,
+    "port": 0.4
+   },
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  },
+  {
+   "seq": 37,
+   "label": "tools/call:recommend:valid:0",
+   "method": "tools/call",
+   "kind": "valid",
+   "elapsedMs": {
+    "recorded": 6.7,
+    "port": 6.4
+   },
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  },
+  {
+   "seq": 38,
+   "label": "tools/call:recommend:valid:1",
+   "method": "tools/call",
+   "kind": "valid",
+   "elapsedMs": {
+    "recorded": 2.1,
+    "port": 0.9
+   },
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  },
+  {
+   "seq": 39,
+   "label": "tools/call:recommend:invalid-missing:0",
+   "method": "tools/call",
+   "kind": "invalid-missing",
+   "elapsedMs": {
+    "recorded": 1.7,
+    "port": 0.5
+   },
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  },
+  {
+   "seq": 40,
+   "label": "tools/call:recommend:invalid-type:1",
+   "method": "tools/call",
+   "kind": "invalid-type",
+   "elapsedMs": {
+    "recorded": 1.7,
+    "port": 0.5
+   },
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  },
+  {
+   "seq": 41,
+   "label": "tools/call:unknown-tool",
+   "method": "tools/call",
+   "kind": "unknown-tool",
+   "elapsedMs": {
+    "recorded": 1.6,
+    "port": 0.3
+   },
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  },
+  {
+   "seq": 42,
+   "label": "resources/read:unknown-resource",
+   "method": "resources/read",
+   "kind": "unknown-resource",
+   "elapsedMs": {
+    "recorded": 1.8,
+    "port": 0.3
+   },
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  },
+  {
+   "seq": 43,
+   "label": "prompts/get:unknown-prompt",
+   "method": "prompts/get",
+   "kind": "unknown-prompt",
+   "elapsedMs": {
+    "recorded": 1.1,
+    "port": 0.2
+   },
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  },
+  {
+   "seq": 44,
+   "label": "ping:last",
+   "method": "ping",
+   "kind": "protocol",
+   "elapsedMs": {
+    "recorded": 0.8,
+    "port": 0.2
+   },
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  }
+ ],
+ "loc": {
+  "added": 4,
+  "removed": 4,
+  "originalLines": 2416,
+  "portLines": 2416,
+  "files": [
+   {
+    "file": "aws_documentation_mcp_server/server_aws.py",
+    "added": 1,
+    "removed": 1,
+    "status": "changed"
+   },
+   {
+    "file": "aws_documentation_mcp_server/server_aws_cn.py",
+    "added": 1,
+    "removed": 1,
+    "status": "changed"
+   },
+   {
+    "file": "aws_documentation_mcp_server/server_utils.py",
+    "added": 1,
+    "removed": 1,
+    "status": "changed"
+   },
+   {
+    "file": "aws_documentation_mcp_server/util.py",
+    "added": 1,
+    "removed": 1,
+    "status": "changed"
+   }
+  ],
+  "total": 8
+ }
+}

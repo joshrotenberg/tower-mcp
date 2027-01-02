@@ -1,0 +1,12 @@
+{
+  "command": "node",
+  "args": [
+    "${ENTRY_DIR}/build/index.js"
+  ],
+  "source": "build",
+  "timeoutSec": 120,
+  "env": {
+    "JAVA_TOOL_OPTIONS": "",
+    "_JAVA_OPTIONS": ""
+  }
+}

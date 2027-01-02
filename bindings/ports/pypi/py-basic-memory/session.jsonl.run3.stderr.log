@@ -1,0 +1,665 @@
+
+
+╭──────────────────────────────────────────────────────────────────────────────╮
+│                                                                              │
+│                                                                              │
+│                         ▄▀▀ ▄▀█ █▀▀ ▀█▀ █▀▄▀█ █▀▀ █▀█                        │
+│                         █▀  █▀█ ▄▄█  █  █ ▀ █ █▄▄ █▀▀                        │
+│                                                                              │
+│                                                                              │
+│                                                                              │
+│                                FastMCP 4.2.6                                 │
+│                            https://gofastmcp.com                             │
+│                                                                              │
+│                  🖥  Server:      Basic Memory, 4.2.6                         │
+│                  🚀 Deploy free: https://horizon.prefect.io                  │
+│                                                                              │
+╰──────────────────────────────────────────────────────────────────────────────╯
+
+
+[01/03/26 00:00:00] INFO     Starting MCP server 'Basic Memory' transport.py:241
+                             with transport 'stdio'                             
+[01/03/26 00:00:00] Error calling tool 'bm_context'                             
+                    WARNING  Invalid arguments for tool           server.py:1718
+                             'bm_context': {'error_count': 1,                   
+                             'error_types': ['missing_argument']}               
+                    WARNING  Invalid arguments for tool           server.py:1718
+                             'bm_context': {'error_count': 1,                   
+                             'error_types': ['string_type']}                    
+                    Error calling tool 'bm_delete'                              
+                    Error calling tool 'bm_delete'                              
+                    Error calling tool 'bm_delete'                              
+                    Error calling tool 'bm_edit'                                
+                    Error calling tool 'bm_edit'                                
+                    Error calling tool 'bm_edit'                                
+                    Error calling tool 'bm_edit'                                
+                    WARNING  Invalid arguments for tool           server.py:1718
+                             'bm_edit': {'error_count': 1,                      
+                             'error_types': ['missing_argument']}               
+                    WARNING  Invalid arguments for tool           server.py:1718
+                             'bm_edit': {'error_count': 1,                      
+                             'error_types': ['string_type']}                    
+                    Error calling tool 'bm_find'                                
+                    Error calling tool 'bm_man'                                 
+                    Error calling tool 'bm_man'                                 
+                    WARNING  Invalid arguments for tool 'bm_man': server.py:1718
+                             {'error_count': 1, 'error_types':                  
+                             ['string_type']}                                   
+                    WARNING  Invalid arguments for tool 'bm_man': server.py:1718
+                             {'error_count': 1, 'error_types':                  
+                             ['string_type']}                                   
+                    Error calling tool 'bm_move'                                
+                    Error calling tool 'bm_move'                                
+                    WARNING  Invalid arguments for tool           server.py:1718
+                             'bm_move': {'error_count': 1,                      
+                             'error_types': ['missing_argument']}               
+                    WARNING  Invalid arguments for tool           server.py:1718
+                             'bm_move': {'error_count': 1,                      
+                             'error_types': ['string_type']}                    
+                    Error calling tool 'bm_schema_validate'                     
+                    Error calling tool 'bm_schema_infer'                        
+                    WARNING  Invalid arguments for tool           server.py:1718
+                             'bm_schema_infer': {'error_count':                 
+                             1, 'error_types':                                  
+                             ['missing_argument']}                              
+                    WARNING  Invalid arguments for tool           server.py:1718
+                             'bm_schema_infer': {'error_count':                 
+                             1, 'error_types': ['string_type']}                 
+                    Error calling tool 'bm_schema_diff'                         
+                    WARNING  Invalid arguments for tool           server.py:1718
+                             'bm_schema_diff': {'error_count': 1,               
+                             'error_types': ['missing_argument']}               
+                    WARNING  Invalid arguments for tool           server.py:1718
+                             'bm_schema_diff': {'error_count': 1,               
+                             'error_types': ['string_type']}                    
+                    WARNING  Invalid arguments for tool           server.py:1718
+                             'bm_project_list': {'error_count':                 
+                             1, 'error_types': ['literal_error']}               
+                    WARNING  Invalid arguments for tool           server.py:1718
+                             'bm_project_list': {'error_count':                 
+                             1, 'error_types':                                  
+                             ['unexpected_keyword_argument']}                   
+                    WARNING  Invalid arguments for tool           server.py:1718
+                             'bm_project_create': {'error_count':               
+                             1, 'error_types':                                  
+                             ['missing_argument']}                              
+                    WARNING  Invalid arguments for tool           server.py:1718
+                             'bm_project_create': {'error_count':               
+                             1, 'error_types': ['string_type']}                 
+                    WARNING  Invalid arguments for tool           server.py:1718
+                             'bm_recent': {'error_count': 1,                    
+                             'error_types': ['value_error']}                    
+                    Error calling tool 'bm_search'                              
+                    WARNING  Invalid arguments for tool           server.py:1718
+                             'bm_search': {'error_count': 1,                    
+                             'error_types': ['string_type']}                    
+                    WARNING  Invalid arguments for tool           server.py:1718
+                             'bm_search': {'error_count': 1,                    
+                             'error_types': ['literal_error']}                  
+                    Error calling tool 'bm_read'                                
+                    WARNING  Invalid arguments for tool           server.py:1718
+                             'bm_read': {'error_count': 1,                      
+                             'error_types': ['missing_argument']}               
+                    WARNING  Invalid arguments for tool           server.py:1718
+                             'bm_read': {'error_count': 1,                      
+                             'error_types': ['string_type']}                    
+                    Error calling tool 'bm_write'                               
+                    Error calling tool 'bm_write'                               
+                    Error calling tool 'bm_write'                               
+                    WARNING  Invalid arguments for tool           server.py:1718
+                             'bm_write': {'error_count': 1,                     
+                             'error_types': ['missing_argument']}               
+                    WARNING  Invalid arguments for tool           server.py:1718
+                             'bm_write': {'error_count': 1,                     
+                             'error_types': ['string_type']}                    
+                    Error reading resource 'memory://man/nope(9)'               
+                    ╭─────────── Traceback (most recent call last) ────────────╮
+                    │ /home/user/tower-mcp/bindings/ports/upstream/pypi/basic- │
+                    │ memory/.venv/lib/python3.13/site-packages/fastmcp/server │
+                    │ /server.py:1934 in read_resource                         │
+                    │                                                          │
+                    │ /home/user/tower-mcp/bindings/ports/upstream/pypi/basic- │
+                    │ memory/.venv/lib/python3.13/site-packages/fastmcp/resour │
+                    │ ces/template.py:649 in _read                             │
+                    │                                                          │
+                    │                 ... 1 frames hidden ...                  │
+                    │                                                          │
+                    │ /home/user/tower-mcp/bindings/ports/upstream/pypi/basic- │
+                    │ memory/.venv/lib/python3.13/site-packages/pydantic/_inte │
+                    │ rnal/_validate_call.py:35 in wrapper_function            │
+                    │                                                          │
+                    │ /home/user/tower-mcp/bindings/ports/upstream/pypi/basic- │
+                    │ memory/.venv/lib/python3.13/site-packages/basic_memory/m │
+                    │ cp/resources/man.py:56 in manual_page                    │
+                    │                                                          │
+                    │   53 │   │   │   f"No manual entry for {page_ref.display │
+                    │      index"                                              │
+                    │   54 │   │   )                                           │
+                    │   55 │   if page is None:                                │
+                    │ ❱ 56 │   │   raise miss                                  │
+                    │   57 │   return page.read()                              │
+                    │   58                                                     │
+                    │   59                                                     │
+                    ╰──────────────────────────────────────────────────────────╯
+                    ResourceError: No manual entry for nope(9); read            
+                    memory://man for the index                                  
+                    Error reading resource 'memory://local/nope/info'           
+                    ╭─────────── Traceback (most recent call last) ────────────╮
+                    │ /home/user/tower-mcp/bindings/ports/upstream/pypi/basic- │
+                    │ memory/.venv/lib/python3.13/site-packages/basic_memory/m │
+                    │ cp/api_calls.py:903 in call_query                        │
+                    │                                                          │
+                    │    900 │   │   else:                                     │
+                    │    901 │   │   │   logger.error(f"Server error: QUERY {u │
+                    │    902 │   │                                             │
+                    │ ❱  903 │   │   response.raise_for_status()               │
+                    │    904 │   │   return response  # pragma: no cover       │
+                    │    905 │                                                 │
+                    │    906 │   except HTTPStatusError as e:                  │
+                    │                                                          │
+                    │ /home/user/tower-mcp/bindings/ports/upstream/pypi/basic- │
+                    │ memory/.venv/lib/python3.13/site-packages/httpx/_models. │
+                    │ py:829 in raise_for_status                               │
+                    │                                                          │
+                    │    826 │   │   }                                         │
+                    │    827 │   │   error_type = error_types.get(status_class │
+                    │    828 │   │   message = message.format(self, error_type │
+                    │ ❱  829 │   │   raise HTTPStatusError(message, request=re │
+                    │    830 │                                                 │
+                    │    831 │   def json(self, **kwargs: typing.Any) -> typin │
+                    │    832 │   │   return jsonlib.loads(self.content, **kwar │
+                    ╰──────────────────────────────────────────────────────────╯
+                    HTTPStatusError: Client error '404 Not Found' for url       
+                    'http://test/v2/projects/resolve'                           
+                    For more information check:                                 
+                    https://developer.mozilla.org/en-US/docs/Web/HTTP/Status/404
+                                                                                
+                    The above exception was the direct cause of the following   
+                    exception:                                                  
+                                                                                
+                    ╭─────────── Traceback (most recent call last) ────────────╮
+                    │ /home/user/tower-mcp/bindings/ports/upstream/pypi/basic- │
+                    │ memory/.venv/lib/python3.13/site-packages/basic_memory/m │
+                    │ cp/resources/project_info.py:63 in project_info          │
+                    │                                                          │
+                    │   60 │   │   project_route = configured_project          │
+                    │   61 │                                                   │
+                    │   62 │   try:                                            │
+                    │ ❱ 63 │   │   async with get_project_client(project_route │
+                    │      active_project):                                    │
+                    │   64 │   │   │   response = await call_get(client,       │
+                    │      f"/v2/projects/{active_project.external_id}/info")  │
+                    │   65 │   │   │   try:                                    │
+                    │   66 │   │   │   │   info = ProjectInfoResponse.model_va │
+                    │                                                          │
+                    │ /usr/local/lib/python3.13/contextlib.py:214 in           │
+                    │ __aenter__                                               │
+                    │                                                          │
+                    │   211 │   │   # they are only needed for recreation, whi │
+                    │   212 │   │   del self.args, self.kwds, self.func        │
+                    │   213 │   │   try:                                       │
+                    │ ❱ 214 │   │   │   return await anext(self.gen)           │
+                    │   215 │   │   except StopAsyncIteration:                 │
+                    │   216 │   │   │   raise RuntimeError("generator didn't y │
+                    │   217                                                    │
+                    │                                                          │
+                    │                 ... 1 frames hidden ...                  │
+                    │                                                          │
+                    │ /home/user/tower-mcp/bindings/ports/upstream/pypi/basic- │
+                    │ memory/.venv/lib/python3.13/site-packages/basic_memory/m │
+                    │ cp/project_context.py:773 in get_active_project          │
+                    │                                                          │
+                    │    770 │   │                                             │
+                    │    771 │   │   # Validate project exists by calling API  │
+                    │    772 │   │   logger.debug(f"Validating project: {proje │
+                    │ ❱  773 │   │   response = await call_query(              │
+                    │    774 │   │   │   client,                               │
+                    │    775 │   │   │   "/v2/projects/resolve",               │
+                    │    776 │   │   │   json={"identifier": project},         │
+                    │                                                          │
+                    │ /home/user/tower-mcp/bindings/ports/upstream/pypi/basic- │
+                    │ memory/.venv/lib/python3.13/site-packages/basic_memory/m │
+                    │ cp/api_calls.py:907 in call_query                        │
+                    │                                                          │
+                    │    904 │   │   return response  # pragma: no cover       │
+                    │    905 │                                                 │
+                    │    906 │   except HTTPStatusError as e:                  │
+                    │ ❱  907 │   │   raise ToolError(error_message) from e     │
+                    │    908 │   except TransportError as e:                   │
+                    │    909 │   │   if request_span is not None:              │
+                    │    910 │   │   │   request_span.set_attributes(_transpor │
+                    ╰──────────────────────────────────────────────────────────╯
+                    ToolError: Project not found: 'local/nope'                  
+                                                                                
+                    The above exception was the direct cause of the following   
+                    exception:                                                  
+                                                                                
+                    ╭─────────── Traceback (most recent call last) ────────────╮
+                    │ /home/user/tower-mcp/bindings/ports/upstream/pypi/basic- │
+                    │ memory/.venv/lib/python3.13/site-packages/fastmcp/server │
+                    │ /server.py:1934 in read_resource                         │
+                    │                                                          │
+                    │ /home/user/tower-mcp/bindings/ports/upstream/pypi/basic- │
+                    │ memory/.venv/lib/python3.13/site-packages/fastmcp/resour │
+                    │ ces/template.py:649 in _read                             │
+                    │                                                          │
+                    │                 ... 2 frames hidden ...                  │
+                    │                                                          │
+                    │ /home/user/tower-mcp/bindings/ports/upstream/pypi/basic- │
+                    │ memory/.venv/lib/python3.13/site-packages/fastmcp/server │
+                    │ /dependencies.py:805 in wrapper                          │
+                    │                                                          │
+                    │ /home/user/tower-mcp/bindings/ports/upstream/pypi/basic- │
+                    │ memory/.venv/lib/python3.13/site-packages/basic_memory/m │
+                    │ cp/resources/project_info.py:95 in project_info          │
+                    │                                                          │
+                    │   92 │   │   │   # Neither a project route nor a note —  │
+                    │   93 │   │   │   # An operational note failure (auth, se │
+                    │   94 │   │   │   # with its own cause instead.           │
+                    │ ❱ 95 │   │   │   raise ResourceError(str(error)) from er │
+                    │   96                                                     │
+                    ╰──────────────────────────────────────────────────────────╯
+                    ResourceError: Project not found: 'local/nope'              
+                    Error reading resource 'memory://replay/replay'             
+                    ╭─────────── Traceback (most recent call last) ────────────╮
+                    │ /home/user/tower-mcp/bindings/ports/upstream/pypi/basic- │
+                    │ memory/.venv/lib/python3.13/site-packages/basic_memory/m │
+                    │ cp/api_calls.py:903 in call_query                        │
+                    │                                                          │
+                    │    900 │   │   else:                                     │
+                    │    901 │   │   │   logger.error(f"Server error: QUERY {u │
+                    │    902 │   │                                             │
+                    │ ❱  903 │   │   response.raise_for_status()               │
+                    │    904 │   │   return response  # pragma: no cover       │
+                    │    905 │                                                 │
+                    │    906 │   except HTTPStatusError as e:                  │
+                    │                                                          │
+                    │ /home/user/tower-mcp/bindings/ports/upstream/pypi/basic- │
+                    │ memory/.venv/lib/python3.13/site-packages/httpx/_models. │
+                    │ py:829 in raise_for_status                               │
+                    │                                                          │
+                    │    826 │   │   }                                         │
+                    │    827 │   │   error_type = error_types.get(status_class │
+                    │    828 │   │   message = message.format(self, error_type │
+                    │ ❱  829 │   │   raise HTTPStatusError(message, request=re │
+                    │    830 │                                                 │
+                    │    831 │   def json(self, **kwargs: typing.Any) -> typin │
+                    │    832 │   │   return jsonlib.loads(self.content, **kwar │
+                    ╰──────────────────────────────────────────────────────────╯
+                    HTTPStatusError: Client error '404 Not Found' for url       
+                    'http://test/v2/projects/141c6b24-d07d-4c1d-86c1-fc4ae430944
+                    b/knowledge/resolve'                                        
+                    For more information check:                                 
+                    https://developer.mozilla.org/en-US/docs/Web/HTTP/Status/404
+                                                                                
+                    The above exception was the direct cause of the following   
+                    exception:                                                  
+                                                                                
+                    ╭─────────── Traceback (most recent call last) ────────────╮
+                    │ /home/user/tower-mcp/bindings/ports/upstream/pypi/basic- │
+                    │ memory/.venv/lib/python3.13/site-packages/basic_memory/m │
+                    │ cp/resources/notes.py:88 in read_note_markdown           │
+                    │                                                          │
+                    │    85 │   │   │   # call's not-found is a confirmed note │
+                    │    86 │   │   │   # routing above must surface as the ro │
+                    │    87 │   │   │   try:                                   │
+                    │ ❱  88 │   │   │   │   resolved = await call_query(       │
+                    │    89 │   │   │   │   │   client,                        │
+                    │    90 │   │   │   │   │   f"/v2/projects/{target.externa │
+                    │    91 │   │   │   │   │   json={"identifier": entity_pat │
+                    │                                                          │
+                    │ /home/user/tower-mcp/bindings/ports/upstream/pypi/basic- │
+                    │ memory/.venv/lib/python3.13/site-packages/basic_memory/m │
+                    │ cp/api_calls.py:907 in call_query                        │
+                    │                                                          │
+                    │    904 │   │   return response  # pragma: no cover       │
+                    │    905 │                                                 │
+                    │    906 │   except HTTPStatusError as e:                  │
+                    │ ❱  907 │   │   raise ToolError(error_message) from e     │
+                    │    908 │   except TransportError as e:                   │
+                    │    909 │   │   if request_span is not None:              │
+                    │    910 │   │   │   request_span.set_attributes(_transpor │
+                    ╰──────────────────────────────────────────────────────────╯
+                    ToolError: Entity not found: 'lab/replay/replay'            
+                                                                                
+                    The above exception was the direct cause of the following   
+                    exception:                                                  
+                                                                                
+                    ╭─────────── Traceback (most recent call last) ────────────╮
+                    │ /home/user/tower-mcp/bindings/ports/upstream/pypi/basic- │
+                    │ memory/.venv/lib/python3.13/site-packages/fastmcp/server │
+                    │ /server.py:1934 in read_resource                         │
+                    │                                                          │
+                    │ /home/user/tower-mcp/bindings/ports/upstream/pypi/basic- │
+                    │ memory/.venv/lib/python3.13/site-packages/fastmcp/resour │
+                    │ ces/template.py:649 in _read                             │
+                    │                                                          │
+                    │                 ... 3 frames hidden ...                  │
+                    │                                                          │
+                    │ /home/user/tower-mcp/bindings/ports/upstream/pypi/basic- │
+                    │ memory/.venv/lib/python3.13/site-packages/basic_memory/m │
+                    │ cp/resources/notes.py:147 in note_resource               │
+                    │                                                          │
+                    │   144 │   if tail == "info" and head and "/" not in head │
+                    │   145 │   │   return await project_info(workspace=projec │
+                    │   146 │                                                  │
+                    │ ❱ 147 │   return await read_note_markdown(f"{project}/{p │
+                    │   148                                                    │
+                    │                                                          │
+                    │ /home/user/tower-mcp/bindings/ports/upstream/pypi/basic- │
+                    │ memory/.venv/lib/python3.13/site-packages/basic_memory/m │
+                    │ cp/resources/notes.py:95 in read_note_markdown           │
+                    │                                                          │
+                    │    92 │   │   │   │   )                                  │
+                    │    93 │   │   │   except ToolError as error:             │
+                    │    94 │   │   │   │   if "not found" in str(error).lower │
+                    │ ❱  95 │   │   │   │   │   raise NoteNotFoundError(       │
+                    │    96 │   │   │   │   │   │   f"No note {identifier!r};  │
+                    │    97 │   │   │   │   │   ) from error                   │
+                    │    98 │   │   │   │   raise                              │
+                    ╰──────────────────────────────────────────────────────────╯
+                    NoteNotFoundError: No note 'replay/replay'; bm_search can   
+                    find the identifier                                         
+                    Error rendering prompt 'continue_conversation'              
+                    ╭─────────── Traceback (most recent call last) ────────────╮
+                    │ /home/user/tower-mcp/bindings/ports/upstream/pypi/basic- │
+                    │ memory/.venv/lib/python3.13/site-packages/basic_memory/m │
+                    │ cp/api_calls.py:903 in call_query                        │
+                    │                                                          │
+                    │    900 │   │   else:                                     │
+                    │    901 │   │   │   logger.error(f"Server error: QUERY {u │
+                    │    902 │   │                                             │
+                    │ ❱  903 │   │   response.raise_for_status()               │
+                    │    904 │   │   return response  # pragma: no cover       │
+                    │    905 │                                                 │
+                    │    906 │   except HTTPStatusError as e:                  │
+                    │                                                          │
+                    │ /home/user/tower-mcp/bindings/ports/upstream/pypi/basic- │
+                    │ memory/.venv/lib/python3.13/site-packages/httpx/_models. │
+                    │ py:829 in raise_for_status                               │
+                    │                                                          │
+                    │    826 │   │   }                                         │
+                    │    827 │   │   error_type = error_types.get(status_class │
+                    │    828 │   │   message = message.format(self, error_type │
+                    │ ❱  829 │   │   raise HTTPStatusError(message, request=re │
+                    │    830 │                                                 │
+                    │    831 │   def json(self, **kwargs: typing.Any) -> typin │
+                    │    832 │   │   return jsonlib.loads(self.content, **kwar │
+                    ╰──────────────────────────────────────────────────────────╯
+                    HTTPStatusError: Client error '404 Not Found' for url       
+                    'http://test/v2/projects/resolve'                           
+                    For more information check:                                 
+                    https://developer.mozilla.org/en-US/docs/Web/HTTP/Status/404
+                                                                                
+                    The above exception was the direct cause of the following   
+                    exception:                                                  
+                                                                                
+                    ╭─────────── Traceback (most recent call last) ────────────╮
+                    │ /home/user/tower-mcp/bindings/ports/upstream/pypi/basic- │
+                    │ memory/.venv/lib/python3.13/site-packages/fastmcp/server │
+                    │ /server.py:2033 in render_prompt                         │
+                    │                                                          │
+                    │ /home/user/tower-mcp/bindings/ports/upstream/pypi/basic- │
+                    │ memory/.venv/lib/python3.13/site-packages/fastmcp/prompt │
+                    │ s/base.py:380 in _render                                 │
+                    │                                                          │
+                    │                 ... 8 frames hidden ...                  │
+                    │                                                          │
+                    │ /home/user/tower-mcp/bindings/ports/upstream/pypi/basic- │
+                    │ memory/.venv/lib/python3.13/site-packages/basic_memory/m │
+                    │ cp/project_context.py:773 in get_active_project          │
+                    │                                                          │
+                    │    770 │   │                                             │
+                    │    771 │   │   # Validate project exists by calling API  │
+                    │    772 │   │   logger.debug(f"Validating project: {proje │
+                    │ ❱  773 │   │   response = await call_query(              │
+                    │    774 │   │   │   client,                               │
+                    │    775 │   │   │   "/v2/projects/resolve",               │
+                    │    776 │   │   │   json={"identifier": project},         │
+                    │                                                          │
+                    │ /home/user/tower-mcp/bindings/ports/upstream/pypi/basic- │
+                    │ memory/.venv/lib/python3.13/site-packages/basic_memory/m │
+                    │ cp/api_calls.py:907 in call_query                        │
+                    │                                                          │
+                    │    904 │   │   return response  # pragma: no cover       │
+                    │    905 │                                                 │
+                    │    906 │   except HTTPStatusError as e:                  │
+                    │ ❱  907 │   │   raise ToolError(error_message) from e     │
+                    │    908 │   except TransportError as e:                   │
+                    │    909 │   │   if request_span is not None:              │
+                    │    910 │   │   │   request_span.set_attributes(_transpor │
+                    ╰──────────────────────────────────────────────────────────╯
+                    ToolError: Project not found: 'replay'                      
+                    Error rendering prompt 'recent_activity'                    
+                    ╭─────────── Traceback (most recent call last) ────────────╮
+                    │ /home/user/tower-mcp/bindings/ports/upstream/pypi/basic- │
+                    │ memory/.venv/lib/python3.13/site-packages/basic_memory/m │
+                    │ cp/api_calls.py:457 in call_get                          │
+                    │                                                          │
+                    │    454 │   │   │   logger.error(f"Server error: GET {url │
+                    │    455 │   │                                             │
+                    │    456 │   │   # Raise a tool error with the friendly me │
+                    │ ❱  457 │   │   response.raise_for_status()  # Will alway │
+                    │    458 │   │   return response  # This line will never e │
+                    │        checker  # pragma: no cover                       │
+                    │    459 │                                                 │
+                    │    460 │   except HTTPStatusError as e:                  │
+                    │                                                          │
+                    │ /home/user/tower-mcp/bindings/ports/upstream/pypi/basic- │
+                    │ memory/.venv/lib/python3.13/site-packages/httpx/_models. │
+                    │ py:829 in raise_for_status                               │
+                    │                                                          │
+                    │    826 │   │   }                                         │
+                    │    827 │   │   error_type = error_types.get(status_class │
+                    │    828 │   │   message = message.format(self, error_type │
+                    │ ❱  829 │   │   raise HTTPStatusError(message, request=re │
+                    │    830 │                                                 │
+                    │    831 │   def json(self, **kwargs: typing.Any) -> typin │
+                    │    832 │   │   return jsonlib.loads(self.content, **kwar │
+                    ╰──────────────────────────────────────────────────────────╯
+                    HTTPStatusError: Client error '422 Unprocessable Entity' for
+                    url                                                         
+                    'http://test/v2/projects/141c6b24-d07d-4c1d-86c1-fc4ae430944
+                    b/memory/recent?page=1&page_size=10&max_related=10&depth=1&t
+                    imeframe=bogus&type=entity'                                 
+                    For more information check:                                 
+                    https://developer.mozilla.org/en-US/docs/Web/HTTP/Status/422
+                                                                                
+                    The above exception was the direct cause of the following   
+                    exception:                                                  
+                                                                                
+                    ╭─────────── Traceback (most recent call last) ────────────╮
+                    │ /home/user/tower-mcp/bindings/ports/upstream/pypi/basic- │
+                    │ memory/.venv/lib/python3.13/site-packages/fastmcp/server │
+                    │ /server.py:2033 in render_prompt                         │
+                    │                                                          │
+                    │ /home/user/tower-mcp/bindings/ports/upstream/pypi/basic- │
+                    │ memory/.venv/lib/python3.13/site-packages/fastmcp/prompt │
+                    │ s/base.py:380 in _render                                 │
+                    │                                                          │
+                    │                 ... 4 frames hidden ...                  │
+                    │                                                          │
+                    │ /home/user/tower-mcp/bindings/ports/upstream/pypi/basic- │
+                    │ memory/.venv/lib/python3.13/site-packages/basic_memory/m │
+                    │ cp/tools/recent_activity.py:70 in recent_activity_page   │
+                    │                                                          │
+                    │    67 │   │   │   f"Getting recent activity from project │
+                    │    68 │   │   │   f"items={items}, timeframe={timeframe} │
+                    │    69 │   │   )                                          │
+                    │ ❱  70 │   │   response = await call_get(                 │
+                    │    71 │   │   │   client,                                │
+                    │    72 │   │   │   f"/v2/projects/{active_project.externa │
+                    │    73 │   │   │   params=params,                         │
+                    │                                                          │
+                    │ /home/user/tower-mcp/bindings/ports/upstream/pypi/basic- │
+                    │ memory/.venv/lib/python3.13/site-packages/basic_memory/m │
+                    │ cp/api_calls.py:461 in call_get                          │
+                    │                                                          │
+                    │    458 │   │   return response  # This line will never e │
+                    │        checker  # pragma: no cover                       │
+                    │    459 │                                                 │
+                    │    460 │   except HTTPStatusError as e:                  │
+                    │ ❱  461 │   │   raise ToolError(error_message) from e     │
+                    │    462 │   except TransportError as e:                   │
+                    │    463 │   │   # No HTTP response arrived (timeout, conn │
+                    │        text (#1034)                                      │
+                    │    464 │   │   if request_span is not None:              │
+                    ╰──────────────────────────────────────────────────────────╯
+                    ToolError: [{'type': 'value_error', 'loc': ['query',        
+                    'timeframe'], 'msg': 'Value error, Could not parse          
+                    timeframe: bogus', 'input': 'bogus', 'ctx': {'error': {}}}] 
+                    Error rendering prompt 'recent_activity'                    
+                    ╭─────────── Traceback (most recent call last) ────────────╮
+                    │ /home/user/tower-mcp/bindings/ports/upstream/pypi/basic- │
+                    │ memory/.venv/lib/python3.13/site-packages/basic_memory/m │
+                    │ cp/api_calls.py:903 in call_query                        │
+                    │                                                          │
+                    │    900 │   │   else:                                     │
+                    │    901 │   │   │   logger.error(f"Server error: QUERY {u │
+                    │    902 │   │                                             │
+                    │ ❱  903 │   │   response.raise_for_status()               │
+                    │    904 │   │   return response  # pragma: no cover       │
+                    │    905 │                                                 │
+                    │    906 │   except HTTPStatusError as e:                  │
+                    │                                                          │
+                    │ /home/user/tower-mcp/bindings/ports/upstream/pypi/basic- │
+                    │ memory/.venv/lib/python3.13/site-packages/httpx/_models. │
+                    │ py:829 in raise_for_status                               │
+                    │                                                          │
+                    │    826 │   │   }                                         │
+                    │    827 │   │   error_type = error_types.get(status_class │
+                    │    828 │   │   message = message.format(self, error_type │
+                    │ ❱  829 │   │   raise HTTPStatusError(message, request=re │
+                    │    830 │                                                 │
+                    │    831 │   def json(self, **kwargs: typing.Any) -> typin │
+                    │    832 │   │   return jsonlib.loads(self.content, **kwar │
+                    ╰──────────────────────────────────────────────────────────╯
+                    HTTPStatusError: Client error '404 Not Found' for url       
+                    'http://test/v2/projects/resolve'                           
+                    For more information check:                                 
+                    https://developer.mozilla.org/en-US/docs/Web/HTTP/Status/404
+                                                                                
+                    The above exception was the direct cause of the following   
+                    exception:                                                  
+                                                                                
+                    ╭─────────── Traceback (most recent call last) ────────────╮
+                    │ /home/user/tower-mcp/bindings/ports/upstream/pypi/basic- │
+                    │ memory/.venv/lib/python3.13/site-packages/fastmcp/server │
+                    │ /server.py:2033 in render_prompt                         │
+                    │                                                          │
+                    │ /home/user/tower-mcp/bindings/ports/upstream/pypi/basic- │
+                    │ memory/.venv/lib/python3.13/site-packages/fastmcp/prompt │
+                    │ s/base.py:380 in _render                                 │
+                    │                                                          │
+                    │                 ... 7 frames hidden ...                  │
+                    │                                                          │
+                    │ /home/user/tower-mcp/bindings/ports/upstream/pypi/basic- │
+                    │ memory/.venv/lib/python3.13/site-packages/basic_memory/m │
+                    │ cp/project_context.py:773 in get_active_project          │
+                    │                                                          │
+                    │    770 │   │                                             │
+                    │    771 │   │   # Validate project exists by calling API  │
+                    │    772 │   │   logger.debug(f"Validating project: {proje │
+                    │ ❱  773 │   │   response = await call_query(              │
+                    │    774 │   │   │   client,                               │
+                    │    775 │   │   │   "/v2/projects/resolve",               │
+                    │    776 │   │   │   json={"identifier": project},         │
+                    │                                                          │
+                    │ /home/user/tower-mcp/bindings/ports/upstream/pypi/basic- │
+                    │ memory/.venv/lib/python3.13/site-packages/basic_memory/m │
+                    │ cp/api_calls.py:907 in call_query                        │
+                    │                                                          │
+                    │    904 │   │   return response  # pragma: no cover       │
+                    │    905 │                                                 │
+                    │    906 │   except HTTPStatusError as e:                  │
+                    │ ❱  907 │   │   raise ToolError(error_message) from e     │
+                    │    908 │   except TransportError as e:                   │
+                    │    909 │   │   if request_span is not None:              │
+                    │    910 │   │   │   request_span.set_attributes(_transpor │
+                    ╰──────────────────────────────────────────────────────────╯
+                    ToolError: Project not found: 'replay'                      
+                    Error rendering prompt 'search_knowledge_base'              
+                    ╭─────────── Traceback (most recent call last) ────────────╮
+                    │ /home/user/tower-mcp/bindings/ports/upstream/pypi/basic- │
+                    │ memory/.venv/lib/python3.13/site-packages/basic_memory/m │
+                    │ cp/api_calls.py:903 in call_query                        │
+                    │                                                          │
+                    │    900 │   │   else:                                     │
+                    │    901 │   │   │   logger.error(f"Server error: QUERY {u │
+                    │    902 │   │                                             │
+                    │ ❱  903 │   │   response.raise_for_status()               │
+                    │    904 │   │   return response  # pragma: no cover       │
+                    │    905 │                                                 │
+                    │    906 │   except HTTPStatusError as e:                  │
+                    │                                                          │
+                    │ /home/user/tower-mcp/bindings/ports/upstream/pypi/basic- │
+                    │ memory/.venv/lib/python3.13/site-packages/httpx/_models. │
+                    │ py:829 in raise_for_status                               │
+                    │                                                          │
+                    │    826 │   │   }                                         │
+                    │    827 │   │   error_type = error_types.get(status_class │
+                    │    828 │   │   message = message.format(self, error_type │
+                    │ ❱  829 │   │   raise HTTPStatusError(message, request=re │
+                    │    830 │                                                 │
+                    │    831 │   def json(self, **kwargs: typing.Any) -> typin │
+                    │    832 │   │   return jsonlib.loads(self.content, **kwar │
+                    ╰──────────────────────────────────────────────────────────╯
+                    HTTPStatusError: Client error '404 Not Found' for url       
+                    'http://test/v2/projects/resolve'                           
+                    For more information check:                                 
+                    https://developer.mozilla.org/en-US/docs/Web/HTTP/Status/404
+                                                                                
+                    The above exception was the direct cause of the following   
+                    exception:                                                  
+                                                                                
+                    ╭─────────── Traceback (most recent call last) ────────────╮
+                    │ /home/user/tower-mcp/bindings/ports/upstream/pypi/basic- │
+                    │ memory/.venv/lib/python3.13/site-packages/fastmcp/server │
+                    │ /server.py:2033 in render_prompt                         │
+                    │                                                          │
+                    │ /home/user/tower-mcp/bindings/ports/upstream/pypi/basic- │
+                    │ memory/.venv/lib/python3.13/site-packages/fastmcp/prompt │
+                    │ s/base.py:380 in _render                                 │
+                    │                                                          │
+                    │                 ... 8 frames hidden ...                  │
+                    │                                                          │
+                    │ /home/user/tower-mcp/bindings/ports/upstream/pypi/basic- │
+                    │ memory/.venv/lib/python3.13/site-packages/basic_memory/m │
+                    │ cp/project_context.py:773 in get_active_project          │
+                    │                                                          │
+                    │    770 │   │                                             │
+                    │    771 │   │   # Validate project exists by calling API  │
+                    │    772 │   │   logger.debug(f"Validating project: {proje │
+                    │ ❱  773 │   │   response = await call_query(              │
+                    │    774 │   │   │   client,                               │
+                    │    775 │   │   │   "/v2/projects/resolve",               │
+                    │    776 │   │   │   json={"identifier": project},         │
+                    │                                                          │
+                    │ /home/user/tower-mcp/bindings/ports/upstream/pypi/basic- │
+                    │ memory/.venv/lib/python3.13/site-packages/basic_memory/m │
+                    │ cp/api_calls.py:907 in call_query                        │
+                    │                                                          │
+                    │    904 │   │   return response  # pragma: no cover       │
+                    │    905 │                                                 │
+                    │    906 │   except HTTPStatusError as e:                  │
+                    │ ❱  907 │   │   raise ToolError(error_message) from e     │
+                    │    908 │   except TransportError as e:                   │
+                    │    909 │   │   if request_span is not None:              │
+                    │    910 │   │   │   request_span.set_attributes(_transpor │
+                    ╰──────────────────────────────────────────────────────────╯
+                    ToolError: Project not found: 'replay'                      
+                    Error rendering prompt 'search_knowledge_base'              
+                    ╭─────────── Traceback (most recent call last) ────────────╮
+                    │ /home/user/tower-mcp/bindings/ports/upstream/pypi/basic- │
+                    │ memory/.venv/lib/python3.13/site-packages/fastmcp/server │
+                    │ /server.py:2033 in render_prompt                         │
+                    │                                                          │
+                    │ /home/user/tower-mcp/bindings/ports/upstream/pypi/basic- │
+                    │ memory/.venv/lib/python3.13/site-packages/fastmcp/prompt │
+                    │ s/base.py:380 in _render                                 │
+                    │                                                          │
+                    │ /home/user/tower-mcp/bindings/ports/upstream/pypi/basic- │
+                    │ memory/.venv/lib/python3.13/site-packages/fastmcp/prompt │
+                    │ s/function_prompt.py:372 in render                       │
+                    ╰──────────────────────────────────────────────────────────╯
+                    ValidationError: Missing required arguments: {'query'}      

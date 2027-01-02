@@ -1,0 +1,149 @@
+{
+ "validate_cloudformation_template": [
+  {
+   "args": {
+    "template_content": "AWSTemplateFormatVersion: '2010-09-09'\nDescription: A bucket\nResources:\n  DataBucket:\n    Type: AWS::S3::Bucket\n    Properties:\n      BucketEncryption:\n        ServerSideEncryptionConfiguration:\n          - ServerSideEncryptionByDefault:\n              SSEAlgorithm: AES256\n      PublicAccessBlockConfiguration:\n        BlockPublicAcls: true\n        BlockPublicPolicy: true\n        IgnorePublicAcls: true\n        RestrictPublicBuckets: true\n      VersioningConfiguration:\n        Status: Enabled\n"
+   },
+   "note": "valid YAML template"
+  },
+  {
+   "args": {
+    "template_content": "AWSTemplateFormatVersion: '2010-09-09'\nResources:\n  Fn:\n    Type: AWS::Lambda::Function\n    Properties:\n      Runtime: python2.7\n      Handler: index.handler\n      Rolee: not-an-arn\n  Bucket:\n    Type: AWS::S3::Buckett\n  Queue:\n    Type: AWS::SQS::Queue\n    Properties:\n      VisibilityTimeout: \"ten\"\n"
+   },
+   "note": "unknown type, misspelled property, deprecated runtime"
+  },
+  {
+   "args": {
+    "template_content": "{\n \"AWSTemplateFormatVersion\": \"2010-09-09\",\n \"Resources\": {\n  \"Sg\": {\n   \"Type\": \"AWS::EC2::SecurityGroup\",\n   \"Properties\": {\n    \"GroupDescription\": \"open\",\n    \"SecurityGroupIngress\": [\n     {\n      \"IpProtocol\": \"tcp\",\n      \"FromPort\": 22,\n      \"ToPort\": 22,\n      \"CidrIp\": \"0.0.0.0/0\"\n     }\n    ]\n   }\n  },\n  \"Plain\": {\n   \"Type\": \"AWS::S3::Bucket\"\n  },\n  \"Db\": {\n   \"Type\": \"AWS::RDS::DBInstance\",\n   \"Properties\": {\n    \"DBInstanceClass\": \"db.t3.micro\",\n    \"Engine\": \"mysql\",\n    \"AllocatedStorage\": \"20\",\n    \"MasterUsername\": \"admin\",\n    \"MasterUserPassword\": \"hunter2hunter2\",\n    \"PubliclyAccessible\": true\n   }\n  }\n }\n}",
+    "regions": [
+     "us-east-1",
+     "eu-west-1"
+    ],
+    "ignore_checks": [
+     "W1011",
+     "E3002"
+    ]
+   },
+   "note": "JSON, regions and ignored rules"
+  },
+  {
+   "args": {
+    "template_content": "this is: [not a template"
+   },
+   "note": "unparseable"
+  },
+  {
+   "args": {
+    "template_content": ""
+   },
+   "note": "empty"
+  }
+ ],
+ "check_cloudformation_template_compliance": [
+  {
+   "args": {
+    "template_content": "AWSTemplateFormatVersion: '2010-09-09'\nDescription: A bucket\nResources:\n  DataBucket:\n    Type: AWS::S3::Bucket\n    Properties:\n      BucketEncryption:\n        ServerSideEncryptionConfiguration:\n          - ServerSideEncryptionByDefault:\n              SSEAlgorithm: AES256\n      PublicAccessBlockConfiguration:\n        BlockPublicAcls: true\n        BlockPublicPolicy: true\n        IgnorePublicAcls: true\n        RestrictPublicBuckets: true\n      VersioningConfiguration:\n        Status: Enabled\n"
+   },
+   "note": "hardened bucket"
+  },
+  {
+   "args": {
+    "template_content": "{\n \"AWSTemplateFormatVersion\": \"2010-09-09\",\n \"Resources\": {\n  \"Sg\": {\n   \"Type\": \"AWS::EC2::SecurityGroup\",\n   \"Properties\": {\n    \"GroupDescription\": \"open\",\n    \"SecurityGroupIngress\": [\n     {\n      \"IpProtocol\": \"tcp\",\n      \"FromPort\": 22,\n      \"ToPort\": 22,\n      \"CidrIp\": \"0.0.0.0/0\"\n     }\n    ]\n   }\n  },\n  \"Plain\": {\n   \"Type\": \"AWS::S3::Bucket\"\n  },\n  \"Db\": {\n   \"Type\": \"AWS::RDS::DBInstance\",\n   \"Properties\": {\n    \"DBInstanceClass\": \"db.t3.micro\",\n    \"Engine\": \"mysql\",\n    \"AllocatedStorage\": \"20\",\n    \"MasterUsername\": \"admin\",\n    \"MasterUserPassword\": \"hunter2hunter2\",\n    \"PubliclyAccessible\": true\n   }\n  }\n }\n}"
+   },
+   "note": "open security group, plain bucket, public database"
+  },
+  {
+   "args": {
+    "template_content": "AWSTemplateFormatVersion: '2010-09-09'\nResources:\n  Fn:\n    Type: AWS::Lambda::Function\n    Properties:\n      Runtime: python2.7\n      Handler: index.handler\n      Rolee: not-an-arn\n  Bucket:\n    Type: AWS::S3::Buckett\n  Queue:\n    Type: AWS::SQS::Queue\n    Properties:\n      VisibilityTimeout: \"ten\"\n"
+   }
+  },
+  {
+   "args": {
+    "template_content": "{not json"
+   },
+   "note": "unparseable"
+  }
+ ],
+ "search_cdk_documentation": [
+  {
+   "args": {
+    "query": "aws-lambda.Function environment variables"
+   }
+  }
+ ],
+ "search_cloudformation_documentation": [
+  {
+   "args": {
+    "query": "AWS::S3::Bucket BucketEncryption"
+   }
+  }
+ ],
+ "search_cdk_samples_and_constructs": [
+  {
+   "args": {
+    "query": "api gateway lambda dynamodb",
+    "language": "python"
+   }
+  },
+  {
+   "args": {
+    "query": "sqs dead letter queue"
+   }
+  }
+ ],
+ "read_iac_documentation_page": [
+  {
+   "args": {
+    "requests": [
+     {
+      "url": "https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/aws-properties-s3-bucket.html",
+      "max_length": 600
+     }
+    ]
+   },
+   "note": "one page, truncated"
+  },
+  {
+   "args": {
+    "requests": [
+     {
+      "url": "https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/aws-properties-s3-bucket.html",
+      "max_length": 300,
+      "start_index": 600
+     },
+     {
+      "url": "https://docs.aws.amazon.com/cdk/v2/guide/best-practices.html",
+      "max_length": 400
+     }
+    ]
+   },
+   "note": "a batch, continuing at an offset"
+  },
+  {
+   "args": {
+    "requests": [
+     {
+      "url": "https://example.com/not-allowed"
+     }
+    ]
+   },
+   "note": "URL outside the allow-list"
+  },
+  {
+   "args": {
+    "requests": [
+     {
+      "url": "https://docs.aws.amazon.com/no/such/page-xyz.html"
+     }
+    ]
+   },
+   "note": "missing page"
+  },
+  {
+   "args": {
+    "requests": []
+   },
+   "note": "empty batch"
+  }
+ ]
+}

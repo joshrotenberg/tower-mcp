@@ -1,0 +1,709 @@
+{
+ "formatVersion": 1,
+ "summary": {
+  "verdict": "pass",
+  "pass": true,
+  "requests": 43,
+  "passed": 43,
+  "failed": 0,
+  "skipped": 0,
+  "timeouts": 0,
+  "exact": 41,
+  "normalisers": {
+   "schema-cosmetic": 1,
+   "server-info": 1
+  },
+  "waivers": [],
+  "excludedTools": 0
+ },
+ "session": "/home/user/tower-mcp/bindings/ports/pypi/py-duckduckgo-mcp-server/session.jsonl",
+ "recordedTwice": true,
+ "excludedTools": [],
+ "server": {
+  "command": "${ENTRY_DIR}/../../upstream/pypi/duckduckgo-mcp-server/.venv/bin/python",
+  "args": [
+   "${FIXTURE}/with_site.py",
+   "8711",
+   "${FIXTURE}/site",
+   "${ENTRY_DIR}/../../upstream/pypi/duckduckgo-mcp-server/.venv/bin/python",
+   "-m",
+   "duckduckgo_mcp_server.server"
+  ],
+  "env": {
+   "HOME": "${TMPDIR}/home",
+   "DDG_ALLOW_PRIVATE_URLS": "1",
+   "HTTPS_PROXY": "http://127.0.0.1:8719",
+   "https_proxy": "http://127.0.0.1:8719",
+   "ALL_PROXY": "",
+   "all_proxy": "",
+   "NO_PROXY": "127.0.0.1,localhost",
+   "no_proxy": "127.0.0.1,localhost",
+   "PYTHONPATH": "${ENTRY_DIR}/../../upstream/_work/py-duckduckgo-mcp-server-port"
+  },
+  "source": "../../upstream/_work/py-duckduckgo-mcp-server-port/duckduckgo_mcp_server"
+ },
+ "original": {
+  "command": "${ENTRY_DIR}/../../upstream/pypi/duckduckgo-mcp-server/.venv/bin/python",
+  "args": [
+   "${FIXTURE}/with_site.py",
+   "8711",
+   "${FIXTURE}/site",
+   "${ENTRY_DIR}/../../upstream/pypi/duckduckgo-mcp-server/.venv/bin/duckduckgo-mcp-server"
+  ],
+  "env": {
+   "HOME": "${TMPDIR}/home",
+   "DDG_ALLOW_PRIVATE_URLS": "1",
+   "HTTPS_PROXY": "http://127.0.0.1:8719",
+   "https_proxy": "http://127.0.0.1:8719",
+   "ALL_PROXY": "",
+   "all_proxy": "",
+   "NO_PROXY": "127.0.0.1,localhost",
+   "no_proxy": "127.0.0.1,localhost"
+  },
+  "source": "../../upstream/pypi/duckduckgo-mcp-server/.venv/lib/python3.13/site-packages/duckduckgo_mcp_server"
+ },
+ "rules": {},
+ "stderr": "/home/user/tower-mcp/bindings/ports/pypi/py-duckduckgo-mcp-server/result.json.stderr.log",
+ "binding": {
+  "loaded": [
+   {
+    "kind": "python",
+    "path": "/home/user/tower-mcp/bindings/ports/upstream/pypi/duckduckgo-mcp-server/.venv/lib/python3.13/site-packages/tower_mcp/_native.abi3.so",
+    "nativeSha256": "3ccd7d330c359a33d491530e2a77c5bcec0c5bac3baafc1b9a463b06a29f988e",
+    "packageSha256": "1c0f1671f37fb62a5fb2f4feac5e98796e723afd73879166365761089517644a",
+    "packageFiles": 67
+   }
+  ]
+ },
+ "requests": [
+  {
+   "seq": 1,
+   "label": "initialize:2025-11-25",
+   "method": "initialize",
+   "kind": "protocol",
+   "elapsedMs": {
+    "recorded": 576.4,
+    "port": 346.3
+   },
+   "verdict": "pass",
+   "exact": false,
+   "normalisers": [
+    {
+     "name": "server-info",
+     "detail": "port advertises more: capabilities.tools.listChanged (false -> true), capabilities.resources.subscribe (false -> true), capabilities.resources.listChanged (false -> true), capabilities.prompts.listChanged (false -> true), capabilities.logging",
+     "differencesRemoved": 5
+    }
+   ],
+   "diffs": []
+  },
+  {
+   "seq": 3,
+   "label": "ping:first",
+   "method": "ping",
+   "kind": "protocol",
+   "elapsedMs": {
+    "recorded": 6.7,
+    "port": 0.1
+   },
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  },
+  {
+   "seq": 4,
+   "label": "tools/list",
+   "method": "tools/list",
+   "kind": "list",
+   "elapsedMs": {
+    "recorded": 1.5,
+    "port": 0.8
+   },
+   "verdict": "pass",
+   "exact": false,
+   "normalisers": [
+    {
+     "name": "schema-cosmetic",
+     "detail": "schemas compared in normal form: search.inputSchema, fetch_content.inputSchema, expand_link.inputSchema",
+     "differencesRemoved": 13
+    }
+   ],
+   "diffs": []
+  },
+  {
+   "seq": 5,
+   "label": "resources/list",
+   "method": "resources/list",
+   "kind": "list",
+   "elapsedMs": {
+    "recorded": 3.2,
+    "port": 0.4
+   },
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  },
+  {
+   "seq": 6,
+   "label": "resources/templates/list",
+   "method": "resources/templates/list",
+   "kind": "list",
+   "elapsedMs": {
+    "recorded": 1.3,
+    "port": 0.4
+   },
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  },
+  {
+   "seq": 7,
+   "label": "prompts/list",
+   "method": "prompts/list",
+   "kind": "list",
+   "elapsedMs": {
+    "recorded": 1.3,
+    "port": 0.4
+   },
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  },
+  {
+   "seq": 8,
+   "label": "tools/call:search:valid:0",
+   "method": "tools/call",
+   "kind": "valid",
+   "elapsedMs": {
+    "recorded": 31.2,
+    "port": 52.7
+   },
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  },
+  {
+   "seq": 9,
+   "label": "tools/call:search:valid:1",
+   "method": "tools/call",
+   "kind": "valid",
+   "elapsedMs": {
+    "recorded": 15.6,
+    "port": 10.8
+   },
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  },
+  {
+   "seq": 10,
+   "label": "tools/call:search:valid:2",
+   "method": "tools/call",
+   "kind": "valid",
+   "elapsedMs": {
+    "recorded": 2.2,
+    "port": 1.6
+   },
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  },
+  {
+   "seq": 11,
+   "label": "tools/call:search:valid:3",
+   "method": "tools/call",
+   "kind": "valid",
+   "elapsedMs": {
+    "recorded": 1.2,
+    "port": 0.8
+   },
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  },
+  {
+   "seq": 12,
+   "label": "tools/call:search:valid:4",
+   "method": "tools/call",
+   "kind": "valid",
+   "elapsedMs": {
+    "recorded": 5.7,
+    "port": 0.6
+   },
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  },
+  {
+   "seq": 13,
+   "label": "tools/call:search:valid:5",
+   "method": "tools/call",
+   "kind": "valid",
+   "elapsedMs": {
+    "recorded": 11.4,
+    "port": 10.2
+   },
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  },
+  {
+   "seq": 14,
+   "label": "tools/call:search:valid:6",
+   "method": "tools/call",
+   "kind": "valid",
+   "elapsedMs": {
+    "recorded": 1.1,
+    "port": 1.5
+   },
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  },
+  {
+   "seq": 15,
+   "label": "tools/call:search:invalid-missing:0",
+   "method": "tools/call",
+   "kind": "invalid-missing",
+   "elapsedMs": {
+    "recorded": 2.1,
+    "port": 0.4
+   },
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  },
+  {
+   "seq": 16,
+   "label": "tools/call:search:invalid-type:1",
+   "method": "tools/call",
+   "kind": "invalid-type",
+   "elapsedMs": {
+    "recorded": 4.8,
+    "port": 0.5
+   },
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  },
+  {
+   "seq": 17,
+   "label": "tools/call:fetch_content:valid:0",
+   "method": "tools/call",
+   "kind": "valid",
+   "elapsedMs": {
+    "recorded": 17.6,
+    "port": 15.0
+   },
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  },
+  {
+   "seq": 18,
+   "label": "tools/call:fetch_content:valid:1",
+   "method": "tools/call",
+   "kind": "valid",
+   "elapsedMs": {
+    "recorded": 56.0,
+    "port": 30.7
+   },
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  },
+  {
+   "seq": 19,
+   "label": "tools/call:fetch_content:valid:2",
+   "method": "tools/call",
+   "kind": "valid",
+   "elapsedMs": {
+    "recorded": 28.4,
+    "port": 12.3
+   },
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  },
+  {
+   "seq": 20,
+   "label": "tools/call:fetch_content:valid:3",
+   "method": "tools/call",
+   "kind": "valid",
+   "elapsedMs": {
+    "recorded": 33.4,
+    "port": 17.4
+   },
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  },
+  {
+   "seq": 21,
+   "label": "tools/call:fetch_content:valid:4",
+   "method": "tools/call",
+   "kind": "valid",
+   "elapsedMs": {
+    "recorded": 1.4,
+    "port": 0.8
+   },
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  },
+  {
+   "seq": 22,
+   "label": "tools/call:fetch_content:valid:5",
+   "method": "tools/call",
+   "kind": "valid",
+   "elapsedMs": {
+    "recorded": 1.3,
+    "port": 1.4
+   },
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  },
+  {
+   "seq": 23,
+   "label": "tools/call:fetch_content:valid:6",
+   "method": "tools/call",
+   "kind": "valid",
+   "elapsedMs": {
+    "recorded": 18.8,
+    "port": 11.5
+   },
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  },
+  {
+   "seq": 24,
+   "label": "tools/call:fetch_content:valid:7",
+   "method": "tools/call",
+   "kind": "valid",
+   "elapsedMs": {
+    "recorded": 26.0,
+    "port": 16.8
+   },
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  },
+  {
+   "seq": 25,
+   "label": "tools/call:fetch_content:valid:8",
+   "method": "tools/call",
+   "kind": "valid",
+   "elapsedMs": {
+    "recorded": 12.6,
+    "port": 16.5
+   },
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  },
+  {
+   "seq": 26,
+   "label": "tools/call:fetch_content:valid:9",
+   "method": "tools/call",
+   "kind": "valid",
+   "elapsedMs": {
+    "recorded": 10.1,
+    "port": 9.8
+   },
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  },
+  {
+   "seq": 27,
+   "label": "tools/call:fetch_content:valid:10",
+   "method": "tools/call",
+   "kind": "valid",
+   "elapsedMs": {
+    "recorded": 1.1,
+    "port": 1.5
+   },
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  },
+  {
+   "seq": 28,
+   "label": "tools/call:fetch_content:valid:11",
+   "method": "tools/call",
+   "kind": "valid",
+   "elapsedMs": {
+    "recorded": 1.0,
+    "port": 0.8
+   },
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  },
+  {
+   "seq": 29,
+   "label": "tools/call:fetch_content:valid:12",
+   "method": "tools/call",
+   "kind": "valid",
+   "elapsedMs": {
+    "recorded": 1.4,
+    "port": 0.7
+   },
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  },
+  {
+   "seq": 30,
+   "label": "tools/call:fetch_content:valid:13",
+   "method": "tools/call",
+   "kind": "valid",
+   "elapsedMs": {
+    "recorded": 1.9,
+    "port": 0.6
+   },
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  },
+  {
+   "seq": 31,
+   "label": "tools/call:fetch_content:valid:14",
+   "method": "tools/call",
+   "kind": "valid",
+   "elapsedMs": {
+    "recorded": 15.4,
+    "port": 11.6
+   },
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  },
+  {
+   "seq": 32,
+   "label": "tools/call:fetch_content:valid:15",
+   "method": "tools/call",
+   "kind": "valid",
+   "elapsedMs": {
+    "recorded": 1.1,
+    "port": 1.6
+   },
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  },
+  {
+   "seq": 33,
+   "label": "tools/call:fetch_content:invalid-missing:0",
+   "method": "tools/call",
+   "kind": "invalid-missing",
+   "elapsedMs": {
+    "recorded": 2.0,
+    "port": 0.5
+   },
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  },
+  {
+   "seq": 34,
+   "label": "tools/call:fetch_content:invalid-type:1",
+   "method": "tools/call",
+   "kind": "invalid-type",
+   "elapsedMs": {
+    "recorded": 1.8,
+    "port": 0.5
+   },
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  },
+  {
+   "seq": 35,
+   "label": "tools/call:expand_link:valid:0",
+   "method": "tools/call",
+   "kind": "valid",
+   "elapsedMs": {
+    "recorded": 1.0,
+    "port": 0.7
+   },
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  },
+  {
+   "seq": 36,
+   "label": "tools/call:expand_link:valid:1",
+   "method": "tools/call",
+   "kind": "valid",
+   "elapsedMs": {
+    "recorded": 1.0,
+    "port": 0.6
+   },
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  },
+  {
+   "seq": 37,
+   "label": "tools/call:expand_link:valid:2",
+   "method": "tools/call",
+   "kind": "valid",
+   "elapsedMs": {
+    "recorded": 1.0,
+    "port": 0.7
+   },
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  },
+  {
+   "seq": 38,
+   "label": "tools/call:expand_link:valid:3",
+   "method": "tools/call",
+   "kind": "valid",
+   "elapsedMs": {
+    "recorded": 1.1,
+    "port": 0.6
+   },
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  },
+  {
+   "seq": 39,
+   "label": "tools/call:expand_link:invalid-missing:0",
+   "method": "tools/call",
+   "kind": "invalid-missing",
+   "elapsedMs": {
+    "recorded": 2.0,
+    "port": 0.5
+   },
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  },
+  {
+   "seq": 40,
+   "label": "tools/call:expand_link:invalid-type:1",
+   "method": "tools/call",
+   "kind": "invalid-type",
+   "elapsedMs": {
+    "recorded": 1.8,
+    "port": 0.5
+   },
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  },
+  {
+   "seq": 41,
+   "label": "tools/call:unknown-tool",
+   "method": "tools/call",
+   "kind": "unknown-tool",
+   "elapsedMs": {
+    "recorded": 1.8,
+    "port": 0.2
+   },
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  },
+  {
+   "seq": 42,
+   "label": "resources/read:unknown-resource",
+   "method": "resources/read",
+   "kind": "unknown-resource",
+   "elapsedMs": {
+    "recorded": 1.6,
+    "port": 0.2
+   },
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  },
+  {
+   "seq": 43,
+   "label": "prompts/get:unknown-prompt",
+   "method": "prompts/get",
+   "kind": "unknown-prompt",
+   "elapsedMs": {
+    "recorded": 1.0,
+    "port": 0.2
+   },
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  },
+  {
+   "seq": 44,
+   "label": "ping:last",
+   "method": "ping",
+   "kind": "protocol",
+   "elapsedMs": {
+    "recorded": 0.9,
+    "port": 0.3
+   },
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  }
+ ],
+ "loc": {
+  "added": 17,
+  "removed": 68,
+  "originalLines": 3814,
+  "portLines": 3763,
+  "files": [
+   {
+    "file": "server.py",
+    "added": 17,
+    "removed": 68,
+    "status": "changed"
+   }
+  ],
+  "total": 85
+ }
+}

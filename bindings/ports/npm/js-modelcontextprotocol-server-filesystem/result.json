@@ -1,0 +1,1948 @@
+{
+ "formatVersion": 1,
+ "summary": {
+  "verdict": "pass",
+  "pass": true,
+  "requests": 109,
+  "passed": 109,
+  "failed": 0,
+  "skipped": 0,
+  "timeouts": 0,
+  "exact": 57,
+  "normalisers": {
+   "fixture-path": 48,
+   "server-info": 1,
+   "unstable-in-original": 3,
+   "validation-error-text": 1
+  },
+  "waivers": [],
+  "excludedTools": 0
+ },
+ "session": "/home/user/tower-mcp/bindings/ports/npm/js-modelcontextprotocol-server-filesystem/session.jsonl",
+ "recordedTwice": true,
+ "excludedTools": [],
+ "server": {
+  "command": "node",
+  "args": [
+   "${ENTRY_DIR}/../../upstream/_work/js-modelcontextprotocol-server-filesystem-port/server/index.js",
+   "${FIXTURE}"
+  ],
+  "source": "../../upstream/_work/js-modelcontextprotocol-server-filesystem-port/server"
+ },
+ "original": {
+  "command": "node",
+  "args": [
+   "/home/user/tower-mcp/bindings/ports/upstream/npm/modelcontextprotocol__server-filesystem/node_modules/@modelcontextprotocol/server-filesystem/dist/index.js",
+   "${FIXTURE}"
+  ],
+  "source": "/home/user/tower-mcp/bindings/ports/upstream/npm/modelcontextprotocol__server-filesystem/node_modules/@modelcontextprotocol/server-filesystem/dist"
+ },
+ "rules": {},
+ "stderr": "/home/user/tower-mcp/bindings/ports/npm/js-modelcontextprotocol-server-filesystem/result.json.stderr.log",
+ "binding": {
+  "loaded": [
+   {
+    "kind": "node",
+    "path": "/home/user/tower-mcp/bindings/node/tower-mcp.linux-x64-gnu.node",
+    "nativeSha256": "bbdc016c4de7c883f71322a33e143321aab355b82c5e58e2114d88575ef965cd",
+    "packageSha256": "1d1232c4b82c5f40f863d7c66943cd58ff0daaf5d9e5cc84d4d664f85f3213e1",
+    "packageFiles": 16
+   }
+  ]
+ },
+ "requests": [
+  {
+   "seq": 1,
+   "label": "initialize:2025-11-25",
+   "method": "initialize",
+   "kind": "protocol",
+   "elapsedMs": {
+    "recorded": 158.9,
+    "port": 91.1
+   },
+   "verdict": "pass",
+   "exact": false,
+   "normalisers": [
+    {
+     "name": "server-info",
+     "detail": "port advertises more: capabilities.resources.subscribe",
+     "differencesRemoved": 1
+    }
+   ],
+   "diffs": []
+  },
+  {
+   "seq": 3,
+   "label": "ping:first",
+   "method": "ping",
+   "kind": "protocol",
+   "elapsedMs": {
+    "recorded": 3.1,
+    "port": 1.5
+   },
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  },
+  {
+   "seq": 4,
+   "label": "tools/list",
+   "method": "tools/list",
+   "kind": "list",
+   "elapsedMs": {
+    "recorded": 5.3,
+    "port": 2.1
+   },
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  },
+  {
+   "seq": 5,
+   "label": "resources/list",
+   "method": "resources/list",
+   "kind": "list",
+   "elapsedMs": {
+    "recorded": 4.2,
+    "port": 1.0
+   },
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  },
+  {
+   "seq": 6,
+   "label": "resources/templates/list",
+   "method": "resources/templates/list",
+   "kind": "list",
+   "elapsedMs": {
+    "recorded": 1.2,
+    "port": 0.9
+   },
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  },
+  {
+   "seq": 7,
+   "label": "prompts/list",
+   "method": "prompts/list",
+   "kind": "list",
+   "elapsedMs": {
+    "recorded": 1.1,
+    "port": 1.4
+   },
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  },
+  {
+   "seq": 8,
+   "label": "tools/call:read_file:valid:0",
+   "method": "tools/call",
+   "kind": "valid",
+   "elapsedMs": {
+    "recorded": 5.4,
+    "port": 4.9
+   },
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  },
+  {
+   "seq": 9,
+   "label": "tools/call:read_file:valid:1",
+   "method": "tools/call",
+   "kind": "valid",
+   "elapsedMs": {
+    "recorded": 2.1,
+    "port": 2.0
+   },
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  },
+  {
+   "seq": 10,
+   "label": "tools/call:read_file:valid:2",
+   "method": "tools/call",
+   "kind": "valid",
+   "elapsedMs": {
+    "recorded": 2.4,
+    "port": 1.9
+   },
+   "verdict": "pass",
+   "exact": false,
+   "normalisers": [
+    {
+     "name": "fixture-path",
+     "detail": "fixture / temp directory paths written as ${FIXTURE} / ${TMPDIR}",
+     "differencesRemoved": 1
+    }
+   ],
+   "diffs": []
+  },
+  {
+   "seq": 11,
+   "label": "tools/call:read_file:valid:3",
+   "method": "tools/call",
+   "kind": "valid",
+   "elapsedMs": {
+    "recorded": 1.6,
+    "port": 1.5
+   },
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  },
+  {
+   "seq": 12,
+   "label": "tools/call:read_file:invalid-missing:0",
+   "method": "tools/call",
+   "kind": "invalid-missing",
+   "elapsedMs": {
+    "recorded": 1.3,
+    "port": 1.3
+   },
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  },
+  {
+   "seq": 13,
+   "label": "tools/call:read_file:invalid-type:1",
+   "method": "tools/call",
+   "kind": "invalid-type",
+   "elapsedMs": {
+    "recorded": 0.8,
+    "port": 1.1
+   },
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  },
+  {
+   "seq": 14,
+   "label": "tools/call:read_text_file:valid:0",
+   "method": "tools/call",
+   "kind": "valid",
+   "elapsedMs": {
+    "recorded": 2.4,
+    "port": 2.6
+   },
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  },
+  {
+   "seq": 15,
+   "label": "tools/call:read_text_file:valid:1",
+   "method": "tools/call",
+   "kind": "valid",
+   "elapsedMs": {
+    "recorded": 1.8,
+    "port": 1.9
+   },
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  },
+  {
+   "seq": 16,
+   "label": "tools/call:read_text_file:valid:2",
+   "method": "tools/call",
+   "kind": "valid",
+   "elapsedMs": {
+    "recorded": 1.3,
+    "port": 1.4
+   },
+   "verdict": "pass",
+   "exact": false,
+   "normalisers": [
+    {
+     "name": "fixture-path",
+     "detail": "fixture / temp directory paths written as ${FIXTURE} / ${TMPDIR}",
+     "differencesRemoved": 1
+    }
+   ],
+   "diffs": []
+  },
+  {
+   "seq": 17,
+   "label": "tools/call:read_text_file:valid:3",
+   "method": "tools/call",
+   "kind": "valid",
+   "elapsedMs": {
+    "recorded": 1.5,
+    "port": 1.5
+   },
+   "verdict": "pass",
+   "exact": false,
+   "normalisers": [
+    {
+     "name": "fixture-path",
+     "detail": "fixture / temp directory paths written as ${FIXTURE} / ${TMPDIR}",
+     "differencesRemoved": 1
+    }
+   ],
+   "diffs": []
+  },
+  {
+   "seq": 18,
+   "label": "tools/call:read_text_file:valid:4",
+   "method": "tools/call",
+   "kind": "valid",
+   "elapsedMs": {
+    "recorded": 1.3,
+    "port": 2.4
+   },
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  },
+  {
+   "seq": 19,
+   "label": "tools/call:read_text_file:invalid-missing:0",
+   "method": "tools/call",
+   "kind": "invalid-missing",
+   "elapsedMs": {
+    "recorded": 0.8,
+    "port": 1.0
+   },
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  },
+  {
+   "seq": 20,
+   "label": "tools/call:read_text_file:invalid-type:1",
+   "method": "tools/call",
+   "kind": "invalid-type",
+   "elapsedMs": {
+    "recorded": 0.7,
+    "port": 0.9
+   },
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  },
+  {
+   "seq": 21,
+   "label": "tools/call:read_media_file:valid:0",
+   "method": "tools/call",
+   "kind": "valid",
+   "elapsedMs": {
+    "recorded": 2.9,
+    "port": 3.0
+   },
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  },
+  {
+   "seq": 22,
+   "label": "tools/call:read_media_file:valid:1",
+   "method": "tools/call",
+   "kind": "valid",
+   "elapsedMs": {
+    "recorded": 1.2,
+    "port": 1.3
+   },
+   "verdict": "pass",
+   "exact": false,
+   "normalisers": [
+    {
+     "name": "fixture-path",
+     "detail": "fixture / temp directory paths written as ${FIXTURE} / ${TMPDIR}",
+     "differencesRemoved": 1
+    }
+   ],
+   "diffs": []
+  },
+  {
+   "seq": 23,
+   "label": "tools/call:read_media_file:invalid-missing:0",
+   "method": "tools/call",
+   "kind": "invalid-missing",
+   "elapsedMs": {
+    "recorded": 0.8,
+    "port": 0.9
+   },
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  },
+  {
+   "seq": 24,
+   "label": "tools/call:read_media_file:invalid-type:1",
+   "method": "tools/call",
+   "kind": "invalid-type",
+   "elapsedMs": {
+    "recorded": 0.6,
+    "port": 0.8
+   },
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  },
+  {
+   "seq": 25,
+   "label": "tools/call:read_multiple_files:valid:0",
+   "method": "tools/call",
+   "kind": "valid",
+   "elapsedMs": {
+    "recorded": 2.8,
+    "port": 3.1
+   },
+   "verdict": "pass",
+   "exact": false,
+   "normalisers": [
+    {
+     "name": "fixture-path",
+     "detail": "fixture / temp directory paths written as ${FIXTURE} / ${TMPDIR}",
+     "differencesRemoved": 2
+    }
+   ],
+   "diffs": []
+  },
+  {
+   "seq": 26,
+   "label": "tools/call:read_multiple_files:valid:1",
+   "method": "tools/call",
+   "kind": "valid",
+   "elapsedMs": {
+    "recorded": 1.3,
+    "port": 1.3
+   },
+   "verdict": "pass",
+   "exact": false,
+   "normalisers": [
+    {
+     "name": "fixture-path",
+     "detail": "fixture / temp directory paths written as ${FIXTURE} / ${TMPDIR}",
+     "differencesRemoved": 2
+    }
+   ],
+   "diffs": []
+  },
+  {
+   "seq": 27,
+   "label": "tools/call:read_multiple_files:invalid-missing:0",
+   "method": "tools/call",
+   "kind": "invalid-missing",
+   "elapsedMs": {
+    "recorded": 0.5,
+    "port": 1.1
+   },
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  },
+  {
+   "seq": 28,
+   "label": "tools/call:read_multiple_files:invalid-type:1",
+   "method": "tools/call",
+   "kind": "invalid-type",
+   "elapsedMs": {
+    "recorded": 0.8,
+    "port": 0.9
+   },
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  },
+  {
+   "seq": 29,
+   "label": "tools/call:write_file:valid:0",
+   "method": "tools/call",
+   "kind": "valid",
+   "elapsedMs": {
+    "recorded": 2.2,
+    "port": 2.5
+   },
+   "verdict": "pass",
+   "exact": false,
+   "normalisers": [
+    {
+     "name": "fixture-path",
+     "detail": "fixture / temp directory paths written as ${FIXTURE} / ${TMPDIR}",
+     "differencesRemoved": 2
+    }
+   ],
+   "diffs": []
+  },
+  {
+   "seq": 30,
+   "label": "tools/call:write_file:valid:1",
+   "method": "tools/call",
+   "kind": "valid",
+   "elapsedMs": {
+    "recorded": 1.9,
+    "port": 1.9
+   },
+   "verdict": "pass",
+   "exact": false,
+   "normalisers": [
+    {
+     "name": "fixture-path",
+     "detail": "fixture / temp directory paths written as ${FIXTURE} / ${TMPDIR}",
+     "differencesRemoved": 2
+    }
+   ],
+   "diffs": []
+  },
+  {
+   "seq": 31,
+   "label": "tools/call:write_file:valid:2",
+   "method": "tools/call",
+   "kind": "valid",
+   "elapsedMs": {
+    "recorded": 1.5,
+    "port": 1.7
+   },
+   "verdict": "pass",
+   "exact": false,
+   "normalisers": [
+    {
+     "name": "fixture-path",
+     "detail": "fixture / temp directory paths written as ${FIXTURE} / ${TMPDIR}",
+     "differencesRemoved": 2
+    }
+   ],
+   "diffs": []
+  },
+  {
+   "seq": 32,
+   "label": "tools/call:write_file:invalid-missing:0",
+   "method": "tools/call",
+   "kind": "invalid-missing",
+   "elapsedMs": {
+    "recorded": 0.9,
+    "port": 1.0
+   },
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  },
+  {
+   "seq": 33,
+   "label": "tools/call:write_file:invalid-type:1",
+   "method": "tools/call",
+   "kind": "invalid-type",
+   "elapsedMs": {
+    "recorded": 0.9,
+    "port": 0.8
+   },
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  },
+  {
+   "seq": 34,
+   "label": "tools/call:append_file:valid:0",
+   "method": "tools/call",
+   "kind": "valid",
+   "elapsedMs": {
+    "recorded": 2.4,
+    "port": 1.9
+   },
+   "verdict": "pass",
+   "exact": false,
+   "normalisers": [
+    {
+     "name": "fixture-path",
+     "detail": "fixture / temp directory paths written as ${FIXTURE} / ${TMPDIR}",
+     "differencesRemoved": 2
+    }
+   ],
+   "diffs": []
+  },
+  {
+   "seq": 35,
+   "label": "tools/call:append_file:valid:1",
+   "method": "tools/call",
+   "kind": "valid",
+   "elapsedMs": {
+    "recorded": 1.4,
+    "port": 1.3
+   },
+   "verdict": "pass",
+   "exact": false,
+   "normalisers": [
+    {
+     "name": "fixture-path",
+     "detail": "fixture / temp directory paths written as ${FIXTURE} / ${TMPDIR}",
+     "differencesRemoved": 2
+    }
+   ],
+   "diffs": []
+  },
+  {
+   "seq": 36,
+   "label": "tools/call:append_file:invalid-missing:0",
+   "method": "tools/call",
+   "kind": "invalid-missing",
+   "elapsedMs": {
+    "recorded": 0.7,
+    "port": 0.8
+   },
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  },
+  {
+   "seq": 37,
+   "label": "tools/call:append_file:invalid-type:1",
+   "method": "tools/call",
+   "kind": "invalid-type",
+   "elapsedMs": {
+    "recorded": 1.0,
+    "port": 0.7
+   },
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  },
+  {
+   "seq": 38,
+   "label": "tools/call:edit_file:valid:0",
+   "method": "tools/call",
+   "kind": "valid",
+   "elapsedMs": {
+    "recorded": 3.2,
+    "port": 3.7
+   },
+   "verdict": "pass",
+   "exact": false,
+   "normalisers": [
+    {
+     "name": "fixture-path",
+     "detail": "fixture / temp directory paths written as ${FIXTURE} / ${TMPDIR}",
+     "differencesRemoved": 2
+    }
+   ],
+   "diffs": []
+  },
+  {
+   "seq": 39,
+   "label": "tools/call:edit_file:valid:1",
+   "method": "tools/call",
+   "kind": "valid",
+   "elapsedMs": {
+    "recorded": 2.2,
+    "port": 2.5
+   },
+   "verdict": "pass",
+   "exact": false,
+   "normalisers": [
+    {
+     "name": "fixture-path",
+     "detail": "fixture / temp directory paths written as ${FIXTURE} / ${TMPDIR}",
+     "differencesRemoved": 2
+    }
+   ],
+   "diffs": []
+  },
+  {
+   "seq": 40,
+   "label": "tools/call:edit_file:valid:2",
+   "method": "tools/call",
+   "kind": "valid",
+   "elapsedMs": {
+    "recorded": 1.8,
+    "port": 2.2
+   },
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  },
+  {
+   "seq": 41,
+   "label": "tools/call:edit_file:valid:3",
+   "method": "tools/call",
+   "kind": "valid",
+   "elapsedMs": {
+    "recorded": 1.8,
+    "port": 2.0
+   },
+   "verdict": "pass",
+   "exact": false,
+   "normalisers": [
+    {
+     "name": "fixture-path",
+     "detail": "fixture / temp directory paths written as ${FIXTURE} / ${TMPDIR}",
+     "differencesRemoved": 2
+    }
+   ],
+   "diffs": []
+  },
+  {
+   "seq": 42,
+   "label": "tools/call:edit_file:valid:4",
+   "method": "tools/call",
+   "kind": "valid",
+   "elapsedMs": {
+    "recorded": 2.1,
+    "port": 2.0
+   },
+   "verdict": "pass",
+   "exact": false,
+   "normalisers": [
+    {
+     "name": "fixture-path",
+     "detail": "fixture / temp directory paths written as ${FIXTURE} / ${TMPDIR}",
+     "differencesRemoved": 2
+    }
+   ],
+   "diffs": []
+  },
+  {
+   "seq": 43,
+   "label": "tools/call:edit_file:invalid-missing:0",
+   "method": "tools/call",
+   "kind": "invalid-missing",
+   "elapsedMs": {
+    "recorded": 0.7,
+    "port": 0.9
+   },
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  },
+  {
+   "seq": 44,
+   "label": "tools/call:edit_file:invalid-type:1",
+   "method": "tools/call",
+   "kind": "invalid-type",
+   "elapsedMs": {
+    "recorded": 0.8,
+    "port": 0.8
+   },
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  },
+  {
+   "seq": 45,
+   "label": "tools/call:create_directory:valid:0",
+   "method": "tools/call",
+   "kind": "valid",
+   "elapsedMs": {
+    "recorded": 2.7,
+    "port": 1.9
+   },
+   "verdict": "pass",
+   "exact": false,
+   "normalisers": [
+    {
+     "name": "fixture-path",
+     "detail": "fixture / temp directory paths written as ${FIXTURE} / ${TMPDIR}",
+     "differencesRemoved": 2
+    }
+   ],
+   "diffs": []
+  },
+  {
+   "seq": 46,
+   "label": "tools/call:create_directory:valid:1",
+   "method": "tools/call",
+   "kind": "valid",
+   "elapsedMs": {
+    "recorded": 1.4,
+    "port": 2.5
+   },
+   "verdict": "pass",
+   "exact": false,
+   "normalisers": [
+    {
+     "name": "fixture-path",
+     "detail": "fixture / temp directory paths written as ${FIXTURE} / ${TMPDIR}",
+     "differencesRemoved": 2
+    }
+   ],
+   "diffs": []
+  },
+  {
+   "seq": 47,
+   "label": "tools/call:create_directory:valid:2",
+   "method": "tools/call",
+   "kind": "valid",
+   "elapsedMs": {
+    "recorded": 1.1,
+    "port": 2.8
+   },
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  },
+  {
+   "seq": 48,
+   "label": "tools/call:create_directory:invalid-missing:0",
+   "method": "tools/call",
+   "kind": "invalid-missing",
+   "elapsedMs": {
+    "recorded": 0.8,
+    "port": 0.8
+   },
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  },
+  {
+   "seq": 49,
+   "label": "tools/call:create_directory:invalid-type:1",
+   "method": "tools/call",
+   "kind": "invalid-type",
+   "elapsedMs": {
+    "recorded": 0.8,
+    "port": 0.7
+   },
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  },
+  {
+   "seq": 50,
+   "label": "tools/call:list_directory:valid:0",
+   "method": "tools/call",
+   "kind": "valid",
+   "elapsedMs": {
+    "recorded": 1.7,
+    "port": 1.7
+   },
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  },
+  {
+   "seq": 51,
+   "label": "tools/call:list_directory:valid:1",
+   "method": "tools/call",
+   "kind": "valid",
+   "elapsedMs": {
+    "recorded": 1.2,
+    "port": 1.4
+   },
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  },
+  {
+   "seq": 52,
+   "label": "tools/call:list_directory:valid:2",
+   "method": "tools/call",
+   "kind": "valid",
+   "elapsedMs": {
+    "recorded": 1.7,
+    "port": 1.2
+   },
+   "verdict": "pass",
+   "exact": false,
+   "normalisers": [
+    {
+     "name": "fixture-path",
+     "detail": "fixture / temp directory paths written as ${FIXTURE} / ${TMPDIR}",
+     "differencesRemoved": 1
+    }
+   ],
+   "diffs": []
+  },
+  {
+   "seq": 53,
+   "label": "tools/call:list_directory:invalid-missing:0",
+   "method": "tools/call",
+   "kind": "invalid-missing",
+   "elapsedMs": {
+    "recorded": 1.3,
+    "port": 0.8
+   },
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  },
+  {
+   "seq": 54,
+   "label": "tools/call:list_directory:invalid-type:1",
+   "method": "tools/call",
+   "kind": "invalid-type",
+   "elapsedMs": {
+    "recorded": 0.8,
+    "port": 0.8
+   },
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  },
+  {
+   "seq": 55,
+   "label": "tools/call:list_directory_with_sizes:valid:0",
+   "method": "tools/call",
+   "kind": "valid",
+   "elapsedMs": {
+    "recorded": 2.5,
+    "port": 2.6
+   },
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  },
+  {
+   "seq": 56,
+   "label": "tools/call:list_directory_with_sizes:valid:1",
+   "method": "tools/call",
+   "kind": "valid",
+   "elapsedMs": {
+    "recorded": 2.5,
+    "port": 1.3
+   },
+   "verdict": "pass",
+   "exact": false,
+   "normalisers": [
+    {
+     "name": "fixture-path",
+     "detail": "fixture / temp directory paths written as ${FIXTURE} / ${TMPDIR}",
+     "differencesRemoved": 1
+    }
+   ],
+   "diffs": []
+  },
+  {
+   "seq": 57,
+   "label": "tools/call:list_directory_with_sizes:valid:2",
+   "method": "tools/call",
+   "kind": "valid",
+   "elapsedMs": {
+    "recorded": 1.2,
+    "port": 1.3
+   },
+   "verdict": "pass",
+   "exact": false,
+   "normalisers": [
+    {
+     "name": "fixture-path",
+     "detail": "fixture / temp directory paths written as ${FIXTURE} / ${TMPDIR}",
+     "differencesRemoved": 1
+    }
+   ],
+   "diffs": []
+  },
+  {
+   "seq": 58,
+   "label": "tools/call:list_directory_with_sizes:invalid-missing:0",
+   "method": "tools/call",
+   "kind": "invalid-missing",
+   "elapsedMs": {
+    "recorded": 0.8,
+    "port": 0.8
+   },
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  },
+  {
+   "seq": 59,
+   "label": "tools/call:list_directory_with_sizes:invalid-type:1",
+   "method": "tools/call",
+   "kind": "invalid-type",
+   "elapsedMs": {
+    "recorded": 0.8,
+    "port": 0.7
+   },
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  },
+  {
+   "seq": 60,
+   "label": "tools/call:directory_tree:valid:0",
+   "method": "tools/call",
+   "kind": "valid",
+   "elapsedMs": {
+    "recorded": 2.5,
+    "port": 2.2
+   },
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  },
+  {
+   "seq": 61,
+   "label": "tools/call:directory_tree:valid:1",
+   "method": "tools/call",
+   "kind": "valid",
+   "elapsedMs": {
+    "recorded": 4.3,
+    "port": 4.2
+   },
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  },
+  {
+   "seq": 62,
+   "label": "tools/call:directory_tree:valid:2",
+   "method": "tools/call",
+   "kind": "valid",
+   "elapsedMs": {
+    "recorded": 2.2,
+    "port": 1.1
+   },
+   "verdict": "pass",
+   "exact": false,
+   "normalisers": [
+    {
+     "name": "fixture-path",
+     "detail": "fixture / temp directory paths written as ${FIXTURE} / ${TMPDIR}",
+     "differencesRemoved": 1
+    }
+   ],
+   "diffs": []
+  },
+  {
+   "seq": 63,
+   "label": "tools/call:directory_tree:valid:3",
+   "method": "tools/call",
+   "kind": "valid",
+   "elapsedMs": {
+    "recorded": 1.3,
+    "port": 1.1
+   },
+   "verdict": "pass",
+   "exact": false,
+   "normalisers": [
+    {
+     "name": "fixture-path",
+     "detail": "fixture / temp directory paths written as ${FIXTURE} / ${TMPDIR}",
+     "differencesRemoved": 1
+    }
+   ],
+   "diffs": []
+  },
+  {
+   "seq": 64,
+   "label": "tools/call:directory_tree:invalid-missing:0",
+   "method": "tools/call",
+   "kind": "invalid-missing",
+   "elapsedMs": {
+    "recorded": 0.7,
+    "port": 0.8
+   },
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  },
+  {
+   "seq": 65,
+   "label": "tools/call:directory_tree:invalid-type:1",
+   "method": "tools/call",
+   "kind": "invalid-type",
+   "elapsedMs": {
+    "recorded": 0.6,
+    "port": 0.8
+   },
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  },
+  {
+   "seq": 66,
+   "label": "tools/call:move_file:valid:0",
+   "method": "tools/call",
+   "kind": "valid",
+   "elapsedMs": {
+    "recorded": 2.7,
+    "port": 2.4
+   },
+   "verdict": "pass",
+   "exact": false,
+   "normalisers": [
+    {
+     "name": "fixture-path",
+     "detail": "fixture / temp directory paths written as ${FIXTURE} / ${TMPDIR}",
+     "differencesRemoved": 2
+    }
+   ],
+   "diffs": []
+  },
+  {
+   "seq": 67,
+   "label": "tools/call:move_file:valid:1",
+   "method": "tools/call",
+   "kind": "valid",
+   "elapsedMs": {
+    "recorded": 1.3,
+    "port": 1.3
+   },
+   "verdict": "pass",
+   "exact": false,
+   "normalisers": [
+    {
+     "name": "fixture-path",
+     "detail": "fixture / temp directory paths written as ${FIXTURE} / ${TMPDIR}",
+     "differencesRemoved": 1
+    }
+   ],
+   "diffs": []
+  },
+  {
+   "seq": 68,
+   "label": "tools/call:move_file:valid:2",
+   "method": "tools/call",
+   "kind": "valid",
+   "elapsedMs": {
+    "recorded": 1.7,
+    "port": 1.6
+   },
+   "unstableInOriginal": [
+    "$.result.content[0].text"
+   ],
+   "verdict": "pass",
+   "exact": false,
+   "normalisers": [
+    {
+     "name": "fixture-path",
+     "detail": "fixture / temp directory paths written as ${FIXTURE} / ${TMPDIR}",
+     "differencesRemoved": 0
+    },
+    {
+     "name": "unstable-in-original",
+     "detail": "differs between two runs of the original: $.result.content[0].text",
+     "differencesRemoved": 1
+    }
+   ],
+   "diffs": []
+  },
+  {
+   "seq": 69,
+   "label": "tools/call:move_file:invalid-missing:0",
+   "method": "tools/call",
+   "kind": "invalid-missing",
+   "elapsedMs": {
+    "recorded": 2.2,
+    "port": 0.8
+   },
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  },
+  {
+   "seq": 70,
+   "label": "tools/call:move_file:invalid-type:1",
+   "method": "tools/call",
+   "kind": "invalid-type",
+   "elapsedMs": {
+    "recorded": 0.7,
+    "port": 0.7
+   },
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  },
+  {
+   "seq": 71,
+   "label": "tools/call:copy_file:valid:0",
+   "method": "tools/call",
+   "kind": "valid",
+   "elapsedMs": {
+    "recorded": 2.5,
+    "port": 2.8
+   },
+   "verdict": "pass",
+   "exact": false,
+   "normalisers": [
+    {
+     "name": "fixture-path",
+     "detail": "fixture / temp directory paths written as ${FIXTURE} / ${TMPDIR}",
+     "differencesRemoved": 2
+    }
+   ],
+   "diffs": []
+  },
+  {
+   "seq": 72,
+   "label": "tools/call:copy_file:valid:1",
+   "method": "tools/call",
+   "kind": "valid",
+   "elapsedMs": {
+    "recorded": 1.2,
+    "port": 1.2
+   },
+   "verdict": "pass",
+   "exact": false,
+   "normalisers": [
+    {
+     "name": "fixture-path",
+     "detail": "fixture / temp directory paths written as ${FIXTURE} / ${TMPDIR}",
+     "differencesRemoved": 1
+    }
+   ],
+   "diffs": []
+  },
+  {
+   "seq": 73,
+   "label": "tools/call:copy_file:valid:2",
+   "method": "tools/call",
+   "kind": "valid",
+   "elapsedMs": {
+    "recorded": 1.5,
+    "port": 2.7
+   },
+   "verdict": "pass",
+   "exact": false,
+   "normalisers": [
+    {
+     "name": "fixture-path",
+     "detail": "fixture / temp directory paths written as ${FIXTURE} / ${TMPDIR}",
+     "differencesRemoved": 1
+    }
+   ],
+   "diffs": []
+  },
+  {
+   "seq": 74,
+   "label": "tools/call:copy_file:invalid-missing:0",
+   "method": "tools/call",
+   "kind": "invalid-missing",
+   "elapsedMs": {
+    "recorded": 0.9,
+    "port": 1.2
+   },
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  },
+  {
+   "seq": 75,
+   "label": "tools/call:copy_file:invalid-type:1",
+   "method": "tools/call",
+   "kind": "invalid-type",
+   "elapsedMs": {
+    "recorded": 0.7,
+    "port": 0.8
+   },
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  },
+  {
+   "seq": 76,
+   "label": "tools/call:delete_file:valid:0",
+   "method": "tools/call",
+   "kind": "valid",
+   "elapsedMs": {
+    "recorded": 8.9,
+    "port": 5.1
+   },
+   "verdict": "pass",
+   "exact": false,
+   "normalisers": [
+    {
+     "name": "fixture-path",
+     "detail": "fixture / temp directory paths written as ${FIXTURE} / ${TMPDIR}",
+     "differencesRemoved": 3
+    }
+   ],
+   "diffs": []
+  },
+  {
+   "seq": 77,
+   "label": "tools/call:delete_file:valid:1",
+   "method": "tools/call",
+   "kind": "valid",
+   "elapsedMs": {
+    "recorded": 1.1,
+    "port": 1.6
+   },
+   "verdict": "pass",
+   "exact": false,
+   "normalisers": [
+    {
+     "name": "fixture-path",
+     "detail": "fixture / temp directory paths written as ${FIXTURE} / ${TMPDIR}",
+     "differencesRemoved": 1
+    }
+   ],
+   "diffs": []
+  },
+  {
+   "seq": 78,
+   "label": "tools/call:delete_file:valid:2",
+   "method": "tools/call",
+   "kind": "valid",
+   "elapsedMs": {
+    "recorded": 1.0,
+    "port": 1.4
+   },
+   "verdict": "pass",
+   "exact": false,
+   "normalisers": [
+    {
+     "name": "fixture-path",
+     "detail": "fixture / temp directory paths written as ${FIXTURE} / ${TMPDIR}",
+     "differencesRemoved": 1
+    }
+   ],
+   "diffs": []
+  },
+  {
+   "seq": 79,
+   "label": "tools/call:delete_file:valid:3",
+   "method": "tools/call",
+   "kind": "valid",
+   "elapsedMs": {
+    "recorded": 2.8,
+    "port": 2.8
+   },
+   "verdict": "pass",
+   "exact": false,
+   "normalisers": [
+    {
+     "name": "fixture-path",
+     "detail": "fixture / temp directory paths written as ${FIXTURE} / ${TMPDIR}",
+     "differencesRemoved": 3
+    }
+   ],
+   "diffs": []
+  },
+  {
+   "seq": 80,
+   "label": "tools/call:delete_file:invalid-missing:0",
+   "method": "tools/call",
+   "kind": "invalid-missing",
+   "elapsedMs": {
+    "recorded": 0.7,
+    "port": 0.9
+   },
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  },
+  {
+   "seq": 81,
+   "label": "tools/call:delete_file:invalid-type:1",
+   "method": "tools/call",
+   "kind": "invalid-type",
+   "elapsedMs": {
+    "recorded": 0.6,
+    "port": 1.0
+   },
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  },
+  {
+   "seq": 82,
+   "label": "tools/call:delete_directory:valid:0",
+   "method": "tools/call",
+   "kind": "valid",
+   "elapsedMs": {
+    "recorded": 3.8,
+    "port": 3.7
+   },
+   "verdict": "pass",
+   "exact": false,
+   "normalisers": [
+    {
+     "name": "fixture-path",
+     "detail": "fixture / temp directory paths written as ${FIXTURE} / ${TMPDIR}",
+     "differencesRemoved": 3
+    }
+   ],
+   "diffs": []
+  },
+  {
+   "seq": 83,
+   "label": "tools/call:delete_directory:valid:1",
+   "method": "tools/call",
+   "kind": "valid",
+   "elapsedMs": {
+    "recorded": 1.2,
+    "port": 1.6
+   },
+   "verdict": "pass",
+   "exact": false,
+   "normalisers": [
+    {
+     "name": "fixture-path",
+     "detail": "fixture / temp directory paths written as ${FIXTURE} / ${TMPDIR}",
+     "differencesRemoved": 1
+    }
+   ],
+   "diffs": []
+  },
+  {
+   "seq": 84,
+   "label": "tools/call:delete_directory:valid:2",
+   "method": "tools/call",
+   "kind": "valid",
+   "elapsedMs": {
+    "recorded": 1.2,
+    "port": 2.2
+   },
+   "verdict": "pass",
+   "exact": false,
+   "normalisers": [
+    {
+     "name": "fixture-path",
+     "detail": "fixture / temp directory paths written as ${FIXTURE} / ${TMPDIR}",
+     "differencesRemoved": 1
+    }
+   ],
+   "diffs": []
+  },
+  {
+   "seq": 85,
+   "label": "tools/call:delete_directory:invalid-missing:0",
+   "method": "tools/call",
+   "kind": "invalid-missing",
+   "elapsedMs": {
+    "recorded": 0.8,
+    "port": 1.3
+   },
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  },
+  {
+   "seq": 86,
+   "label": "tools/call:delete_directory:invalid-type:1",
+   "method": "tools/call",
+   "kind": "invalid-type",
+   "elapsedMs": {
+    "recorded": 0.6,
+    "port": 0.9
+   },
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  },
+  {
+   "seq": 87,
+   "label": "tools/call:search_files:valid:0",
+   "method": "tools/call",
+   "kind": "valid",
+   "elapsedMs": {
+    "recorded": 4.5,
+    "port": 2.8
+   },
+   "verdict": "pass",
+   "exact": false,
+   "normalisers": [
+    {
+     "name": "fixture-path",
+     "detail": "fixture / temp directory paths written as ${FIXTURE} / ${TMPDIR}",
+     "differencesRemoved": 2
+    }
+   ],
+   "diffs": []
+  },
+  {
+   "seq": 88,
+   "label": "tools/call:search_files:valid:1",
+   "method": "tools/call",
+   "kind": "valid",
+   "elapsedMs": {
+    "recorded": 2.1,
+    "port": 2.2
+   },
+   "verdict": "pass",
+   "exact": false,
+   "normalisers": [
+    {
+     "name": "fixture-path",
+     "detail": "fixture / temp directory paths written as ${FIXTURE} / ${TMPDIR}",
+     "differencesRemoved": 2
+    }
+   ],
+   "diffs": []
+  },
+  {
+   "seq": 89,
+   "label": "tools/call:search_files:valid:2",
+   "method": "tools/call",
+   "kind": "valid",
+   "elapsedMs": {
+    "recorded": 5.7,
+    "port": 1.8
+   },
+   "verdict": "pass",
+   "exact": false,
+   "normalisers": [
+    {
+     "name": "fixture-path",
+     "detail": "fixture / temp directory paths written as ${FIXTURE} / ${TMPDIR}",
+     "differencesRemoved": 2
+    }
+   ],
+   "diffs": []
+  },
+  {
+   "seq": 90,
+   "label": "tools/call:search_files:valid:3",
+   "method": "tools/call",
+   "kind": "valid",
+   "elapsedMs": {
+    "recorded": 1.7,
+    "port": 1.4
+   },
+   "verdict": "pass",
+   "exact": false,
+   "normalisers": [
+    {
+     "name": "fixture-path",
+     "detail": "fixture / temp directory paths written as ${FIXTURE} / ${TMPDIR}",
+     "differencesRemoved": 1
+    }
+   ],
+   "diffs": []
+  },
+  {
+   "seq": 91,
+   "label": "tools/call:search_files:valid:4",
+   "method": "tools/call",
+   "kind": "valid",
+   "elapsedMs": {
+    "recorded": 1.3,
+    "port": 1.1
+   },
+   "verdict": "pass",
+   "exact": false,
+   "normalisers": [
+    {
+     "name": "fixture-path",
+     "detail": "fixture / temp directory paths written as ${FIXTURE} / ${TMPDIR}",
+     "differencesRemoved": 1
+    }
+   ],
+   "diffs": []
+  },
+  {
+   "seq": 92,
+   "label": "tools/call:search_files:invalid-missing:0",
+   "method": "tools/call",
+   "kind": "invalid-missing",
+   "elapsedMs": {
+    "recorded": 0.9,
+    "port": 0.7
+   },
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  },
+  {
+   "seq": 93,
+   "label": "tools/call:search_files:invalid-type:1",
+   "method": "tools/call",
+   "kind": "invalid-type",
+   "elapsedMs": {
+    "recorded": 0.7,
+    "port": 0.7
+   },
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  },
+  {
+   "seq": 94,
+   "label": "tools/call:get_file_info:valid:0",
+   "method": "tools/call",
+   "kind": "valid",
+   "elapsedMs": {
+    "recorded": 2.6,
+    "port": 1.9
+   },
+   "unstableInOriginal": [
+    "$.result.content[0].text",
+    "$.result.structuredContent.content"
+   ],
+   "verdict": "pass",
+   "exact": false,
+   "normalisers": [
+    {
+     "name": "unstable-in-original",
+     "detail": "differs between two runs of the original: $.result.content[0].text, $.result.structuredContent.content",
+     "differencesRemoved": 2
+    }
+   ],
+   "diffs": []
+  },
+  {
+   "seq": 95,
+   "label": "tools/call:get_file_info:valid:1",
+   "method": "tools/call",
+   "kind": "valid",
+   "elapsedMs": {
+    "recorded": 1.1,
+    "port": 1.2
+   },
+   "unstableInOriginal": [
+    "$.result.content[0].text",
+    "$.result.structuredContent.content"
+   ],
+   "verdict": "pass",
+   "exact": false,
+   "normalisers": [
+    {
+     "name": "unstable-in-original",
+     "detail": "differs between two runs of the original: $.result.content[0].text, $.result.structuredContent.content",
+     "differencesRemoved": 2
+    }
+   ],
+   "diffs": []
+  },
+  {
+   "seq": 96,
+   "label": "tools/call:get_file_info:valid:2",
+   "method": "tools/call",
+   "kind": "valid",
+   "elapsedMs": {
+    "recorded": 1.1,
+    "port": 1.1
+   },
+   "verdict": "pass",
+   "exact": false,
+   "normalisers": [
+    {
+     "name": "fixture-path",
+     "detail": "fixture / temp directory paths written as ${FIXTURE} / ${TMPDIR}",
+     "differencesRemoved": 1
+    }
+   ],
+   "diffs": []
+  },
+  {
+   "seq": 97,
+   "label": "tools/call:get_file_info:invalid-missing:0",
+   "method": "tools/call",
+   "kind": "invalid-missing",
+   "elapsedMs": {
+    "recorded": 0.8,
+    "port": 0.8
+   },
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  },
+  {
+   "seq": 98,
+   "label": "tools/call:get_file_info:invalid-type:1",
+   "method": "tools/call",
+   "kind": "invalid-type",
+   "elapsedMs": {
+    "recorded": 0.8,
+    "port": 0.7
+   },
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  },
+  {
+   "seq": 99,
+   "label": "tools/call:list_allowed_directories:valid:0",
+   "method": "tools/call",
+   "kind": "valid",
+   "elapsedMs": {
+    "recorded": 1.2,
+    "port": 1.2
+   },
+   "verdict": "pass",
+   "exact": false,
+   "normalisers": [
+    {
+     "name": "fixture-path",
+     "detail": "fixture / temp directory paths written as ${FIXTURE} / ${TMPDIR}",
+     "differencesRemoved": 2
+    }
+   ],
+   "diffs": []
+  },
+  {
+   "seq": 100,
+   "label": "tools/call:list_allowed_directories:invalid-extra:0",
+   "method": "tools/call",
+   "kind": "invalid-extra",
+   "elapsedMs": {
+    "recorded": 0.9,
+    "port": 0.9
+   },
+   "verdict": "pass",
+   "exact": false,
+   "normalisers": [
+    {
+     "name": "fixture-path",
+     "detail": "fixture / temp directory paths written as ${FIXTURE} / ${TMPDIR}",
+     "differencesRemoved": 2
+    }
+   ],
+   "diffs": []
+  },
+  {
+   "seq": 101,
+   "label": "tools/call:list_allowed_directories:invalid-shape:1",
+   "method": "tools/call",
+   "kind": "invalid-shape",
+   "elapsedMs": {
+    "recorded": 1.4,
+    "port": 0.7
+   },
+   "verdict": "pass",
+   "exact": false,
+   "normalisers": [
+    {
+     "name": "validation-error-text",
+     "detail": "both reject with JSON-RPC error -32602; wording differs (invalid-shape)",
+     "differencesRemoved": 1
+    }
+   ],
+   "diffs": []
+  },
+  {
+   "seq": 102,
+   "label": "tools/call:unknown-tool",
+   "method": "tools/call",
+   "kind": "unknown-tool",
+   "elapsedMs": {
+    "recorded": 0.9,
+    "port": 0.7
+   },
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  },
+  {
+   "seq": 103,
+   "label": "resources/read:file://${FIXTURE}/lines.txt",
+   "method": "resources/read",
+   "kind": "valid",
+   "elapsedMs": {
+    "recorded": 2.5,
+    "port": 1.8
+   },
+   "verdict": "pass",
+   "exact": false,
+   "normalisers": [
+    {
+     "name": "fixture-path",
+     "detail": "fixture / temp directory paths written as ${FIXTURE} / ${TMPDIR}",
+     "differencesRemoved": 1
+    }
+   ],
+   "diffs": []
+  },
+  {
+   "seq": 104,
+   "label": "resources/read:file://${FIXTURE}/pixel.png",
+   "method": "resources/read",
+   "kind": "valid",
+   "elapsedMs": {
+    "recorded": 1.5,
+    "port": 1.2
+   },
+   "verdict": "pass",
+   "exact": false,
+   "normalisers": [
+    {
+     "name": "fixture-path",
+     "detail": "fixture / temp directory paths written as ${FIXTURE} / ${TMPDIR}",
+     "differencesRemoved": 1
+    }
+   ],
+   "diffs": []
+  },
+  {
+   "seq": 105,
+   "label": "resources/read:file://${FIXTURE}/notes",
+   "method": "resources/read",
+   "kind": "valid",
+   "elapsedMs": {
+    "recorded": 1.4,
+    "port": 1.4
+   },
+   "verdict": "pass",
+   "exact": false,
+   "normalisers": [
+    {
+     "name": "fixture-path",
+     "detail": "fixture / temp directory paths written as ${FIXTURE} / ${TMPDIR}",
+     "differencesRemoved": 2
+    }
+   ],
+   "diffs": []
+  },
+  {
+   "seq": 106,
+   "label": "resources/read:file://${FIXTURE}/missing.txt",
+   "method": "resources/read",
+   "kind": "valid",
+   "elapsedMs": {
+    "recorded": 1.3,
+    "port": 1.3
+   },
+   "verdict": "pass",
+   "exact": false,
+   "normalisers": [
+    {
+     "name": "fixture-path",
+     "detail": "fixture / temp directory paths written as ${FIXTURE} / ${TMPDIR}",
+     "differencesRemoved": 2
+    }
+   ],
+   "diffs": []
+  },
+  {
+   "seq": 107,
+   "label": "resources/read:file:///etc/hostname",
+   "method": "resources/read",
+   "kind": "valid",
+   "elapsedMs": {
+    "recorded": 1.0,
+    "port": 0.8
+   },
+   "verdict": "pass",
+   "exact": false,
+   "normalisers": [
+    {
+     "name": "fixture-path",
+     "detail": "fixture / temp directory paths written as ${FIXTURE} / ${TMPDIR}",
+     "differencesRemoved": 1
+    }
+   ],
+   "diffs": []
+  },
+  {
+   "seq": 108,
+   "label": "resources/read:unknown-resource",
+   "method": "resources/read",
+   "kind": "unknown-resource",
+   "elapsedMs": {
+    "recorded": 0.8,
+    "port": 0.8
+   },
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  },
+  {
+   "seq": 109,
+   "label": "prompts/get:unknown-prompt",
+   "method": "prompts/get",
+   "kind": "unknown-prompt",
+   "elapsedMs": {
+    "recorded": 0.6,
+    "port": 0.5
+   },
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  },
+  {
+   "seq": 110,
+   "label": "ping:last",
+   "method": "ping",
+   "kind": "protocol",
+   "elapsedMs": {
+    "recorded": 0.7,
+    "port": 0.4
+   },
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  }
+ ],
+ "loc": {
+  "added": 6,
+  "removed": 6,
+  "originalLines": 5827,
+  "portLines": 5827,
+  "files": [
+   {
+    "file": "confirm-delete.js",
+    "added": 1,
+    "removed": 1,
+    "status": "changed"
+   },
+   {
+    "file": "file-resources.js",
+    "added": 1,
+    "removed": 1,
+    "status": "changed"
+   },
+   {
+    "file": "http.js",
+    "added": 2,
+    "removed": 2,
+    "status": "changed"
+   },
+   {
+    "file": "index.js",
+    "added": 1,
+    "removed": 1,
+    "status": "changed"
+   },
+   {
+    "file": "server.js",
+    "added": 1,
+    "removed": 1,
+    "status": "changed"
+   }
+  ],
+  "total": 12
+ }
+}

@@ -1,0 +1,5 @@
+{
+  "command": "node",
+  "args": ["${ENTRY_DIR}/server.mjs"],
+  "source": "server.mjs"
+}

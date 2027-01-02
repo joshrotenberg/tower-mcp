@@ -1,0 +1,5 @@
+{
+  "command": "node",
+  "args": ["${ENTRY_DIR}/bin.js"],
+  "source": "dist/cli.js"
+}

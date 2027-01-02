@@ -1,0 +1,3 @@
+<mvc:View controllerName="com.fixture.app.controller.Main" xmlns="sap.m" xmlns:mvc="sap.ui.core.mvc">
+	<Button text="Press" press=".onPress" tap=".onPress"/>
+</mvc:View>

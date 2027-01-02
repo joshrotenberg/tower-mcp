@@ -1,0 +1,25 @@
+{
+  "read_pdf_bytes": [
+    {"args": {"url": "file://${FIXTURE}/sample.pdf"}, "note": "the whole fixture, base64"},
+    {"args": {"url": "file://${FIXTURE}/sample.pdf", "offset": 9, "byteCount": 64}, "note": "a byte range"},
+    {"args": {"url": "file://${FIXTURE}/missing.pdf"}, "note": "inside the allowed directory, not there"},
+    {"args": {"url": "file:///etc/hostname"}, "note": "outside what the server was started with"}
+  ],
+  "display_pdf": [
+    {"args": {"url": "file://${FIXTURE}/sample.pdf", "page": 2}, "note": "the local fixture, opened at page two"},
+    {"args": {"url": "file://${FIXTURE}/missing.pdf"}, "note": "a file that is not there"}
+  ],
+  "interact": [
+    {"args": {"viewUUID": "view-1", "action": "navigate", "page": 2}, "note": "one command"},
+    {"args": {"viewUUID": "view-1", "action": "search", "query": "fox"}, "note": "search"},
+    {"args": {"viewUUID": "view-1", "commands": [{"action": "zoom", "scale": 1.5}, {"action": "navigate", "page": 1}]}, "note": "a batch"},
+    {"args": {"viewUUID": "view-1", "action": "navigate"}, "note": "navigate without a page: the tool's own refusal"}
+  ],
+  "poll_pdf_commands": [
+    {"args": {"viewUUID": "view-1"}, "note": "what the interact calls above queued for this view"}
+  ],
+  "save_pdf": [
+    {"args": {"url": "file://${FIXTURE}/sample.pdf", "data": "JVBERi0xLjQKJSVFT0YK"}, "note": "a local file given on the command line"},
+    {"args": {"url": "file:///etc/replay-not-allowed.pdf", "data": "JVBERi0xLjQKJSVFT0YK"}, "note": "outside what the server may write"}
+  ]
+}

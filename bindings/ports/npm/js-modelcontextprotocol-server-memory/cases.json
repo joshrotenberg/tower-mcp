@@ -1,0 +1,48 @@
+{
+  "$sequence": [
+    {"tool": "create_entities", "args": {"entities": [
+      {"name": "Ada", "entityType": "person", "observations": ["wrote the first program", "worked with Babbage"]},
+      {"name": "Babbage", "entityType": "person", "observations": ["designed the Analytical Engine"]},
+      {"name": "Analytical Engine", "entityType": "machine", "observations": ["never completed", "used punched cards", "had a mill and a store"]},
+      {"name": "Scratch", "entityType": "temp", "observations": ["to be deleted", "second note"]}
+    ]}, "note": "the graph the later calls read"},
+    {"tool": "create_relations", "args": {"relations": [
+      {"from": "Ada", "to": "Babbage", "relationType": "worked_with"},
+      {"from": "Babbage", "to": "Analytical Engine", "relationType": "designed"},
+      {"from": "Scratch", "to": "Ada", "relationType": "mentions"}
+    ]}, "note": "relations between them"}
+  ],
+  "create_entities": [
+    {"args": {"entities": [{"name": "Ada", "entityType": "person", "observations": ["duplicate"]}, {"name": "Turing", "entityType": "person", "observations": ["broke Enigma"]}]}, "note": "one existing name is skipped, one is new"}
+  ],
+  "create_relations": [
+    {"args": {"relations": [{"from": "Ada", "to": "Babbage", "relationType": "worked_with"}, {"from": "Turing", "to": "Ada", "relationType": "cites"}]}, "note": "one duplicate, one new"},
+    {"args": {"relations": [{"from": "Nobody", "to": "Ada", "relationType": "knows"}]}, "note": "an endpoint that does not exist"}
+  ],
+  "add_observations": [
+    {"args": {"observations": [{"entityName": "Ada", "contents": ["wrote the first program", "translated Menabrea"]}]}, "note": "one duplicate, one new"},
+    {"args": {"observations": [{"entityName": "Nobody", "contents": ["x"]}]}, "note": "unknown entity: the server's own error"}
+  ],
+  "delete_observations": [
+    {"args": {"deletions": [{"entityName": "Scratch", "observations": ["second note", "not there"]}]}, "note": "one present, one absent"}
+  ],
+  "delete_relations": [
+    {"args": {"relations": [{"from": "Scratch", "to": "Ada", "relationType": "mentions"}]}, "note": "an existing relation"}
+  ],
+  "delete_entities": [
+    {"args": {"entityNames": ["Turing", "Nobody"]}, "note": "one existing (its relations go too), one unknown"}
+  ],
+  "read_graph": [
+    {"args": {"entityTypes": ["person"]}, "note": "filter by type"},
+    {"args": {"observationLimit": 1}, "note": "truncated observations with counts"}
+  ],
+  "search_nodes": [
+    {"args": {"query": "engine"}, "note": "matches a name and an observation"},
+    {"args": {"query": "person", "limit": 1, "observationLimit": 1}, "note": "limits"},
+    {"args": {"query": "zzz-no-match"}, "note": "nothing found"}
+  ],
+  "open_nodes": [
+    {"args": {"names": ["Ada", "Analytical Engine", "Nobody"]}, "note": "two known, one unknown"},
+    {"args": {"names": ["Analytical Engine"], "observationLimit": 2}, "note": "limit"}
+  ]
+}

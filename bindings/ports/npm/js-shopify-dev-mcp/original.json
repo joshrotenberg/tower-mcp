@@ -1,0 +1,9 @@
+{
+ "command": "node",
+ "args": ["${ENTRY_DIR}/../../upstream/npm/shopify__dev-mcp/node_modules/@shopify/dev-mcp/dist/index.js"],
+ "env": {"HOME": "${TMPDIR}/home", "OPT_OUT_INSTRUMENTATION": "true",
+  "CLAUDE_SESSION_ID": "", "CLAUDE_CODE_SESSION_ID": "", "CODEX_SESSION_ID": "", "CODEX_THREAD_ID": "",
+  "CURSOR_SESSION_ID": "", "COPILOT_SESSION_ID": ""},
+ "source": "../../upstream/npm/shopify__dev-mcp/node_modules/@shopify/dev-mcp/dist",
+ "timeoutSec": 60
+}

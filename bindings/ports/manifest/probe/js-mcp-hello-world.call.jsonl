@@ -1,0 +1,4 @@
+{"result":{"protocolVersion":"2025-06-18","capabilities":{"resources":{"listChanged":true},"prompts":{"listChanged":true},"tools":{"listChanged":true}},"serverInfo":{"name":"hello-world","version":"1.0.0","debug":true}},"jsonrpc":"2.0","id":1}
+{"result":{"content":[{"type":"text","text":"You said: hi"}]},"jsonrpc":"2.0","id":10}
+[Mock SDK Server] Executing add tool with a=1, b=2
+{"result":{"content":[{"type":"text","text":"The sum is: 3"}]},"jsonrpc":"2.0","id":11}

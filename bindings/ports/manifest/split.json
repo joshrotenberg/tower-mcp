@@ -1,0 +1,56 @@
+{
+ "method": "Per ecosystem: ids from manifest/servers.json sorted ascending (byte order), then random.Random(seed).sample(sorted_ids, 10) with CPython's random module, pypi drawn first then npm from the same generator; the sample is the held-out set, the rest is open. seed = int(sha256(b'tower-mcp bindings held-out split 2026-12-29').hexdigest()[:8], 16). Held-out means only that the checker's cases and recordings are private; every server is ported.",
+ "seed": 2366907662,
+ "open": {
+  "pypi": [
+   "py-awslabs-aws-documentation-mcp-server",
+   "py-basic-memory",
+   "py-code-review-graph",
+   "py-dbt-mcp",
+   "py-jupyter-mcp-server",
+   "py-markitdown-mcp",
+   "py-mcp-brasil",
+   "py-mcp-server-calculator",
+   "py-office-word-mcp-server",
+   "py-postgres-mcp"
+  ],
+  "npm": [
+   "js-drawio-mcp",
+   "js-eslint-mcp",
+   "js-modelcontextprotocol-server-memory",
+   "js-modelcontextprotocol-server-pdf",
+   "js-modelcontextprotocol-server-sequential-thinking",
+   "js-next-devtools-mcp",
+   "js-pandacss-mcp",
+   "js-tlaplus-mcp",
+   "js-ui5-mcp-server",
+   "js-wonderwhy-er-desktop-commander"
+  ]
+ },
+ "heldout": {
+  "pypi": [
+   "py-awslabs-aws-iac-mcp-server",
+   "py-chroma-mcp",
+   "py-duckduckgo-mcp-server",
+   "py-excel-mcp-server",
+   "py-mcp-clickhouse",
+   "py-mcp-server-fetch",
+   "py-mcp-server-git",
+   "py-mcp-server-time",
+   "py-office-powerpoint-mcp-server",
+   "py-serena-agent"
+  ],
+  "npm": [
+   "js-bytebase-dbhub",
+   "js-chrome-devtools-mcp",
+   "js-letoribo-mcp-graphql-enhanced",
+   "js-modelcontextprotocol-server-everything",
+   "js-modelcontextprotocol-server-filesystem",
+   "js-modelcontextprotocol-server-postgres",
+   "js-playwright-mcp",
+   "js-qwen-code-node-repl-mcp",
+   "js-react-grab-mcp",
+   "js-shopify-dev-mcp"
+  ]
+ }
+}

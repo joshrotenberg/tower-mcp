@@ -1,0 +1,27 @@
+{
+  "name": "@tower-mcp/server-linux-x64-gnu",
+  "version": "0.1.0",
+  "description": "The linux-x64-gnu binary for @tower-mcp/server",
+  "license": "(MIT OR Apache-2.0)",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/joshrotenberg/tower-mcp.git",
+    "directory": "bindings/node"
+  },
+  "main": "tower-mcp.linux-x64-gnu.node",
+  "files": [
+    "tower-mcp.linux-x64-gnu.node"
+  ],
+  "os": [
+    "linux"
+  ],
+  "cpu": [
+    "x64"
+  ],
+  "engines": {
+    "node": ">= 18"
+  },
+  "libc": [
+    "glibc"
+  ]
+}

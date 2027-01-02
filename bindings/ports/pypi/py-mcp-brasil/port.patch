@@ -1,0 +1,1723 @@
+diff -ruN -x __pycache__ -x '*.pyc' a/mcp_brasil/_shared/auth.py b/mcp_brasil/_shared/auth.py
+--- a/mcp_brasil/_shared/auth.py
++++ b/mcp_brasil/_shared/auth.py
+@@ -44,6 +44,14 @@
+         logger.info("Auth disabled (MCP_BRASIL_AUTH_MODE=none)")
+         return None
+ 
++    if mode in ("static", "oauth", "multi"):
++        # tower-mcp port: FastMCP's auth providers are not carried over. Refuse the
++        # configuration instead of serving without the authentication it asks for.
++        raise AuthConfigError(
++            f"MCP_BRASIL_AUTH_MODE={mode!r} is not available in the tower-mcp port "
++            "(FastMCP's auth providers are not ported). Use MCP_BRASIL_AUTH_MODE=none."
++        )
++
+     if mode == "static":
+         return _build_static_token()
+ 
+diff -ruN -x __pycache__ -x '*.pyc' a/mcp_brasil/_shared/feature.py b/mcp_brasil/_shared/feature.py
+--- a/mcp_brasil/_shared/feature.py
++++ b/mcp_brasil/_shared/feature.py
+@@ -11,7 +11,7 @@
+ See ADR-002 for the full rationale.
+ 
+ Usage:
+-    from fastmcp import FastMCP
++    from tower_mcp.fastmcp import FastMCP
+     from mcp_brasil._shared.feature import FeatureRegistry
+ 
+     mcp = FastMCP("mcp-brasil 🇧🇷")
+@@ -32,7 +32,7 @@
+ from mcp_brasil import settings
+ 
+ if TYPE_CHECKING:
+-    from fastmcp import FastMCP
++    from tower_mcp.fastmcp import FastMCP
+ 
+ logger = logging.getLogger(__name__)
+ 
+diff -ruN -x __pycache__ -x '*.pyc' a/mcp_brasil/_shared/lifespan.py b/mcp_brasil/_shared/lifespan.py
+--- a/mcp_brasil/_shared/lifespan.py
++++ b/mcp_brasil/_shared/lifespan.py
+@@ -15,8 +15,8 @@
+ from typing import Any
+ 
+ import httpx
+-from fastmcp import FastMCP
+-from fastmcp.server.lifespan import lifespan
++from tower_mcp.fastmcp import FastMCP
++from tower_mcp.fastmcp.server.lifespan import lifespan
+ 
+ from mcp_brasil.settings import HTTP_TIMEOUT, USER_AGENT
+ 
+diff -ruN -x __pycache__ -x '*.pyc' a/mcp_brasil/_shared/tolerant_args.py b/mcp_brasil/_shared/tolerant_args.py
+--- a/mcp_brasil/_shared/tolerant_args.py
++++ b/mcp_brasil/_shared/tolerant_args.py
+@@ -16,9 +16,9 @@
+ import json
+ from typing import Any
+ 
+-import mcp.types as mt
+-from fastmcp.server.middleware import CallNext, Middleware, MiddlewareContext
+-from fastmcp.tools import ToolResult
++import tower_mcp.types as mt
++from tower_mcp.fastmcp.server.middleware import CallNext, Middleware, MiddlewareContext
++from tower_mcp.fastmcp.tools import ToolResult
+ 
+ # Tool name -> {campo: tipo Python esperado após json.loads}.
+ # Apenas estes campos, nestas tools, são tolerantes a string JSON.
+diff -ruN -x __pycache__ -x '*.pyc' a/mcp_brasil/agentes/redator/prompts.py b/mcp_brasil/agentes/redator/prompts.py
+--- a/mcp_brasil/agentes/redator/prompts.py
++++ b/mcp_brasil/agentes/redator/prompts.py
+@@ -12,7 +12,7 @@
+ 
+ from __future__ import annotations
+ 
+-from fastmcp.prompts import Message
++from tower_mcp.fastmcp.prompts import Message
+ 
+ 
+ def redator_oficio(
+diff -ruN -x __pycache__ -x '*.pyc' a/mcp_brasil/agentes/redator/server.py b/mcp_brasil/agentes/redator/server.py
+--- a/mcp_brasil/agentes/redator/server.py
++++ b/mcp_brasil/agentes/redator/server.py
+@@ -3,7 +3,7 @@
+ This file only registers components. Zero business logic (ADR-001 rule #4).
+ """
+ 
+-from fastmcp import FastMCP
++from tower_mcp.fastmcp import FastMCP
+ 
+ from .prompts import (
+     redator_despacho,
+diff -ruN -x __pycache__ -x '*.pyc' a/mcp_brasil/data/ana/server.py b/mcp_brasil/data/ana/server.py
+--- a/mcp_brasil/data/ana/server.py
++++ b/mcp_brasil/data/ana/server.py
+@@ -3,7 +3,7 @@
+ This file only registers components. Zero business logic (ADR-001 rule #4).
+ """
+ 
+-from fastmcp import FastMCP
++from tower_mcp.fastmcp import FastMCP
+ 
+ from .prompts import analise_bacia
+ from .resources import tipos_estacao
+diff -ruN -x __pycache__ -x '*.pyc' a/mcp_brasil/data/ana/tools.py b/mcp_brasil/data/ana/tools.py
+--- a/mcp_brasil/data/ana/tools.py
++++ b/mcp_brasil/data/ana/tools.py
+@@ -7,7 +7,7 @@
+ 
+ from __future__ import annotations
+ 
+-from fastmcp import Context
++from tower_mcp.fastmcp import Context
+ 
+ from mcp_brasil._shared.formatting import format_number_br, markdown_table
+ 
+diff -ruN -x __pycache__ -x '*.pyc' a/mcp_brasil/data/aneel/server.py b/mcp_brasil/data/aneel/server.py
+--- a/mcp_brasil/data/aneel/server.py
++++ b/mcp_brasil/data/aneel/server.py
+@@ -1,6 +1,6 @@
+ """ANEEL feature server."""
+ 
+-from fastmcp import FastMCP
++from tower_mcp.fastmcp import FastMCP
+ 
+ from .prompts import analise_geracao_distribuida
+ from .resources import catalogo_datasets_chave
+diff -ruN -x __pycache__ -x '*.pyc' a/mcp_brasil/data/antt/server.py b/mcp_brasil/data/antt/server.py
+--- a/mcp_brasil/data/antt/server.py
++++ b/mcp_brasil/data/antt/server.py
+@@ -1,6 +1,6 @@
+ """ANTT feature server."""
+ 
+-from fastmcp import FastMCP
++from tower_mcp.fastmcp import FastMCP
+ 
+ from .prompts import analise_acidentes_rodovias
+ from .resources import catalogo_datasets_chave
+diff -ruN -x __pycache__ -x '*.pyc' a/mcp_brasil/data/anuncios_eleitorais/server.py b/mcp_brasil/data/anuncios_eleitorais/server.py
+--- a/mcp_brasil/data/anuncios_eleitorais/server.py
++++ b/mcp_brasil/data/anuncios_eleitorais/server.py
+@@ -3,7 +3,7 @@
+ This file only registers components. Zero business logic (ADR-001 rule #4).
+ """
+ 
+-from fastmcp import FastMCP
++from tower_mcp.fastmcp import FastMCP
+ 
+ from .prompts import transparencia_anuncios
+ from .resources import campos_disponiveis, estados_brasileiros, parametros_busca
+diff -ruN -x __pycache__ -x '*.pyc' a/mcp_brasil/data/anuncios_eleitorais/tools.py b/mcp_brasil/data/anuncios_eleitorais/tools.py
+--- a/mcp_brasil/data/anuncios_eleitorais/tools.py
++++ b/mcp_brasil/data/anuncios_eleitorais/tools.py
+@@ -10,7 +10,7 @@
+ 
+ import logging
+ 
+-from fastmcp import Context
++from tower_mcp.fastmcp import Context
+ 
+ from mcp_brasil._shared.formatting import markdown_table
+ from mcp_brasil.exceptions import HttpClientError
+diff -ruN -x __pycache__ -x '*.pyc' a/mcp_brasil/data/anvisa/server.py b/mcp_brasil/data/anvisa/server.py
+--- a/mcp_brasil/data/anvisa/server.py
++++ b/mcp_brasil/data/anvisa/server.py
+@@ -3,7 +3,7 @@
+ This file only registers components. Zero business logic (ADR-001 rule #4).
+ """
+ 
+-from fastmcp import FastMCP
++from tower_mcp.fastmcp import FastMCP
+ 
+ from .prompts import pesquisa_medicamento
+ from .resources import categorias_regulatorias, secoes_bula, tipos_bula
+diff -ruN -x __pycache__ -x '*.pyc' a/mcp_brasil/data/anvisa/tools.py b/mcp_brasil/data/anvisa/tools.py
+--- a/mcp_brasil/data/anvisa/tools.py
++++ b/mcp_brasil/data/anvisa/tools.py
+@@ -8,7 +8,7 @@
+ 
+ from __future__ import annotations
+ 
+-from fastmcp import Context
++from tower_mcp.fastmcp import Context
+ 
+ from mcp_brasil._shared.formatting import markdown_table
+ 
+diff -ruN -x __pycache__ -x '*.pyc' a/mcp_brasil/data/atlas_violencia/server.py b/mcp_brasil/data/atlas_violencia/server.py
+--- a/mcp_brasil/data/atlas_violencia/server.py
++++ b/mcp_brasil/data/atlas_violencia/server.py
+@@ -3,7 +3,7 @@
+ This file only registers components. Zero business logic (ADR-001 rule #4).
+ """
+ 
+-from fastmcp import FastMCP
++from tower_mcp.fastmcp import FastMCP
+ 
+ from .resources import abrangencias_atlas, temas_atlas
+ from .tools import (
+diff -ruN -x __pycache__ -x '*.pyc' a/mcp_brasil/data/atlas_violencia/tools.py b/mcp_brasil/data/atlas_violencia/tools.py
+--- a/mcp_brasil/data/atlas_violencia/tools.py
++++ b/mcp_brasil/data/atlas_violencia/tools.py
+@@ -7,7 +7,7 @@
+ 
+ from __future__ import annotations
+ 
+-from fastmcp import Context
++from tower_mcp.fastmcp import Context
+ 
+ from mcp_brasil._shared.formatting import markdown_table
+ 
+diff -ruN -x __pycache__ -x '*.pyc' a/mcp_brasil/data/b3/server.py b/mcp_brasil/data/b3/server.py
+--- a/mcp_brasil/data/b3/server.py
++++ b/mcp_brasil/data/b3/server.py
+@@ -1,6 +1,6 @@
+ """B3 feature server."""
+ 
+-from fastmcp import FastMCP
++from tower_mcp.fastmcp import FastMCP
+ 
+ from .prompts import panorama_bolsa
+ from .resources import catalogo_blue_chips, catalogo_indices
+diff -ruN -x __pycache__ -x '*.pyc' a/mcp_brasil/data/bacen/server.py b/mcp_brasil/data/bacen/server.py
+--- a/mcp_brasil/data/bacen/server.py
++++ b/mcp_brasil/data/bacen/server.py
+@@ -3,7 +3,7 @@
+ This file only registers components. Zero business logic (ADR-001 rule #4).
+ """
+ 
+-from fastmcp import FastMCP
++from tower_mcp.fastmcp import FastMCP
+ 
+ from .prompts import analise_economica, comparar_indicadores
+ from .resources import catalogo_series, categorias_series, indicadores_chave
+diff -ruN -x __pycache__ -x '*.pyc' a/mcp_brasil/data/bacen/tools.py b/mcp_brasil/data/bacen/tools.py
+--- a/mcp_brasil/data/bacen/tools.py
++++ b/mcp_brasil/data/bacen/tools.py
+@@ -13,7 +13,7 @@
+ import asyncio
+ from typing import Any
+ 
+-from fastmcp import Context
++from tower_mcp.fastmcp import Context
+ 
+ from mcp_brasil._shared.formatting import format_number_br, markdown_table
+ from mcp_brasil.exceptions import HttpClientError
+diff -ruN -x __pycache__ -x '*.pyc' a/mcp_brasil/data/bcb_olinda/server.py b/mcp_brasil/data/bcb_olinda/server.py
+--- a/mcp_brasil/data/bcb_olinda/server.py
++++ b/mcp_brasil/data/bcb_olinda/server.py
+@@ -1,6 +1,6 @@
+ """BCB Olinda feature server."""
+ 
+-from fastmcp import FastMCP
++from tower_mcp.fastmcp import FastMCP
+ 
+ from .prompts import panorama_focus
+ from .resources import catalogo_indicadores_focus
+diff -ruN -x __pycache__ -x '*.pyc' a/mcp_brasil/data/bndes/server.py b/mcp_brasil/data/bndes/server.py
+--- a/mcp_brasil/data/bndes/server.py
++++ b/mcp_brasil/data/bndes/server.py
+@@ -3,7 +3,7 @@
+ This file only registers components. Zero business logic (ADR-001 rule #4).
+ """
+ 
+-from fastmcp import FastMCP
++from tower_mcp.fastmcp import FastMCP
+ 
+ from .tools import (
+     buscar_datasets_bndes,
+diff -ruN -x __pycache__ -x '*.pyc' a/mcp_brasil/data/bndes/tools.py b/mcp_brasil/data/bndes/tools.py
+--- a/mcp_brasil/data/bndes/tools.py
++++ b/mcp_brasil/data/bndes/tools.py
+@@ -8,7 +8,7 @@
+ 
+ from __future__ import annotations
+ 
+-from fastmcp import Context
++from tower_mcp.fastmcp import Context
+ 
+ from . import client
+ 
+diff -ruN -x __pycache__ -x '*.pyc' a/mcp_brasil/data/bps/server.py b/mcp_brasil/data/bps/server.py
+--- a/mcp_brasil/data/bps/server.py
++++ b/mcp_brasil/data/bps/server.py
+@@ -3,7 +3,7 @@
+ This file only registers components. Zero business logic (ADR-001 rule #4).
+ """
+ 
+-from fastmcp import FastMCP
++from tower_mcp.fastmcp import FastMCP
+ 
+ from .tools import (
+     buscar_catmat_bps,
+diff -ruN -x __pycache__ -x '*.pyc' a/mcp_brasil/data/bps/tools.py b/mcp_brasil/data/bps/tools.py
+--- a/mcp_brasil/data/bps/tools.py
++++ b/mcp_brasil/data/bps/tools.py
+@@ -10,7 +10,7 @@
+ 
+ from collections.abc import Sequence
+ 
+-from fastmcp import Context
++from tower_mcp.fastmcp import Context
+ 
+ from mcp_brasil._shared.formatting import format_brl
+ 
+diff -ruN -x __pycache__ -x '*.pyc' a/mcp_brasil/data/brasilapi/server.py b/mcp_brasil/data/brasilapi/server.py
+--- a/mcp_brasil/data/brasilapi/server.py
++++ b/mcp_brasil/data/brasilapi/server.py
+@@ -3,7 +3,7 @@
+ This file only registers components. Zero business logic (ADR-001 rule #4).
+ """
+ 
+-from fastmcp import FastMCP
++from tower_mcp.fastmcp import FastMCP
+ 
+ from .prompts import analise_empresa, panorama_economico
+ from .resources import endpoints_brasilapi, taxas_disponiveis, tipos_veiculo_fipe
+diff -ruN -x __pycache__ -x '*.pyc' a/mcp_brasil/data/brasilapi/tools.py b/mcp_brasil/data/brasilapi/tools.py
+--- a/mcp_brasil/data/brasilapi/tools.py
++++ b/mcp_brasil/data/brasilapi/tools.py
+@@ -8,7 +8,7 @@
+ 
+ from __future__ import annotations
+ 
+-from fastmcp import Context
++from tower_mcp.fastmcp import Context
+ 
+ from mcp_brasil._shared.formatting import (
+     format_brl,
+diff -ruN -x __pycache__ -x '*.pyc' a/mcp_brasil/data/camara/server.py b/mcp_brasil/data/camara/server.py
+--- a/mcp_brasil/data/camara/server.py
++++ b/mcp_brasil/data/camara/server.py
+@@ -3,7 +3,7 @@
+ This file only registers components. Zero business logic (ADR-001 rule #4).
+ """
+ 
+-from fastmcp import FastMCP
++from tower_mcp.fastmcp import FastMCP
+ 
+ from .prompts import acompanhar_proposicao, analise_votacao, perfil_deputado
+ from .resources import info_api, legislaturas_recentes, tipos_proposicao
+diff -ruN -x __pycache__ -x '*.pyc' a/mcp_brasil/data/compras/contratosgovbr/server.py b/mcp_brasil/data/compras/contratosgovbr/server.py
+--- a/mcp_brasil/data/compras/contratosgovbr/server.py
++++ b/mcp_brasil/data/compras/contratosgovbr/server.py
+@@ -3,7 +3,7 @@
+ This file only registers components. Zero business logic (ADR-001 rule #4).
+ """
+ 
+-from fastmcp import FastMCP
++from tower_mcp.fastmcp import FastMCP
+ 
+ from .tools import (
+     consultar_contrato_id,
+diff -ruN -x __pycache__ -x '*.pyc' a/mcp_brasil/data/compras/contratosgovbr/tools.py b/mcp_brasil/data/compras/contratosgovbr/tools.py
+--- a/mcp_brasil/data/compras/contratosgovbr/tools.py
++++ b/mcp_brasil/data/compras/contratosgovbr/tools.py
+@@ -8,7 +8,7 @@
+ 
+ from __future__ import annotations
+ 
+-from fastmcp import Context
++from tower_mcp.fastmcp import Context
+ 
+ from . import client
+ 
+diff -ruN -x __pycache__ -x '*.pyc' a/mcp_brasil/data/compras/dadosabertos/server.py b/mcp_brasil/data/compras/dadosabertos/server.py
+--- a/mcp_brasil/data/compras/dadosabertos/server.py
++++ b/mcp_brasil/data/compras/dadosabertos/server.py
+@@ -3,7 +3,7 @@
+ This file only registers components. Zero business logic (ADR-001 rule #4).
+ """
+ 
+-from fastmcp import FastMCP
++from tower_mcp.fastmcp import FastMCP
+ 
+ from .tools import (
+     buscar_contratos,
+diff -ruN -x __pycache__ -x '*.pyc' a/mcp_brasil/data/compras/dadosabertos/tools.py b/mcp_brasil/data/compras/dadosabertos/tools.py
+--- a/mcp_brasil/data/compras/dadosabertos/tools.py
++++ b/mcp_brasil/data/compras/dadosabertos/tools.py
+@@ -7,7 +7,7 @@
+ 
+ from __future__ import annotations
+ 
+-from fastmcp import Context
++from tower_mcp.fastmcp import Context
+ 
+ from mcp_brasil._shared.formatting import format_brl
+ 
+diff -ruN -x __pycache__ -x '*.pyc' a/mcp_brasil/data/compras/pncp/server.py b/mcp_brasil/data/compras/pncp/server.py
+--- a/mcp_brasil/data/compras/pncp/server.py
++++ b/mcp_brasil/data/compras/pncp/server.py
+@@ -3,7 +3,7 @@
+ This file only registers components. Zero business logic (ADR-001 rule #4).
+ """
+ 
+-from fastmcp import FastMCP
++from tower_mcp.fastmcp import FastMCP
+ 
+ from .prompts import alienacoes_imoveis_spu, investigar_fornecedor
+ from .resources import modalidades_licitacao
+diff -ruN -x __pycache__ -x '*.pyc' a/mcp_brasil/data/compras/pncp/tools.py b/mcp_brasil/data/compras/pncp/tools.py
+--- a/mcp_brasil/data/compras/pncp/tools.py
++++ b/mcp_brasil/data/compras/pncp/tools.py
+@@ -11,7 +11,7 @@
+ 
+ from __future__ import annotations
+ 
+-from fastmcp import Context
++from tower_mcp.fastmcp import Context
+ 
+ from mcp_brasil._shared.formatting import format_brl
+ 
+diff -ruN -x __pycache__ -x '*.pyc' a/mcp_brasil/data/compras/server.py b/mcp_brasil/data/compras/server.py
+--- a/mcp_brasil/data/compras/server.py
++++ b/mcp_brasil/data/compras/server.py
+@@ -8,7 +8,7 @@
+ This file only composes sub-servers. Zero business logic (ADR-001 rule #4).
+ """
+ 
+-from fastmcp import FastMCP
++from tower_mcp.fastmcp import FastMCP
+ 
+ from .contratosgovbr.server import mcp as contratosgovbr_mcp
+ from .dadosabertos.server import mcp as dadosabertos_mcp
+diff -ruN -x __pycache__ -x '*.pyc' a/mcp_brasil/data/dados_gov_br/server.py b/mcp_brasil/data/dados_gov_br/server.py
+--- a/mcp_brasil/data/dados_gov_br/server.py
++++ b/mcp_brasil/data/dados_gov_br/server.py
+@@ -3,7 +3,7 @@
+ This file only registers components. Zero business logic (ADR-001 rule #4).
+ """
+ 
+-from fastmcp import FastMCP
++from tower_mcp.fastmcp import FastMCP
+ 
+ from .prompts import descobrir_fonte, explorar_dados, listar_dados_orgao, panorama_portal
+ from .resources import documentacao, formatos_disponiveis, legislacao
+diff -ruN -x __pycache__ -x '*.pyc' a/mcp_brasil/data/dados_gov_br/tools.py b/mcp_brasil/data/dados_gov_br/tools.py
+--- a/mcp_brasil/data/dados_gov_br/tools.py
++++ b/mcp_brasil/data/dados_gov_br/tools.py
+@@ -2,7 +2,7 @@
+ 
+ from __future__ import annotations
+ 
+-from fastmcp import Context
++from tower_mcp.fastmcp import Context
+ 
+ from mcp_brasil._shared.formatting import markdown_table
+ 
+diff -ruN -x __pycache__ -x '*.pyc' a/mcp_brasil/data/datajud/server.py b/mcp_brasil/data/datajud/server.py
+--- a/mcp_brasil/data/datajud/server.py
++++ b/mcp_brasil/data/datajud/server.py
+@@ -3,7 +3,7 @@
+ This file only registers components. Zero business logic (ADR-001 rule #4).
+ """
+ 
+-from fastmcp import FastMCP
++from tower_mcp.fastmcp import FastMCP
+ 
+ from .prompts import analisar_mpus, analise_processo, monitorar_mpu, pesquisa_juridica
+ from .resources import (
+diff -ruN -x __pycache__ -x '*.pyc' a/mcp_brasil/data/denasus/server.py b/mcp_brasil/data/denasus/server.py
+--- a/mcp_brasil/data/denasus/server.py
++++ b/mcp_brasil/data/denasus/server.py
+@@ -3,7 +3,7 @@
+ This file only registers components. Zero business logic (ADR-001 rule #4).
+ """
+ 
+-from fastmcp import FastMCP
++from tower_mcp.fastmcp import FastMCP
+ 
+ from .prompts import analise_auditoria_municipal
+ from .resources import sobre_denasus, tipos_atividade
+diff -ruN -x __pycache__ -x '*.pyc' a/mcp_brasil/data/denasus/tools.py b/mcp_brasil/data/denasus/tools.py
+--- a/mcp_brasil/data/denasus/tools.py
++++ b/mcp_brasil/data/denasus/tools.py
+@@ -8,7 +8,7 @@
+ 
+ from __future__ import annotations
+ 
+-from fastmcp import Context
++from tower_mcp.fastmcp import Context
+ 
+ from mcp_brasil._shared.formatting import markdown_table
+ 
+diff -ruN -x __pycache__ -x '*.pyc' a/mcp_brasil/data/diario_oficial/server.py b/mcp_brasil/data/diario_oficial/server.py
+--- a/mcp_brasil/data/diario_oficial/server.py
++++ b/mcp_brasil/data/diario_oficial/server.py
+@@ -3,7 +3,7 @@
+ This file only registers components. Zero business logic (ADR-001 rule #4).
+ """
+ 
+-from fastmcp import FastMCP
++from tower_mcp.fastmcp import FastMCP
+ 
+ from .prompts import (
+     comparar_municipios,
+diff -ruN -x __pycache__ -x '*.pyc' a/mcp_brasil/data/diario_oficial/tools.py b/mcp_brasil/data/diario_oficial/tools.py
+--- a/mcp_brasil/data/diario_oficial/tools.py
++++ b/mcp_brasil/data/diario_oficial/tools.py
+@@ -9,7 +9,7 @@
+ 
+ import re
+ 
+-from fastmcp import Context
++from tower_mcp.fastmcp import Context
+ 
+ from mcp_brasil._shared.formatting import markdown_table
+ from mcp_brasil.exceptions import HttpClientError
+diff -ruN -x __pycache__ -x '*.pyc' a/mcp_brasil/data/diario_oficial/tools_dou.py b/mcp_brasil/data/diario_oficial/tools_dou.py
+--- a/mcp_brasil/data/diario_oficial/tools_dou.py
++++ b/mcp_brasil/data/diario_oficial/tools_dou.py
+@@ -11,7 +11,7 @@
+ 
+ from __future__ import annotations
+ 
+-from fastmcp import Context
++from tower_mcp.fastmcp import Context
+ 
+ from mcp_brasil.exceptions import HttpClientError
+ 
+diff -ruN -x __pycache__ -x '*.pyc' a/mcp_brasil/data/encontracep/server.py b/mcp_brasil/data/encontracep/server.py
+--- a/mcp_brasil/data/encontracep/server.py
++++ b/mcp_brasil/data/encontracep/server.py
+@@ -3,7 +3,7 @@
+ This file only registers components. Zero business logic (ADR-001 rule #4).
+ """
+ 
+-from fastmcp import FastMCP
++from tower_mcp.fastmcp import FastMCP
+ 
+ from .tools import consultar_cep_detalhado
+ 
+diff -ruN -x __pycache__ -x '*.pyc' a/mcp_brasil/data/encontracep/tools.py b/mcp_brasil/data/encontracep/tools.py
+--- a/mcp_brasil/data/encontracep/tools.py
++++ b/mcp_brasil/data/encontracep/tools.py
+@@ -7,7 +7,7 @@
+ 
+ from __future__ import annotations
+ 
+-from fastmcp import Context
++from tower_mcp.fastmcp import Context
+ 
+ from mcp_brasil._shared.formatting import format_number_br
+ from mcp_brasil.exceptions import HttpClientError
+diff -ruN -x __pycache__ -x '*.pyc' a/mcp_brasil/data/farmacia_popular/server.py b/mcp_brasil/data/farmacia_popular/server.py
+--- a/mcp_brasil/data/farmacia_popular/server.py
++++ b/mcp_brasil/data/farmacia_popular/server.py
+@@ -3,7 +3,7 @@
+ This file only registers components. Zero business logic (ADR-001 rule #4).
+ """
+ 
+-from fastmcp import FastMCP
++from tower_mcp.fastmcp import FastMCP
+ 
+ from .prompts import assistente_farmacia_popular
+ from .resources import catalogo_medicamentos, indicacoes_terapeuticas
+diff -ruN -x __pycache__ -x '*.pyc' a/mcp_brasil/data/farmacia_popular/tools.py b/mcp_brasil/data/farmacia_popular/tools.py
+--- a/mcp_brasil/data/farmacia_popular/tools.py
++++ b/mcp_brasil/data/farmacia_popular/tools.py
+@@ -8,7 +8,7 @@
+ 
+ from __future__ import annotations
+ 
+-from fastmcp import Context
++from tower_mcp.fastmcp import Context
+ 
+ from mcp_brasil._shared.formatting import format_number_br, markdown_table
+ 
+diff -ruN -x __pycache__ -x '*.pyc' a/mcp_brasil/data/fnde/server.py b/mcp_brasil/data/fnde/server.py
+--- a/mcp_brasil/data/fnde/server.py
++++ b/mcp_brasil/data/fnde/server.py
+@@ -3,7 +3,7 @@
+ This file only registers components. Zero business logic (ADR-001 rule #4).
+ """
+ 
+-from fastmcp import FastMCP
++from tower_mcp.fastmcp import FastMCP
+ 
+ from .tools import (
+     consultar_fundeb_matriculas,
+diff -ruN -x __pycache__ -x '*.pyc' a/mcp_brasil/data/fnde/tools.py b/mcp_brasil/data/fnde/tools.py
+--- a/mcp_brasil/data/fnde/tools.py
++++ b/mcp_brasil/data/fnde/tools.py
+@@ -7,7 +7,7 @@
+ 
+ from __future__ import annotations
+ 
+-from fastmcp import Context
++from tower_mcp.fastmcp import Context
+ 
+ from mcp_brasil._shared.formatting import format_brl, format_number_br, markdown_table
+ 
+diff -ruN -x __pycache__ -x '*.pyc' a/mcp_brasil/data/forum_seguranca/server.py b/mcp_brasil/data/forum_seguranca/server.py
+--- a/mcp_brasil/data/forum_seguranca/server.py
++++ b/mcp_brasil/data/forum_seguranca/server.py
+@@ -3,7 +3,7 @@
+ This file only registers components. Zero business logic (ADR-001 rule #4).
+ """
+ 
+-from fastmcp import FastMCP
++from tower_mcp.fastmcp import FastMCP
+ 
+ from .resources import catalogo_comunidades
+ from .tools import (
+diff -ruN -x __pycache__ -x '*.pyc' a/mcp_brasil/data/forum_seguranca/tools.py b/mcp_brasil/data/forum_seguranca/tools.py
+--- a/mcp_brasil/data/forum_seguranca/tools.py
++++ b/mcp_brasil/data/forum_seguranca/tools.py
+@@ -8,7 +8,7 @@
+ 
+ from __future__ import annotations
+ 
+-from fastmcp import Context
++from tower_mcp.fastmcp import Context
+ 
+ from . import client
+ from .constants import COMUNIDADES
+diff -ruN -x __pycache__ -x '*.pyc' a/mcp_brasil/data/governadores/server.py b/mcp_brasil/data/governadores/server.py
+--- a/mcp_brasil/data/governadores/server.py
++++ b/mcp_brasil/data/governadores/server.py
+@@ -1,6 +1,6 @@
+ """Governadores feature server."""
+ 
+-from fastmcp import FastMCP
++from tower_mcp.fastmcp import FastMCP
+ 
+ from .prompts import panorama_executivo_estadual
+ from .resources import catalogo_ufs
+diff -ruN -x __pycache__ -x '*.pyc' a/mcp_brasil/data/ibama/server.py b/mcp_brasil/data/ibama/server.py
+--- a/mcp_brasil/data/ibama/server.py
++++ b/mcp_brasil/data/ibama/server.py
+@@ -1,6 +1,6 @@
+ """IBAMA feature server."""
+ 
+-from fastmcp import FastMCP
++from tower_mcp.fastmcp import FastMCP
+ 
+ from .prompts import analise_autuacoes
+ from .resources import catalogo_datasets_chave
+diff -ruN -x __pycache__ -x '*.pyc' a/mcp_brasil/data/ibge/server.py b/mcp_brasil/data/ibge/server.py
+--- a/mcp_brasil/data/ibge/server.py
++++ b/mcp_brasil/data/ibge/server.py
+@@ -3,7 +3,7 @@
+ This file only registers components. Zero business logic (ADR-001 rule #4).
+ """
+ 
+-from fastmcp import FastMCP
++from tower_mcp.fastmcp import FastMCP
+ 
+ from .prompts import comparativo_regional, resumo_estado
+ from .resources import estados_brasileiros, niveis_territoriais, regioes_brasileiras
+diff -ruN -x __pycache__ -x '*.pyc' a/mcp_brasil/data/ibge/tools.py b/mcp_brasil/data/ibge/tools.py
+--- a/mcp_brasil/data/ibge/tools.py
++++ b/mcp_brasil/data/ibge/tools.py
+@@ -10,7 +10,7 @@
+ 
+ from __future__ import annotations
+ 
+-from fastmcp import Context
++from tower_mcp.fastmcp import Context
+ 
+ from mcp_brasil._shared.formatting import format_number_br, markdown_table, truncate_list
+ 
+diff -ruN -x __pycache__ -x '*.pyc' a/mcp_brasil/data/imunizacao/server.py b/mcp_brasil/data/imunizacao/server.py
+--- a/mcp_brasil/data/imunizacao/server.py
++++ b/mcp_brasil/data/imunizacao/server.py
+@@ -3,7 +3,7 @@
+ This file only registers components. Zero business logic (ADR-001 rule #4).
+ """
+ 
+-from fastmcp import FastMCP
++from tower_mcp.fastmcp import FastMCP
+ 
+ from .prompts import analise_cobertura_vacinal
+ from .resources import calendario_nacional, metas_cobertura_vacinal
+diff -ruN -x __pycache__ -x '*.pyc' a/mcp_brasil/data/imunizacao/tools.py b/mcp_brasil/data/imunizacao/tools.py
+--- a/mcp_brasil/data/imunizacao/tools.py
++++ b/mcp_brasil/data/imunizacao/tools.py
+@@ -8,7 +8,7 @@
+ 
+ from __future__ import annotations
+ 
+-from fastmcp import Context
++from tower_mcp.fastmcp import Context
+ 
+ from mcp_brasil._shared.formatting import format_number_br, markdown_table
+ 
+diff -ruN -x __pycache__ -x '*.pyc' a/mcp_brasil/data/inep/server.py b/mcp_brasil/data/inep/server.py
+--- a/mcp_brasil/data/inep/server.py
++++ b/mcp_brasil/data/inep/server.py
+@@ -3,7 +3,7 @@
+ This file only registers components. Zero business logic (ADR-001 rule #4).
+ """
+ 
+-from fastmcp import FastMCP
++from tower_mcp.fastmcp import FastMCP
+ 
+ from .tools import (
+     consultar_ideb,
+diff -ruN -x __pycache__ -x '*.pyc' a/mcp_brasil/data/inep/tools.py b/mcp_brasil/data/inep/tools.py
+--- a/mcp_brasil/data/inep/tools.py
++++ b/mcp_brasil/data/inep/tools.py
+@@ -11,7 +11,7 @@
+ 
+ from __future__ import annotations
+ 
+-from fastmcp import Context
++from tower_mcp.fastmcp import Context
+ 
+ from mcp_brasil._shared.formatting import markdown_table, truncate_list
+ 
+diff -ruN -x __pycache__ -x '*.pyc' a/mcp_brasil/data/inpe/server.py b/mcp_brasil/data/inpe/server.py
+--- a/mcp_brasil/data/inpe/server.py
++++ b/mcp_brasil/data/inpe/server.py
+@@ -3,7 +3,7 @@
+ This file only registers components. Zero business logic (ADR-001 rule #4).
+ """
+ 
+-from fastmcp import FastMCP
++from tower_mcp.fastmcp import FastMCP
+ 
+ from .prompts import monitoramento_ambiental
+ from .resources import biomas_brasileiros, estados_amazonia_legal
+diff -ruN -x __pycache__ -x '*.pyc' a/mcp_brasil/data/inpe/tools.py b/mcp_brasil/data/inpe/tools.py
+--- a/mcp_brasil/data/inpe/tools.py
++++ b/mcp_brasil/data/inpe/tools.py
+@@ -10,7 +10,7 @@
+ import logging
+ import unicodedata
+ 
+-from fastmcp import Context
++from tower_mcp.fastmcp import Context
+ 
+ from mcp_brasil._shared.formatting import format_number_br, markdown_table
+ from mcp_brasil.exceptions import HttpClientError
+diff -ruN -x __pycache__ -x '*.pyc' a/mcp_brasil/data/ipeadata/server.py b/mcp_brasil/data/ipeadata/server.py
+--- a/mcp_brasil/data/ipeadata/server.py
++++ b/mcp_brasil/data/ipeadata/server.py
+@@ -1,6 +1,6 @@
+ """IPEADATA feature server."""
+ 
+-from fastmcp import FastMCP
++from tower_mcp.fastmcp import FastMCP
+ 
+ from .prompts import analise_historica
+ from .resources import catalogo_populares, catalogo_temas
+diff -ruN -x __pycache__ -x '*.pyc' a/mcp_brasil/data/jurisprudencia/server.py b/mcp_brasil/data/jurisprudencia/server.py
+--- a/mcp_brasil/data/jurisprudencia/server.py
++++ b/mcp_brasil/data/jurisprudencia/server.py
+@@ -3,7 +3,7 @@
+ This file only registers components. Zero business logic (ADR-001 rule #4).
+ """
+ 
+-from fastmcp import FastMCP
++from tower_mcp.fastmcp import FastMCP
+ 
+ from .prompts import analise_tema, pesquisa_jurisprudencial
+ from .resources import info_api, operadores_busca, tribunais_superiores
+diff -ruN -x __pycache__ -x '*.pyc' a/mcp_brasil/data/mj/server.py b/mcp_brasil/data/mj/server.py
+--- a/mcp_brasil/data/mj/server.py
++++ b/mcp_brasil/data/mj/server.py
+@@ -1,6 +1,6 @@
+ """MJ feature server."""
+ 
+-from fastmcp import FastMCP
++from tower_mcp.fastmcp import FastMCP
+ 
+ from .prompts import analise_criminalidade_nacional, analise_sistema_prisional
+ from .resources import catalogo_datasets_chave
+diff -ruN -x __pycache__ -x '*.pyc' a/mcp_brasil/data/noticias/server.py b/mcp_brasil/data/noticias/server.py
+--- a/mcp_brasil/data/noticias/server.py
++++ b/mcp_brasil/data/noticias/server.py
+@@ -1,6 +1,6 @@
+ """Noticias feature server."""
+ 
+-from fastmcp import FastMCP
++from tower_mcp.fastmcp import FastMCP
+ 
+ from .prompts import panorama_dia
+ from .resources import catalogo_fontes
+diff -ruN -x __pycache__ -x '*.pyc' a/mcp_brasil/data/opendatasus/server.py b/mcp_brasil/data/opendatasus/server.py
+--- a/mcp_brasil/data/opendatasus/server.py
++++ b/mcp_brasil/data/opendatasus/server.py
+@@ -3,7 +3,7 @@
+ This file only registers components. Zero business logic (ADR-001 rule #4).
+ """
+ 
+-from fastmcp import FastMCP
++from tower_mcp.fastmcp import FastMCP
+ 
+ from .prompts import pesquisa_epidemiologica
+ from .resources import datasets_conhecidos, tags_comuns
+diff -ruN -x __pycache__ -x '*.pyc' a/mcp_brasil/data/opendatasus/tools.py b/mcp_brasil/data/opendatasus/tools.py
+--- a/mcp_brasil/data/opendatasus/tools.py
++++ b/mcp_brasil/data/opendatasus/tools.py
+@@ -8,7 +8,7 @@
+ 
+ from __future__ import annotations
+ 
+-from fastmcp import Context
++from tower_mcp.fastmcp import Context
+ 
+ from mcp_brasil._shared.formatting import markdown_table
+ 
+diff -ruN -x __pycache__ -x '*.pyc' a/mcp_brasil/data/opensky/server.py b/mcp_brasil/data/opensky/server.py
+--- a/mcp_brasil/data/opensky/server.py
++++ b/mcp_brasil/data/opensky/server.py
+@@ -1,6 +1,6 @@
+ """OpenSky feature server — registers tools."""
+ 
+-from fastmcp import FastMCP
++from tower_mcp.fastmcp import FastMCP
+ 
+ from .tools import (
+     chegadas_aeroporto,
+diff -ruN -x __pycache__ -x '*.pyc' a/mcp_brasil/data/opensky/tools.py b/mcp_brasil/data/opensky/tools.py
+--- a/mcp_brasil/data/opensky/tools.py
++++ b/mcp_brasil/data/opensky/tools.py
+@@ -5,7 +5,7 @@
+ import time as _time
+ from datetime import UTC, datetime
+ 
+-from fastmcp import Context
++from tower_mcp.fastmcp import Context
+ 
+ from mcp_brasil._shared.formatting import markdown_table
+ 
+diff -ruN -x __pycache__ -x '*.pyc' a/mcp_brasil/data/rename/server.py b/mcp_brasil/data/rename/server.py
+--- a/mcp_brasil/data/rename/server.py
++++ b/mcp_brasil/data/rename/server.py
+@@ -3,7 +3,7 @@
+ This file only registers components. Zero business logic (ADR-001 rule #4).
+ """
+ 
+-from fastmcp import FastMCP
++from tower_mcp.fastmcp import FastMCP
+ 
+ from .prompts import consulta_medicamento_sus
+ from .resources import catalogo_rename, grupos_terapeuticos
+diff -ruN -x __pycache__ -x '*.pyc' a/mcp_brasil/data/rename/tools.py b/mcp_brasil/data/rename/tools.py
+--- a/mcp_brasil/data/rename/tools.py
++++ b/mcp_brasil/data/rename/tools.py
+@@ -8,7 +8,7 @@
+ 
+ from __future__ import annotations
+ 
+-from fastmcp import Context
++from tower_mcp.fastmcp import Context
+ 
+ from mcp_brasil._shared.formatting import format_number_br, markdown_table
+ 
+diff -ruN -x __pycache__ -x '*.pyc' a/mcp_brasil/data/saude/server.py b/mcp_brasil/data/saude/server.py
+--- a/mcp_brasil/data/saude/server.py
++++ b/mcp_brasil/data/saude/server.py
+@@ -3,7 +3,7 @@
+ This file only registers components. Zero business logic (ADR-001 rule #4).
+ """
+ 
+-from fastmcp import FastMCP
++from tower_mcp.fastmcp import FastMCP
+ 
+ from .prompts import analise_epidemiologica, analise_rede_saude
+ from .resources import bases_datasus, codigos_uf_cnes, doencas_sinan
+diff -ruN -x __pycache__ -x '*.pyc' a/mcp_brasil/data/saude/tools.py b/mcp_brasil/data/saude/tools.py
+--- a/mcp_brasil/data/saude/tools.py
++++ b/mcp_brasil/data/saude/tools.py
+@@ -11,7 +11,7 @@
+ import logging
+ import math
+ 
+-from fastmcp import Context
++from tower_mcp.fastmcp import Context
+ 
+ from mcp_brasil._shared.formatting import format_number_br, markdown_table
+ from mcp_brasil.exceptions import HttpClientError
+diff -ruN -x __pycache__ -x '*.pyc' a/mcp_brasil/data/senado/server.py b/mcp_brasil/data/senado/server.py
+--- a/mcp_brasil/data/senado/server.py
++++ b/mcp_brasil/data/senado/server.py
+@@ -3,7 +3,7 @@
+ This file only registers components. Zero business logic (ADR-001 rule #4).
+ """
+ 
+-from fastmcp import FastMCP
++from tower_mcp.fastmcp import FastMCP
+ 
+ from .prompts import acompanhar_materia, analise_votacao_senado, perfil_senador
+ from .resources import comissoes_permanentes, info_api, tipos_materia
+diff -ruN -x __pycache__ -x '*.pyc' a/mcp_brasil/data/siconfi/server.py b/mcp_brasil/data/siconfi/server.py
+--- a/mcp_brasil/data/siconfi/server.py
++++ b/mcp_brasil/data/siconfi/server.py
+@@ -1,6 +1,6 @@
+ """SICONFI feature server — registers tools, resources, prompts."""
+ 
+-from fastmcp import FastMCP
++from tower_mcp.fastmcp import FastMCP
+ 
+ from .prompts import analise_fiscal_municipio, comparar_entes
+ from .resources import catalogo_anexos, referencia_codigos
+diff -ruN -x __pycache__ -x '*.pyc' a/mcp_brasil/data/sinesp/server.py b/mcp_brasil/data/sinesp/server.py
+--- a/mcp_brasil/data/sinesp/server.py
++++ b/mcp_brasil/data/sinesp/server.py
+@@ -3,7 +3,7 @@
+ This file only registers components. Zero business logic (ADR-001 rule #4).
+ """
+ 
+-from fastmcp import FastMCP
++from tower_mcp.fastmcp import FastMCP
+ 
+ from .resources import grupos_tematicos, organizacoes_seguranca
+ from .tools import (
+diff -ruN -x __pycache__ -x '*.pyc' a/mcp_brasil/data/sinesp/tools.py b/mcp_brasil/data/sinesp/tools.py
+--- a/mcp_brasil/data/sinesp/tools.py
++++ b/mcp_brasil/data/sinesp/tools.py
+@@ -7,7 +7,7 @@
+ 
+ from __future__ import annotations
+ 
+-from fastmcp import Context
++from tower_mcp.fastmcp import Context
+ 
+ from mcp_brasil._shared.formatting import markdown_table
+ 
+diff -ruN -x __pycache__ -x '*.pyc' a/mcp_brasil/data/spu_geo/server.py b/mcp_brasil/data/spu_geo/server.py
+--- a/mcp_brasil/data/spu_geo/server.py
++++ b/mcp_brasil/data/spu_geo/server.py
+@@ -1,6 +1,6 @@
+ """spu_geo feature server — registers tools, resources, and prompts."""
+ 
+-from fastmcp import FastMCP
++from tower_mcp.fastmcp import FastMCP
+ 
+ from .prompts import analise_terreno_uniao, imoveis_em_area
+ from .resources import catalogo_camadas, glossario_patrimonial, info_api
+diff -ruN -x __pycache__ -x '*.pyc' a/mcp_brasil/data/spu_geo/tools.py b/mcp_brasil/data/spu_geo/tools.py
+--- a/mcp_brasil/data/spu_geo/tools.py
++++ b/mcp_brasil/data/spu_geo/tools.py
+@@ -2,7 +2,7 @@
+ 
+ from __future__ import annotations
+ 
+-from fastmcp import Context
++from tower_mcp.fastmcp import Context
+ 
+ from mcp_brasil._shared.formatting import format_number_br, markdown_table
+ 
+diff -ruN -x __pycache__ -x '*.pyc' a/mcp_brasil/data/spu_imoveis/server.py b/mcp_brasil/data/spu_imoveis/server.py
+--- a/mcp_brasil/data/spu_imoveis/server.py
++++ b/mcp_brasil/data/spu_imoveis/server.py
+@@ -1,6 +1,6 @@
+ """spu_imoveis feature server — registers tools, resources, and prompts."""
+ 
+-from fastmcp import FastMCP
++from tower_mcp.fastmcp import FastMCP
+ 
+ from .prompts import patrimonio_municipio, patrimonio_orgao
+ from .resources import catalogo_orgaos, info_api, schema_csv
+diff -ruN -x __pycache__ -x '*.pyc' a/mcp_brasil/data/spu_imoveis/tools.py b/mcp_brasil/data/spu_imoveis/tools.py
+--- a/mcp_brasil/data/spu_imoveis/tools.py
++++ b/mcp_brasil/data/spu_imoveis/tools.py
+@@ -2,7 +2,7 @@
+ 
+ from __future__ import annotations
+ 
+-from fastmcp import Context
++from tower_mcp.fastmcp import Context
+ 
+ from mcp_brasil._shared.formatting import format_brl, format_number_br, markdown_table
+ 
+diff -ruN -x __pycache__ -x '*.pyc' a/mcp_brasil/data/tabua_mares/server.py b/mcp_brasil/data/tabua_mares/server.py
+--- a/mcp_brasil/data/tabua_mares/server.py
++++ b/mcp_brasil/data/tabua_mares/server.py
+@@ -3,7 +3,7 @@
+ This file only registers components. Zero business logic (ADR-001 rule #4).
+ """
+ 
+-from fastmcp import FastMCP
++from tower_mcp.fastmcp import FastMCP
+ 
+ from .prompts import analise_navegacao, consulta_mares
+ from .resources import estados_costeiros
+diff -ruN -x __pycache__ -x '*.pyc' a/mcp_brasil/data/tabua_mares/tools.py b/mcp_brasil/data/tabua_mares/tools.py
+--- a/mcp_brasil/data/tabua_mares/tools.py
++++ b/mcp_brasil/data/tabua_mares/tools.py
+@@ -8,7 +8,7 @@
+ 
+ from __future__ import annotations
+ 
+-from fastmcp import Context
++from tower_mcp.fastmcp import Context
+ 
+ from mcp_brasil._shared.formatting import markdown_table
+ 
+diff -ruN -x __pycache__ -x '*.pyc' a/mcp_brasil/data/tce_ce/server.py b/mcp_brasil/data/tce_ce/server.py
+--- a/mcp_brasil/data/tce_ce/server.py
++++ b/mcp_brasil/data/tce_ce/server.py
+@@ -3,7 +3,7 @@
+ This file only registers components. Zero business logic (ADR-001 rule #4).
+ """
+ 
+-from fastmcp import FastMCP
++from tower_mcp.fastmcp import FastMCP
+ 
+ from .prompts import analisar_municipio_ce
+ from .resources import endpoints_tce_ce
+diff -ruN -x __pycache__ -x '*.pyc' a/mcp_brasil/data/tce_ce/tools.py b/mcp_brasil/data/tce_ce/tools.py
+--- a/mcp_brasil/data/tce_ce/tools.py
++++ b/mcp_brasil/data/tce_ce/tools.py
+@@ -8,7 +8,7 @@
+ 
+ from __future__ import annotations
+ 
+-from fastmcp import Context
++from tower_mcp.fastmcp import Context
+ 
+ from mcp_brasil._shared.formatting import format_brl
+ 
+diff -ruN -x __pycache__ -x '*.pyc' a/mcp_brasil/data/tce_es/server.py b/mcp_brasil/data/tce_es/server.py
+--- a/mcp_brasil/data/tce_es/server.py
++++ b/mcp_brasil/data/tce_es/server.py
+@@ -3,7 +3,7 @@
+ This file only registers components. Zero business logic (ADR-001 rule #4).
+ """
+ 
+-from fastmcp import FastMCP
++from tower_mcp.fastmcp import FastMCP
+ 
+ from .prompts import analisar_gestao_es
+ from .resources import datasets_tce_es
+diff -ruN -x __pycache__ -x '*.pyc' a/mcp_brasil/data/tce_es/tools.py b/mcp_brasil/data/tce_es/tools.py
+--- a/mcp_brasil/data/tce_es/tools.py
++++ b/mcp_brasil/data/tce_es/tools.py
+@@ -8,7 +8,7 @@
+ 
+ from __future__ import annotations
+ 
+-from fastmcp import Context
++from tower_mcp.fastmcp import Context
+ 
+ from . import client
+ 
+diff -ruN -x __pycache__ -x '*.pyc' a/mcp_brasil/data/tce_pa/server.py b/mcp_brasil/data/tce_pa/server.py
+--- a/mcp_brasil/data/tce_pa/server.py
++++ b/mcp_brasil/data/tce_pa/server.py
+@@ -3,7 +3,7 @@
+ This file only registers components. Zero business logic (ADR-001 rule #4).
+ """
+ 
+-from fastmcp import FastMCP
++from tower_mcp.fastmcp import FastMCP
+ 
+ from .prompts import (
+     analisar_diario_oficial_pa,
+diff -ruN -x __pycache__ -x '*.pyc' a/mcp_brasil/data/tce_pa/tools.py b/mcp_brasil/data/tce_pa/tools.py
+--- a/mcp_brasil/data/tce_pa/tools.py
++++ b/mcp_brasil/data/tce_pa/tools.py
+@@ -7,7 +7,7 @@
+ 
+ from __future__ import annotations
+ 
+-from fastmcp import Context
++from tower_mcp.fastmcp import Context
+ 
+ from mcp_brasil._shared.formatting import markdown_table
+ 
+diff -ruN -x __pycache__ -x '*.pyc' a/mcp_brasil/data/tce_pe/server.py b/mcp_brasil/data/tce_pe/server.py
+--- a/mcp_brasil/data/tce_pe/server.py
++++ b/mcp_brasil/data/tce_pe/server.py
+@@ -3,7 +3,7 @@
+ This file only registers components. Zero business logic (ADR-001 rule #4).
+ """
+ 
+-from fastmcp import FastMCP
++from tower_mcp.fastmcp import FastMCP
+ 
+ from .prompts import analisar_municipio_pe
+ from .resources import endpoints_tce_pe
+diff -ruN -x __pycache__ -x '*.pyc' a/mcp_brasil/data/tce_pe/tools.py b/mcp_brasil/data/tce_pe/tools.py
+--- a/mcp_brasil/data/tce_pe/tools.py
++++ b/mcp_brasil/data/tce_pe/tools.py
+@@ -8,7 +8,7 @@
+ 
+ from __future__ import annotations
+ 
+-from fastmcp import Context
++from tower_mcp.fastmcp import Context
+ 
+ from mcp_brasil._shared.formatting import format_brl
+ 
+diff -ruN -x __pycache__ -x '*.pyc' a/mcp_brasil/data/tce_pi/server.py b/mcp_brasil/data/tce_pi/server.py
+--- a/mcp_brasil/data/tce_pi/server.py
++++ b/mcp_brasil/data/tce_pi/server.py
+@@ -3,7 +3,7 @@
+ This file only registers components. Zero business logic (ADR-001 rule #4).
+ """
+ 
+-from fastmcp import FastMCP
++from tower_mcp.fastmcp import FastMCP
+ 
+ from .prompts import analisar_municipio_pi
+ from .resources import endpoints_tce_pi
+diff -ruN -x __pycache__ -x '*.pyc' a/mcp_brasil/data/tce_pi/tools.py b/mcp_brasil/data/tce_pi/tools.py
+--- a/mcp_brasil/data/tce_pi/tools.py
++++ b/mcp_brasil/data/tce_pi/tools.py
+@@ -5,7 +5,7 @@
+ 
+ from __future__ import annotations
+ 
+-from fastmcp import Context
++from tower_mcp.fastmcp import Context
+ 
+ from mcp_brasil._shared.formatting import format_brl
+ 
+diff -ruN -x __pycache__ -x '*.pyc' a/mcp_brasil/data/tce_rj/server.py b/mcp_brasil/data/tce_rj/server.py
+--- a/mcp_brasil/data/tce_rj/server.py
++++ b/mcp_brasil/data/tce_rj/server.py
+@@ -3,7 +3,7 @@
+ This file only registers components. Zero business logic (ADR-001 rule #4).
+ """
+ 
+-from fastmcp import FastMCP
++from tower_mcp.fastmcp import FastMCP
+ 
+ from .prompts import analisar_municipio_rj
+ from .resources import endpoints_disponiveis
+diff -ruN -x __pycache__ -x '*.pyc' a/mcp_brasil/data/tce_rj/tools.py b/mcp_brasil/data/tce_rj/tools.py
+--- a/mcp_brasil/data/tce_rj/tools.py
++++ b/mcp_brasil/data/tce_rj/tools.py
+@@ -8,7 +8,7 @@
+ 
+ from __future__ import annotations
+ 
+-from fastmcp import Context
++from tower_mcp.fastmcp import Context
+ 
+ from mcp_brasil._shared.formatting import format_brl
+ 
+diff -ruN -x __pycache__ -x '*.pyc' a/mcp_brasil/data/tce_rn/server.py b/mcp_brasil/data/tce_rn/server.py
+--- a/mcp_brasil/data/tce_rn/server.py
++++ b/mcp_brasil/data/tce_rn/server.py
+@@ -3,7 +3,7 @@
+ This file only registers components. Zero business logic (ADR-001 rule #4).
+ """
+ 
+-from fastmcp import FastMCP
++from tower_mcp.fastmcp import FastMCP
+ 
+ from .prompts import analisar_unidade_rn
+ from .resources import endpoints_tce_rn
+diff -ruN -x __pycache__ -x '*.pyc' a/mcp_brasil/data/tce_rn/tools.py b/mcp_brasil/data/tce_rn/tools.py
+--- a/mcp_brasil/data/tce_rn/tools.py
++++ b/mcp_brasil/data/tce_rn/tools.py
+@@ -8,7 +8,7 @@
+ 
+ from __future__ import annotations
+ 
+-from fastmcp import Context
++from tower_mcp.fastmcp import Context
+ 
+ from mcp_brasil._shared.formatting import format_brl
+ 
+diff -ruN -x __pycache__ -x '*.pyc' a/mcp_brasil/data/tce_rs/server.py b/mcp_brasil/data/tce_rs/server.py
+--- a/mcp_brasil/data/tce_rs/server.py
++++ b/mcp_brasil/data/tce_rs/server.py
+@@ -3,7 +3,7 @@
+ This file only registers components. Zero business logic (ADR-001 rule #4).
+ """
+ 
+-from fastmcp import FastMCP
++from tower_mcp.fastmcp import FastMCP
+ 
+ from .prompts import analisar_municipio_rs
+ from .resources import endpoints_tce_rs
+diff -ruN -x __pycache__ -x '*.pyc' a/mcp_brasil/data/tce_rs/tools.py b/mcp_brasil/data/tce_rs/tools.py
+--- a/mcp_brasil/data/tce_rs/tools.py
++++ b/mcp_brasil/data/tce_rs/tools.py
+@@ -8,7 +8,7 @@
+ 
+ from __future__ import annotations
+ 
+-from fastmcp import Context
++from tower_mcp.fastmcp import Context
+ 
+ from mcp_brasil._shared.formatting import format_brl, format_percent
+ 
+diff -ruN -x __pycache__ -x '*.pyc' a/mcp_brasil/data/tce_sc/server.py b/mcp_brasil/data/tce_sc/server.py
+--- a/mcp_brasil/data/tce_sc/server.py
++++ b/mcp_brasil/data/tce_sc/server.py
+@@ -3,7 +3,7 @@
+ This file only registers components. Zero business logic (ADR-001 rule #4).
+ """
+ 
+-from fastmcp import FastMCP
++from tower_mcp.fastmcp import FastMCP
+ 
+ from .prompts import consultar_unidades_sc
+ from .resources import endpoints_tce_sc
+diff -ruN -x __pycache__ -x '*.pyc' a/mcp_brasil/data/tce_sc/tools.py b/mcp_brasil/data/tce_sc/tools.py
+--- a/mcp_brasil/data/tce_sc/tools.py
++++ b/mcp_brasil/data/tce_sc/tools.py
+@@ -8,7 +8,7 @@
+ 
+ from __future__ import annotations
+ 
+-from fastmcp import Context
++from tower_mcp.fastmcp import Context
+ 
+ from . import client
+ 
+diff -ruN -x __pycache__ -x '*.pyc' a/mcp_brasil/data/tce_sp/server.py b/mcp_brasil/data/tce_sp/server.py
+--- a/mcp_brasil/data/tce_sp/server.py
++++ b/mcp_brasil/data/tce_sp/server.py
+@@ -3,7 +3,7 @@
+ This file only registers components. Zero business logic (ADR-001 rule #4).
+ """
+ 
+-from fastmcp import FastMCP
++from tower_mcp.fastmcp import FastMCP
+ 
+ from .prompts import analisar_financas_municipio_sp
+ from .resources import endpoints_tce_sp
+diff -ruN -x __pycache__ -x '*.pyc' a/mcp_brasil/data/tce_sp/tools.py b/mcp_brasil/data/tce_sp/tools.py
+--- a/mcp_brasil/data/tce_sp/tools.py
++++ b/mcp_brasil/data/tce_sp/tools.py
+@@ -8,7 +8,7 @@
+ 
+ from __future__ import annotations
+ 
+-from fastmcp import Context
++from tower_mcp.fastmcp import Context
+ 
+ from mcp_brasil._shared.formatting import format_brl
+ 
+diff -ruN -x __pycache__ -x '*.pyc' a/mcp_brasil/data/tce_to/server.py b/mcp_brasil/data/tce_to/server.py
+--- a/mcp_brasil/data/tce_to/server.py
++++ b/mcp_brasil/data/tce_to/server.py
+@@ -3,7 +3,7 @@
+ This file only registers components. Zero business logic (ADR-001 rule #4).
+ """
+ 
+-from fastmcp import FastMCP
++from tower_mcp.fastmcp import FastMCP
+ 
+ from .prompts import analisar_pessoa_to
+ from .resources import endpoints_tce_to
+diff -ruN -x __pycache__ -x '*.pyc' a/mcp_brasil/data/tce_to/tools.py b/mcp_brasil/data/tce_to/tools.py
+--- a/mcp_brasil/data/tce_to/tools.py
++++ b/mcp_brasil/data/tce_to/tools.py
+@@ -8,7 +8,7 @@
+ 
+ from __future__ import annotations
+ 
+-from fastmcp import Context
++from tower_mcp.fastmcp import Context
+ 
+ from . import client
+ 
+diff -ruN -x __pycache__ -x '*.pyc' a/mcp_brasil/data/tcu/server.py b/mcp_brasil/data/tcu/server.py
+--- a/mcp_brasil/data/tcu/server.py
++++ b/mcp_brasil/data/tcu/server.py
+@@ -3,7 +3,7 @@
+ This file only registers components. Zero business logic (ADR-001 rule #4).
+ """
+ 
+-from fastmcp import FastMCP
++from tower_mcp.fastmcp import FastMCP
+ 
+ from .prompts import analise_acordaos, verificar_empresa
+ from .resources import catalogo_endpoints, colegiados, situacoes_acordao
+diff -ruN -x __pycache__ -x '*.pyc' a/mcp_brasil/data/tcu/tools.py b/mcp_brasil/data/tcu/tools.py
+--- a/mcp_brasil/data/tcu/tools.py
++++ b/mcp_brasil/data/tcu/tools.py
+@@ -8,7 +8,7 @@
+ 
+ from __future__ import annotations
+ 
+-from fastmcp import Context
++from tower_mcp.fastmcp import Context
+ 
+ from mcp_brasil._shared.formatting import format_brl, markdown_table
+ 
+diff -ruN -x __pycache__ -x '*.pyc' a/mcp_brasil/data/transferegov/server.py b/mcp_brasil/data/transferegov/server.py
+--- a/mcp_brasil/data/transferegov/server.py
++++ b/mcp_brasil/data/transferegov/server.py
+@@ -3,7 +3,7 @@
+ This file only registers components. Zero business logic (ADR-001 rule #4).
+ """
+ 
+-from fastmcp import FastMCP
++from tower_mcp.fastmcp import FastMCP
+ 
+ from .prompts import analise_emendas_pix
+ from .resources import info_api
+diff -ruN -x __pycache__ -x '*.pyc' a/mcp_brasil/data/transparencia/server.py b/mcp_brasil/data/transparencia/server.py
+--- a/mcp_brasil/data/transparencia/server.py
++++ b/mcp_brasil/data/transparencia/server.py
+@@ -3,7 +3,7 @@
+ This file only registers components. Zero business logic (ADR-001 rule #4).
+ """
+ 
+-from fastmcp import FastMCP
++from tower_mcp.fastmcp import FastMCP
+ 
+ from .prompts import analise_despesas, auditoria_fornecedor, verificacao_compliance
+ from .resources import bases_sancoes, categorias_beneficios, endpoints_disponiveis, info_api
+diff -ruN -x __pycache__ -x '*.pyc' a/mcp_brasil/data/tse/server.py b/mcp_brasil/data/tse/server.py
+--- a/mcp_brasil/data/tse/server.py
++++ b/mcp_brasil/data/tse/server.py
+@@ -3,7 +3,7 @@
+ This file only registers components. Zero business logic (ADR-001 rule #4).
+ """
+ 
+-from fastmcp import FastMCP
++from tower_mcp.fastmcp import FastMCP
+ 
+ from .prompts import analise_candidato, panorama_eleicao
+ from .resources import cargos_eleitorais, info_api
+diff -ruN -x __pycache__ -x '*.pyc' a/mcp_brasil/data/tse/tools.py b/mcp_brasil/data/tse/tools.py
+--- a/mcp_brasil/data/tse/tools.py
++++ b/mcp_brasil/data/tse/tools.py
+@@ -7,7 +7,7 @@
+ 
+ from __future__ import annotations
+ 
+-from fastmcp import Context
++from tower_mcp.fastmcp import Context
+ 
+ from mcp_brasil._shared.formatting import format_brl, format_number_br, markdown_table
+ 
+diff -ruN -x __pycache__ -x '*.pyc' a/mcp_brasil/datasets/anac_pontualidade/server.py b/mcp_brasil/datasets/anac_pontualidade/server.py
+--- a/mcp_brasil/datasets/anac_pontualidade/server.py
++++ b/mcp_brasil/datasets/anac_pontualidade/server.py
+@@ -1,6 +1,6 @@
+ """anac_pontualidade feature server."""
+ 
+-from fastmcp import FastMCP
++from tower_mcp.fastmcp import FastMCP
+ 
+ from .tools import (
+     consultar_voo_pontualidade,
+diff -ruN -x __pycache__ -x '*.pyc' a/mcp_brasil/datasets/anac_pontualidade/tools.py b/mcp_brasil/datasets/anac_pontualidade/tools.py
+--- a/mcp_brasil/datasets/anac_pontualidade/tools.py
++++ b/mcp_brasil/datasets/anac_pontualidade/tools.py
+@@ -2,7 +2,7 @@
+ 
+ from __future__ import annotations
+ 
+-from fastmcp import Context
++from tower_mcp.fastmcp import Context
+ 
+ from mcp_brasil._shared.datasets import executar_query, get_status
+ from mcp_brasil._shared.formatting import format_number_br, markdown_table
+diff -ruN -x __pycache__ -x '*.pyc' a/mcp_brasil/datasets/anac_rab/server.py b/mcp_brasil/datasets/anac_rab/server.py
+--- a/mcp_brasil/datasets/anac_rab/server.py
++++ b/mcp_brasil/datasets/anac_rab/server.py
+@@ -1,6 +1,6 @@
+ """anac_rab feature server."""
+ 
+-from fastmcp import FastMCP
++from tower_mcp.fastmcp import FastMCP
+ 
+ from .tools import (
+     aeronaves_por_operador,
+diff -ruN -x __pycache__ -x '*.pyc' a/mcp_brasil/datasets/anac_rab/tools.py b/mcp_brasil/datasets/anac_rab/tools.py
+--- a/mcp_brasil/datasets/anac_rab/tools.py
++++ b/mcp_brasil/datasets/anac_rab/tools.py
+@@ -4,7 +4,7 @@
+ 
+ from typing import Any
+ 
+-from fastmcp import Context
++from tower_mcp.fastmcp import Context
+ 
+ from mcp_brasil._shared.datasets import executar_query, get_status
+ from mcp_brasil._shared.formatting import format_number_br, markdown_table
+diff -ruN -x __pycache__ -x '*.pyc' a/mcp_brasil/datasets/anac_tarifas/server.py b/mcp_brasil/datasets/anac_tarifas/server.py
+--- a/mcp_brasil/datasets/anac_tarifas/server.py
++++ b/mcp_brasil/datasets/anac_tarifas/server.py
+@@ -1,6 +1,6 @@
+ """anac_tarifas feature server."""
+ 
+-from fastmcp import FastMCP
++from tower_mcp.fastmcp import FastMCP
+ 
+ from .tools import (
+     evolucao_preco_empresa,
+diff -ruN -x __pycache__ -x '*.pyc' a/mcp_brasil/datasets/anac_tarifas/tools.py b/mcp_brasil/datasets/anac_tarifas/tools.py
+--- a/mcp_brasil/datasets/anac_tarifas/tools.py
++++ b/mcp_brasil/datasets/anac_tarifas/tools.py
+@@ -4,7 +4,7 @@
+ 
+ from typing import Any
+ 
+-from fastmcp import Context
++from tower_mcp.fastmcp import Context
+ 
+ from mcp_brasil._shared.datasets import executar_query, get_status
+ from mcp_brasil._shared.formatting import format_brl, format_number_br, markdown_table
+diff -ruN -x __pycache__ -x '*.pyc' a/mcp_brasil/datasets/anac_vra/server.py b/mcp_brasil/datasets/anac_vra/server.py
+--- a/mcp_brasil/datasets/anac_vra/server.py
++++ b/mcp_brasil/datasets/anac_vra/server.py
+@@ -1,6 +1,6 @@
+ """anac_vra feature server."""
+ 
+-from fastmcp import FastMCP
++from tower_mcp.fastmcp import FastMCP
+ 
+ from .tools import (
+     info_anac_vra,
+diff -ruN -x __pycache__ -x '*.pyc' a/mcp_brasil/datasets/anac_vra/tools.py b/mcp_brasil/datasets/anac_vra/tools.py
+--- a/mcp_brasil/datasets/anac_vra/tools.py
++++ b/mcp_brasil/datasets/anac_vra/tools.py
+@@ -4,7 +4,7 @@
+ 
+ from typing import Any
+ 
+-from fastmcp import Context
++from tower_mcp.fastmcp import Context
+ 
+ from mcp_brasil._shared.datasets import executar_query, get_status
+ from mcp_brasil._shared.formatting import format_number_br, markdown_table
+diff -ruN -x __pycache__ -x '*.pyc' a/mcp_brasil/datasets/anp_precos/server.py b/mcp_brasil/datasets/anp_precos/server.py
+--- a/mcp_brasil/datasets/anp_precos/server.py
++++ b/mcp_brasil/datasets/anp_precos/server.py
+@@ -1,6 +1,6 @@
+ """anp_precos feature server — canned SQL tools backed by DuckDB."""
+ 
+-from fastmcp import FastMCP
++from tower_mcp.fastmcp import FastMCP
+ 
+ from .prompts import analise_gasolina_uf, comparar_municipios
+ from .resources import catalogo_valores, info_dataset, schema_tabela
+diff -ruN -x __pycache__ -x '*.pyc' a/mcp_brasil/datasets/anp_precos/tools.py b/mcp_brasil/datasets/anp_precos/tools.py
+--- a/mcp_brasil/datasets/anp_precos/tools.py
++++ b/mcp_brasil/datasets/anp_precos/tools.py
+@@ -4,7 +4,7 @@
+ 
+ from typing import Any
+ 
+-from fastmcp import Context
++from tower_mcp.fastmcp import Context
+ 
+ from mcp_brasil._shared.datasets import executar_query, get_status, refresh_dataset
+ from mcp_brasil._shared.formatting import format_number_br, markdown_table
+diff -ruN -x __pycache__ -x '*.pyc' a/mcp_brasil/datasets/cvm_fundos/server.py b/mcp_brasil/datasets/cvm_fundos/server.py
+--- a/mcp_brasil/datasets/cvm_fundos/server.py
++++ b/mcp_brasil/datasets/cvm_fundos/server.py
+@@ -1,6 +1,6 @@
+ """cvm_fundos feature server."""
+ 
+-from fastmcp import FastMCP
++from tower_mcp.fastmcp import FastMCP
+ 
+ from .prompts import panorama_fundos
+ from .resources import info_dataset
+diff -ruN -x __pycache__ -x '*.pyc' a/mcp_brasil/datasets/cvm_fundos/tools.py b/mcp_brasil/datasets/cvm_fundos/tools.py
+--- a/mcp_brasil/datasets/cvm_fundos/tools.py
++++ b/mcp_brasil/datasets/cvm_fundos/tools.py
+@@ -4,7 +4,7 @@
+ 
+ from typing import Any
+ 
+-from fastmcp import Context
++from tower_mcp.fastmcp import Context
+ 
+ from mcp_brasil._shared.datasets import executar_query, get_status, refresh_dataset
+ from mcp_brasil._shared.formatting import format_brl, format_number_br, markdown_table
+diff -ruN -x __pycache__ -x '*.pyc' a/mcp_brasil/datasets/inep_censo_escolar/server.py b/mcp_brasil/datasets/inep_censo_escolar/server.py
+--- a/mcp_brasil/datasets/inep_censo_escolar/server.py
++++ b/mcp_brasil/datasets/inep_censo_escolar/server.py
+@@ -1,6 +1,6 @@
+ """inep_censo_escolar feature server."""
+ 
+-from fastmcp import FastMCP
++from tower_mcp.fastmcp import FastMCP
+ 
+ from .prompts import comparar_infraestrutura, panorama_educacional_uf
+ from .resources import catalogo_valores, info_dataset, schema_tabela
+diff -ruN -x __pycache__ -x '*.pyc' a/mcp_brasil/datasets/inep_censo_escolar/tools.py b/mcp_brasil/datasets/inep_censo_escolar/tools.py
+--- a/mcp_brasil/datasets/inep_censo_escolar/tools.py
++++ b/mcp_brasil/datasets/inep_censo_escolar/tools.py
+@@ -4,7 +4,7 @@
+ 
+ from typing import Any
+ 
+-from fastmcp import Context
++from tower_mcp.fastmcp import Context
+ 
+ from mcp_brasil._shared.datasets import executar_query, get_status, refresh_dataset
+ from mcp_brasil._shared.formatting import format_number_br, markdown_table
+diff -ruN -x __pycache__ -x '*.pyc' a/mcp_brasil/datasets/inep_enem/server.py b/mcp_brasil/datasets/inep_enem/server.py
+--- a/mcp_brasil/datasets/inep_enem/server.py
++++ b/mcp_brasil/datasets/inep_enem/server.py
+@@ -1,6 +1,6 @@
+ """inep_enem feature server."""
+ 
+-from fastmcp import FastMCP
++from tower_mcp.fastmcp import FastMCP
+ 
+ from .prompts import comparar_ufs, panorama_notas_uf
+ from .resources import catalogo_valores, info_dataset, schema_tabela
+diff -ruN -x __pycache__ -x '*.pyc' a/mcp_brasil/datasets/inep_enem/tools.py b/mcp_brasil/datasets/inep_enem/tools.py
+--- a/mcp_brasil/datasets/inep_enem/tools.py
++++ b/mcp_brasil/datasets/inep_enem/tools.py
+@@ -4,7 +4,7 @@
+ 
+ from typing import Any
+ 
+-from fastmcp import Context
++from tower_mcp.fastmcp import Context
+ 
+ from mcp_brasil._shared.datasets import executar_query, get_status, refresh_dataset
+ from mcp_brasil._shared.formatting import format_number_br, markdown_table
+diff -ruN -x __pycache__ -x '*.pyc' a/mcp_brasil/datasets/isp_rj/server.py b/mcp_brasil/datasets/isp_rj/server.py
+--- a/mcp_brasil/datasets/isp_rj/server.py
++++ b/mcp_brasil/datasets/isp_rj/server.py
+@@ -1,6 +1,6 @@
+ """isp_rj feature server."""
+ 
+-from fastmcp import FastMCP
++from tower_mcp.fastmcp import FastMCP
+ 
+ from .prompts import panorama_criminalidade_rj
+ from .resources import catalogo_indicadores, info_dataset
+diff -ruN -x __pycache__ -x '*.pyc' a/mcp_brasil/datasets/isp_rj/tools.py b/mcp_brasil/datasets/isp_rj/tools.py
+--- a/mcp_brasil/datasets/isp_rj/tools.py
++++ b/mcp_brasil/datasets/isp_rj/tools.py
+@@ -4,7 +4,7 @@
+ 
+ from typing import Any
+ 
+-from fastmcp import Context
++from tower_mcp.fastmcp import Context
+ 
+ from mcp_brasil._shared.datasets import executar_query, get_status, refresh_dataset
+ from mcp_brasil._shared.formatting import format_number_br, markdown_table
+diff -ruN -x __pycache__ -x '*.pyc' a/mcp_brasil/datasets/spu_siapa/server.py b/mcp_brasil/datasets/spu_siapa/server.py
+--- a/mcp_brasil/datasets/spu_siapa/server.py
++++ b/mcp_brasil/datasets/spu_siapa/server.py
+@@ -1,6 +1,6 @@
+ """spu_siapa feature server — registers canned SQL tools backed by DuckDB."""
+ 
+-from fastmcp import FastMCP
++from tower_mcp.fastmcp import FastMCP
+ 
+ from .prompts import auditoria_patrimonio_uf, imoveis_aforamento_rio
+ from .resources import catalogo_valores, info_dataset, schema_tabela
+diff -ruN -x __pycache__ -x '*.pyc' a/mcp_brasil/datasets/spu_siapa/tools.py b/mcp_brasil/datasets/spu_siapa/tools.py
+--- a/mcp_brasil/datasets/spu_siapa/tools.py
++++ b/mcp_brasil/datasets/spu_siapa/tools.py
+@@ -4,7 +4,7 @@
+ 
+ from typing import Any
+ 
+-from fastmcp import Context
++from tower_mcp.fastmcp import Context
+ 
+ from mcp_brasil._shared.datasets import executar_query, get_status, refresh_dataset
+ from mcp_brasil._shared.formatting import format_number_br, markdown_table
+diff -ruN -x __pycache__ -x '*.pyc' a/mcp_brasil/datasets/tse_bens/server.py b/mcp_brasil/datasets/tse_bens/server.py
+--- a/mcp_brasil/datasets/tse_bens/server.py
++++ b/mcp_brasil/datasets/tse_bens/server.py
+@@ -1,6 +1,6 @@
+ """tse_bens feature server — registers canned SQL tools."""
+ 
+-from fastmcp import FastMCP
++from tower_mcp.fastmcp import FastMCP
+ 
+ from .prompts import comparar_patrimonio_cargo
+ from .resources import info_dataset, schema_tabela
+diff -ruN -x __pycache__ -x '*.pyc' a/mcp_brasil/datasets/tse_bens/tools.py b/mcp_brasil/datasets/tse_bens/tools.py
+--- a/mcp_brasil/datasets/tse_bens/tools.py
++++ b/mcp_brasil/datasets/tse_bens/tools.py
+@@ -4,7 +4,7 @@
+ 
+ from typing import Any
+ 
+-from fastmcp import Context
++from tower_mcp.fastmcp import Context
+ 
+ from mcp_brasil._shared.datasets import executar_query, get_status
+ from mcp_brasil._shared.formatting import format_brl, format_number_br, markdown_table
+diff -ruN -x __pycache__ -x '*.pyc' a/mcp_brasil/datasets/tse_candidatos/server.py b/mcp_brasil/datasets/tse_candidatos/server.py
+--- a/mcp_brasil/datasets/tse_candidatos/server.py
++++ b/mcp_brasil/datasets/tse_candidatos/server.py
+@@ -1,6 +1,6 @@
+ """tse_candidatos feature server — registers canned SQL tools."""
+ 
+-from fastmcp import FastMCP
++from tower_mcp.fastmcp import FastMCP
+ 
+ from .prompts import analise_partido_2024, perfil_demografico_cargo
+ from .resources import catalogo_valores, info_dataset, schema_tabela
+diff -ruN -x __pycache__ -x '*.pyc' a/mcp_brasil/datasets/tse_candidatos/tools.py b/mcp_brasil/datasets/tse_candidatos/tools.py
+--- a/mcp_brasil/datasets/tse_candidatos/tools.py
++++ b/mcp_brasil/datasets/tse_candidatos/tools.py
+@@ -4,7 +4,7 @@
+ 
+ from typing import Any
+ 
+-from fastmcp import Context
++from tower_mcp.fastmcp import Context
+ 
+ from mcp_brasil._shared.datasets import (
+     executar_query,
+diff -ruN -x __pycache__ -x '*.pyc' a/mcp_brasil/datasets/tse_fefc/server.py b/mcp_brasil/datasets/tse_fefc/server.py
+--- a/mcp_brasil/datasets/tse_fefc/server.py
++++ b/mcp_brasil/datasets/tse_fefc/server.py
+@@ -1,6 +1,6 @@
+ """tse_fefc feature server."""
+ 
+-from fastmcp import FastMCP
++from tower_mcp.fastmcp import FastMCP
+ 
+ from .tools import (
+     fefc_por_partido,
+diff -ruN -x __pycache__ -x '*.pyc' a/mcp_brasil/datasets/tse_fefc/tools.py b/mcp_brasil/datasets/tse_fefc/tools.py
+--- a/mcp_brasil/datasets/tse_fefc/tools.py
++++ b/mcp_brasil/datasets/tse_fefc/tools.py
+@@ -4,7 +4,7 @@
+ 
+ from typing import Any
+ 
+-from fastmcp import Context
++from tower_mcp.fastmcp import Context
+ 
+ from mcp_brasil._shared.datasets import executar_query, get_status
+ from mcp_brasil._shared.formatting import format_brl, format_number_br, markdown_table
+diff -ruN -x __pycache__ -x '*.pyc' a/mcp_brasil/datasets/tse_redes_sociais/server.py b/mcp_brasil/datasets/tse_redes_sociais/server.py
+--- a/mcp_brasil/datasets/tse_redes_sociais/server.py
++++ b/mcp_brasil/datasets/tse_redes_sociais/server.py
+@@ -1,6 +1,6 @@
+ """tse_redes_sociais feature server."""
+ 
+-from fastmcp import FastMCP
++from tower_mcp.fastmcp import FastMCP
+ 
+ from .tools import (
+     info_tse_redes_sociais,
+diff -ruN -x __pycache__ -x '*.pyc' a/mcp_brasil/datasets/tse_redes_sociais/tools.py b/mcp_brasil/datasets/tse_redes_sociais/tools.py
+--- a/mcp_brasil/datasets/tse_redes_sociais/tools.py
++++ b/mcp_brasil/datasets/tse_redes_sociais/tools.py
+@@ -4,7 +4,7 @@
+ 
+ from typing import Any
+ 
+-from fastmcp import Context
++from tower_mcp.fastmcp import Context
+ 
+ from mcp_brasil._shared.datasets import executar_query, get_status
+ from mcp_brasil._shared.formatting import format_number_br, markdown_table
+diff -ruN -x __pycache__ -x '*.pyc' a/mcp_brasil/datasets/tse_votacao/server.py b/mcp_brasil/datasets/tse_votacao/server.py
+--- a/mcp_brasil/datasets/tse_votacao/server.py
++++ b/mcp_brasil/datasets/tse_votacao/server.py
+@@ -1,6 +1,6 @@
+ """tse_votacao feature server — registers canned SQL tools."""
+ 
+-from fastmcp import FastMCP
++from tower_mcp.fastmcp import FastMCP
+ 
+ from .prompts import briefing_municipio, evolucao_partido_cargo
+ from .resources import info_dataset, schema_tabela
+diff -ruN -x __pycache__ -x '*.pyc' a/mcp_brasil/datasets/tse_votacao/tools.py b/mcp_brasil/datasets/tse_votacao/tools.py
+--- a/mcp_brasil/datasets/tse_votacao/tools.py
++++ b/mcp_brasil/datasets/tse_votacao/tools.py
+@@ -4,7 +4,7 @@
+ 
+ from typing import Any
+ 
+-from fastmcp import Context
++from tower_mcp.fastmcp import Context
+ 
+ from mcp_brasil._shared.datasets import executar_query, get_status
+ from mcp_brasil._shared.formatting import format_number_br, markdown_table
+diff -ruN -x __pycache__ -x '*.pyc' a/mcp_brasil/server.py b/mcp_brasil/server.py
+--- a/mcp_brasil/server.py
++++ b/mcp_brasil/server.py
+@@ -13,13 +13,13 @@
+ import pathlib
+ import time
+ 
+-import mcp.types as mt
++import tower_mcp.types as mt
+ import starlette.responses
+-from fastmcp import Context, FastMCP
+-from fastmcp.prompts import PromptResult
+-from fastmcp.resources import ResourceResult
+-from fastmcp.server.middleware import CallNext, Middleware, MiddlewareContext
+-from fastmcp.tools import ToolResult
++from tower_mcp.fastmcp import Context, FastMCP
++from tower_mcp.fastmcp.prompts import PromptResult
++from tower_mcp.fastmcp.resources import ResourceResult
++from tower_mcp.fastmcp.server.middleware import CallNext, Middleware, MiddlewareContext
++from tower_mcp.fastmcp.tools import ToolResult
+ from starlette.responses import JSONResponse
+ 
+ from . import __version__
+@@ -272,7 +272,7 @@
+ ]
+ 
+ if TOOL_SEARCH == "bm25":
+-    from fastmcp.server.transforms.search import BM25SearchTransform
++    from tower_mcp.fastmcp.server.transforms.search import BM25SearchTransform
+ 
+     mcp.add_transform(
+         BM25SearchTransform(
+@@ -284,7 +284,7 @@
+ 
+ elif TOOL_SEARCH == "code_mode":
+     try:
+-        from fastmcp.experimental.transforms.code_mode import (
++        from tower_mcp.fastmcp.experimental.transforms.code_mode import (
+             CodeMode,
+             GetSchemas,
+             GetTags,
+@@ -303,7 +303,7 @@
+             "Install with: pip install 'fastmcp[code-mode]'. "
+             "Falling back to BM25."
+         )
+-        from fastmcp.server.transforms.search import BM25SearchTransform
++        from tower_mcp.fastmcp.server.transforms.search import BM25SearchTransform
+ 
+         mcp.add_transform(
+             BM25SearchTransform(

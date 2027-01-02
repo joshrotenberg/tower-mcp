@@ -1,0 +1,216 @@
+{
+ "activate_project": {
+  "auto": false,
+  "cases": [
+   {
+    "args": {
+     "project": "repo",
+     "session": "replay"
+    },
+    "note": "by registered name"
+   },
+   {
+    "args": {
+     "project": "${FIXTURE}/repo",
+     "session": "replay"
+    },
+    "note": "by path"
+   },
+   {
+    "args": {
+     "project": "no-such-project",
+     "session": "replay"
+    },
+    "note": "unknown project: tool error"
+   }
+  ]
+ },
+ "initial_instructions": {
+  "cases": [
+   {
+    "args": {},
+    "note": "the manual (carries a per-run session id)"
+   }
+  ]
+ },
+ "serena_repl": {
+  "auto": false,
+  "cases": [
+   {
+    "args": {
+     "code": "1 + 1",
+     "session": "replay"
+    },
+    "note": "expression value"
+   },
+   {
+    "args": {
+     "code": "x = [n * n for n in range(4)]\nsum(x)",
+     "session": "replay"
+    },
+    "note": "statements then expression"
+   },
+   {
+    "args": {
+     "code": "s.info()",
+     "session": "replay"
+    },
+    "note": "facade listing"
+   },
+   {
+    "args": {
+     "code": "s.info('fs.read_file')",
+     "session": "replay"
+    },
+    "note": "one method's documentation"
+   },
+   {
+    "args": {
+     "code": "s.fs.list_dir('.', recursive=True)",
+     "session": "replay"
+    },
+    "note": "list_dir"
+   },
+   {
+    "args": {
+     "code": "s.fs.read_file('calc.py')",
+     "session": "replay"
+    },
+    "note": "read_file"
+   },
+   {
+    "args": {
+     "code": "s.fs.find_file('*.py', '.')",
+     "session": "replay"
+    },
+    "note": "find_file"
+   },
+   {
+    "args": {
+     "code": "s.fs.search_for_pattern('def \\\\w+')",
+     "session": "replay"
+    },
+    "note": "search_for_pattern"
+   },
+   {
+    "args": {
+     "code": "s.lsp.get_symbols_overview('calc.py')",
+     "session": "replay"
+    },
+    "note": "language server: overview"
+   },
+   {
+    "args": {
+     "code": "s.lsp.find_symbol('Counter/increment', include_body=True)",
+     "session": "replay"
+    },
+    "note": "language server: find_symbol"
+   },
+   {
+    "args": {
+     "code": "s.lsp.find_referencing_symbols('add', 'calc.py')",
+     "session": "replay"
+    },
+    "note": "language server: references"
+   },
+   {
+    "args": {
+     "code": "s.lsp.get_diagnostics_for_file('calc.py')",
+     "session": "replay"
+    },
+    "note": "language server: diagnostics"
+   },
+   {
+    "args": {
+     "code": "s.edit.replace_content('a.txt', 'hello', 'goodbye', 'literal')",
+     "session": "replay"
+    },
+    "note": "edit a file"
+   },
+   {
+    "args": {
+     "code": "s.fs.read_file('a.txt')",
+     "session": "replay"
+    },
+    "note": "the edit is visible"
+   },
+   {
+    "args": {
+     "code": "s.fs.create_text_file('new.txt', 'made by the replay\\n')",
+     "session": "replay"
+    },
+    "note": "create a file"
+   },
+   {
+    "args": {
+     "code": "s.mem.write_memory('note', 'remember the replay')",
+     "session": "replay"
+    },
+    "note": "write a memory"
+   },
+   {
+    "args": {
+     "code": "s.mem.list_memories()",
+     "session": "replay"
+    },
+    "note": "list memories"
+   },
+   {
+    "args": {
+     "code": "s.mem.read_memory('note')",
+     "session": "replay"
+    },
+    "note": "read a memory"
+   },
+   {
+    "args": {
+     "code": "s.shell.execute_shell_command('echo hi')",
+     "session": "replay"
+    },
+    "note": "shell command (cwd is a fixture path)"
+   },
+   {
+    "args": {
+     "code": "\"\\n\".join(line for line in str(s.cfg.get_current_config()).splitlines() if not line.startswith(\"Serena version\"))",
+     "session": "replay"
+    },
+    "note": "current configuration, without the version line (it carries the HEAD commit of the git checkout the package sits in)"
+   },
+   {
+    "args": {
+     "code": "s.lsp.rename_symbol('add', 'calc.py', 'plus')",
+     "session": "replay"
+    },
+    "note": "language server: rename"
+   },
+   {
+    "args": {
+     "code": "s.fs.read_file('calc.py')",
+     "session": "replay"
+    },
+    "note": "the rename is visible"
+   },
+   {
+    "args": {
+     "code": "s.fs.read_file('no-such-file.txt')",
+     "session": "replay"
+    },
+    "note": "error inside the REPL: missing file"
+   },
+   {
+    "args": {
+     "code": "1 / 0",
+     "session": "replay"
+    },
+    "note": "error inside the REPL: exception"
+   },
+   {
+    "args": {
+     "code": "def broken(:",
+     "session": "replay"
+    },
+    "note": "error inside the REPL: syntax"
+   }
+  ]
+ }
+}

@@ -1,0 +1,100 @@
+{
+  "sany_parse": {
+    "auto": false,
+    "cases": [
+      {
+        "args": {
+          "spec": "---- MODULE Counter ----\nEXTENDS Integers\nVARIABLE x\nInit == x = 0\nNext == x' = (x + 1) % 3\nTypeOK == x \\in 0..2\nSmall == x < 2\n====\n"
+        },
+        "note": "valid module"
+      },
+      {
+        "args": {
+          "spec": "---- MODULE Broken ----\nVARIABLE x\nInit == x = \n====\n"
+        },
+        "note": "syntax error: isError with parsed errors"
+      }
+    ]
+  },
+  "pluscal_translate": {
+    "auto": false,
+    "cases": [
+      {
+        "args": {
+          "spec": "---- MODULE Pc ----\nEXTENDS Integers\n(* --algorithm Pc\nvariable x = 0;\nbegin\n  A: x := x + 1;\nend algorithm; *)\n====\n"
+        },
+        "note": "PlusCal algorithm translated"
+      },
+      {
+        "args": {
+          "spec": "---- MODULE NoPc ----\nVARIABLE x\n====\n"
+        },
+        "note": "no algorithm in the module"
+      }
+    ]
+  },
+  "tlc_check": {
+    "auto": false,
+    "cases": [
+      {
+        "args": {
+          "spec": "---- MODULE Counter ----\nEXTENDS Integers\nVARIABLE x\nInit == x = 0\nNext == x' = (x + 1) % 3\nTypeOK == x \\in 0..2\nSmall == x < 2\n====\n",
+          "config": {
+            "init": "Init",
+            "next": "Next",
+            "invariants": [
+              "TypeOK"
+            ]
+          }
+        },
+        "note": "model checks, 3 states"
+      },
+      {
+        "args": {
+          "spec": "---- MODULE Counter ----\nEXTENDS Integers\nVARIABLE x\nInit == x = 0\nNext == x' = (x + 1) % 3\nTypeOK == x \\in 0..2\nSmall == x < 2\n====\n",
+          "config": {
+            "init": "Init",
+            "next": "Next",
+            "invariants": [
+              "Small"
+            ]
+          },
+          "dumpTrace": true
+        },
+        "note": "invariant violated, with trace"
+      },
+      {
+        "args": {
+          "spec": "---- MODULE Dead ----\nEXTENDS Integers\nVARIABLE x\nInit == x = 0\nNext == x < 2 /\\ x' = x + 1\n====\n",
+          "config": {
+            "init": "Init",
+            "next": "Next"
+          }
+        },
+        "note": "deadlock reached"
+      },
+      {
+        "args": {
+          "spec": "---- MODULE Dead ----\nEXTENDS Integers\nVARIABLE x\nInit == x = 0\nNext == x < 2 /\\ x' = x + 1\n====\n",
+          "config": {
+            "init": "Init",
+            "next": "Next",
+            "checkDeadlock": false
+          },
+          "workers": 2
+        },
+        "note": "deadlock check off, two workers"
+      }
+    ]
+  },
+  "$prompts": {
+    "create_tlaplus_spec": [
+      {
+        "args": {
+          "description": "a traffic light"
+        },
+        "note": "plain"
+      }
+    ]
+  }
+}

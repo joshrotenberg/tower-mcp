@@ -1,0 +1,197 @@
+{
+  "run_ui5_linter": {
+    "auto": false,
+    "cases": [
+      {
+        "args": {
+          "projectDir": "${FIXTURE}/app",
+          "provideContextInformation": false
+        },
+        "note": "lint the fixture project, findings only"
+      },
+      {
+        "args": {
+          "projectDir": "${FIXTURE}/app",
+          "filePatterns": [
+            "webapp/controller/Main.controller.js"
+          ]
+        },
+        "note": "one file, with context information"
+      },
+      {
+        "args": {
+          "projectDir": "relative/dir"
+        },
+        "note": "not absolute: InvalidInputError"
+      }
+    ]
+  },
+  "get_api_reference": {
+    "auto": false,
+    "cases": [
+      {
+        "args": {
+          "projectDir": "${FIXTURE}/app",
+          "query": "sap.m.Button"
+        },
+        "note": "class reference for the project's framework version"
+      },
+      {
+        "args": {
+          "projectDir": "${FIXTURE}/app",
+          "query": "sap.m.Button#text"
+        },
+        "note": "one property"
+      },
+      {
+        "args": {
+          "projectDir": "${FIXTURE}/app",
+          "query": "sap.no.SuchThing"
+        },
+        "note": "unknown symbol"
+      }
+    ]
+  },
+  "get_project_info": {
+    "auto": false,
+    "cases": [
+      {
+        "args": {
+          "projectDir": "${FIXTURE}/app"
+        },
+        "note": "the fixture project"
+      },
+      {
+        "args": {
+          "projectDir": "${FIXTURE}/app/webapp/Component.js"
+        },
+        "note": "a file inside the project"
+      },
+      {
+        "args": {
+          "projectDir": "${FIXTURE}/nope"
+        },
+        "note": "missing directory"
+      }
+    ]
+  },
+  "create_ui5_app": {
+    "auto": false,
+    "cases": [
+      {
+        "args": {
+          "appNamespace": "com.fixture.created",
+          "basePath": "${FIXTURE}",
+          "framework": "OpenUI5",
+          "frameworkVersion": "1.120.52",
+          "initializeGitRepository": false,
+          "runNpmInstall": false,
+          "typescript": false
+        },
+        "note": "JavaScript app, no git, no npm install"
+      },
+      {
+        "args": {
+          "appNamespace": "com.fixture.created",
+          "basePath": "${FIXTURE}",
+          "framework": "OpenUI5",
+          "frameworkVersion": "1.120.52",
+          "initializeGitRepository": false,
+          "runNpmInstall": false,
+          "typescript": false
+        },
+        "note": "again: the directory exists now"
+      },
+      {
+        "args": {
+          "appNamespace": "com.fixture.ts",
+          "basePath": "${FIXTURE}",
+          "framework": "OpenUI5",
+          "frameworkVersion": "1.120.52",
+          "initializeGitRepository": false,
+          "runNpmInstall": false
+        },
+        "note": "TypeScript app"
+      },
+      {
+        "args": {
+          "appNamespace": "com.fixture.rel",
+          "basePath": "relative"
+        },
+        "note": "base path not absolute"
+      }
+    ]
+  },
+  "get_version_info": {
+    "auto": false,
+    "cases": [
+      {
+        "args": {
+          "frameworkName": "OpenUI5"
+        },
+        "note": "fetched from the public CDN"
+      }
+    ]
+  },
+  "create_integration_card": {
+    "auto": false,
+    "cases": [
+      {
+        "args": {
+          "basePath": "${FIXTURE}"
+        },
+        "note": "defaults: a List card"
+      },
+      {
+        "args": {
+          "basePath": "${FIXTURE}",
+          "cardFolderName": "table",
+          "cardType": "Table",
+          "destinations": [
+            {
+              "name": "backend",
+              "defaultUrl": "http://localhost:4004/api"
+            }
+          ]
+        },
+        "note": "Table card with a destination on an allowed domain"
+      },
+      {
+        "args": {
+          "basePath": "${FIXTURE}",
+          "cardFolderName": "other",
+          "destinations": [
+            {
+              "name": "backend",
+              "defaultUrl": "https://example.com/api"
+            }
+          ]
+        },
+        "note": "destination domain not on the allow list"
+      }
+    ]
+  },
+  "run_manifest_validation": {
+    "auto": false,
+    "cases": [
+      {
+        "args": {
+          "manifestPath": "${FIXTURE}/app/webapp/manifest.json"
+        },
+        "note": "valid manifest"
+      },
+      {
+        "args": {
+          "manifestPath": "${FIXTURE}/bad-manifest.json"
+        },
+        "note": "schema violations"
+      },
+      {
+        "args": {
+          "manifestPath": "${FIXTURE}/missing.json"
+        },
+        "note": "missing file"
+      }
+    ]
+  }
+}

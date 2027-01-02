@@ -1,0 +1,79 @@
+DuckDuckGo MCP Server initialized:
+  SafeSearch: MODERATE (kp=-1)
+  Default Region: none
+  Search backend: auto
+  Rate limit: strategy=sliding search=30/min fetch=20/min host=0/min
+  Content cache: ttl=300s max_entries=64
+  Parse mode: text
+  Long URL shortening: >120 chars -> ref:// tokens
+  Fetch backend: httpx
+  Allow private URLs: True
+  Rate limit: strategy=sliding search=30/min fetch=20/min host=0/min
+  Content cache: ttl=300s max_entries=64
+  Parse mode: text
+/home/user/tower-mcp/bindings/ports/upstream/pypi/duckduckgo-mcp-server/.venv/lib/python3.13/site-packages/duckduckgo_mcp_server/server.py:600: MCPDeprecationWarning: The logging capability is deprecated as of 2026-07-28 (SEP-2577).
+  await ctx.info(f"Searching DuckDuckGo for: {query} (SafeSearch: {self.safe_search.name}, Region: {effective_region or 'default'}, backend={effective_backend})")
+/home/user/tower-mcp/bindings/ports/upstream/pypi/duckduckgo-mcp-server/.venv/lib/python3.13/site-packages/mcp/server/mcpserver/context.py:381: MCPDeprecationWarning: The logging capability is deprecated as of 2026-07-28 (SEP-2577).
+  await self.log("info", data, logger_name=logger_name)  # pyright: ignore[reportDeprecated]
+/home/user/tower-mcp/bindings/ports/upstream/pypi/duckduckgo-mcp-server/.venv/lib/python3.13/site-packages/mcp/server/mcpserver/context.py:281: MCPDeprecationWarning: The logging capability is deprecated as of 2026-07-28 (SEP-2577).
+  await self.request_context.session.send_log_message(  # pyright: ignore[reportDeprecated]
+/home/user/tower-mcp/bindings/ports/upstream/pypi/duckduckgo-mcp-server/.venv/lib/python3.13/site-packages/duckduckgo_mcp_server/server.py:709: MCPDeprecationWarning: The logging capability is deprecated as of 2026-07-28 (SEP-2577).
+  await ctx.info(
+/home/user/tower-mcp/bindings/ports/upstream/pypi/duckduckgo-mcp-server/.venv/lib/python3.13/site-packages/duckduckgo_mcp_server/server.py:606: MCPDeprecationWarning: The logging capability is deprecated as of 2026-07-28 (SEP-2577).
+  await ctx.error(str(e))
+/home/user/tower-mcp/bindings/ports/upstream/pypi/duckduckgo-mcp-server/.venv/lib/python3.13/site-packages/mcp/server/mcpserver/context.py:391: MCPDeprecationWarning: The logging capability is deprecated as of 2026-07-28 (SEP-2577).
+  await self.log("error", data, logger_name=logger_name)  # pyright: ignore[reportDeprecated]
+/home/user/tower-mcp/bindings/ports/upstream/pypi/duckduckgo-mcp-server/.venv/lib/python3.13/site-packages/duckduckgo_mcp_server/server.py:662: MCPDeprecationWarning: The logging capability is deprecated as of 2026-07-28 (SEP-2577).
+  await ctx.error(f"HTTP error occurred: {str(e)}")
+[12/30/26 05:14:13] INFO     Tool 'search' rejected arguments:     server.py:539
+                             ['max_results']                                    
+                    INFO     Tool 'search' rejected arguments:     server.py:539
+                             ['query']                                          
+                    INFO     Tool 'search' rejected arguments:     server.py:539
+                             ['query']                                          
+/home/user/tower-mcp/bindings/ports/upstream/pypi/duckduckgo-mcp-server/.venv/lib/python3.13/site-packages/duckduckgo_mcp_server/server.py:1305: MCPDeprecationWarning: The logging capability is deprecated as of 2026-07-28 (SEP-2577).
+  await ctx.info(
+                    INFO     HTTP Request: GET                   _client.py:1740
+                             http://127.0.0.1:8711/index.html                   
+                             "HTTP/1.0 200 OK"                                  
+/home/user/tower-mcp/bindings/ports/upstream/pypi/duckduckgo-mcp-server/.venv/lib/python3.13/site-packages/duckduckgo_mcp_server/server.py:1352: MCPDeprecationWarning: The logging capability is deprecated as of 2026-07-28 (SEP-2577).
+  await ctx.info(
+                    INFO     HTTP Request: GET                   _client.py:1740
+                             http://127.0.0.1:8711/index.html                   
+                             "HTTP/1.0 200 OK"                                  
+                    INFO     HTTP Request: GET                   _client.py:1740
+                             http://127.0.0.1:8711/index.html                   
+                             "HTTP/1.0 200 OK"                                  
+                    INFO     HTTP Request: GET                   _client.py:1740
+                             http://127.0.0.1:8711/docs/guide.ht                
+                             ml "HTTP/1.0 200 OK"                               
+/home/user/tower-mcp/bindings/ports/upstream/pypi/duckduckgo-mcp-server/.venv/lib/python3.13/site-packages/duckduckgo_mcp_server/server.py:1325: MCPDeprecationWarning: The logging capability is deprecated as of 2026-07-28 (SEP-2577).
+  await ctx.info(
+                    INFO     HTTP Request: GET                   _client.py:1740
+                             http://127.0.0.1:8711/notes.txt                    
+                             "HTTP/1.0 200 OK"                                  
+                    INFO     HTTP Request: GET                   _client.py:1740
+                             http://127.0.0.1:8711/data.json                    
+                             "HTTP/1.0 200 OK"                                  
+                    INFO     HTTP Request: GET                   _client.py:1740
+                             http://127.0.0.1:8711/missing.html                 
+                             "HTTP/1.0 404 File not found"                      
+/home/user/tower-mcp/bindings/ports/upstream/pypi/duckduckgo-mcp-server/.venv/lib/python3.13/site-packages/duckduckgo_mcp_server/server.py:1371: MCPDeprecationWarning: The logging capability is deprecated as of 2026-07-28 (SEP-2577).
+  await ctx.error(f"HTTP error occurred while fetching {url}: {str(e)}")
+                    INFO     Tool 'fetch_content' rejected         server.py:539
+                             arguments: ['max_length']                          
+[12/30/26 05:14:14] INFO     Tool 'fetch_content' rejected         server.py:539
+                             arguments: ['url']                                 
+                    INFO     Tool 'fetch_content' rejected         server.py:539
+                             arguments: ['url']                                 
+                    INFO     Tool 'expand_link' rejected           server.py:539
+                             arguments: ['token']                               
+                    INFO     Tool 'expand_link' rejected           server.py:539
+                             arguments: ['token']                               
+                    INFO     Tool '__replay_no_such_tool__'        server.py:542
+                             failed: 'Unknown tool:                             
+                             __replay_no_such_tool__'                           
+                    INFO     Resource                           _resources.py:96
+                             'replay://no-such-resource'                        
+                             failed: 'Unknown resource:                         
+                             replay://no-such-resource'                         

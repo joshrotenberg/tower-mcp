@@ -1,0 +1,22 @@
+{
+ "command": "${ENTRY_DIR}/start.sh",
+ "args": [
+  "${ENTRY_DIR}/../../upstream/pypi/mcp-brasil/.venv/bin/python",
+  "-m",
+  "mcp_brasil.server"
+ ],
+ "env": {
+  "HOME": "${TMPDIR}/home",
+  "FASTMCP_CHECK_FOR_UPDATES": "off",
+  "HTTPS_PROXY": "http://127.0.0.1:9",
+  "HTTP_PROXY": "http://127.0.0.1:9",
+  "ALL_PROXY": "",
+  "NO_PROXY": "",
+  "https_proxy": "http://127.0.0.1:9",
+  "http_proxy": "http://127.0.0.1:9",
+  "MCP_BRASIL_HTTP_MAX_RETRIES": "0",
+  "MCP_BRASIL_HTTP_TIMEOUT": "5"
+ },
+ "source": "../../upstream/pypi/mcp-brasil/.venv/lib/python3.13/site-packages/mcp_brasil",
+ "timeoutSec": 60
+}

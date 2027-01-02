@@ -1,0 +1,17 @@
+{
+ "command": "${ENTRY_DIR}/../../upstream/pypi/mcp-server-fetch/.venv/bin/python",
+ "args": [
+  "${FIXTURE}/with_site.py",
+  "8710",
+  "${FIXTURE}/site",
+  "${ENTRY_DIR}/../../upstream/pypi/mcp-server-fetch/.venv/bin/python",
+  "-m",
+  "mcp_server_fetch",
+  "--allow-private-ips"
+ ],
+ "env": {
+  "HOME": "${TMPDIR}/home",
+  "PYTHONPATH": "${ENTRY_DIR}/../../upstream/_work/py-mcp-server-fetch-port"
+ },
+ "source": "../../upstream/_work/py-mcp-server-fetch-port/mcp_server_fetch"
+}

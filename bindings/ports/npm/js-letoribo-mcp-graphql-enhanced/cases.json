@@ -1,0 +1,165 @@
+{
+  "query-graphql": {
+    "auto": false,
+    "cases": [
+      {
+        "args": {
+          "query": "query { countries { code name capital continent { name } } }"
+        },
+        "note": "plain query against the local fixture API"
+      },
+      {
+        "args": {
+          "query": "query One($code: ID!) { country(code: $code) { name capital } }",
+          "variables": "{\"code\": \"NZ\"}"
+        },
+        "note": "variables as a JSON string"
+      },
+      {
+        "args": {
+          "query": "query { country(code: \"FR\") { name } }",
+          "validateOnly": true
+        },
+        "note": "dry run"
+      },
+      {
+        "args": {
+          "query": "query { country(code: \"FR\") { population } }",
+          "validateOnly": true
+        },
+        "note": "unknown field, dry run"
+      },
+      {
+        "args": {
+          "query": "mutation { renameCountry(code: \"FR\", name: \"X\") { name } }"
+        },
+        "note": "mutations are disabled by default"
+      },
+      {
+        "args": {
+          "query": "subscription { tick }"
+        },
+        "note": "subscriptions are refused by this tool"
+      },
+      {
+        "args": {
+          "query": "query { countries { code } }",
+          "headers": "{\"X-Test\": \"1\"}"
+        },
+        "note": "per-call headers"
+      },
+      {
+        "args": {
+          "query": "query { countries { code } }",
+          "variables": "not json"
+        },
+        "note": "variables that are not JSON"
+      }
+    ]
+  },
+  "subscribe-graphql": {
+    "auto": false,
+    "cases": [
+      {
+        "args": {},
+        "note": "no arguments: lists the (empty) subscriptions"
+      },
+      {
+        "args": {
+          "action": "list"
+        },
+        "note": "explicit list"
+      },
+      {
+        "args": {
+          "action": "poll",
+          "subscriptionId": "nope"
+        },
+        "note": "unknown subscription"
+      },
+      {
+        "args": {
+          "action": "unsubscribe",
+          "subscriptionId": "nope"
+        },
+        "note": "unknown subscription"
+      },
+      {
+        "args": {
+          "action": "subscribe"
+        },
+        "note": "subscribe without a query"
+      },
+      {
+        "args": {
+          "query": "query { countries { code } }"
+        },
+        "note": "not a subscription document"
+      },
+      {
+        "args": {
+          "query": "subscription { tick }"
+        },
+        "note": "opens a subscription: the id carries the clock; the fixture API has no WebSocket side, so no event ever arrives"
+      }
+    ]
+  },
+  "introspect-schema": {
+    "auto": false,
+    "cases": [
+      {
+        "args": {},
+        "note": "manifest overview"
+      },
+      {
+        "args": {
+          "typeNames": [
+            "Country"
+          ]
+        },
+        "note": "one type"
+      },
+      {
+        "args": {
+          "typeNames": [
+            "Country",
+            "Continent",
+            "Query"
+          ],
+          "typeDepth": 1
+        },
+        "note": "several types, depth 1"
+      },
+      {
+        "args": {
+          "filter": "countr"
+        },
+        "note": "substring filter"
+      },
+      {
+        "args": {
+          "typeNames": [
+            "Nope"
+          ]
+        },
+        "note": "unknown type"
+      },
+      {
+        "args": {
+          "typeDepth": 9
+        },
+        "note": "depth out of range"
+      }
+    ]
+  },
+  "$resources": {
+    "graphql://manifest{?typeNames,typeDepth,filter,endpoint}": [
+      "graphql://manifest?typeNames=Country&typeDepth=1&filter=country&endpoint=http%3A%2F%2F127.0.0.1%3A8821%2Fgraphql",
+      "graphql://manifest?typeNames=Country,Continent&typeDepth=2&filter=c&endpoint=http%3A%2F%2F127.0.0.1%3A8821%2Fgraphql",
+      "graphql://manifest?typeNames=Country"
+    ],
+    "graphql://subscriptions/{subscriptionId}": [
+      "graphql://subscriptions/nope"
+    ]
+  }
+}

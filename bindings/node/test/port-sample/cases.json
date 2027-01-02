@@ -1,0 +1,5 @@
+{
+  "add": [{"args": {"a": 2, "b": 40}, "note": "plain sum"}],
+  "greet": [{"args": {"name": "Ada", "excited": true}, "note": "optional flag set"}],
+  "fail": [{"args": {"reason": "because"}, "note": "tool-authored error text"}]
+}

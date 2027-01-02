@@ -1,0 +1,5307 @@
+{
+ "formatVersion": 1,
+ "summary": {
+  "verdict": "pass",
+  "pass": true,
+  "requests": 299,
+  "passed": 299,
+  "failed": 0,
+  "skipped": 0,
+  "timeouts": 0,
+  "exact": 270,
+  "normalisers": {
+   "empty-prompt-arguments": 1,
+   "framework-fingerprint": 29,
+   "server-info": 1
+  },
+  "waivers": [],
+  "excludedTools": 0
+ },
+ "session": "/home/user/tower-mcp/bindings/ports/pypi/py-mcp-brasil/session.jsonl",
+ "recordedTwice": true,
+ "excludedTools": [],
+ "server": {
+  "command": "${ENTRY_DIR}/start.sh",
+  "args": [
+   "${ENTRY_DIR}/../../upstream/pypi/mcp-brasil/.venv/bin/python",
+   "-m",
+   "mcp_brasil.server"
+  ],
+  "env": {
+   "HOME": "${TMPDIR}/home",
+   "HTTPS_PROXY": "http://127.0.0.1:9",
+   "HTTP_PROXY": "http://127.0.0.1:9",
+   "ALL_PROXY": "",
+   "NO_PROXY": "",
+   "https_proxy": "http://127.0.0.1:9",
+   "http_proxy": "http://127.0.0.1:9",
+   "MCP_BRASIL_HTTP_MAX_RETRIES": "0",
+   "MCP_BRASIL_HTTP_TIMEOUT": "5",
+   "PYTHONPATH": "${ENTRY_DIR}/../../upstream/_work/py-mcp-brasil-port"
+  },
+  "source": "../../upstream/_work/py-mcp-brasil-port/mcp_brasil",
+  "timeoutSec": 60
+ },
+ "original": {
+  "command": "${ENTRY_DIR}/start.sh",
+  "args": [
+   "${ENTRY_DIR}/../../upstream/pypi/mcp-brasil/.venv/bin/python",
+   "-m",
+   "mcp_brasil.server"
+  ],
+  "env": {
+   "HOME": "${TMPDIR}/home",
+   "FASTMCP_CHECK_FOR_UPDATES": "off",
+   "HTTPS_PROXY": "http://127.0.0.1:9",
+   "HTTP_PROXY": "http://127.0.0.1:9",
+   "ALL_PROXY": "",
+   "NO_PROXY": "",
+   "https_proxy": "http://127.0.0.1:9",
+   "http_proxy": "http://127.0.0.1:9",
+   "MCP_BRASIL_HTTP_MAX_RETRIES": "0",
+   "MCP_BRASIL_HTTP_TIMEOUT": "5"
+  },
+  "source": "../../upstream/pypi/mcp-brasil/.venv/lib/python3.13/site-packages/mcp_brasil",
+  "timeoutSec": 60
+ },
+ "rules": {},
+ "stderr": "/home/user/tower-mcp/bindings/ports/pypi/py-mcp-brasil/result.json.stderr.log",
+ "binding": {
+  "loaded": [
+   {
+    "kind": "python",
+    "path": "/home/user/tower-mcp/bindings/ports/upstream/pypi/mcp-brasil/.venv/lib/python3.13/site-packages/tower_mcp/_native.abi3.so",
+    "nativeSha256": "3ccd7d330c359a33d491530e2a77c5bcec0c5bac3baafc1b9a463b06a29f988e",
+    "packageSha256": "1c0f1671f37fb62a5fb2f4feac5e98796e723afd73879166365761089517644a",
+    "packageFiles": 67
+   }
+  ]
+ },
+ "requests": [
+  {
+   "seq": 1,
+   "label": "initialize:2025-11-25",
+   "method": "initialize",
+   "kind": "protocol",
+   "elapsedMs": {
+    "recorded": 1540.4,
+    "port": 653.7
+   },
+   "verdict": "pass",
+   "exact": false,
+   "normalisers": [
+    {
+     "name": "framework-fingerprint",
+     "detail": "ignored: capabilities.extensions[io.modelcontextprotocol/ui] without any ui:// resource",
+     "differencesRemoved": 1
+    },
+    {
+     "name": "server-info",
+     "detail": "port advertises more: capabilities.resources.subscribe (false -> true)",
+     "differencesRemoved": 1
+    }
+   ],
+   "diffs": []
+  },
+  {
+   "seq": 3,
+   "label": "logging/setLevel",
+   "method": "logging/setLevel",
+   "kind": "protocol",
+   "elapsedMs": {
+    "recorded": 1.5,
+    "port": 0.3
+   },
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  },
+  {
+   "seq": 4,
+   "label": "ping:first",
+   "method": "ping",
+   "kind": "protocol",
+   "elapsedMs": {
+    "recorded": 1.1,
+    "port": 0.2
+   },
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  },
+  {
+   "seq": 5,
+   "label": "tools/list",
+   "method": "tools/list",
+   "kind": "list",
+   "elapsedMs": {
+    "recorded": 24.4,
+    "port": 2.9
+   },
+   "verdict": "pass",
+   "exact": false,
+   "normalisers": [
+    {
+     "name": "framework-fingerprint",
+     "detail": "ignored: _meta.fastmcp, x-fastmcp-wrap-result",
+     "differencesRemoved": 13
+    }
+   ],
+   "diffs": []
+  },
+  {
+   "seq": 6,
+   "label": "resources/list",
+   "method": "resources/list",
+   "kind": "list",
+   "elapsedMs": {
+    "recorded": 14.7,
+    "port": 0.6
+   },
+   "verdict": "pass",
+   "exact": false,
+   "normalisers": [
+    {
+     "name": "framework-fingerprint",
+     "detail": "ignored: _meta.fastmcp",
+     "differencesRemoved": 88
+    }
+   ],
+   "diffs": []
+  },
+  {
+   "seq": 7,
+   "label": "resources/templates/list",
+   "method": "resources/templates/list",
+   "kind": "list",
+   "elapsedMs": {
+    "recorded": 8.0,
+    "port": 0.3
+   },
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  },
+  {
+   "seq": 8,
+   "label": "prompts/list",
+   "method": "prompts/list",
+   "kind": "list",
+   "elapsedMs": {
+    "recorded": 10.6,
+    "port": 0.7
+   },
+   "verdict": "pass",
+   "exact": false,
+   "normalisers": [
+    {
+     "name": "framework-fingerprint",
+     "detail": "ignored: _meta.fastmcp",
+     "differencesRemoved": 70
+    },
+    {
+     "name": "empty-prompt-arguments",
+     "detail": "a prompt with no arguments: one side writes arguments: [], the other omits the key",
+     "differencesRemoved": 9
+    }
+   ],
+   "diffs": []
+  },
+  {
+   "seq": 9,
+   "label": "tools/call:listar_features:valid:0",
+   "method": "tools/call",
+   "kind": "valid",
+   "elapsedMs": {
+    "recorded": 4.1,
+    "port": 2.3
+   },
+   "verdict": "pass",
+   "exact": false,
+   "normalisers": [
+    {
+     "name": "framework-fingerprint",
+     "detail": "ignored: _meta.fastmcp",
+     "differencesRemoved": 1
+    }
+   ],
+   "diffs": []
+  },
+  {
+   "seq": 10,
+   "label": "tools/call:listar_features:invalid-extra:0",
+   "method": "tools/call",
+   "kind": "invalid-extra",
+   "elapsedMs": {
+    "recorded": 4.2,
+    "port": 1.2
+   },
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  },
+  {
+   "seq": 11,
+   "label": "tools/call:listar_features:invalid-shape:1",
+   "method": "tools/call",
+   "kind": "invalid-shape",
+   "elapsedMs": {
+    "recorded": 1.6,
+    "port": 0.3
+   },
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  },
+  {
+   "seq": 12,
+   "label": "tools/call:recomendar_tools:valid:0",
+   "method": "tools/call",
+   "kind": "valid",
+   "elapsedMs": {
+    "recorded": 838.2,
+    "port": 759.7
+   },
+   "verdict": "pass",
+   "exact": false,
+   "normalisers": [
+    {
+     "name": "framework-fingerprint",
+     "detail": "ignored: _meta.fastmcp",
+     "differencesRemoved": 1
+    }
+   ],
+   "diffs": []
+  },
+  {
+   "seq": 13,
+   "label": "tools/call:recomendar_tools:invalid-missing:0",
+   "method": "tools/call",
+   "kind": "invalid-missing",
+   "elapsedMs": {
+    "recorded": 9.5,
+    "port": 0.8
+   },
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  },
+  {
+   "seq": 14,
+   "label": "tools/call:recomendar_tools:invalid-type:1",
+   "method": "tools/call",
+   "kind": "invalid-type",
+   "elapsedMs": {
+    "recorded": 4.0,
+    "port": 0.6
+   },
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  },
+  {
+   "seq": 15,
+   "label": "tools/call:planejar_consulta:valid:0",
+   "method": "tools/call",
+   "kind": "valid",
+   "elapsedMs": {
+    "recorded": 5.4,
+    "port": 2.5
+   },
+   "verdict": "pass",
+   "exact": false,
+   "normalisers": [
+    {
+     "name": "framework-fingerprint",
+     "detail": "ignored: _meta.fastmcp",
+     "differencesRemoved": 1
+    }
+   ],
+   "diffs": []
+  },
+  {
+   "seq": 16,
+   "label": "tools/call:planejar_consulta:invalid-missing:0",
+   "method": "tools/call",
+   "kind": "invalid-missing",
+   "elapsedMs": {
+    "recorded": 3.9,
+    "port": 0.8
+   },
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  },
+  {
+   "seq": 17,
+   "label": "tools/call:planejar_consulta:invalid-type:1",
+   "method": "tools/call",
+   "kind": "invalid-type",
+   "elapsedMs": {
+    "recorded": 3.7,
+    "port": 0.7
+   },
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  },
+  {
+   "seq": 18,
+   "label": "tools/call:listar_datasets_disponiveis:valid:0",
+   "method": "tools/call",
+   "kind": "valid",
+   "elapsedMs": {
+    "recorded": 5.1,
+    "port": 2.1
+   },
+   "verdict": "pass",
+   "exact": false,
+   "normalisers": [
+    {
+     "name": "framework-fingerprint",
+     "detail": "ignored: _meta.fastmcp",
+     "differencesRemoved": 1
+    }
+   ],
+   "diffs": []
+  },
+  {
+   "seq": 19,
+   "label": "tools/call:listar_datasets_disponiveis:invalid-extra:0",
+   "method": "tools/call",
+   "kind": "invalid-extra",
+   "elapsedMs": {
+    "recorded": 4.2,
+    "port": 1.2
+   },
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  },
+  {
+   "seq": 20,
+   "label": "tools/call:listar_datasets_disponiveis:invalid-shape:1",
+   "method": "tools/call",
+   "kind": "invalid-shape",
+   "elapsedMs": {
+    "recorded": 1.5,
+    "port": 0.3
+   },
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  },
+  {
+   "seq": 21,
+   "label": "tools/call:executar_lote:valid:0",
+   "method": "tools/call",
+   "kind": "valid",
+   "elapsedMs": {
+    "recorded": 4.1,
+    "port": 0.9
+   },
+   "verdict": "pass",
+   "exact": false,
+   "normalisers": [
+    {
+     "name": "framework-fingerprint",
+     "detail": "ignored: _meta.fastmcp",
+     "differencesRemoved": 1
+    }
+   ],
+   "diffs": []
+  },
+  {
+   "seq": 22,
+   "label": "tools/call:executar_lote:valid:1",
+   "method": "tools/call",
+   "kind": "valid",
+   "elapsedMs": {
+    "recorded": 3.8,
+    "port": 0.8
+   },
+   "verdict": "pass",
+   "exact": false,
+   "normalisers": [
+    {
+     "name": "framework-fingerprint",
+     "detail": "ignored: _meta.fastmcp",
+     "differencesRemoved": 1
+    }
+   ],
+   "diffs": []
+  },
+  {
+   "seq": 23,
+   "label": "tools/call:executar_lote:valid:2",
+   "method": "tools/call",
+   "kind": "valid",
+   "elapsedMs": {
+    "recorded": 3.7,
+    "port": 0.8
+   },
+   "verdict": "pass",
+   "exact": false,
+   "normalisers": [
+    {
+     "name": "framework-fingerprint",
+     "detail": "ignored: _meta.fastmcp",
+     "differencesRemoved": 1
+    }
+   ],
+   "diffs": []
+  },
+  {
+   "seq": 24,
+   "label": "tools/call:executar_lote:valid:3",
+   "method": "tools/call",
+   "kind": "valid",
+   "elapsedMs": {
+    "recorded": 3.5,
+    "port": 0.8
+   },
+   "verdict": "pass",
+   "exact": false,
+   "normalisers": [
+    {
+     "name": "framework-fingerprint",
+     "detail": "ignored: _meta.fastmcp",
+     "differencesRemoved": 1
+    }
+   ],
+   "diffs": []
+  },
+  {
+   "seq": 25,
+   "label": "tools/call:executar_lote:valid:4",
+   "method": "tools/call",
+   "kind": "valid",
+   "elapsedMs": {
+    "recorded": 3.3,
+    "port": 0.7
+   },
+   "verdict": "pass",
+   "exact": false,
+   "normalisers": [
+    {
+     "name": "framework-fingerprint",
+     "detail": "ignored: _meta.fastmcp",
+     "differencesRemoved": 1
+    }
+   ],
+   "diffs": []
+  },
+  {
+   "seq": 26,
+   "label": "tools/call:executar_lote:valid:5",
+   "method": "tools/call",
+   "kind": "valid",
+   "elapsedMs": {
+    "recorded": 3.2,
+    "port": 0.8
+   },
+   "verdict": "pass",
+   "exact": false,
+   "normalisers": [
+    {
+     "name": "framework-fingerprint",
+     "detail": "ignored: _meta.fastmcp",
+     "differencesRemoved": 1
+    }
+   ],
+   "diffs": []
+  },
+  {
+   "seq": 27,
+   "label": "tools/call:executar_lote:valid:6",
+   "method": "tools/call",
+   "kind": "valid",
+   "elapsedMs": {
+    "recorded": 16.0,
+    "port": 22.5
+   },
+   "verdict": "pass",
+   "exact": false,
+   "normalisers": [
+    {
+     "name": "framework-fingerprint",
+     "detail": "ignored: _meta.fastmcp",
+     "differencesRemoved": 1
+    }
+   ],
+   "diffs": []
+  },
+  {
+   "seq": 28,
+   "label": "tools/call:executar_lote:valid:7",
+   "method": "tools/call",
+   "kind": "valid",
+   "elapsedMs": {
+    "recorded": 6.4,
+    "port": 0.7
+   },
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  },
+  {
+   "seq": 29,
+   "label": "tools/call:executar_lote:invalid-missing:0",
+   "method": "tools/call",
+   "kind": "invalid-missing",
+   "elapsedMs": {
+    "recorded": 3.4,
+    "port": 0.6
+   },
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  },
+  {
+   "seq": 30,
+   "label": "tools/call:executar_lote:invalid-type:1",
+   "method": "tools/call",
+   "kind": "invalid-type",
+   "elapsedMs": {
+    "recorded": 3.5,
+    "port": 0.7
+   },
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  },
+  {
+   "seq": 31,
+   "label": "tools/call:search_tools:valid:0",
+   "method": "tools/call",
+   "kind": "valid",
+   "elapsedMs": {
+    "recorded": 39.1,
+    "port": 16.4
+   },
+   "verdict": "pass",
+   "exact": false,
+   "normalisers": [
+    {
+     "name": "framework-fingerprint",
+     "detail": "ignored: _meta.fastmcp, x-fastmcp-wrap-result",
+     "differencesRemoved": 1
+    }
+   ],
+   "diffs": []
+  },
+  {
+   "seq": 32,
+   "label": "tools/call:search_tools:valid:1",
+   "method": "tools/call",
+   "kind": "valid",
+   "elapsedMs": {
+    "recorded": 23.7,
+    "port": 16.4
+   },
+   "verdict": "pass",
+   "exact": false,
+   "normalisers": [
+    {
+     "name": "framework-fingerprint",
+     "detail": "ignored: _meta.fastmcp, x-fastmcp-wrap-result",
+     "differencesRemoved": 1
+    }
+   ],
+   "diffs": []
+  },
+  {
+   "seq": 33,
+   "label": "tools/call:search_tools:valid:2",
+   "method": "tools/call",
+   "kind": "valid",
+   "elapsedMs": {
+    "recorded": 23.6,
+    "port": 16.6
+   },
+   "verdict": "pass",
+   "exact": false,
+   "normalisers": [
+    {
+     "name": "framework-fingerprint",
+     "detail": "ignored: _meta.fastmcp, x-fastmcp-wrap-result",
+     "differencesRemoved": 1
+    }
+   ],
+   "diffs": []
+  },
+  {
+   "seq": 34,
+   "label": "tools/call:search_tools:valid:3",
+   "method": "tools/call",
+   "kind": "valid",
+   "elapsedMs": {
+    "recorded": 22.7,
+    "port": 16.1
+   },
+   "verdict": "pass",
+   "exact": false,
+   "normalisers": [
+    {
+     "name": "framework-fingerprint",
+     "detail": "ignored: _meta.fastmcp, x-fastmcp-wrap-result",
+     "differencesRemoved": 1
+    }
+   ],
+   "diffs": []
+  },
+  {
+   "seq": 35,
+   "label": "tools/call:search_tools:valid:4",
+   "method": "tools/call",
+   "kind": "valid",
+   "elapsedMs": {
+    "recorded": 22.7,
+    "port": 15.8
+   },
+   "verdict": "pass",
+   "exact": false,
+   "normalisers": [
+    {
+     "name": "framework-fingerprint",
+     "detail": "ignored: _meta.fastmcp, x-fastmcp-wrap-result",
+     "differencesRemoved": 1
+    }
+   ],
+   "diffs": []
+  },
+  {
+   "seq": 36,
+   "label": "tools/call:search_tools:valid:5",
+   "method": "tools/call",
+   "kind": "valid",
+   "elapsedMs": {
+    "recorded": 22.5,
+    "port": 15.5
+   },
+   "verdict": "pass",
+   "exact": false,
+   "normalisers": [
+    {
+     "name": "framework-fingerprint",
+     "detail": "ignored: _meta.fastmcp",
+     "differencesRemoved": 1
+    }
+   ],
+   "diffs": []
+  },
+  {
+   "seq": 37,
+   "label": "tools/call:search_tools:valid:6",
+   "method": "tools/call",
+   "kind": "valid",
+   "elapsedMs": {
+    "recorded": 22.3,
+    "port": 13.9
+   },
+   "verdict": "pass",
+   "exact": false,
+   "normalisers": [
+    {
+     "name": "framework-fingerprint",
+     "detail": "ignored: _meta.fastmcp",
+     "differencesRemoved": 1
+    }
+   ],
+   "diffs": []
+  },
+  {
+   "seq": 38,
+   "label": "tools/call:search_tools:invalid-missing:0",
+   "method": "tools/call",
+   "kind": "invalid-missing",
+   "elapsedMs": {
+    "recorded": 4.4,
+    "port": 0.8
+   },
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  },
+  {
+   "seq": 39,
+   "label": "tools/call:search_tools:invalid-type:1",
+   "method": "tools/call",
+   "kind": "invalid-type",
+   "elapsedMs": {
+    "recorded": 4.1,
+    "port": 0.8
+   },
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  },
+  {
+   "seq": 40,
+   "label": "tools/call:call_tool:valid:0",
+   "method": "tools/call",
+   "kind": "valid",
+   "elapsedMs": {
+    "recorded": 23.5,
+    "port": 1.0
+   },
+   "verdict": "pass",
+   "exact": false,
+   "normalisers": [
+    {
+     "name": "framework-fingerprint",
+     "detail": "ignored: _meta.fastmcp",
+     "differencesRemoved": 1
+    }
+   ],
+   "diffs": []
+  },
+  {
+   "seq": 41,
+   "label": "tools/call:call_tool:valid:1",
+   "method": "tools/call",
+   "kind": "valid",
+   "elapsedMs": {
+    "recorded": 22.6,
+    "port": 1.0
+   },
+   "verdict": "pass",
+   "exact": false,
+   "normalisers": [
+    {
+     "name": "framework-fingerprint",
+     "detail": "ignored: _meta.fastmcp",
+     "differencesRemoved": 1
+    }
+   ],
+   "diffs": []
+  },
+  {
+   "seq": 42,
+   "label": "tools/call:call_tool:valid:2",
+   "method": "tools/call",
+   "kind": "valid",
+   "elapsedMs": {
+    "recorded": 23.1,
+    "port": 0.9
+   },
+   "verdict": "pass",
+   "exact": false,
+   "normalisers": [
+    {
+     "name": "framework-fingerprint",
+     "detail": "ignored: _meta.fastmcp",
+     "differencesRemoved": 1
+    }
+   ],
+   "diffs": []
+  },
+  {
+   "seq": 43,
+   "label": "tools/call:call_tool:valid:3",
+   "method": "tools/call",
+   "kind": "valid",
+   "elapsedMs": {
+    "recorded": 23.3,
+    "port": 1.0
+   },
+   "verdict": "pass",
+   "exact": false,
+   "normalisers": [
+    {
+     "name": "framework-fingerprint",
+     "detail": "ignored: _meta.fastmcp",
+     "differencesRemoved": 1
+    }
+   ],
+   "diffs": []
+  },
+  {
+   "seq": 44,
+   "label": "tools/call:call_tool:valid:4",
+   "method": "tools/call",
+   "kind": "valid",
+   "elapsedMs": {
+    "recorded": 22.9,
+    "port": 1.1
+   },
+   "verdict": "pass",
+   "exact": false,
+   "normalisers": [
+    {
+     "name": "framework-fingerprint",
+     "detail": "ignored: _meta.fastmcp",
+     "differencesRemoved": 1
+    }
+   ],
+   "diffs": []
+  },
+  {
+   "seq": 45,
+   "label": "tools/call:call_tool:valid:5",
+   "method": "tools/call",
+   "kind": "valid",
+   "elapsedMs": {
+    "recorded": 22.2,
+    "port": 1.0
+   },
+   "verdict": "pass",
+   "exact": false,
+   "normalisers": [
+    {
+     "name": "framework-fingerprint",
+     "detail": "ignored: _meta.fastmcp",
+     "differencesRemoved": 1
+    }
+   ],
+   "diffs": []
+  },
+  {
+   "seq": 46,
+   "label": "tools/call:call_tool:valid:6",
+   "method": "tools/call",
+   "kind": "valid",
+   "elapsedMs": {
+    "recorded": 24.0,
+    "port": 0.9
+   },
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  },
+  {
+   "seq": 47,
+   "label": "tools/call:call_tool:valid:7",
+   "method": "tools/call",
+   "kind": "valid",
+   "elapsedMs": {
+    "recorded": 24.6,
+    "port": 0.7
+   },
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  },
+  {
+   "seq": 48,
+   "label": "tools/call:call_tool:valid:8",
+   "method": "tools/call",
+   "kind": "valid",
+   "elapsedMs": {
+    "recorded": 183.6,
+    "port": 0.8
+   },
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  },
+  {
+   "seq": 49,
+   "label": "tools/call:call_tool:valid:9",
+   "method": "tools/call",
+   "kind": "valid",
+   "elapsedMs": {
+    "recorded": 6.9,
+    "port": 0.9
+   },
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  },
+  {
+   "seq": 50,
+   "label": "tools/call:call_tool:valid:10",
+   "method": "tools/call",
+   "kind": "valid",
+   "elapsedMs": {
+    "recorded": 23.4,
+    "port": 1.3
+   },
+   "verdict": "pass",
+   "exact": false,
+   "normalisers": [
+    {
+     "name": "framework-fingerprint",
+     "detail": "ignored: _meta.fastmcp",
+     "differencesRemoved": 1
+    }
+   ],
+   "diffs": []
+  },
+  {
+   "seq": 51,
+   "label": "tools/call:call_tool:valid:11",
+   "method": "tools/call",
+   "kind": "valid",
+   "elapsedMs": {
+    "recorded": 159.5,
+    "port": 13.3
+   },
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  },
+  {
+   "seq": 52,
+   "label": "tools/call:call_tool:valid:12",
+   "method": "tools/call",
+   "kind": "valid",
+   "elapsedMs": {
+    "recorded": 144.0,
+    "port": 16.2
+   },
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  },
+  {
+   "seq": 53,
+   "label": "tools/call:call_tool:invalid-missing:0",
+   "method": "tools/call",
+   "kind": "invalid-missing",
+   "elapsedMs": {
+    "recorded": 4.8,
+    "port": 3.2
+   },
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  },
+  {
+   "seq": 54,
+   "label": "tools/call:call_tool:invalid-type:1",
+   "method": "tools/call",
+   "kind": "invalid-type",
+   "elapsedMs": {
+    "recorded": 4.4,
+    "port": 0.7
+   },
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  },
+  {
+   "seq": 55,
+   "label": "tools/call:unknown-tool",
+   "method": "tools/call",
+   "kind": "unknown-tool",
+   "elapsedMs": {
+    "recorded": 23.7,
+    "port": 0.2
+   },
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  },
+  {
+   "seq": 56,
+   "label": "resources/read:data://ana/tipos-estacao",
+   "method": "resources/read",
+   "kind": "valid",
+   "elapsedMs": {
+    "recorded": 4.4,
+    "port": 1.0
+   },
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  },
+  {
+   "seq": 57,
+   "label": "resources/read:data://aneel/datasets-chave",
+   "method": "resources/read",
+   "kind": "valid",
+   "elapsedMs": {
+    "recorded": 4.0,
+    "port": 0.9
+   },
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  },
+  {
+   "seq": 58,
+   "label": "resources/read:data://antt/datasets-chave",
+   "method": "resources/read",
+   "kind": "valid",
+   "elapsedMs": {
+    "recorded": 3.9,
+    "port": 0.9
+   },
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  },
+  {
+   "seq": 59,
+   "label": "resources/read:data://anvisa/categorias-regulatorias",
+   "method": "resources/read",
+   "kind": "valid",
+   "elapsedMs": {
+    "recorded": 3.8,
+    "port": 0.9
+   },
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  },
+  {
+   "seq": 60,
+   "label": "resources/read:data://anvisa/tipos-bula",
+   "method": "resources/read",
+   "kind": "valid",
+   "elapsedMs": {
+    "recorded": 3.9,
+    "port": 0.9
+   },
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  },
+  {
+   "seq": 61,
+   "label": "resources/read:data://anvisa/secoes-bula",
+   "method": "resources/read",
+   "kind": "valid",
+   "elapsedMs": {
+    "recorded": 3.8,
+    "port": 1.2
+   },
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  },
+  {
+   "seq": 62,
+   "label": "resources/read:data://atlas_violencia/temas-atlas-violencia",
+   "method": "resources/read",
+   "kind": "valid",
+   "elapsedMs": {
+    "recorded": 3.8,
+    "port": 1.0
+   },
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  },
+  {
+   "seq": 63,
+   "label": "resources/read:data://atlas_violencia/abrangencias-atlas",
+   "method": "resources/read",
+   "kind": "valid",
+   "elapsedMs": {
+    "recorded": 3.8,
+    "port": 0.8
+   },
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  },
+  {
+   "seq": 64,
+   "label": "resources/read:data://b3/indices",
+   "method": "resources/read",
+   "kind": "valid",
+   "elapsedMs": {
+    "recorded": 3.9,
+    "port": 0.8
+   },
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  },
+  {
+   "seq": 65,
+   "label": "resources/read:data://b3/blue-chips",
+   "method": "resources/read",
+   "kind": "valid",
+   "elapsedMs": {
+    "recorded": 3.9,
+    "port": 0.7
+   },
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  },
+  {
+   "seq": 66,
+   "label": "resources/read:data://bacen/catalogo",
+   "method": "resources/read",
+   "kind": "valid",
+   "elapsedMs": {
+    "recorded": 4.1,
+    "port": 1.1
+   },
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  },
+  {
+   "seq": 67,
+   "label": "resources/read:data://bacen/categorias",
+   "method": "resources/read",
+   "kind": "valid",
+   "elapsedMs": {
+    "recorded": 4.1,
+    "port": 1.0
+   },
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  },
+  {
+   "seq": 68,
+   "label": "resources/read:data://bacen/indicadores-chave",
+   "method": "resources/read",
+   "kind": "valid",
+   "elapsedMs": {
+    "recorded": 4.0,
+    "port": 0.8
+   },
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  },
+  {
+   "seq": 69,
+   "label": "resources/read:data://bcb_olinda/indicadores-focus",
+   "method": "resources/read",
+   "kind": "valid",
+   "elapsedMs": {
+    "recorded": 4.5,
+    "port": 0.6
+   },
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  },
+  {
+   "seq": 70,
+   "label": "resources/read:data://brasilapi/taxas",
+   "method": "resources/read",
+   "kind": "valid",
+   "elapsedMs": {
+    "recorded": 5.0,
+    "port": 0.7
+   },
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  },
+  {
+   "seq": 71,
+   "label": "resources/read:data://brasilapi/tipos-veiculo-fipe",
+   "method": "resources/read",
+   "kind": "valid",
+   "elapsedMs": {
+    "recorded": 5.7,
+    "port": 0.9
+   },
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  },
+  {
+   "seq": 72,
+   "label": "resources/read:data://brasilapi/endpoints",
+   "method": "resources/read",
+   "kind": "valid",
+   "elapsedMs": {
+    "recorded": 5.2,
+    "port": 0.8
+   },
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  },
+  {
+   "seq": 73,
+   "label": "resources/read:data://camara/tipos-proposicao",
+   "method": "resources/read",
+   "kind": "valid",
+   "elapsedMs": {
+    "recorded": 5.5,
+    "port": 0.7
+   },
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  },
+  {
+   "seq": 74,
+   "label": "resources/read:data://camara/legislaturas",
+   "method": "resources/read",
+   "kind": "valid",
+   "elapsedMs": {
+    "recorded": 3.9,
+    "port": 0.8
+   },
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  },
+  {
+   "seq": 75,
+   "label": "resources/read:data://camara/info-api",
+   "method": "resources/read",
+   "kind": "valid",
+   "elapsedMs": {
+    "recorded": 4.2,
+    "port": 0.6
+   },
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  },
+  {
+   "seq": 76,
+   "label": "resources/read:data://compras/pncp/modalidades",
+   "method": "resources/read",
+   "kind": "valid",
+   "elapsedMs": {
+    "recorded": 5.1,
+    "port": 0.7
+   },
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  },
+  {
+   "seq": 77,
+   "label": "resources/read:data://denasus/sobre-denasus",
+   "method": "resources/read",
+   "kind": "valid",
+   "elapsedMs": {
+    "recorded": 4.1,
+    "port": 0.7
+   },
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  },
+  {
+   "seq": 78,
+   "label": "resources/read:data://denasus/tipos-atividade",
+   "method": "resources/read",
+   "kind": "valid",
+   "elapsedMs": {
+    "recorded": 5.4,
+    "port": 0.7
+   },
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  },
+  {
+   "seq": 79,
+   "label": "resources/read:data://diario_oficial/capitais-cobertas",
+   "method": "resources/read",
+   "kind": "valid",
+   "elapsedMs": {
+    "recorded": 4.4,
+    "port": 0.9
+   },
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  },
+  {
+   "seq": 80,
+   "label": "resources/read:data://diario_oficial/ufs-cobertas",
+   "method": "resources/read",
+   "kind": "valid",
+   "elapsedMs": {
+    "recorded": 4.3,
+    "port": 1.0
+   },
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  },
+  {
+   "seq": 81,
+   "label": "resources/read:data://diario_oficial/dicas-busca",
+   "method": "resources/read",
+   "kind": "valid",
+   "elapsedMs": {
+    "recorded": 5.5,
+    "port": 0.9
+   },
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  },
+  {
+   "seq": 82,
+   "label": "resources/read:data://diario_oficial/secoes-dou",
+   "method": "resources/read",
+   "kind": "valid",
+   "elapsedMs": {
+    "recorded": 5.2,
+    "port": 0.9
+   },
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  },
+  {
+   "seq": 83,
+   "label": "resources/read:data://diario_oficial/tipos-publicacao-dou",
+   "method": "resources/read",
+   "kind": "valid",
+   "elapsedMs": {
+    "recorded": 4.1,
+    "port": 0.9
+   },
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  },
+  {
+   "seq": 84,
+   "label": "resources/read:data://diario_oficial/orgaos-federais-dou",
+   "method": "resources/read",
+   "kind": "valid",
+   "elapsedMs": {
+    "recorded": 5.7,
+    "port": 0.9
+   },
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  },
+  {
+   "seq": 85,
+   "label": "resources/read:data://farmacia_popular/catalogo-medicamentos",
+   "method": "resources/read",
+   "kind": "valid",
+   "elapsedMs": {
+    "recorded": 6.9,
+    "port": 1.0
+   },
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  },
+  {
+   "seq": 86,
+   "label": "resources/read:data://farmacia_popular/indicacoes-terapeuticas",
+   "method": "resources/read",
+   "kind": "valid",
+   "elapsedMs": {
+    "recorded": 4.9,
+    "port": 0.9
+   },
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  },
+  {
+   "seq": 87,
+   "label": "resources/read:data://forum_seguranca/catalogo-comunidades",
+   "method": "resources/read",
+   "kind": "valid",
+   "elapsedMs": {
+    "recorded": 4.1,
+    "port": 0.9
+   },
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  },
+  {
+   "seq": 88,
+   "label": "resources/read:data://governadores/ufs",
+   "method": "resources/read",
+   "kind": "valid",
+   "elapsedMs": {
+    "recorded": 5.7,
+    "port": 0.8
+   },
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  },
+  {
+   "seq": 89,
+   "label": "resources/read:data://ibge/estados",
+   "method": "resources/read",
+   "kind": "valid",
+   "elapsedMs": {
+    "recorded": 5.0,
+    "port": 1.0
+   },
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  },
+  {
+   "seq": 90,
+   "label": "resources/read:data://ibge/regioes",
+   "method": "resources/read",
+   "kind": "valid",
+   "elapsedMs": {
+    "recorded": 5.9,
+    "port": 0.8
+   },
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  },
+  {
+   "seq": 91,
+   "label": "resources/read:data://ibge/niveis-territoriais",
+   "method": "resources/read",
+   "kind": "valid",
+   "elapsedMs": {
+    "recorded": 4.3,
+    "port": 0.7
+   },
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  },
+  {
+   "seq": 92,
+   "label": "resources/read:data://imunizacao/calendario-nacional",
+   "method": "resources/read",
+   "kind": "valid",
+   "elapsedMs": {
+    "recorded": 4.4,
+    "port": 0.7
+   },
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  },
+  {
+   "seq": 93,
+   "label": "resources/read:data://imunizacao/metas-cobertura",
+   "method": "resources/read",
+   "kind": "valid",
+   "elapsedMs": {
+    "recorded": 5.0,
+    "port": 0.8
+   },
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  },
+  {
+   "seq": 94,
+   "label": "resources/read:data://inpe/biomas",
+   "method": "resources/read",
+   "kind": "valid",
+   "elapsedMs": {
+    "recorded": 3.9,
+    "port": 0.9
+   },
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  },
+  {
+   "seq": 95,
+   "label": "resources/read:data://inpe/amazonia-legal",
+   "method": "resources/read",
+   "kind": "valid",
+   "elapsedMs": {
+    "recorded": 4.9,
+    "port": 0.9
+   },
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  },
+  {
+   "seq": 96,
+   "label": "resources/read:data://ipeadata/catalogo-populares",
+   "method": "resources/read",
+   "kind": "valid",
+   "elapsedMs": {
+    "recorded": 4.0,
+    "port": 0.9
+   },
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  },
+  {
+   "seq": 97,
+   "label": "resources/read:data://ipeadata/temas",
+   "method": "resources/read",
+   "kind": "valid",
+   "elapsedMs": {
+    "recorded": 5.5,
+    "port": 0.9
+   },
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  },
+  {
+   "seq": 98,
+   "label": "resources/read:data://jurisprudencia/tribunais-superiores",
+   "method": "resources/read",
+   "kind": "valid",
+   "elapsedMs": {
+    "recorded": 5.6,
+    "port": 1.0
+   },
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  },
+  {
+   "seq": 99,
+   "label": "resources/read:data://jurisprudencia/operadores-busca",
+   "method": "resources/read",
+   "kind": "valid",
+   "elapsedMs": {
+    "recorded": 6.1,
+    "port": 0.8
+   },
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  },
+  {
+   "seq": 100,
+   "label": "resources/read:data://jurisprudencia/info-api",
+   "method": "resources/read",
+   "kind": "valid",
+   "elapsedMs": {
+    "recorded": 4.3,
+    "port": 0.9
+   },
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  },
+  {
+   "seq": 101,
+   "label": "resources/read:data://noticias/fontes",
+   "method": "resources/read",
+   "kind": "valid",
+   "elapsedMs": {
+    "recorded": 5.7,
+    "port": 0.8
+   },
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  },
+  {
+   "seq": 102,
+   "label": "resources/read:data://opendatasus/datasets-conhecidos",
+   "method": "resources/read",
+   "kind": "valid",
+   "elapsedMs": {
+    "recorded": 4.0,
+    "port": 0.9
+   },
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  },
+  {
+   "seq": 103,
+   "label": "resources/read:data://opendatasus/tags-comuns",
+   "method": "resources/read",
+   "kind": "valid",
+   "elapsedMs": {
+    "recorded": 4.7,
+    "port": 0.8
+   },
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  },
+  {
+   "seq": 104,
+   "label": "resources/read:template://redator/oficio",
+   "method": "resources/read",
+   "kind": "valid",
+   "elapsedMs": {
+    "recorded": 4.3,
+    "port": 1.0
+   },
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  },
+  {
+   "seq": 105,
+   "label": "resources/read:template://redator/despacho",
+   "method": "resources/read",
+   "kind": "valid",
+   "elapsedMs": {
+    "recorded": 4.9,
+    "port": 1.0
+   },
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  },
+  {
+   "seq": 106,
+   "label": "resources/read:template://redator/portaria",
+   "method": "resources/read",
+   "kind": "valid",
+   "elapsedMs": {
+    "recorded": 4.7,
+    "port": 1.0
+   },
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  },
+  {
+   "seq": 107,
+   "label": "resources/read:template://redator/parecer",
+   "method": "resources/read",
+   "kind": "valid",
+   "elapsedMs": {
+    "recorded": 4.4,
+    "port": 1.0
+   },
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  },
+  {
+   "seq": 108,
+   "label": "resources/read:template://redator/nota_tecnica",
+   "method": "resources/read",
+   "kind": "valid",
+   "elapsedMs": {
+    "recorded": 5.4,
+    "port": 1.1
+   },
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  },
+  {
+   "seq": 109,
+   "label": "resources/read:template://redator/ata",
+   "method": "resources/read",
+   "kind": "valid",
+   "elapsedMs": {
+    "recorded": 4.4,
+    "port": 1.1
+   },
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  },
+  {
+   "seq": 110,
+   "label": "resources/read:normas://redator/manual_redacao",
+   "method": "resources/read",
+   "kind": "valid",
+   "elapsedMs": {
+    "recorded": 5.5,
+    "port": 1.1
+   },
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  },
+  {
+   "seq": 111,
+   "label": "resources/read:normas://redator/pronomes",
+   "method": "resources/read",
+   "kind": "valid",
+   "elapsedMs": {
+    "recorded": 4.2,
+    "port": 1.1
+   },
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  },
+  {
+   "seq": 112,
+   "label": "resources/read:normas://redator/fechos",
+   "method": "resources/read",
+   "kind": "valid",
+   "elapsedMs": {
+    "recorded": 6.1,
+    "port": 1.1
+   },
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  },
+  {
+   "seq": 113,
+   "label": "resources/read:data://rename/catalogo",
+   "method": "resources/read",
+   "kind": "valid",
+   "elapsedMs": {
+    "recorded": 4.5,
+    "port": 1.1
+   },
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  },
+  {
+   "seq": 114,
+   "label": "resources/read:data://rename/grupos-terapeuticos",
+   "method": "resources/read",
+   "kind": "valid",
+   "elapsedMs": {
+    "recorded": 4.8,
+    "port": 0.9
+   },
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  },
+  {
+   "seq": 115,
+   "label": "resources/read:data://saude/codigos-uf",
+   "method": "resources/read",
+   "kind": "valid",
+   "elapsedMs": {
+    "recorded": 4.2,
+    "port": 1.0
+   },
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  },
+  {
+   "seq": 116,
+   "label": "resources/read:data://saude/bases-datasus",
+   "method": "resources/read",
+   "kind": "valid",
+   "elapsedMs": {
+    "recorded": 4.1,
+    "port": 1.1
+   },
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  },
+  {
+   "seq": 117,
+   "label": "resources/read:data://saude/doencas-sinan",
+   "method": "resources/read",
+   "kind": "valid",
+   "elapsedMs": {
+    "recorded": 4.9,
+    "port": 1.1
+   },
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  },
+  {
+   "seq": 118,
+   "label": "resources/read:data://senado/tipos-materia",
+   "method": "resources/read",
+   "kind": "valid",
+   "elapsedMs": {
+    "recorded": 5.0,
+    "port": 0.9
+   },
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  },
+  {
+   "seq": 119,
+   "label": "resources/read:data://senado/info-api",
+   "method": "resources/read",
+   "kind": "valid",
+   "elapsedMs": {
+    "recorded": 4.0,
+    "port": 1.0
+   },
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  },
+  {
+   "seq": 120,
+   "label": "resources/read:data://senado/comissoes-permanentes",
+   "method": "resources/read",
+   "kind": "valid",
+   "elapsedMs": {
+    "recorded": 4.6,
+    "port": 1.0
+   },
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  },
+  {
+   "seq": 121,
+   "label": "resources/read:data://siconfi/catalogo-anexos",
+   "method": "resources/read",
+   "kind": "valid",
+   "elapsedMs": {
+    "recorded": 4.5,
+    "port": 0.9
+   },
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  },
+  {
+   "seq": 122,
+   "label": "resources/read:data://siconfi/referencia-codigos",
+   "method": "resources/read",
+   "kind": "valid",
+   "elapsedMs": {
+    "recorded": 5.4,
+    "port": 1.1
+   },
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  },
+  {
+   "seq": 123,
+   "label": "resources/read:data://spu_imoveis/schema",
+   "method": "resources/read",
+   "kind": "valid",
+   "elapsedMs": {
+    "recorded": 4.6,
+    "port": 1.0
+   },
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  },
+  {
+   "seq": 124,
+   "label": "resources/read:data://spu_imoveis/orgaos",
+   "method": "resources/read",
+   "kind": "valid",
+   "elapsedMs": {
+    "recorded": 4.6,
+    "port": 0.9
+   },
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  },
+  {
+   "seq": 125,
+   "label": "resources/read:data://spu_imoveis/info",
+   "method": "resources/read",
+   "kind": "valid",
+   "elapsedMs": {
+    "recorded": 4.7,
+    "port": 1.0
+   },
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  },
+  {
+   "seq": 126,
+   "label": "resources/read:data://tabua_mares/estados-costeiros",
+   "method": "resources/read",
+   "kind": "valid",
+   "elapsedMs": {
+    "recorded": 4.3,
+    "port": 1.1
+   },
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  },
+  {
+   "seq": 127,
+   "label": "resources/read:data://tce_ce/endpoints",
+   "method": "resources/read",
+   "kind": "valid",
+   "elapsedMs": {
+    "recorded": 6.4,
+    "port": 0.9
+   },
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  },
+  {
+   "seq": 128,
+   "label": "resources/read:data://tce_es/datasets",
+   "method": "resources/read",
+   "kind": "valid",
+   "elapsedMs": {
+    "recorded": 4.7,
+    "port": 1.0
+   },
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  },
+  {
+   "seq": 129,
+   "label": "resources/read:data://tce_pa/endpoints",
+   "method": "resources/read",
+   "kind": "valid",
+   "elapsedMs": {
+    "recorded": 5.0,
+    "port": 0.9
+   },
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  },
+  {
+   "seq": 130,
+   "label": "resources/read:data://tce_pe/endpoints",
+   "method": "resources/read",
+   "kind": "valid",
+   "elapsedMs": {
+    "recorded": 5.0,
+    "port": 1.0
+   },
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  },
+  {
+   "seq": 131,
+   "label": "resources/read:data://tce_pi/endpoints",
+   "method": "resources/read",
+   "kind": "valid",
+   "elapsedMs": {
+    "recorded": 4.3,
+    "port": 0.9
+   },
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  },
+  {
+   "seq": 132,
+   "label": "resources/read:data://tce_rj/endpoints-disponiveis",
+   "method": "resources/read",
+   "kind": "valid",
+   "elapsedMs": {
+    "recorded": 5.2,
+    "port": 0.9
+   },
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  },
+  {
+   "seq": 133,
+   "label": "resources/read:data://tce_rn/endpoints",
+   "method": "resources/read",
+   "kind": "valid",
+   "elapsedMs": {
+    "recorded": 4.2,
+    "port": 0.9
+   },
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  },
+  {
+   "seq": 134,
+   "label": "resources/read:data://tce_rs/endpoints",
+   "method": "resources/read",
+   "kind": "valid",
+   "elapsedMs": {
+    "recorded": 4.5,
+    "port": 0.9
+   },
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  },
+  {
+   "seq": 135,
+   "label": "resources/read:data://tce_sc/endpoints",
+   "method": "resources/read",
+   "kind": "valid",
+   "elapsedMs": {
+    "recorded": 5.2,
+    "port": 0.8
+   },
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  },
+  {
+   "seq": 136,
+   "label": "resources/read:data://tce_sp/endpoints",
+   "method": "resources/read",
+   "kind": "valid",
+   "elapsedMs": {
+    "recorded": 7.0,
+    "port": 0.9
+   },
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  },
+  {
+   "seq": 137,
+   "label": "resources/read:data://tce_to/endpoints",
+   "method": "resources/read",
+   "kind": "valid",
+   "elapsedMs": {
+    "recorded": 4.8,
+    "port": 0.8
+   },
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  },
+  {
+   "seq": 138,
+   "label": "resources/read:data://tcu/catalogo-endpoints",
+   "method": "resources/read",
+   "kind": "valid",
+   "elapsedMs": {
+    "recorded": 6.1,
+    "port": 0.9
+   },
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  },
+  {
+   "seq": 139,
+   "label": "resources/read:data://tcu/colegiados",
+   "method": "resources/read",
+   "kind": "valid",
+   "elapsedMs": {
+    "recorded": 4.8,
+    "port": 0.7
+   },
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  },
+  {
+   "seq": 140,
+   "label": "resources/read:data://tcu/situacoes-acordao",
+   "method": "resources/read",
+   "kind": "valid",
+   "elapsedMs": {
+    "recorded": 5.0,
+    "port": 0.7
+   },
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  },
+  {
+   "seq": 141,
+   "label": "resources/read:data://transferegov/info-api",
+   "method": "resources/read",
+   "kind": "valid",
+   "elapsedMs": {
+    "recorded": 4.4,
+    "port": 0.9
+   },
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  },
+  {
+   "seq": 142,
+   "label": "resources/read:data://tse/cargos-eleitorais",
+   "method": "resources/read",
+   "kind": "valid",
+   "elapsedMs": {
+    "recorded": 5.8,
+    "port": 0.9
+   },
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  },
+  {
+   "seq": 143,
+   "label": "resources/read:data://tse/info-api",
+   "method": "resources/read",
+   "kind": "valid",
+   "elapsedMs": {
+    "recorded": 4.3,
+    "port": 0.9
+   },
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  },
+  {
+   "seq": 144,
+   "label": "resources/read:unknown-resource",
+   "method": "resources/read",
+   "kind": "unknown-resource",
+   "elapsedMs": {
+    "recorded": 18.8,
+    "port": 0.3
+   },
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  },
+  {
+   "seq": 145,
+   "label": "prompts/get:ana_analise_bacia:valid:0",
+   "method": "prompts/get",
+   "kind": "valid",
+   "elapsedMs": {
+    "recorded": 4.4,
+    "port": 0.8
+   },
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  },
+  {
+   "seq": 146,
+   "label": "prompts/get:ana_analise_bacia:prompt-missing-arg",
+   "method": "prompts/get",
+   "kind": "prompt-missing-arg",
+   "elapsedMs": {
+    "recorded": 9.2,
+    "port": 0.3
+   },
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  },
+  {
+   "seq": 147,
+   "label": "prompts/get:aneel_analise_geracao_distribuida:valid:0",
+   "method": "prompts/get",
+   "kind": "valid",
+   "elapsedMs": {
+    "recorded": 3.0,
+    "port": 0.9
+   },
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  },
+  {
+   "seq": 148,
+   "label": "prompts/get:antt_analise_acidentes_rodovias:valid:0",
+   "method": "prompts/get",
+   "kind": "valid",
+   "elapsedMs": {
+    "recorded": 4.6,
+    "port": 0.9
+   },
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  },
+  {
+   "seq": 149,
+   "label": "prompts/get:anvisa_pesquisa_medicamento:valid:0",
+   "method": "prompts/get",
+   "kind": "valid",
+   "elapsedMs": {
+    "recorded": 4.5,
+    "port": 0.9
+   },
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  },
+  {
+   "seq": 150,
+   "label": "prompts/get:anvisa_pesquisa_medicamento:prompt-missing-arg",
+   "method": "prompts/get",
+   "kind": "prompt-missing-arg",
+   "elapsedMs": {
+    "recorded": 9.2,
+    "port": 0.3
+   },
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  },
+  {
+   "seq": 151,
+   "label": "prompts/get:b3_panorama_bolsa:valid:0",
+   "method": "prompts/get",
+   "kind": "valid",
+   "elapsedMs": {
+    "recorded": 3.9,
+    "port": 1.0
+   },
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  },
+  {
+   "seq": 152,
+   "label": "prompts/get:bacen_analise_economica:valid:0",
+   "method": "prompts/get",
+   "kind": "valid",
+   "elapsedMs": {
+    "recorded": 3.5,
+    "port": 0.9
+   },
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  },
+  {
+   "seq": 153,
+   "label": "prompts/get:bacen_analise_economica:valid:1",
+   "method": "prompts/get",
+   "kind": "valid",
+   "elapsedMs": {
+    "recorded": 4.9,
+    "port": 0.8
+   },
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  },
+  {
+   "seq": 154,
+   "label": "prompts/get:bacen_comparar_indicadores:valid:0",
+   "method": "prompts/get",
+   "kind": "valid",
+   "elapsedMs": {
+    "recorded": 4.0,
+    "port": 1.0
+   },
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  },
+  {
+   "seq": 155,
+   "label": "prompts/get:bacen_comparar_indicadores:valid:1",
+   "method": "prompts/get",
+   "kind": "valid",
+   "elapsedMs": {
+    "recorded": 3.4,
+    "port": 1.0
+   },
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  },
+  {
+   "seq": 156,
+   "label": "prompts/get:bacen_comparar_indicadores:prompt-missing-arg",
+   "method": "prompts/get",
+   "kind": "prompt-missing-arg",
+   "elapsedMs": {
+    "recorded": 10.1,
+    "port": 0.3
+   },
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  },
+  {
+   "seq": 157,
+   "label": "prompts/get:bcb_olinda_panorama_focus:valid:0",
+   "method": "prompts/get",
+   "kind": "valid",
+   "elapsedMs": {
+    "recorded": 4.5,
+    "port": 0.9
+   },
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  },
+  {
+   "seq": 158,
+   "label": "prompts/get:brasilapi_analise_empresa:valid:0",
+   "method": "prompts/get",
+   "kind": "valid",
+   "elapsedMs": {
+    "recorded": 4.0,
+    "port": 0.8
+   },
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  },
+  {
+   "seq": 159,
+   "label": "prompts/get:brasilapi_analise_empresa:prompt-missing-arg",
+   "method": "prompts/get",
+   "kind": "prompt-missing-arg",
+   "elapsedMs": {
+    "recorded": 9.0,
+    "port": 0.3
+   },
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  },
+  {
+   "seq": 160,
+   "label": "prompts/get:brasilapi_panorama_economico:valid:0",
+   "method": "prompts/get",
+   "kind": "valid",
+   "elapsedMs": {
+    "recorded": 4.4,
+    "port": 0.9
+   },
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  },
+  {
+   "seq": 161,
+   "label": "prompts/get:camara_acompanhar_proposicao:valid:0",
+   "method": "prompts/get",
+   "kind": "valid",
+   "elapsedMs": {
+    "recorded": 3.4,
+    "port": 1.0
+   },
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  },
+  {
+   "seq": 162,
+   "label": "prompts/get:camara_acompanhar_proposicao:valid:1",
+   "method": "prompts/get",
+   "kind": "valid",
+   "elapsedMs": {
+    "recorded": 11.5,
+    "port": 1.1
+   },
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  },
+  {
+   "seq": 163,
+   "label": "prompts/get:camara_acompanhar_proposicao:prompt-missing-arg",
+   "method": "prompts/get",
+   "kind": "prompt-missing-arg",
+   "elapsedMs": {
+    "recorded": 8.1,
+    "port": 0.3
+   },
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  },
+  {
+   "seq": 164,
+   "label": "prompts/get:camara_perfil_deputado:valid:0",
+   "method": "prompts/get",
+   "kind": "valid",
+   "elapsedMs": {
+    "recorded": 10.6,
+    "port": 1.1
+   },
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  },
+  {
+   "seq": 165,
+   "label": "prompts/get:camara_perfil_deputado:prompt-missing-arg",
+   "method": "prompts/get",
+   "kind": "prompt-missing-arg",
+   "elapsedMs": {
+    "recorded": 8.7,
+    "port": 0.3
+   },
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  },
+  {
+   "seq": 166,
+   "label": "prompts/get:camara_analise_votacao:valid:0",
+   "method": "prompts/get",
+   "kind": "valid",
+   "elapsedMs": {
+    "recorded": 3.6,
+    "port": 0.9
+   },
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  },
+  {
+   "seq": 167,
+   "label": "prompts/get:camara_analise_votacao:prompt-missing-arg",
+   "method": "prompts/get",
+   "kind": "prompt-missing-arg",
+   "elapsedMs": {
+    "recorded": 8.9,
+    "port": 0.3
+   },
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  },
+  {
+   "seq": 168,
+   "label": "prompts/get:compras_pncp_investigar_fornecedor:valid:0",
+   "method": "prompts/get",
+   "kind": "valid",
+   "elapsedMs": {
+    "recorded": 5.3,
+    "port": 1.0
+   },
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  },
+  {
+   "seq": 169,
+   "label": "prompts/get:compras_pncp_investigar_fornecedor:prompt-missing-arg",
+   "method": "prompts/get",
+   "kind": "prompt-missing-arg",
+   "elapsedMs": {
+    "recorded": 13.8,
+    "port": 0.3
+   },
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  },
+  {
+   "seq": 170,
+   "label": "prompts/get:compras_pncp_alienacoes_imoveis_spu:valid:0",
+   "method": "prompts/get",
+   "kind": "valid",
+   "elapsedMs": {
+    "recorded": 4.6,
+    "port": 0.9
+   },
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  },
+  {
+   "seq": 171,
+   "label": "prompts/get:compras_pncp_alienacoes_imoveis_spu:valid:1",
+   "method": "prompts/get",
+   "kind": "valid",
+   "elapsedMs": {
+    "recorded": 4.3,
+    "port": 1.0
+   },
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  },
+  {
+   "seq": 172,
+   "label": "prompts/get:compras_pncp_alienacoes_imoveis_spu:prompt-missing-arg",
+   "method": "prompts/get",
+   "kind": "prompt-missing-arg",
+   "elapsedMs": {
+    "recorded": 12.6,
+    "port": 0.3
+   },
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  },
+  {
+   "seq": 173,
+   "label": "prompts/get:denasus_analise_auditoria_municipal:valid:0",
+   "method": "prompts/get",
+   "kind": "valid",
+   "elapsedMs": {
+    "recorded": 4.3,
+    "port": 0.9
+   },
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  },
+  {
+   "seq": 174,
+   "label": "prompts/get:denasus_analise_auditoria_municipal:prompt-missing-arg",
+   "method": "prompts/get",
+   "kind": "prompt-missing-arg",
+   "elapsedMs": {
+    "recorded": 8.3,
+    "port": 0.3
+   },
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  },
+  {
+   "seq": 175,
+   "label": "prompts/get:diario_oficial_investigar_empresa:valid:0",
+   "method": "prompts/get",
+   "kind": "valid",
+   "elapsedMs": {
+    "recorded": 3.7,
+    "port": 0.9
+   },
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  },
+  {
+   "seq": 176,
+   "label": "prompts/get:diario_oficial_investigar_empresa:valid:1",
+   "method": "prompts/get",
+   "kind": "valid",
+   "elapsedMs": {
+    "recorded": 3.8,
+    "port": 0.8
+   },
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  },
+  {
+   "seq": 177,
+   "label": "prompts/get:diario_oficial_investigar_empresa:prompt-missing-arg",
+   "method": "prompts/get",
+   "kind": "prompt-missing-arg",
+   "elapsedMs": {
+    "recorded": 8.8,
+    "port": 0.4
+   },
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  },
+  {
+   "seq": 178,
+   "label": "prompts/get:diario_oficial_monitorar_licitacoes:valid:0",
+   "method": "prompts/get",
+   "kind": "valid",
+   "elapsedMs": {
+    "recorded": 3.9,
+    "port": 0.8
+   },
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  },
+  {
+   "seq": 179,
+   "label": "prompts/get:diario_oficial_monitorar_licitacoes:valid:1",
+   "method": "prompts/get",
+   "kind": "valid",
+   "elapsedMs": {
+    "recorded": 9.7,
+    "port": 1.1
+   },
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  },
+  {
+   "seq": 180,
+   "label": "prompts/get:diario_oficial_monitorar_licitacoes:prompt-missing-arg",
+   "method": "prompts/get",
+   "kind": "prompt-missing-arg",
+   "elapsedMs": {
+    "recorded": 8.4,
+    "port": 0.3
+   },
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  },
+  {
+   "seq": 181,
+   "label": "prompts/get:diario_oficial_rastrear_nomeacoes:valid:0",
+   "method": "prompts/get",
+   "kind": "valid",
+   "elapsedMs": {
+    "recorded": 3.8,
+    "port": 0.8
+   },
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  },
+  {
+   "seq": 182,
+   "label": "prompts/get:diario_oficial_rastrear_nomeacoes:valid:1",
+   "method": "prompts/get",
+   "kind": "valid",
+   "elapsedMs": {
+    "recorded": 3.2,
+    "port": 0.8
+   },
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  },
+  {
+   "seq": 183,
+   "label": "prompts/get:diario_oficial_rastrear_nomeacoes:prompt-missing-arg",
+   "method": "prompts/get",
+   "kind": "prompt-missing-arg",
+   "elapsedMs": {
+    "recorded": 8.9,
+    "port": 0.3
+   },
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  },
+  {
+   "seq": 184,
+   "label": "prompts/get:diario_oficial_comparar_municipios:valid:0",
+   "method": "prompts/get",
+   "kind": "valid",
+   "elapsedMs": {
+    "recorded": 5.7,
+    "port": 1.0
+   },
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  },
+  {
+   "seq": 185,
+   "label": "prompts/get:diario_oficial_comparar_municipios:prompt-missing-arg",
+   "method": "prompts/get",
+   "kind": "prompt-missing-arg",
+   "elapsedMs": {
+    "recorded": 10.8,
+    "port": 0.3
+   },
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  },
+  {
+   "seq": 186,
+   "label": "prompts/get:diario_oficial_rastrear_cadeia_regulatoria:valid:0",
+   "method": "prompts/get",
+   "kind": "valid",
+   "elapsedMs": {
+    "recorded": 5.1,
+    "port": 0.9
+   },
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  },
+  {
+   "seq": 187,
+   "label": "prompts/get:diario_oficial_rastrear_cadeia_regulatoria:prompt-missing-arg",
+   "method": "prompts/get",
+   "kind": "prompt-missing-arg",
+   "elapsedMs": {
+    "recorded": 9.2,
+    "port": 0.3
+   },
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  },
+  {
+   "seq": 188,
+   "label": "prompts/get:diario_oficial_investigar_cnpj_diarios:valid:0",
+   "method": "prompts/get",
+   "kind": "valid",
+   "elapsedMs": {
+    "recorded": 3.8,
+    "port": 1.0
+   },
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  },
+  {
+   "seq": 189,
+   "label": "prompts/get:diario_oficial_investigar_cnpj_diarios:prompt-missing-arg",
+   "method": "prompts/get",
+   "kind": "prompt-missing-arg",
+   "elapsedMs": {
+    "recorded": 9.6,
+    "port": 0.3
+   },
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  },
+  {
+   "seq": 190,
+   "label": "prompts/get:diario_oficial_monitorar_diario_completo:valid:0",
+   "method": "prompts/get",
+   "kind": "valid",
+   "elapsedMs": {
+    "recorded": 3.8,
+    "port": 1.0
+   },
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  },
+  {
+   "seq": 191,
+   "label": "prompts/get:diario_oficial_monitorar_diario_completo:valid:1",
+   "method": "prompts/get",
+   "kind": "valid",
+   "elapsedMs": {
+    "recorded": 4.4,
+    "port": 0.8
+   },
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  },
+  {
+   "seq": 192,
+   "label": "prompts/get:diario_oficial_monitorar_diario_completo:prompt-missing-arg",
+   "method": "prompts/get",
+   "kind": "prompt-missing-arg",
+   "elapsedMs": {
+    "recorded": 11.8,
+    "port": 0.3
+   },
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  },
+  {
+   "seq": 193,
+   "label": "prompts/get:farmacia_popular_assistente_farmacia_popular:valid:0",
+   "method": "prompts/get",
+   "kind": "valid",
+   "elapsedMs": {
+    "recorded": 3.9,
+    "port": 0.9
+   },
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  },
+  {
+   "seq": 194,
+   "label": "prompts/get:farmacia_popular_assistente_farmacia_popular:prompt-missing-arg",
+   "method": "prompts/get",
+   "kind": "prompt-missing-arg",
+   "elapsedMs": {
+    "recorded": 10.0,
+    "port": 0.4
+   },
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  },
+  {
+   "seq": 195,
+   "label": "prompts/get:governadores_panorama_executivo_estadual:valid:0",
+   "method": "prompts/get",
+   "kind": "valid",
+   "elapsedMs": {
+    "recorded": 4.9,
+    "port": 0.9
+   },
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  },
+  {
+   "seq": 196,
+   "label": "prompts/get:ibge_resumo_estado:valid:0",
+   "method": "prompts/get",
+   "kind": "valid",
+   "elapsedMs": {
+    "recorded": 4.8,
+    "port": 1.0
+   },
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  },
+  {
+   "seq": 197,
+   "label": "prompts/get:ibge_resumo_estado:prompt-missing-arg",
+   "method": "prompts/get",
+   "kind": "prompt-missing-arg",
+   "elapsedMs": {
+    "recorded": 9.6,
+    "port": 0.2
+   },
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  },
+  {
+   "seq": 198,
+   "label": "prompts/get:ibge_comparativo_regional:valid:0",
+   "method": "prompts/get",
+   "kind": "valid",
+   "elapsedMs": {
+    "recorded": 4.0,
+    "port": 0.8
+   },
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  },
+  {
+   "seq": 199,
+   "label": "prompts/get:imunizacao_analise_cobertura_vacinal:valid:0",
+   "method": "prompts/get",
+   "kind": "valid",
+   "elapsedMs": {
+    "recorded": 4.7,
+    "port": 0.6
+   },
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  },
+  {
+   "seq": 200,
+   "label": "prompts/get:imunizacao_analise_cobertura_vacinal:prompt-missing-arg",
+   "method": "prompts/get",
+   "kind": "prompt-missing-arg",
+   "elapsedMs": {
+    "recorded": 10.2,
+    "port": 0.3
+   },
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  },
+  {
+   "seq": 201,
+   "label": "prompts/get:inpe_monitoramento_ambiental:valid:0",
+   "method": "prompts/get",
+   "kind": "valid",
+   "elapsedMs": {
+    "recorded": 4.1,
+    "port": 0.9
+   },
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  },
+  {
+   "seq": 202,
+   "label": "prompts/get:inpe_monitoramento_ambiental:valid:1",
+   "method": "prompts/get",
+   "kind": "valid",
+   "elapsedMs": {
+    "recorded": 5.7,
+    "port": 0.7
+   },
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  },
+  {
+   "seq": 203,
+   "label": "prompts/get:ipeadata_analise_historica:valid:0",
+   "method": "prompts/get",
+   "kind": "valid",
+   "elapsedMs": {
+    "recorded": 5.2,
+    "port": 0.7
+   },
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  },
+  {
+   "seq": 204,
+   "label": "prompts/get:ipeadata_analise_historica:valid:1",
+   "method": "prompts/get",
+   "kind": "valid",
+   "elapsedMs": {
+    "recorded": 7.9,
+    "port": 0.7
+   },
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  },
+  {
+   "seq": 205,
+   "label": "prompts/get:jurisprudencia_pesquisa_jurisprudencial:valid:0",
+   "method": "prompts/get",
+   "kind": "valid",
+   "elapsedMs": {
+    "recorded": 3.4,
+    "port": 0.9
+   },
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  },
+  {
+   "seq": 206,
+   "label": "prompts/get:jurisprudencia_pesquisa_jurisprudencial:valid:1",
+   "method": "prompts/get",
+   "kind": "valid",
+   "elapsedMs": {
+    "recorded": 4.3,
+    "port": 0.8
+   },
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  },
+  {
+   "seq": 207,
+   "label": "prompts/get:jurisprudencia_pesquisa_jurisprudencial:prompt-missing-arg",
+   "method": "prompts/get",
+   "kind": "prompt-missing-arg",
+   "elapsedMs": {
+    "recorded": 8.3,
+    "port": 0.2
+   },
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  },
+  {
+   "seq": 208,
+   "label": "prompts/get:jurisprudencia_analise_tema:valid:0",
+   "method": "prompts/get",
+   "kind": "valid",
+   "elapsedMs": {
+    "recorded": 11.3,
+    "port": 1.1
+   },
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  },
+  {
+   "seq": 209,
+   "label": "prompts/get:jurisprudencia_analise_tema:prompt-missing-arg",
+   "method": "prompts/get",
+   "kind": "prompt-missing-arg",
+   "elapsedMs": {
+    "recorded": 8.1,
+    "port": 0.2
+   },
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  },
+  {
+   "seq": 210,
+   "label": "prompts/get:noticias_panorama_dia:valid:0",
+   "method": "prompts/get",
+   "kind": "valid",
+   "elapsedMs": {
+    "recorded": 4.1,
+    "port": 1.0
+   },
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  },
+  {
+   "seq": 211,
+   "label": "prompts/get:opendatasus_pesquisa_epidemiologica:valid:0",
+   "method": "prompts/get",
+   "kind": "valid",
+   "elapsedMs": {
+    "recorded": 5.1,
+    "port": 1.0
+   },
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  },
+  {
+   "seq": 212,
+   "label": "prompts/get:opendatasus_pesquisa_epidemiologica:prompt-missing-arg",
+   "method": "prompts/get",
+   "kind": "prompt-missing-arg",
+   "elapsedMs": {
+    "recorded": 11.1,
+    "port": 0.3
+   },
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  },
+  {
+   "seq": 213,
+   "label": "prompts/get:redator_redator_oficio:valid:0",
+   "method": "prompts/get",
+   "kind": "valid",
+   "elapsedMs": {
+    "recorded": 6.0,
+    "port": 0.9
+   },
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  },
+  {
+   "seq": 214,
+   "label": "prompts/get:redator_redator_oficio:valid:1",
+   "method": "prompts/get",
+   "kind": "valid",
+   "elapsedMs": {
+    "recorded": 5.0,
+    "port": 0.9
+   },
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  },
+  {
+   "seq": 215,
+   "label": "prompts/get:redator_redator_oficio:valid:2",
+   "method": "prompts/get",
+   "kind": "valid",
+   "elapsedMs": {
+    "recorded": 4.3,
+    "port": 0.8
+   },
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  },
+  {
+   "seq": 216,
+   "label": "prompts/get:redator_redator_oficio:prompt-missing-arg",
+   "method": "prompts/get",
+   "kind": "prompt-missing-arg",
+   "elapsedMs": {
+    "recorded": 9.8,
+    "port": 0.2
+   },
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  },
+  {
+   "seq": 217,
+   "label": "prompts/get:redator_redator_despacho:valid:0",
+   "method": "prompts/get",
+   "kind": "valid",
+   "elapsedMs": {
+    "recorded": 5.1,
+    "port": 1.0
+   },
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  },
+  {
+   "seq": 218,
+   "label": "prompts/get:redator_redator_despacho:valid:1",
+   "method": "prompts/get",
+   "kind": "valid",
+   "elapsedMs": {
+    "recorded": 4.6,
+    "port": 0.9
+   },
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  },
+  {
+   "seq": 219,
+   "label": "prompts/get:redator_redator_despacho:prompt-missing-arg",
+   "method": "prompts/get",
+   "kind": "prompt-missing-arg",
+   "elapsedMs": {
+    "recorded": 8.7,
+    "port": 0.3
+   },
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  },
+  {
+   "seq": 220,
+   "label": "prompts/get:redator_redator_portaria:valid:0",
+   "method": "prompts/get",
+   "kind": "valid",
+   "elapsedMs": {
+    "recorded": 4.3,
+    "port": 0.9
+   },
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  },
+  {
+   "seq": 221,
+   "label": "prompts/get:redator_redator_portaria:valid:1",
+   "method": "prompts/get",
+   "kind": "valid",
+   "elapsedMs": {
+    "recorded": 4.0,
+    "port": 0.9
+   },
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  },
+  {
+   "seq": 222,
+   "label": "prompts/get:redator_redator_portaria:prompt-missing-arg",
+   "method": "prompts/get",
+   "kind": "prompt-missing-arg",
+   "elapsedMs": {
+    "recorded": 10.4,
+    "port": 0.3
+   },
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  },
+  {
+   "seq": 223,
+   "label": "prompts/get:redator_redator_parecer:valid:0",
+   "method": "prompts/get",
+   "kind": "valid",
+   "elapsedMs": {
+    "recorded": 4.5,
+    "port": 1.0
+   },
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  },
+  {
+   "seq": 224,
+   "label": "prompts/get:redator_redator_parecer:valid:1",
+   "method": "prompts/get",
+   "kind": "valid",
+   "elapsedMs": {
+    "recorded": 4.6,
+    "port": 0.9
+   },
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  },
+  {
+   "seq": 225,
+   "label": "prompts/get:redator_redator_parecer:prompt-missing-arg",
+   "method": "prompts/get",
+   "kind": "prompt-missing-arg",
+   "elapsedMs": {
+    "recorded": 9.6,
+    "port": 0.3
+   },
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  },
+  {
+   "seq": 226,
+   "label": "prompts/get:redator_redator_nota_tecnica:valid:0",
+   "method": "prompts/get",
+   "kind": "valid",
+   "elapsedMs": {
+    "recorded": 7.4,
+    "port": 1.0
+   },
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  },
+  {
+   "seq": 227,
+   "label": "prompts/get:redator_redator_nota_tecnica:valid:1",
+   "method": "prompts/get",
+   "kind": "valid",
+   "elapsedMs": {
+    "recorded": 4.3,
+    "port": 0.9
+   },
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  },
+  {
+   "seq": 228,
+   "label": "prompts/get:redator_redator_nota_tecnica:prompt-missing-arg",
+   "method": "prompts/get",
+   "kind": "prompt-missing-arg",
+   "elapsedMs": {
+    "recorded": 9.5,
+    "port": 0.4
+   },
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  },
+  {
+   "seq": 229,
+   "label": "prompts/get:rename_consulta_medicamento_sus:valid:0",
+   "method": "prompts/get",
+   "kind": "valid",
+   "elapsedMs": {
+    "recorded": 3.0,
+    "port": 0.9
+   },
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  },
+  {
+   "seq": 230,
+   "label": "prompts/get:rename_consulta_medicamento_sus:prompt-missing-arg",
+   "method": "prompts/get",
+   "kind": "prompt-missing-arg",
+   "elapsedMs": {
+    "recorded": 9.9,
+    "port": 0.2
+   },
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  },
+  {
+   "seq": 231,
+   "label": "prompts/get:saude_analise_rede_saude:valid:0",
+   "method": "prompts/get",
+   "kind": "valid",
+   "elapsedMs": {
+    "recorded": 3.2,
+    "port": 1.0
+   },
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  },
+  {
+   "seq": 232,
+   "label": "prompts/get:saude_analise_rede_saude:prompt-missing-arg",
+   "method": "prompts/get",
+   "kind": "prompt-missing-arg",
+   "elapsedMs": {
+    "recorded": 8.8,
+    "port": 0.3
+   },
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  },
+  {
+   "seq": 233,
+   "label": "prompts/get:saude_analise_epidemiologica:valid:0",
+   "method": "prompts/get",
+   "kind": "valid",
+   "elapsedMs": {
+    "recorded": 6.0,
+    "port": 0.9
+   },
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  },
+  {
+   "seq": 234,
+   "label": "prompts/get:saude_analise_epidemiologica:prompt-missing-arg",
+   "method": "prompts/get",
+   "kind": "prompt-missing-arg",
+   "elapsedMs": {
+    "recorded": 9.1,
+    "port": 0.3
+   },
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  },
+  {
+   "seq": 235,
+   "label": "prompts/get:senado_acompanhar_materia:valid:0",
+   "method": "prompts/get",
+   "kind": "valid",
+   "elapsedMs": {
+    "recorded": 3.4,
+    "port": 1.0
+   },
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  },
+  {
+   "seq": 236,
+   "label": "prompts/get:senado_acompanhar_materia:prompt-missing-arg",
+   "method": "prompts/get",
+   "kind": "prompt-missing-arg",
+   "elapsedMs": {
+    "recorded": 8.3,
+    "port": 0.3
+   },
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  },
+  {
+   "seq": 237,
+   "label": "prompts/get:senado_perfil_senador:valid:0",
+   "method": "prompts/get",
+   "kind": "valid",
+   "elapsedMs": {
+    "recorded": 4.5,
+    "port": 0.9
+   },
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  },
+  {
+   "seq": 238,
+   "label": "prompts/get:senado_perfil_senador:prompt-missing-arg",
+   "method": "prompts/get",
+   "kind": "prompt-missing-arg",
+   "elapsedMs": {
+    "recorded": 9.7,
+    "port": 0.4
+   },
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  },
+  {
+   "seq": 239,
+   "label": "prompts/get:senado_analise_votacao_senado:valid:0",
+   "method": "prompts/get",
+   "kind": "valid",
+   "elapsedMs": {
+    "recorded": 4.5,
+    "port": 1.6
+   },
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  },
+  {
+   "seq": 240,
+   "label": "prompts/get:senado_analise_votacao_senado:prompt-missing-arg",
+   "method": "prompts/get",
+   "kind": "prompt-missing-arg",
+   "elapsedMs": {
+    "recorded": 8.1,
+    "port": 0.3
+   },
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  },
+  {
+   "seq": 241,
+   "label": "prompts/get:siconfi_analise_fiscal_municipio:valid:0",
+   "method": "prompts/get",
+   "kind": "valid",
+   "elapsedMs": {
+    "recorded": 4.2,
+    "port": 0.9
+   },
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  },
+  {
+   "seq": 242,
+   "label": "prompts/get:siconfi_analise_fiscal_municipio:valid:1",
+   "method": "prompts/get",
+   "kind": "valid",
+   "elapsedMs": {
+    "recorded": 11.4,
+    "port": 1.0
+   },
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  },
+  {
+   "seq": 243,
+   "label": "prompts/get:siconfi_analise_fiscal_municipio:prompt-missing-arg",
+   "method": "prompts/get",
+   "kind": "prompt-missing-arg",
+   "elapsedMs": {
+    "recorded": 10.7,
+    "port": 0.3
+   },
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  },
+  {
+   "seq": 244,
+   "label": "prompts/get:siconfi_comparar_entes:valid:0",
+   "method": "prompts/get",
+   "kind": "valid",
+   "elapsedMs": {
+    "recorded": 4.0,
+    "port": 1.1
+   },
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  },
+  {
+   "seq": 245,
+   "label": "prompts/get:siconfi_comparar_entes:valid:1",
+   "method": "prompts/get",
+   "kind": "valid",
+   "elapsedMs": {
+    "recorded": 3.9,
+    "port": 0.8
+   },
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  },
+  {
+   "seq": 246,
+   "label": "prompts/get:siconfi_comparar_entes:valid:2",
+   "method": "prompts/get",
+   "kind": "valid",
+   "elapsedMs": {
+    "recorded": 12.0,
+    "port": 1.0
+   },
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  },
+  {
+   "seq": 247,
+   "label": "prompts/get:siconfi_comparar_entes:prompt-missing-arg",
+   "method": "prompts/get",
+   "kind": "prompt-missing-arg",
+   "elapsedMs": {
+    "recorded": 10.4,
+    "port": 0.2
+   },
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  },
+  {
+   "seq": 248,
+   "label": "prompts/get:spu_imoveis_patrimonio_orgao:valid:0",
+   "method": "prompts/get",
+   "kind": "valid",
+   "elapsedMs": {
+    "recorded": 3.8,
+    "port": 0.8
+   },
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  },
+  {
+   "seq": 249,
+   "label": "prompts/get:spu_imoveis_patrimonio_orgao:prompt-missing-arg",
+   "method": "prompts/get",
+   "kind": "prompt-missing-arg",
+   "elapsedMs": {
+    "recorded": 9.1,
+    "port": 0.3
+   },
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  },
+  {
+   "seq": 250,
+   "label": "prompts/get:spu_imoveis_patrimonio_municipio:valid:0",
+   "method": "prompts/get",
+   "kind": "valid",
+   "elapsedMs": {
+    "recorded": 3.8,
+    "port": 0.8
+   },
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  },
+  {
+   "seq": 251,
+   "label": "prompts/get:spu_imoveis_patrimonio_municipio:prompt-missing-arg",
+   "method": "prompts/get",
+   "kind": "prompt-missing-arg",
+   "elapsedMs": {
+    "recorded": 8.5,
+    "port": 0.3
+   },
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  },
+  {
+   "seq": 252,
+   "label": "prompts/get:tabua_mares_consulta_mares:valid:0",
+   "method": "prompts/get",
+   "kind": "valid",
+   "elapsedMs": {
+    "recorded": 10.3,
+    "port": 1.1
+   },
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  },
+  {
+   "seq": 253,
+   "label": "prompts/get:tabua_mares_consulta_mares:prompt-missing-arg",
+   "method": "prompts/get",
+   "kind": "prompt-missing-arg",
+   "elapsedMs": {
+    "recorded": 10.1,
+    "port": 0.2
+   },
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  },
+  {
+   "seq": 254,
+   "label": "prompts/get:tabua_mares_analise_navegacao:valid:0",
+   "method": "prompts/get",
+   "kind": "valid",
+   "elapsedMs": {
+    "recorded": 3.2,
+    "port": 1.2
+   },
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  },
+  {
+   "seq": 255,
+   "label": "prompts/get:tabua_mares_analise_navegacao:valid:1",
+   "method": "prompts/get",
+   "kind": "valid",
+   "elapsedMs": {
+    "recorded": 11.6,
+    "port": 1.0
+   },
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  },
+  {
+   "seq": 256,
+   "label": "prompts/get:tabua_mares_analise_navegacao:prompt-missing-arg",
+   "method": "prompts/get",
+   "kind": "prompt-missing-arg",
+   "elapsedMs": {
+    "recorded": 12.4,
+    "port": 0.2
+   },
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  },
+  {
+   "seq": 257,
+   "label": "prompts/get:tce_ce_analisar_municipio_ce:valid:0",
+   "method": "prompts/get",
+   "kind": "valid",
+   "elapsedMs": {
+    "recorded": 11.1,
+    "port": 0.8
+   },
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  },
+  {
+   "seq": 258,
+   "label": "prompts/get:tce_ce_analisar_municipio_ce:prompt-missing-arg",
+   "method": "prompts/get",
+   "kind": "prompt-missing-arg",
+   "elapsedMs": {
+    "recorded": 8.9,
+    "port": 0.2
+   },
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  },
+  {
+   "seq": 259,
+   "label": "prompts/get:tce_es_analisar_gestao_es:valid:0",
+   "method": "prompts/get",
+   "kind": "valid",
+   "elapsedMs": {
+    "recorded": 10.1,
+    "port": 1.1
+   },
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  },
+  {
+   "seq": 260,
+   "label": "prompts/get:tce_es_analisar_gestao_es:prompt-missing-arg",
+   "method": "prompts/get",
+   "kind": "prompt-missing-arg",
+   "elapsedMs": {
+    "recorded": 9.0,
+    "port": 0.3
+   },
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  },
+  {
+   "seq": 261,
+   "label": "prompts/get:tce_pa_analisar_jurisprudencia_pa:valid:0",
+   "method": "prompts/get",
+   "kind": "valid",
+   "elapsedMs": {
+    "recorded": 4.5,
+    "port": 0.9
+   },
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  },
+  {
+   "seq": 262,
+   "label": "prompts/get:tce_pa_analisar_jurisprudencia_pa:valid:1",
+   "method": "prompts/get",
+   "kind": "valid",
+   "elapsedMs": {
+    "recorded": 12.8,
+    "port": 1.1
+   },
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  },
+  {
+   "seq": 263,
+   "label": "prompts/get:tce_pa_analisar_diario_oficial_pa:valid:0",
+   "method": "prompts/get",
+   "kind": "valid",
+   "elapsedMs": {
+    "recorded": 4.1,
+    "port": 0.9
+   },
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  },
+  {
+   "seq": 264,
+   "label": "prompts/get:tce_pa_analisar_diario_oficial_pa:valid:1",
+   "method": "prompts/get",
+   "kind": "valid",
+   "elapsedMs": {
+    "recorded": 11.2,
+    "port": 1.1
+   },
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  },
+  {
+   "seq": 265,
+   "label": "prompts/get:tce_pa_analisar_sessoes_plenarias_pa:valid:0",
+   "method": "prompts/get",
+   "kind": "valid",
+   "elapsedMs": {
+    "recorded": 5.1,
+    "port": 1.0
+   },
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  },
+  {
+   "seq": 266,
+   "label": "prompts/get:tce_pa_analisar_sessoes_plenarias_pa:valid:1",
+   "method": "prompts/get",
+   "kind": "valid",
+   "elapsedMs": {
+    "recorded": 10.8,
+    "port": 1.4
+   },
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  },
+  {
+   "seq": 267,
+   "label": "prompts/get:tce_pa_explorar_conteudo_pa:valid:0",
+   "method": "prompts/get",
+   "kind": "valid",
+   "elapsedMs": {
+    "recorded": 3.7,
+    "port": 0.9
+   },
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  },
+  {
+   "seq": 268,
+   "label": "prompts/get:tce_pa_explorar_conteudo_pa:valid:1",
+   "method": "prompts/get",
+   "kind": "valid",
+   "elapsedMs": {
+    "recorded": 10.2,
+    "port": 1.1
+   },
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  },
+  {
+   "seq": 269,
+   "label": "prompts/get:tce_pe_analisar_municipio_pe:valid:0",
+   "method": "prompts/get",
+   "kind": "valid",
+   "elapsedMs": {
+    "recorded": 11.5,
+    "port": 1.0
+   },
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  },
+  {
+   "seq": 270,
+   "label": "prompts/get:tce_pe_analisar_municipio_pe:prompt-missing-arg",
+   "method": "prompts/get",
+   "kind": "prompt-missing-arg",
+   "elapsedMs": {
+    "recorded": 8.9,
+    "port": 0.3
+   },
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  },
+  {
+   "seq": 271,
+   "label": "prompts/get:tce_pi_analisar_municipio_pi:valid:0",
+   "method": "prompts/get",
+   "kind": "valid",
+   "elapsedMs": {
+    "recorded": 5.0,
+    "port": 0.9
+   },
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  },
+  {
+   "seq": 272,
+   "label": "prompts/get:tce_pi_analisar_municipio_pi:valid:1",
+   "method": "prompts/get",
+   "kind": "valid",
+   "elapsedMs": {
+    "recorded": 10.7,
+    "port": 1.0
+   },
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  },
+  {
+   "seq": 273,
+   "label": "prompts/get:tce_pi_analisar_municipio_pi:prompt-missing-arg",
+   "method": "prompts/get",
+   "kind": "prompt-missing-arg",
+   "elapsedMs": {
+    "recorded": 8.1,
+    "port": 0.2
+   },
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  },
+  {
+   "seq": 274,
+   "label": "prompts/get:tce_rj_analisar_municipio_rj:valid:0",
+   "method": "prompts/get",
+   "kind": "valid",
+   "elapsedMs": {
+    "recorded": 4.2,
+    "port": 0.9
+   },
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  },
+  {
+   "seq": 275,
+   "label": "prompts/get:tce_rj_analisar_municipio_rj:prompt-missing-arg",
+   "method": "prompts/get",
+   "kind": "prompt-missing-arg",
+   "elapsedMs": {
+    "recorded": 10.8,
+    "port": 0.3
+   },
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  },
+  {
+   "seq": 276,
+   "label": "prompts/get:tce_rn_analisar_unidade_rn:valid:0",
+   "method": "prompts/get",
+   "kind": "valid",
+   "elapsedMs": {
+    "recorded": 12.6,
+    "port": 1.0
+   },
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  },
+  {
+   "seq": 277,
+   "label": "prompts/get:tce_rn_analisar_unidade_rn:valid:1",
+   "method": "prompts/get",
+   "kind": "valid",
+   "elapsedMs": {
+    "recorded": 11.1,
+    "port": 1.1
+   },
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  },
+  {
+   "seq": 278,
+   "label": "prompts/get:tce_rn_analisar_unidade_rn:prompt-missing-arg",
+   "method": "prompts/get",
+   "kind": "prompt-missing-arg",
+   "elapsedMs": {
+    "recorded": 8.5,
+    "port": 0.4
+   },
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  },
+  {
+   "seq": 279,
+   "label": "prompts/get:tce_rs_analisar_municipio_rs:valid:0",
+   "method": "prompts/get",
+   "kind": "valid",
+   "elapsedMs": {
+    "recorded": 3.1,
+    "port": 1.0
+   },
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  },
+  {
+   "seq": 280,
+   "label": "prompts/get:tce_rs_analisar_municipio_rs:valid:1",
+   "method": "prompts/get",
+   "kind": "valid",
+   "elapsedMs": {
+    "recorded": 10.9,
+    "port": 2.3
+   },
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  },
+  {
+   "seq": 281,
+   "label": "prompts/get:tce_rs_analisar_municipio_rs:prompt-missing-arg",
+   "method": "prompts/get",
+   "kind": "prompt-missing-arg",
+   "elapsedMs": {
+    "recorded": 9.5,
+    "port": 0.2
+   },
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  },
+  {
+   "seq": 282,
+   "label": "prompts/get:tce_sc_consultar_unidades_sc:valid:0",
+   "method": "prompts/get",
+   "kind": "valid",
+   "elapsedMs": {
+    "recorded": 3.3,
+    "port": 0.6
+   },
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  },
+  {
+   "seq": 283,
+   "label": "prompts/get:tce_sc_consultar_unidades_sc:prompt-missing-arg",
+   "method": "prompts/get",
+   "kind": "prompt-missing-arg",
+   "elapsedMs": {
+    "recorded": 8.9,
+    "port": 0.2
+   },
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  },
+  {
+   "seq": 284,
+   "label": "prompts/get:tce_sp_analisar_financas_municipio_sp:valid:0",
+   "method": "prompts/get",
+   "kind": "valid",
+   "elapsedMs": {
+    "recorded": 10.9,
+    "port": 1.1
+   },
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  },
+  {
+   "seq": 285,
+   "label": "prompts/get:tce_sp_analisar_financas_municipio_sp:prompt-missing-arg",
+   "method": "prompts/get",
+   "kind": "prompt-missing-arg",
+   "elapsedMs": {
+    "recorded": 10.4,
+    "port": 0.2
+   },
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  },
+  {
+   "seq": 286,
+   "label": "prompts/get:tce_to_analisar_pessoa_to:valid:0",
+   "method": "prompts/get",
+   "kind": "valid",
+   "elapsedMs": {
+    "recorded": 3.7,
+    "port": 0.8
+   },
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  },
+  {
+   "seq": 287,
+   "label": "prompts/get:tce_to_analisar_pessoa_to:prompt-missing-arg",
+   "method": "prompts/get",
+   "kind": "prompt-missing-arg",
+   "elapsedMs": {
+    "recorded": 9.1,
+    "port": 0.3
+   },
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  },
+  {
+   "seq": 288,
+   "label": "prompts/get:tcu_analise_acordaos:valid:0",
+   "method": "prompts/get",
+   "kind": "valid",
+   "elapsedMs": {
+    "recorded": 4.2,
+    "port": 0.9
+   },
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  },
+  {
+   "seq": 289,
+   "label": "prompts/get:tcu_verificar_empresa:valid:0",
+   "method": "prompts/get",
+   "kind": "valid",
+   "elapsedMs": {
+    "recorded": 4.1,
+    "port": 0.9
+   },
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  },
+  {
+   "seq": 290,
+   "label": "prompts/get:tcu_verificar_empresa:prompt-missing-arg",
+   "method": "prompts/get",
+   "kind": "prompt-missing-arg",
+   "elapsedMs": {
+    "recorded": 9.7,
+    "port": 0.2
+   },
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  },
+  {
+   "seq": 291,
+   "label": "prompts/get:transferegov_analise_emendas_pix:valid:0",
+   "method": "prompts/get",
+   "kind": "valid",
+   "elapsedMs": {
+    "recorded": 11.6,
+    "port": 1.0
+   },
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  },
+  {
+   "seq": 292,
+   "label": "prompts/get:transferegov_analise_emendas_pix:valid:1",
+   "method": "prompts/get",
+   "kind": "valid",
+   "elapsedMs": {
+    "recorded": 15.6,
+    "port": 0.9
+   },
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  },
+  {
+   "seq": 293,
+   "label": "prompts/get:transferegov_analise_emendas_pix:prompt-missing-arg",
+   "method": "prompts/get",
+   "kind": "prompt-missing-arg",
+   "elapsedMs": {
+    "recorded": 8.8,
+    "port": 0.2
+   },
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  },
+  {
+   "seq": 294,
+   "label": "prompts/get:tse_analise_candidato:valid:0",
+   "method": "prompts/get",
+   "kind": "valid",
+   "elapsedMs": {
+    "recorded": 10.1,
+    "port": 1.0
+   },
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  },
+  {
+   "seq": 295,
+   "label": "prompts/get:tse_analise_candidato:prompt-missing-arg",
+   "method": "prompts/get",
+   "kind": "prompt-missing-arg",
+   "elapsedMs": {
+    "recorded": 8.7,
+    "port": 0.2
+   },
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  },
+  {
+   "seq": 296,
+   "label": "prompts/get:tse_panorama_eleicao:valid:0",
+   "method": "prompts/get",
+   "kind": "valid",
+   "elapsedMs": {
+    "recorded": 10.6,
+    "port": 1.0
+   },
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  },
+  {
+   "seq": 297,
+   "label": "prompts/get:tse_panorama_eleicao:valid:1",
+   "method": "prompts/get",
+   "kind": "valid",
+   "elapsedMs": {
+    "recorded": 10.7,
+    "port": 1.0
+   },
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  },
+  {
+   "seq": 298,
+   "label": "prompts/get:tse_panorama_eleicao:prompt-missing-arg",
+   "method": "prompts/get",
+   "kind": "prompt-missing-arg",
+   "elapsedMs": {
+    "recorded": 12.9,
+    "port": 0.3
+   },
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  },
+  {
+   "seq": 299,
+   "label": "prompts/get:unknown-prompt",
+   "method": "prompts/get",
+   "kind": "unknown-prompt",
+   "elapsedMs": {
+    "recorded": 12.5,
+    "port": 0.2
+   },
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  },
+  {
+   "seq": 300,
+   "label": "ping:last",
+   "method": "ping",
+   "kind": "protocol",
+   "elapsedMs": {
+    "recorded": 1.3,
+    "port": 0.2
+   },
+   "verdict": "pass",
+   "exact": true,
+   "normalisers": [],
+   "diffs": []
+  }
+ ],
+ "loc": {
+  "added": 159,
+  "removed": 152,
+  "originalLines": 52233,
+  "portLines": 52240,
+  "files": [
+   {
+    "file": "_shared/auth.py",
+    "added": 7,
+    "removed": 0,
+    "status": "changed"
+   },
+   {
+    "file": "_shared/feature.py",
+    "added": 2,
+    "removed": 2,
+    "status": "changed"
+   },
+   {
+    "file": "_shared/lifespan.py",
+    "added": 2,
+    "removed": 2,
+    "status": "changed"
+   },
+   {
+    "file": "_shared/tolerant_args.py",
+    "added": 3,
+    "removed": 3,
+    "status": "changed"
+   },
+   {
+    "file": "agentes/redator/prompts.py",
+    "added": 1,
+    "removed": 1,
+    "status": "changed"
+   },
+   {
+    "file": "agentes/redator/server.py",
+    "added": 1,
+    "removed": 1,
+    "status": "changed"
+   },
+   {
+    "file": "data/ana/server.py",
+    "added": 1,
+    "removed": 1,
+    "status": "changed"
+   },
+   {
+    "file": "data/ana/tools.py",
+    "added": 1,
+    "removed": 1,
+    "status": "changed"
+   },
+   {
+    "file": "data/aneel/server.py",
+    "added": 1,
+    "removed": 1,
+    "status": "changed"
+   },
+   {
+    "file": "data/antt/server.py",
+    "added": 1,
+    "removed": 1,
+    "status": "changed"
+   },
+   {
+    "file": "data/anuncios_eleitorais/server.py",
+    "added": 1,
+    "removed": 1,
+    "status": "changed"
+   },
+   {
+    "file": "data/anuncios_eleitorais/tools.py",
+    "added": 1,
+    "removed": 1,
+    "status": "changed"
+   },
+   {
+    "file": "data/anvisa/server.py",
+    "added": 1,
+    "removed": 1,
+    "status": "changed"
+   },
+   {
+    "file": "data/anvisa/tools.py",
+    "added": 1,
+    "removed": 1,
+    "status": "changed"
+   },
+   {
+    "file": "data/atlas_violencia/server.py",
+    "added": 1,
+    "removed": 1,
+    "status": "changed"
+   },
+   {
+    "file": "data/atlas_violencia/tools.py",
+    "added": 1,
+    "removed": 1,
+    "status": "changed"
+   },
+   {
+    "file": "data/b3/server.py",
+    "added": 1,
+    "removed": 1,
+    "status": "changed"
+   },
+   {
+    "file": "data/bacen/server.py",
+    "added": 1,
+    "removed": 1,
+    "status": "changed"
+   },
+   {
+    "file": "data/bacen/tools.py",
+    "added": 1,
+    "removed": 1,
+    "status": "changed"
+   },
+   {
+    "file": "data/bcb_olinda/server.py",
+    "added": 1,
+    "removed": 1,
+    "status": "changed"
+   },
+   {
+    "file": "data/bndes/server.py",
+    "added": 1,
+    "removed": 1,
+    "status": "changed"
+   },
+   {
+    "file": "data/bndes/tools.py",
+    "added": 1,
+    "removed": 1,
+    "status": "changed"
+   },
+   {
+    "file": "data/bps/server.py",
+    "added": 1,
+    "removed": 1,
+    "status": "changed"
+   },
+   {
+    "file": "data/bps/tools.py",
+    "added": 1,
+    "removed": 1,
+    "status": "changed"
+   },
+   {
+    "file": "data/brasilapi/server.py",
+    "added": 1,
+    "removed": 1,
+    "status": "changed"
+   },
+   {
+    "file": "data/brasilapi/tools.py",
+    "added": 1,
+    "removed": 1,
+    "status": "changed"
+   },
+   {
+    "file": "data/camara/server.py",
+    "added": 1,
+    "removed": 1,
+    "status": "changed"
+   },
+   {
+    "file": "data/compras/contratosgovbr/server.py",
+    "added": 1,
+    "removed": 1,
+    "status": "changed"
+   },
+   {
+    "file": "data/compras/contratosgovbr/tools.py",
+    "added": 1,
+    "removed": 1,
+    "status": "changed"
+   },
+   {
+    "file": "data/compras/dadosabertos/server.py",
+    "added": 1,
+    "removed": 1,
+    "status": "changed"
+   },
+   {
+    "file": "data/compras/dadosabertos/tools.py",
+    "added": 1,
+    "removed": 1,
+    "status": "changed"
+   },
+   {
+    "file": "data/compras/pncp/server.py",
+    "added": 1,
+    "removed": 1,
+    "status": "changed"
+   },
+   {
+    "file": "data/compras/pncp/tools.py",
+    "added": 1,
+    "removed": 1,
+    "status": "changed"
+   },
+   {
+    "file": "data/compras/server.py",
+    "added": 1,
+    "removed": 1,
+    "status": "changed"
+   },
+   {
+    "file": "data/dados_gov_br/server.py",
+    "added": 1,
+    "removed": 1,
+    "status": "changed"
+   },
+   {
+    "file": "data/dados_gov_br/tools.py",
+    "added": 1,
+    "removed": 1,
+    "status": "changed"
+   },
+   {
+    "file": "data/datajud/server.py",
+    "added": 1,
+    "removed": 1,
+    "status": "changed"
+   },
+   {
+    "file": "data/denasus/server.py",
+    "added": 1,
+    "removed": 1,
+    "status": "changed"
+   },
+   {
+    "file": "data/denasus/tools.py",
+    "added": 1,
+    "removed": 1,
+    "status": "changed"
+   },
+   {
+    "file": "data/diario_oficial/server.py",
+    "added": 1,
+    "removed": 1,
+    "status": "changed"
+   },
+   {
+    "file": "data/diario_oficial/tools.py",
+    "added": 1,
+    "removed": 1,
+    "status": "changed"
+   },
+   {
+    "file": "data/diario_oficial/tools_dou.py",
+    "added": 1,
+    "removed": 1,
+    "status": "changed"
+   },
+   {
+    "file": "data/encontracep/server.py",
+    "added": 1,
+    "removed": 1,
+    "status": "changed"
+   },
+   {
+    "file": "data/encontracep/tools.py",
+    "added": 1,
+    "removed": 1,
+    "status": "changed"
+   },
+   {
+    "file": "data/farmacia_popular/server.py",
+    "added": 1,
+    "removed": 1,
+    "status": "changed"
+   },
+   {
+    "file": "data/farmacia_popular/tools.py",
+    "added": 1,
+    "removed": 1,
+    "status": "changed"
+   },
+   {
+    "file": "data/fnde/server.py",
+    "added": 1,
+    "removed": 1,
+    "status": "changed"
+   },
+   {
+    "file": "data/fnde/tools.py",
+    "added": 1,
+    "removed": 1,
+    "status": "changed"
+   },
+   {
+    "file": "data/forum_seguranca/server.py",
+    "added": 1,
+    "removed": 1,
+    "status": "changed"
+   },
+   {
+    "file": "data/forum_seguranca/tools.py",
+    "added": 1,
+    "removed": 1,
+    "status": "changed"
+   },
+   {
+    "file": "data/governadores/server.py",
+    "added": 1,
+    "removed": 1,
+    "status": "changed"
+   },
+   {
+    "file": "data/ibama/server.py",
+    "added": 1,
+    "removed": 1,
+    "status": "changed"
+   },
+   {
+    "file": "data/ibge/server.py",
+    "added": 1,
+    "removed": 1,
+    "status": "changed"
+   },
+   {
+    "file": "data/ibge/tools.py",
+    "added": 1,
+    "removed": 1,
+    "status": "changed"
+   },
+   {
+    "file": "data/imunizacao/server.py",
+    "added": 1,
+    "removed": 1,
+    "status": "changed"
+   },
+   {
+    "file": "data/imunizacao/tools.py",
+    "added": 1,
+    "removed": 1,
+    "status": "changed"
+   },
+   {
+    "file": "data/inep/server.py",
+    "added": 1,
+    "removed": 1,
+    "status": "changed"
+   },
+   {
+    "file": "data/inep/tools.py",
+    "added": 1,
+    "removed": 1,
+    "status": "changed"
+   },
+   {
+    "file": "data/inpe/server.py",
+    "added": 1,
+    "removed": 1,
+    "status": "changed"
+   },
+   {
+    "file": "data/inpe/tools.py",
+    "added": 1,
+    "removed": 1,
+    "status": "changed"
+   },
+   {
+    "file": "data/ipeadata/server.py",
+    "added": 1,
+    "removed": 1,
+    "status": "changed"
+   },
+   {
+    "file": "data/jurisprudencia/server.py",
+    "added": 1,
+    "removed": 1,
+    "status": "changed"
+   },
+   {
+    "file": "data/mj/server.py",
+    "added": 1,
+    "removed": 1,
+    "status": "changed"
+   },
+   {
+    "file": "data/noticias/server.py",
+    "added": 1,
+    "removed": 1,
+    "status": "changed"
+   },
+   {
+    "file": "data/opendatasus/server.py",
+    "added": 1,
+    "removed": 1,
+    "status": "changed"
+   },
+   {
+    "file": "data/opendatasus/tools.py",
+    "added": 1,
+    "removed": 1,
+    "status": "changed"
+   },
+   {
+    "file": "data/opensky/server.py",
+    "added": 1,
+    "removed": 1,
+    "status": "changed"
+   },
+   {
+    "file": "data/opensky/tools.py",
+    "added": 1,
+    "removed": 1,
+    "status": "changed"
+   },
+   {
+    "file": "data/rename/server.py",
+    "added": 1,
+    "removed": 1,
+    "status": "changed"
+   },
+   {
+    "file": "data/rename/tools.py",
+    "added": 1,
+    "removed": 1,
+    "status": "changed"
+   },
+   {
+    "file": "data/saude/server.py",
+    "added": 1,
+    "removed": 1,
+    "status": "changed"
+   },
+   {
+    "file": "data/saude/tools.py",
+    "added": 1,
+    "removed": 1,
+    "status": "changed"
+   },
+   {
+    "file": "data/senado/server.py",
+    "added": 1,
+    "removed": 1,
+    "status": "changed"
+   },
+   {
+    "file": "data/siconfi/server.py",
+    "added": 1,
+    "removed": 1,
+    "status": "changed"
+   },
+   {
+    "file": "data/sinesp/server.py",
+    "added": 1,
+    "removed": 1,
+    "status": "changed"
+   },
+   {
+    "file": "data/sinesp/tools.py",
+    "added": 1,
+    "removed": 1,
+    "status": "changed"
+   },
+   {
+    "file": "data/spu_geo/server.py",
+    "added": 1,
+    "removed": 1,
+    "status": "changed"
+   },
+   {
+    "file": "data/spu_geo/tools.py",
+    "added": 1,
+    "removed": 1,
+    "status": "changed"
+   },
+   {
+    "file": "data/spu_imoveis/server.py",
+    "added": 1,
+    "removed": 1,
+    "status": "changed"
+   },
+   {
+    "file": "data/spu_imoveis/tools.py",
+    "added": 1,
+    "removed": 1,
+    "status": "changed"
+   },
+   {
+    "file": "data/tabua_mares/server.py",
+    "added": 1,
+    "removed": 1,
+    "status": "changed"
+   },
+   {
+    "file": "data/tabua_mares/tools.py",
+    "added": 1,
+    "removed": 1,
+    "status": "changed"
+   },
+   {
+    "file": "data/tce_ce/server.py",
+    "added": 1,
+    "removed": 1,
+    "status": "changed"
+   },
+   {
+    "file": "data/tce_ce/tools.py",
+    "added": 1,
+    "removed": 1,
+    "status": "changed"
+   },
+   {
+    "file": "data/tce_es/server.py",
+    "added": 1,
+    "removed": 1,
+    "status": "changed"
+   },
+   {
+    "file": "data/tce_es/tools.py",
+    "added": 1,
+    "removed": 1,
+    "status": "changed"
+   },
+   {
+    "file": "data/tce_pa/server.py",
+    "added": 1,
+    "removed": 1,
+    "status": "changed"
+   },
+   {
+    "file": "data/tce_pa/tools.py",
+    "added": 1,
+    "removed": 1,
+    "status": "changed"
+   },
+   {
+    "file": "data/tce_pe/server.py",
+    "added": 1,
+    "removed": 1,
+    "status": "changed"
+   },
+   {
+    "file": "data/tce_pe/tools.py",
+    "added": 1,
+    "removed": 1,
+    "status": "changed"
+   },
+   {
+    "file": "data/tce_pi/server.py",
+    "added": 1,
+    "removed": 1,
+    "status": "changed"
+   },
+   {
+    "file": "data/tce_pi/tools.py",
+    "added": 1,
+    "removed": 1,
+    "status": "changed"
+   },
+   {
+    "file": "data/tce_rj/server.py",
+    "added": 1,
+    "removed": 1,
+    "status": "changed"
+   },
+   {
+    "file": "data/tce_rj/tools.py",
+    "added": 1,
+    "removed": 1,
+    "status": "changed"
+   },
+   {
+    "file": "data/tce_rn/server.py",
+    "added": 1,
+    "removed": 1,
+    "status": "changed"
+   },
+   {
+    "file": "data/tce_rn/tools.py",
+    "added": 1,
+    "removed": 1,
+    "status": "changed"
+   },
+   {
+    "file": "data/tce_rs/server.py",
+    "added": 1,
+    "removed": 1,
+    "status": "changed"
+   },
+   {
+    "file": "data/tce_rs/tools.py",
+    "added": 1,
+    "removed": 1,
+    "status": "changed"
+   },
+   {
+    "file": "data/tce_sc/server.py",
+    "added": 1,
+    "removed": 1,
+    "status": "changed"
+   },
+   {
+    "file": "data/tce_sc/tools.py",
+    "added": 1,
+    "removed": 1,
+    "status": "changed"
+   },
+   {
+    "file": "data/tce_sp/server.py",
+    "added": 1,
+    "removed": 1,
+    "status": "changed"
+   },
+   {
+    "file": "data/tce_sp/tools.py",
+    "added": 1,
+    "removed": 1,
+    "status": "changed"
+   },
+   {
+    "file": "data/tce_to/server.py",
+    "added": 1,
+    "removed": 1,
+    "status": "changed"
+   },
+   {
+    "file": "data/tce_to/tools.py",
+    "added": 1,
+    "removed": 1,
+    "status": "changed"
+   },
+   {
+    "file": "data/tcu/server.py",
+    "added": 1,
+    "removed": 1,
+    "status": "changed"
+   },
+   {
+    "file": "data/tcu/tools.py",
+    "added": 1,
+    "removed": 1,
+    "status": "changed"
+   },
+   {
+    "file": "data/transferegov/server.py",
+    "added": 1,
+    "removed": 1,
+    "status": "changed"
+   },
+   {
+    "file": "data/transparencia/server.py",
+    "added": 1,
+    "removed": 1,
+    "status": "changed"
+   },
+   {
+    "file": "data/tse/server.py",
+    "added": 1,
+    "removed": 1,
+    "status": "changed"
+   },
+   {
+    "file": "data/tse/tools.py",
+    "added": 1,
+    "removed": 1,
+    "status": "changed"
+   },
+   {
+    "file": "datasets/anac_pontualidade/server.py",
+    "added": 1,
+    "removed": 1,
+    "status": "changed"
+   },
+   {
+    "file": "datasets/anac_pontualidade/tools.py",
+    "added": 1,
+    "removed": 1,
+    "status": "changed"
+   },
+   {
+    "file": "datasets/anac_rab/server.py",
+    "added": 1,
+    "removed": 1,
+    "status": "changed"
+   },
+   {
+    "file": "datasets/anac_rab/tools.py",
+    "added": 1,
+    "removed": 1,
+    "status": "changed"
+   },
+   {
+    "file": "datasets/anac_tarifas/server.py",
+    "added": 1,
+    "removed": 1,
+    "status": "changed"
+   },
+   {
+    "file": "datasets/anac_tarifas/tools.py",
+    "added": 1,
+    "removed": 1,
+    "status": "changed"
+   },
+   {
+    "file": "datasets/anac_vra/server.py",
+    "added": 1,
+    "removed": 1,
+    "status": "changed"
+   },
+   {
+    "file": "datasets/anac_vra/tools.py",
+    "added": 1,
+    "removed": 1,
+    "status": "changed"
+   },
+   {
+    "file": "datasets/anp_precos/server.py",
+    "added": 1,
+    "removed": 1,
+    "status": "changed"
+   },
+   {
+    "file": "datasets/anp_precos/tools.py",
+    "added": 1,
+    "removed": 1,
+    "status": "changed"
+   },
+   {
+    "file": "datasets/cvm_fundos/server.py",
+    "added": 1,
+    "removed": 1,
+    "status": "changed"
+   },
+   {
+    "file": "datasets/cvm_fundos/tools.py",
+    "added": 1,
+    "removed": 1,
+    "status": "changed"
+   },
+   {
+    "file": "datasets/inep_censo_escolar/server.py",
+    "added": 1,
+    "removed": 1,
+    "status": "changed"
+   },
+   {
+    "file": "datasets/inep_censo_escolar/tools.py",
+    "added": 1,
+    "removed": 1,
+    "status": "changed"
+   },
+   {
+    "file": "datasets/inep_enem/server.py",
+    "added": 1,
+    "removed": 1,
+    "status": "changed"
+   },
+   {
+    "file": "datasets/inep_enem/tools.py",
+    "added": 1,
+    "removed": 1,
+    "status": "changed"
+   },
+   {
+    "file": "datasets/isp_rj/server.py",
+    "added": 1,
+    "removed": 1,
+    "status": "changed"
+   },
+   {
+    "file": "datasets/isp_rj/tools.py",
+    "added": 1,
+    "removed": 1,
+    "status": "changed"
+   },
+   {
+    "file": "datasets/spu_siapa/server.py",
+    "added": 1,
+    "removed": 1,
+    "status": "changed"
+   },
+   {
+    "file": "datasets/spu_siapa/tools.py",
+    "added": 1,
+    "removed": 1,
+    "status": "changed"
+   },
+   {
+    "file": "datasets/tse_bens/server.py",
+    "added": 1,
+    "removed": 1,
+    "status": "changed"
+   },
+   {
+    "file": "datasets/tse_bens/tools.py",
+    "added": 1,
+    "removed": 1,
+    "status": "changed"
+   },
+   {
+    "file": "datasets/tse_candidatos/server.py",
+    "added": 1,
+    "removed": 1,
+    "status": "changed"
+   },
+   {
+    "file": "datasets/tse_candidatos/tools.py",
+    "added": 1,
+    "removed": 1,
+    "status": "changed"
+   },
+   {
+    "file": "datasets/tse_fefc/server.py",
+    "added": 1,
+    "removed": 1,
+    "status": "changed"
+   },
+   {
+    "file": "datasets/tse_fefc/tools.py",
+    "added": 1,
+    "removed": 1,
+    "status": "changed"
+   },
+   {
+    "file": "datasets/tse_redes_sociais/server.py",
+    "added": 1,
+    "removed": 1,
+    "status": "changed"
+   },
+   {
+    "file": "datasets/tse_redes_sociais/tools.py",
+    "added": 1,
+    "removed": 1,
+    "status": "changed"
+   },
+   {
+    "file": "datasets/tse_votacao/server.py",
+    "added": 1,
+    "removed": 1,
+    "status": "changed"
+   },
+   {
+    "file": "datasets/tse_votacao/tools.py",
+    "added": 1,
+    "removed": 1,
+    "status": "changed"
+   },
+   {
+    "file": "server.py",
+    "added": 9,
+    "removed": 9,
+    "status": "changed"
+   }
+  ],
+  "total": 311
+ }
+}

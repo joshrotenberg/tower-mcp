@@ -1,0 +1,29 @@
+{
+  "read_documentation": [
+    {"args": {"url": "https://docs.aws.amazon.com/AmazonS3/latest/userguide/bucketnamingrules.html", "max_length": 3000}, "note": "live page, first 3000 characters"},
+    {"args": {"url": "https://docs.aws.amazon.com/AmazonS3/latest/userguide/bucketnamingrules.html", "max_length": 1500, "start_index": 3000}, "note": "pagination"},
+    {"args": {"url": "https://docs.aws.amazon.com/AmazonS3/latest/userguide/bucketnamingrules.md", "max_length": 500}, "note": ".md link is read as its .html page"},
+    {"args": {"url": "https://docs.aws.amazon.com/AmazonS3/latest/userguide/"}, "note": "not a page URL: the server's own error"},
+    {"args": {"url": "https://docs.aws.amazon.com/AmazonS3/latest/userguide/no-such-page-replay.html"}, "note": "404 upstream"},
+    {"args": {"url": "https://docs.aws.amazon.com/AmazonS3/latest/userguide/bucketnamingrules.html", "max_length": 0}, "note": "violates gt=0"}
+  ],
+  "read_sections": [
+    {"args": {"url": "https://docs.aws.amazon.com/AmazonS3/latest/userguide/bucketnamingrules.html", "section_titles": ["General purpose bucket naming rules"]}, "note": "one section"},
+    {"args": {"url": "https://docs.aws.amazon.com/AmazonS3/latest/userguide/bucketnamingrules.html", "section_titles": ["no such section replay"]}, "note": "no matching section"},
+    {"args": {"url": "https://docs.aws.amazon.com/AmazonS3/latest/userguide/bucketnamingrules.html", "section_titles": []}, "note": "empty list: the server's own error"}
+  ],
+  "search_table": [
+    {"args": {"url": "https://docs.aws.amazon.com/general/latest/gr/s3.html", "query": "us-east-1"}, "note": "rows of the S3 endpoints table"},
+    {"args": {"url": "https://docs.aws.amazon.com/general/latest/gr/s3.html", "query": "us-east-1", "max_rows": 2}, "note": "row limit"},
+    {"args": {"url": "https://docs.aws.amazon.com/general/latest/gr/s3.html", "query": "zzznomatchreplay"}, "note": "no row matches"},
+    {"args": {"url": "https://docs.aws.amazon.com/general/latest/gr/s3.html", "query": ""}, "note": "empty query: the server's own error"}
+  ],
+  "search_documentation": {"auto": false, "cases": [
+    {"args": {"search_phrase": "S3 bucket naming rules", "limit": 3}, "note": "live search API"},
+    {"args": {"search_phrase": "S3 bucket naming rules", "search_intent": "find the naming rules", "limit": 2, "product_types": ["Amazon Simple Storage Service"], "guide_types": ["User Guide"]}, "note": "every argument"},
+    {"args": {"search_phrase": "S3 bucket naming rules", "limit": 0}, "note": "violates ge=1"}
+  ]},
+  "recommend": [
+    {"args": {"url": "https://docs.aws.amazon.com/AmazonS3/latest/userguide/bucketnamingrules.html"}, "note": "live recommendations API"}
+  ]
+}

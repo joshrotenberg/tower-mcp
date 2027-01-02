@@ -1,0 +1,31 @@
+[build-system]
+requires = ["maturin>=1.9,<2"]
+build-backend = "maturin"
+
+[project]
+name = "tower-mcp"
+description = "MCP servers in Python on a Rust engine: tower-mcp owns the socket, protocol, JSON, sessions, streaming and auth; your code is the handlers"
+readme = "README.md"
+requires-python = ">=3.10"
+license = "MIT OR Apache-2.0"
+keywords = ["mcp", "model-context-protocol", "llm", "agents", "rust"]
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Rust",
+    "Typing :: Typed",
+]
+dynamic = ["version"]
+dependencies = []
+
+[project.urls]
+Repository = "https://github.com/joshrotenberg/tower-mcp"
+
+[tool.maturin]
+module-name = "tower_mcp._native"
+python-source = "python"
+manifest-path = "Cargo.toml"
+features = ["pyo3/extension-module"]
+profile = "release"
+strip = true
+exclude = ["**/__pycache__/**", "**/*.pyc"]

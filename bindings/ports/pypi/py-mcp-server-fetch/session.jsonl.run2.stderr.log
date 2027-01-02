@@ -1,0 +1,30 @@
+HTTP Request: GET http://127.0.0.1:8710/robots.txt "HTTP/1.0 200 OK"
+HTTP Request: GET http://127.0.0.1:8710/index.html "HTTP/1.0 200 OK"
+HTTP Request: GET http://127.0.0.1:8710/robots.txt "HTTP/1.0 200 OK"
+HTTP Request: GET http://127.0.0.1:8710/index.html "HTTP/1.0 200 OK"
+HTTP Request: GET http://127.0.0.1:8710/robots.txt "HTTP/1.0 200 OK"
+HTTP Request: GET http://127.0.0.1:8710/docs/guide.html "HTTP/1.0 200 OK"
+HTTP Request: GET http://127.0.0.1:8710/robots.txt "HTTP/1.0 200 OK"
+HTTP Request: GET http://127.0.0.1:8710/docs/guide.html "HTTP/1.0 200 OK"
+HTTP Request: GET http://127.0.0.1:8710/robots.txt "HTTP/1.0 200 OK"
+HTTP Request: GET http://127.0.0.1:8710/docs/guide.html "HTTP/1.0 200 OK"
+HTTP Request: GET http://127.0.0.1:8710/robots.txt "HTTP/1.0 200 OK"
+HTTP Request: GET http://127.0.0.1:8710/data.json "HTTP/1.0 200 OK"
+HTTP Request: GET http://127.0.0.1:8710/robots.txt "HTTP/1.0 200 OK"
+HTTP Request: GET http://127.0.0.1:8710/notes.txt "HTTP/1.0 200 OK"
+HTTP Request: GET http://127.0.0.1:8710/robots.txt "HTTP/1.0 200 OK"
+HTTP Request: GET http://127.0.0.1:8710/missing.html "HTTP/1.0 404 File not found"
+Tool 'fetch' failed: 'Error executing tool fetch: Failed to fetch http://127.0.0.1:8710/missing.html - status code 404'
+HTTP Request: GET http://127.0.0.1:8710/robots.txt "HTTP/1.0 200 OK"
+Tool 'fetch' failed: 'Error executing tool fetch: The sites robots.txt (http://127.0.0.1:8710/robots.txt), specifies that autonomous fetching of this page is not allowed, <useragent>ModelContextProtocol/1.0 (Autonomous; +https://github.com/modelcontextprotocol/servers)</useragent>\n<url>http://127.0.0.1:8710/private/secret.html</url><robots>\nUser-agent: *\nDisallow: /private/\n\n</robots>\nThe assistant must let the user know that it failed to view the page. The assistant may provide further guidance based on the above information.\nThe assistant can tell the user that they can try manually fetching the page by using the fetch prompt within their UI.'
+Tool 'fetch' failed: 'Error executing tool fetch: Failed to fetch robots.txt http://127.0.0.1:8719/robots.txt due to a connection issue'
+Tool 'fetch' rejected arguments: ['url']
+Tool 'fetch' rejected arguments: ['max_length']
+Tool 'fetch' rejected arguments: ['max_length']
+Tool 'fetch' rejected arguments: ['raw']
+Tool 'fetch' rejected arguments: ['url']
+Tool 'fetch' rejected arguments: ['url']
+Resource 'replay://no-such-resource' failed: 'Unknown resource: replay://no-such-resource'
+HTTP Request: GET http://127.0.0.1:8710/index.html "HTTP/1.0 200 OK"
+HTTP Request: GET http://127.0.0.1:8710/private/secret.html "HTTP/1.0 200 OK"
+HTTP Request: GET http://127.0.0.1:8710/missing.html "HTTP/1.0 404 File not found"

@@ -1,0 +1,25 @@
+Processing request of type PingRequest
+Processing request of type ListToolsRequest
+Processing request of type ListResourcesRequest
+Processing request of type ListResourceTemplatesRequest
+Processing request of type ListPromptsRequest
+Processing request of type CallToolRequest
+Processing request of type CallToolRequest
+Processing request of type CallToolRequest
+Processing request of type CallToolRequest
+Processing request of type CallToolRequest
+Processing request of type CallToolRequest
+Processing request of type CallToolRequest
+Processing request of type CallToolRequest
+Processing request of type CallToolRequest
+Processing request of type CallToolRequest
+Processing request of type CallToolRequest
+Tool '__replay_no_such_tool__' not listed, no validation will be performed
+Processing request of type ReadResourceRequest
+Processing request of type GetPromptRequest
+Error getting prompt __replay_no_such_prompt__
+Traceback (most recent call last):
+  File "/home/user/tower-mcp/bindings/ports/upstream/pypi/mcp-server-calculator/.venv/lib/python3.13/site-packages/mcp/server/fastmcp/server.py", line 1103, in get_prompt
+    raise ValueError(f"Unknown prompt: {name}")
+ValueError: Unknown prompt: __replay_no_such_prompt__
+Processing request of type PingRequest

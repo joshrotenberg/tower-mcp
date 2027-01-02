@@ -1,0 +1,130 @@
+{
+ "$sequence": [
+  {
+   "tool": "run_chdb_select_query",
+   "args": {
+    "query": "CREATE TABLE t (id UInt32, name String, score Float64) ENGINE = Memory"
+   },
+   "note": "DDL: state for the later calls"
+  },
+  {
+   "tool": "run_chdb_select_query",
+   "args": {
+    "query": "INSERT INTO t VALUES (1, 'ada', 9.5), (2, 'bob', 7.25), (3, 'cy', 8)"
+   },
+   "note": "DML"
+  }
+ ],
+ "run_chdb_select_query": [
+  {
+   "args": {
+    "query": "SELECT 1 + 1 AS x"
+   },
+   "note": "scalar"
+  },
+  {
+   "args": {
+    "query": "SELECT id, name, score FROM t ORDER BY id"
+   },
+   "note": "rows from the table made in $sequence"
+  },
+  {
+   "args": {
+    "query": "SELECT count() AS n, avg(score) AS mean, max(name) AS last FROM t"
+   },
+   "note": "aggregates"
+  },
+  {
+   "args": {
+    "query": "SELECT number, toString(number * 3) AS s FROM numbers(5)"
+   },
+   "note": "table function"
+  },
+  {
+   "args": {
+    "query": "SELECT 9007199254740993 AS big, -9007199254740993 AS small, 9007199254740991 AS safe"
+   },
+   "note": "integers outside the JS-safe range become strings"
+  },
+  {
+   "args": {
+    "query": "SELECT [1, 2, 3] AS arr, map('a', 1) AS m, toDate('2024-02-29') AS d, NULL AS nothing, 'h\u00e9llo \u4e16\u754c' AS text"
+   },
+   "note": "arrays, maps, dates, null, non-ASCII"
+  },
+  {
+   "args": {
+    "query": "SELECT * FROM t WHERE id > 100"
+   },
+   "note": "empty result"
+  },
+  {
+   "args": {
+    "query": "SELECT nope FROM t"
+   },
+   "note": "unknown column: error reported in the result text"
+  },
+  {
+   "args": {
+    "query": "SELEC 1"
+   },
+   "note": "syntax error"
+  },
+  {
+   "args": {
+    "query": ""
+   },
+   "note": "empty query"
+  }
+ ],
+ "list_databases": [
+  {
+   "args": {},
+   "note": "no ClickHouse server is listening: the connection error is the answer"
+  }
+ ],
+ "list_tables": [
+  {
+   "args": {
+    "database": "default"
+   }
+  },
+  {
+   "args": {
+    "database": "default",
+    "like": "t%",
+    "page_size": 5,
+    "include_detailed_columns": false
+   }
+  }
+ ],
+ "run_query": [
+  {
+   "args": {
+    "query": "SELECT 1"
+   }
+  },
+  {
+   "args": {
+    "query": "SELECT {x:UInt8} AS x",
+    "params": {
+     "x": 1
+    }
+   }
+  },
+  {
+   "args": {
+    "query": "DROP TABLE t"
+   },
+   "note": "destructive statement refused before any connection"
+  },
+  {
+   "args": {
+    "query": "SELECT 1",
+    "params": {
+     "1bad name": 1
+    }
+   }
+  }
+ ]
+}

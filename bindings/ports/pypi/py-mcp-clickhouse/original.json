@@ -1,0 +1,17 @@
+{
+ "command": "${ENTRY_DIR}/../../upstream/pypi/mcp-clickhouse/.venv/bin/mcp-clickhouse",
+ "args": [],
+ "env": {
+  "HOME": "${ENTRY_DIR}/../../upstream/_work/py-mcp-clickhouse/home",
+  "CLICKHOUSE_ENABLED": "true",
+  "CHDB_ENABLED": "true",
+  "CHDB_DATA_PATH": ":memory:",
+  "CLICKHOUSE_HOST": "127.0.0.1",
+  "CLICKHOUSE_PORT": "8762",
+  "CLICKHOUSE_USER": "default",
+  "CLICKHOUSE_PASSWORD": "",
+  "CLICKHOUSE_SECURE": "false",
+  "CLICKHOUSE_CONNECT_TIMEOUT": "2"
+ },
+ "source": "../../upstream/pypi/mcp-clickhouse/.venv/lib/python3.13/site-packages/mcp_clickhouse"
+}

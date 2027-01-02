@@ -1,0 +1,42 @@
+{
+ "calculate": [
+  {
+   "args": {
+    "expression": "2 + 3 * 4"
+   }
+  },
+  {
+   "args": {
+    "expression": "sqrt(16) + sin(pi/2)"
+   }
+  },
+  {
+   "args": {
+    "expression": "2^10 ÷ 4 × 3"
+   }
+  },
+  {
+   "args": {
+    "expression": "1/0"
+   },
+   "note": "ZeroDivisionError"
+  },
+  {
+   "args": {
+    "expression": "min(1,2)"
+   },
+   "note": "unknown identifier"
+  },
+  {
+   "args": {
+    "expression": "2 +"
+   },
+   "note": "syntax error"
+  },
+  {
+   "args": {
+    "expression": "-7 // 2 % 3"
+   }
+  }
+ ]
+}

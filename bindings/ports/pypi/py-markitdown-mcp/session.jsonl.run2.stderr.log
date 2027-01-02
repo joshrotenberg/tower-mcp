@@ -1,0 +1,8 @@
+Tool 'convert_to_markdown' failed: 'Error executing tool convert_to_markdown: Could not read the resource: No such file or directory.'
+Tool 'convert_to_markdown' failed: 'Error executing tool convert_to_markdown: Unsupported URI scheme: ftp. Supported schemes are: file:, data:, http:, https:'
+Tool 'convert_to_markdown' failed: 'Error executing tool convert_to_markdown: Could not fetch the resource.'
+Tool 'convert_to_markdown' failed: 'Error executing tool convert_to_markdown: Fetching the resource failed with HTTP status 404.'
+Tool 'convert_to_markdown' rejected arguments: ['uri']
+Tool 'convert_to_markdown' rejected arguments: ['uri']
+Tool '__replay_no_such_tool__' failed: 'Unknown tool: __replay_no_such_tool__'
+Resource 'replay://no-such-resource' failed: 'Unknown resource: replay://no-such-resource'

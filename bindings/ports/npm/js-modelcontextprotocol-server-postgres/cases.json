@@ -1,0 +1,52 @@
+{
+ "query": [
+  {
+   "args": {
+    "sql": "select id, name from t order by id"
+   },
+   "note": "the fixture table"
+  },
+  {
+   "args": {
+    "sql": "select 1 as one, 'x' as s, null as n, 1.5::float8 as f, true as b, array[1,2] as a"
+   },
+   "note": "value types"
+  },
+  {
+   "args": {
+    "sql": "select table_name from information_schema.tables where table_schema = 'public' order by 1"
+   }
+  },
+  {
+   "args": {
+    "sql": "select * from no_such_table"
+   },
+   "note": "PostgreSQL error (thrown by the handler)"
+  },
+  {
+   "args": {
+    "sql": "selec 1"
+   },
+   "note": "syntax error"
+  },
+  {
+   "args": {
+    "sql": "insert into t values (99, 'z')"
+   },
+   "note": "refused: read-only transaction"
+  },
+  {
+   "args": {
+    "sql": "select count(*) from t where id = 99"
+   },
+   "note": "the insert left nothing"
+  },
+  {
+   "args": {
+    "sql": "select 1 as a; select 2 as b"
+   },
+   "note": "two statements: pg returns an array of results, so `result.rows` is undefined and the text block goes out without `text`"
+  }
+ ],
+ "$resources": {}
+}

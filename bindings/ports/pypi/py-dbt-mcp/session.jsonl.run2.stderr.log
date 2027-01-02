@@ -1,0 +1,488 @@
+INFO [dbt_mcp.mcp.server] Registering product docs tools
+INFO [dbt_mcp.mcp.server] Registering MCP server tools
+INFO [dbt_mcp.mcp.server] Registering semantic layer tools
+INFO [dbt_mcp.mcp.server] Registering discovery tools
+INFO [dbt_mcp.mcp.server] Registering dbt cli tools
+INFO [dbt_mcp.mcp.server] Registering dbt codegen tools
+INFO [dbt_mcp.mcp.server] Registering dbt admin API tools
+INFO [dbt_mcp.mcp.server] Starting MCP server
+INFO [dbt_mcp.config.credentials] Settings: {'dbt_host': None, 'dbt_mcp_host': None, 'dbt_prod_env_id': None, 'dbt_env_id': None, 'dbt_dev_env_id': None, 'dbt_user_id': None, 'dbt_account_id': None, 'dbt_token': None, 'multicell_account_prefix': None, 'host_prefix': None, 'dbt_lsp_path': None, 'dbt_project_ids': None, 'dbt_project_dir': '/tmp/replay-g8echqkh/fixture', 'dbt_path': '/home/user/tower-mcp/bindings/ports/upstream/pypi/dbt-mcp/.venv/bin/dbt', 'dbt_cli_timeout': 60, 'dbt_warn_error_options': None, 'dbt_profiles_dir': '/tmp/replay-g8echqkh/fixture', 'disable_dbt_cli': False, 'disable_dbt_codegen': True, 'disable_semantic_layer': True, 'disable_discovery': True, 'disable_remote': True, 'disable_admin_api': True, 'disable_sql': True, 'disable_tools': None, 'disable_lsp': None, 'disable_product_docs': False, 'disable_mcp_server_metadata': True, 'enable_tools': None, 'enable_semantic_layer': False, 'enable_admin_api': False, 'enable_dbt_cli': False, 'enable_dbt_codegen': False, 'enable_discovery': False, 'enable_lsp': False, 'enable_sql': False, 'enable_product_docs': False, 'enable_mcp_server_metadata': False, 'disable_mcp_apps': False, 'cdn_base': 'https://cloud-ui.cdn.getdbt.com/dbt-ui/mcp-apps', 'do_not_track': '1', 'send_anonymous_usage_data': 'false', 'sl_metrics_related_max': 10, 'sl_metrics_max_response_chars': 16000}
+INFO [dbt_mcp.mcp.server] Registering proxied tools
+WARNING [dbt_mcp.mcp.server] Could not register proxied tools — credentials not yet available: DBT_HOST is required for proxied tools
+INFO [mcp.server.lowlevel.server] Processing request of type PingRequest
+INFO [mcp.server.lowlevel.server] Processing request of type ListToolsRequest
+INFO [mcp.server.lowlevel.server] Processing request of type ListResourcesRequest
+INFO [mcp.server.lowlevel.server] Processing request of type ListResourceTemplatesRequest
+INFO [mcp.server.lowlevel.server] Processing request of type ListPromptsRequest
+INFO [mcp.server.lowlevel.server] Processing request of type CallToolRequest
+INFO [dbt_mcp.mcp.server] Calling tool: search_product_docs with arguments: {'query': 'incremental models'}
+INFO [dbt_mcp.product_docs.client] Fetching llms.txt index from https://docs.getdbt.com/llms.txt
+INFO [httpx] HTTP Request: GET https://docs.getdbt.com/llms.txt "HTTP/1.1 200 OK"
+INFO [dbt_mcp.mcp.server] Tool search_product_docs called successfully in 1660ms
+INFO [mcp.server.lowlevel.server] Processing request of type CallToolRequest
+INFO [dbt_mcp.mcp.server] Calling tool: search_product_docs with arguments: {'query': 'replay'}
+INFO [dbt_mcp.mcp.server] Tool search_product_docs called successfully in 1ms
+INFO [mcp.server.lowlevel.server] Processing request of type CallToolRequest
+INFO [dbt_mcp.mcp.server] Calling tool: search_product_docs with arguments: {}
+ERROR [dbt_mcp.mcp.server] Error calling tool: search_product_docs with arguments: {} in 0ms: Error executing tool search_product_docs: 1 validation error for search_product_docsArguments
+query
+  Field required [type=missing, input_value={}, input_type=dict]
+    For further information visit https://errors.pydantic.dev/2.14/v/missing
+INFO [mcp.server.lowlevel.server] Processing request of type CallToolRequest
+INFO [dbt_mcp.mcp.server] Calling tool: search_product_docs with arguments: {'query': {'replay': 'wrong-type'}}
+ERROR [dbt_mcp.mcp.server] Error calling tool: search_product_docs with arguments: {'query': {'replay': 'wrong-type'}} in 0ms: Error executing tool search_product_docs: 1 validation error for search_product_docsArguments
+query
+  Input should be a valid string [type=string_type, input_value={'replay': 'wrong-type'}, input_type=dict]
+    For further information visit https://errors.pydantic.dev/2.14/v/string_type
+INFO [mcp.server.lowlevel.server] Processing request of type CallToolRequest
+INFO [dbt_mcp.mcp.server] Calling tool: get_product_doc_pages with arguments: {'paths': ['/docs/build/incremental-models'], 'query': 'unique_key'}
+INFO [dbt_mcp.product_docs.client] Fetching product doc page: https://docs.getdbt.com/docs/build/incremental-models.md
+INFO [httpx] HTTP Request: GET https://docs.getdbt.com/docs/build/incremental-models.md "HTTP/1.1 200 OK"
+INFO [dbt_mcp.mcp.server] Tool get_product_doc_pages called successfully in 467ms
+INFO [mcp.server.lowlevel.server] Processing request of type CallToolRequest
+INFO [dbt_mcp.mcp.server] Calling tool: get_product_doc_pages with arguments: {'paths': ['replay']}
+INFO [dbt_mcp.product_docs.client] Fetching product doc page: https://docs.getdbt.com/replay.md
+INFO [httpx] HTTP Request: GET https://docs.getdbt.com/replay.md "HTTP/1.1 404 Not Found"
+INFO [dbt_mcp.mcp.server] Tool get_product_doc_pages called successfully in 548ms
+INFO [mcp.server.lowlevel.server] Processing request of type CallToolRequest
+INFO [dbt_mcp.mcp.server] Calling tool: get_product_doc_pages with arguments: {'paths': ['replay'], 'query': 'replay'}
+INFO [dbt_mcp.product_docs.client] Fetching product doc page: https://docs.getdbt.com/replay.md
+INFO [httpx] HTTP Request: GET https://docs.getdbt.com/replay.md "HTTP/1.1 404 Not Found"
+INFO [dbt_mcp.mcp.server] Tool get_product_doc_pages called successfully in 446ms
+INFO [mcp.server.lowlevel.server] Processing request of type CallToolRequest
+INFO [dbt_mcp.mcp.server] Calling tool: get_product_doc_pages with arguments: {'query': 'unique_key'}
+ERROR [dbt_mcp.mcp.server] Error calling tool: get_product_doc_pages with arguments: {'query': 'unique_key'} in 0ms: Error executing tool get_product_doc_pages: 1 validation error for get_product_doc_pagesArguments
+paths
+  Field required [type=missing, input_value={'query': 'unique_key'}, input_type=dict]
+    For further information visit https://errors.pydantic.dev/2.14/v/missing
+INFO [mcp.server.lowlevel.server] Processing request of type CallToolRequest
+INFO [dbt_mcp.mcp.server] Calling tool: get_product_doc_pages with arguments: {'paths': 'not-an-array', 'query': 'unique_key'}
+ERROR [dbt_mcp.mcp.server] Error calling tool: get_product_doc_pages with arguments: {'paths': 'not-an-array', 'query': 'unique_key'} in 0ms: Error executing tool get_product_doc_pages: 1 validation error for get_product_doc_pagesArguments
+paths
+  Input should be a valid list [type=list_type, input_value='not-an-array', input_type=str]
+    For further information visit https://errors.pydantic.dev/2.14/v/list_type
+INFO [mcp.server.lowlevel.server] Processing request of type CallToolRequest
+INFO [dbt_mcp.mcp.server] Calling tool: build with arguments: {}
+INFO [dbt_mcp.mcp.server] Tool build called successfully in 3178ms
+INFO [mcp.server.lowlevel.server] Processing request of type CallToolRequest
+INFO [dbt_mcp.mcp.server] Calling tool: build with arguments: {'node_selection': 'one'}
+INFO [dbt_mcp.mcp.server] Tool build called successfully in 2069ms
+INFO [mcp.server.lowlevel.server] Processing request of type CallToolRequest
+INFO [dbt_mcp.mcp.server] Calling tool: build with arguments: {'node_selection': 'replay', 'yml_selector': 'replay', 'is_full_refresh': True, 'vars': '***', 'sample': 'replay'}
+INFO [dbt_mcp.mcp.server] Tool build called successfully in 1142ms
+INFO [mcp.server.lowlevel.server] Processing request of type CallToolRequest
+INFO [dbt_mcp.mcp.server] Calling tool: build with arguments: {'node_selection': {'replay': 'wrong-type'}}
+ERROR [dbt_mcp.mcp.server] Error calling tool: build with arguments: {'node_selection': {'replay': 'wrong-type'}} in 0ms: Error executing tool build: 1 validation error for buildArguments
+node_selection
+  Input should be a valid string [type=string_type, input_value={'replay': 'wrong-type'}, input_type=dict]
+    For further information visit https://errors.pydantic.dev/2.14/v/string_type
+INFO [mcp.server.lowlevel.server] Processing request of type CallToolRequest
+INFO [dbt_mcp.mcp.server] Calling tool: build with arguments: {'yml_selector': {'replay': 'wrong-type'}}
+ERROR [dbt_mcp.mcp.server] Error calling tool: build with arguments: {'yml_selector': {'replay': 'wrong-type'}} in 0ms: Error executing tool build: 1 validation error for buildArguments
+yml_selector
+  Input should be a valid string [type=string_type, input_value={'replay': 'wrong-type'}, input_type=dict]
+    For further information visit https://errors.pydantic.dev/2.14/v/string_type
+INFO [mcp.server.lowlevel.server] Processing request of type CallToolRequest
+INFO [dbt_mcp.mcp.server] Calling tool: compile with arguments: {'node_selection': 'two'}
+INFO [dbt_mcp.mcp.server] Tool compile called successfully in 1915ms
+INFO [mcp.server.lowlevel.server] Processing request of type CallToolRequest
+INFO [dbt_mcp.mcp.server] Calling tool: compile with arguments: {}
+INFO [dbt_mcp.mcp.server] Tool compile called successfully in 1933ms
+INFO [mcp.server.lowlevel.server] Processing request of type CallToolRequest
+INFO [dbt_mcp.mcp.server] Calling tool: compile with arguments: {'node_selection': 'replay', 'yml_selector': 'replay'}
+INFO [dbt_mcp.mcp.server] Tool compile called successfully in 1770ms
+INFO [mcp.server.lowlevel.server] Processing request of type CallToolRequest
+INFO [dbt_mcp.mcp.server] Calling tool: compile with arguments: {'node_selection': {'replay': 'wrong-type'}}
+ERROR [dbt_mcp.mcp.server] Error calling tool: compile with arguments: {'node_selection': {'replay': 'wrong-type'}} in 0ms: Error executing tool compile: 1 validation error for compileArguments
+node_selection
+  Input should be a valid string [type=string_type, input_value={'replay': 'wrong-type'}, input_type=dict]
+    For further information visit https://errors.pydantic.dev/2.14/v/string_type
+INFO [mcp.server.lowlevel.server] Processing request of type CallToolRequest
+INFO [dbt_mcp.mcp.server] Calling tool: compile with arguments: {'node_selection': 'two', 'yml_selector': {'replay': 'wrong-type'}}
+ERROR [dbt_mcp.mcp.server] Error calling tool: compile with arguments: {'node_selection': 'two', 'yml_selector': {'replay': 'wrong-type'}} in 0ms: Error executing tool compile: 1 validation error for compileArguments
+yml_selector
+  Input should be a valid string [type=string_type, input_value={'replay': 'wrong-type'}, input_type=dict]
+    For further information visit https://errors.pydantic.dev/2.14/v/string_type
+INFO [mcp.server.lowlevel.server] Processing request of type CallToolRequest
+INFO [dbt_mcp.mcp.server] Calling tool: docs with arguments: {}
+INFO [dbt_mcp.mcp.server] Tool docs called successfully in 2011ms
+INFO [mcp.server.lowlevel.server] Processing request of type CallToolRequest
+INFO [dbt_mcp.mcp.server] Calling tool: docs with arguments: {'__replay_unexpected__': {'replay': 'unexpected-argument'}}
+ERROR [dbt_mcp.mcp.server] Error calling tool: docs with arguments: {'__replay_unexpected__': {'replay': 'unexpected-argument'}} in 0ms: Error executing tool docs: 1 validation error for docsArguments
+__replay_unexpected__
+  Extra inputs are not permitted [type=extra_forbidden, input_value={'replay': 'unexpected-argument'}, input_type=dict]
+    For further information visit https://errors.pydantic.dev/2.14/v/extra_forbidden
+WARNING [root] Failed to validate request: 30 validation errors for ClientRequest
+PingRequest.method
+  Input should be 'ping' [type=literal_error, input_value='tools/call', input_type=str]
+    For further information visit https://errors.pydantic.dev/2.14/v/literal_error
+InitializeRequest.method
+  Input should be 'initialize' [type=literal_error, input_value='tools/call', input_type=str]
+    For further information visit https://errors.pydantic.dev/2.14/v/literal_error
+InitializeRequest.params.protocolVersion
+  Field required [type=missing, input_value={'name': 'docs', 'argumen...essToken': 'replay-29'}}, input_type=dict]
+    For further information visit https://errors.pydantic.dev/2.14/v/missing
+InitializeRequest.params.capabilities
+  Field required [type=missing, input_value={'name': 'docs', 'argumen...essToken': 'replay-29'}}, input_type=dict]
+    For further information visit https://errors.pydantic.dev/2.14/v/missing
+InitializeRequest.params.clientInfo
+  Field required [type=missing, input_value={'name': 'docs', 'argumen...essToken': 'replay-29'}}, input_type=dict]
+    For further information visit https://errors.pydantic.dev/2.14/v/missing
+CompleteRequest.method
+  Input should be 'completion/complete' [type=literal_error, input_value='tools/call', input_type=str]
+    For further information visit https://errors.pydantic.dev/2.14/v/literal_error
+CompleteRequest.params.ref
+  Field required [type=missing, input_value={'name': 'docs', 'argumen...essToken': 'replay-29'}}, input_type=dict]
+    For further information visit https://errors.pydantic.dev/2.14/v/missing
+CompleteRequest.params.argument
+  Field required [type=missing, input_value={'name': 'docs', 'argumen...essToken': 'replay-29'}}, input_type=dict]
+    For further information visit https://errors.pydantic.dev/2.14/v/missing
+SetLevelRequest.method
+  Input should be 'logging/setLevel' [type=literal_error, input_value='tools/call', input_type=str]
+    For further information visit https://errors.pydantic.dev/2.14/v/literal_error
+SetLevelRequest.params.level
+  Field required [type=missing, input_value={'name': 'docs', 'argumen...essToken': 'replay-29'}}, input_type=dict]
+    For further information visit https://errors.pydantic.dev/2.14/v/missing
+GetPromptRequest.method
+  Input should be 'prompts/get' [type=literal_error, input_value='tools/call', input_type=str]
+    For further information visit https://errors.pydantic.dev/2.14/v/literal_error
+GetPromptRequest.params.arguments
+  Input should be a valid dictionary [type=dict_type, input_value='not-an-object', input_type=str]
+    For further information visit https://errors.pydantic.dev/2.14/v/dict_type
+ListPromptsRequest.method
+  Input should be 'prompts/list' [type=literal_error, input_value='tools/call', input_type=str]
+    For further information visit https://errors.pydantic.dev/2.14/v/literal_error
+ListResourcesRequest.method
+  Input should be 'resources/list' [type=literal_error, input_value='tools/call', input_type=str]
+    For further information visit https://errors.pydantic.dev/2.14/v/literal_error
+ListResourceTemplatesRequest.method
+  Input should be 'resources/templates/list' [type=literal_error, input_value='tools/call', input_type=str]
+    For further information visit https://errors.pydantic.dev/2.14/v/literal_error
+ReadResourceRequest.method
+  Input should be 'resources/read' [type=literal_error, input_value='tools/call', input_type=str]
+    For further information visit https://errors.pydantic.dev/2.14/v/literal_error
+ReadResourceRequest.params.uri
+  Field required [type=missing, input_value={'name': 'docs', 'argumen...essToken': 'replay-29'}}, input_type=dict]
+    For further information visit https://errors.pydantic.dev/2.14/v/missing
+SubscribeRequest.method
+  Input should be 'resources/subscribe' [type=literal_error, input_value='tools/call', input_type=str]
+    For further information visit https://errors.pydantic.dev/2.14/v/literal_error
+SubscribeRequest.params.uri
+  Field required [type=missing, input_value={'name': 'docs', 'argumen...essToken': 'replay-29'}}, input_type=dict]
+    For further information visit https://errors.pydantic.dev/2.14/v/missing
+UnsubscribeRequest.method
+  Input should be 'resources/unsubscribe' [type=literal_error, input_value='tools/call', input_type=str]
+    For further information visit https://errors.pydantic.dev/2.14/v/literal_error
+UnsubscribeRequest.params.uri
+  Field required [type=missing, input_value={'name': 'docs', 'argumen...essToken': 'replay-29'}}, input_type=dict]
+    For further information visit https://errors.pydantic.dev/2.14/v/missing
+CallToolRequest.params.arguments
+  Input should be a valid dictionary [type=dict_type, input_value='not-an-object', input_type=str]
+    For further information visit https://errors.pydantic.dev/2.14/v/dict_type
+ListToolsRequest.method
+  Input should be 'tools/list' [type=literal_error, input_value='tools/call', input_type=str]
+    For further information visit https://errors.pydantic.dev/2.14/v/literal_error
+GetTaskRequest.method
+  Input should be 'tasks/get' [type=literal_error, input_value='tools/call', input_type=str]
+    For further information visit https://errors.pydantic.dev/2.14/v/literal_error
+GetTaskRequest.params.taskId
+  Field required [type=missing, input_value={'name': 'docs', 'argumen...essToken': 'replay-29'}}, input_type=dict]
+    For further information visit https://errors.pydantic.dev/2.14/v/missing
+GetTaskPayloadRequest.method
+  Input should be 'tasks/result' [type=literal_error, input_value='tools/call', input_type=str]
+    For further information visit https://errors.pydantic.dev/2.14/v/literal_error
+GetTaskPayloadRequest.params.taskId
+  Field required [type=missing, input_value={'name': 'docs', 'argumen...essToken': 'replay-29'}}, input_type=dict]
+    For further information visit https://errors.pydantic.dev/2.14/v/missing
+ListTasksRequest.method
+  Input should be 'tasks/list' [type=literal_error, input_value='tools/call', input_type=str]
+    For further information visit https://errors.pydantic.dev/2.14/v/literal_error
+CancelTaskRequest.method
+  Input should be 'tasks/cancel' [type=literal_error, input_value='tools/call', input_type=str]
+    For further information visit https://errors.pydantic.dev/2.14/v/literal_error
+CancelTaskRequest.params.taskId
+  Field required [type=missing, input_value={'name': 'docs', 'argumen...essToken': 'replay-29'}}, input_type=dict]
+    For further information visit https://errors.pydantic.dev/2.14/v/missing
+INFO [mcp.server.lowlevel.server] Processing request of type CallToolRequest
+INFO [dbt_mcp.mcp.server] Calling tool: list with arguments: {'resource_type': ['model']}
+INFO [dbt_mcp.mcp.server] Tool list called successfully in 1783ms
+INFO [mcp.server.lowlevel.server] Processing request of type CallToolRequest
+INFO [dbt_mcp.mcp.server] Calling tool: list with arguments: {'node_selection': '+two'}
+INFO [dbt_mcp.mcp.server] Tool list called successfully in 1828ms
+INFO [mcp.server.lowlevel.server] Processing request of type CallToolRequest
+INFO [dbt_mcp.mcp.server] Calling tool: list with arguments: {'resource_type': ['seed', 'test']}
+INFO [dbt_mcp.mcp.server] Tool list called successfully in 1870ms
+INFO [mcp.server.lowlevel.server] Processing request of type CallToolRequest
+INFO [dbt_mcp.mcp.server] Calling tool: list with arguments: {}
+INFO [dbt_mcp.mcp.server] Tool list called successfully in 1769ms
+INFO [mcp.server.lowlevel.server] Processing request of type CallToolRequest
+INFO [dbt_mcp.mcp.server] Calling tool: list with arguments: {'node_selection': 'replay', 'yml_selector': 'replay', 'resource_type': ['replay']}
+ERROR [dbt_mcp.mcp.server] Error calling tool: list with arguments: {'node_selection': 'replay', 'yml_selector': 'replay', 'resource_type': ['replay']} in 1ms: Error executing tool list: resource_type contains invalid values: ['replay']. Allowed values: ['all', 'analysis', 'default', 'exposure', 'function', 'metric', 'model', 'saved_query', 'seed', 'semantic_model', 'snapshot', 'source', 'test', 'unit_test']
+INFO [mcp.server.lowlevel.server] Processing request of type CallToolRequest
+INFO [dbt_mcp.mcp.server] Calling tool: list with arguments: {'resource_type': ['model'], 'node_selection': {'replay': 'wrong-type'}}
+ERROR [dbt_mcp.mcp.server] Error calling tool: list with arguments: {'resource_type': ['model'], 'node_selection': {'replay': 'wrong-type'}} in 0ms: Error executing tool list: 1 validation error for lsArguments
+node_selection
+  Input should be a valid string [type=string_type, input_value={'replay': 'wrong-type'}, input_type=dict]
+    For further information visit https://errors.pydantic.dev/2.14/v/string_type
+INFO [mcp.server.lowlevel.server] Processing request of type CallToolRequest
+INFO [dbt_mcp.mcp.server] Calling tool: list with arguments: {'resource_type': ['model'], 'yml_selector': {'replay': 'wrong-type'}}
+ERROR [dbt_mcp.mcp.server] Error calling tool: list with arguments: {'resource_type': ['model'], 'yml_selector': {'replay': 'wrong-type'}} in 0ms: Error executing tool list: 1 validation error for lsArguments
+yml_selector
+  Input should be a valid string [type=string_type, input_value={'replay': 'wrong-type'}, input_type=dict]
+    For further information visit https://errors.pydantic.dev/2.14/v/string_type
+INFO [mcp.server.lowlevel.server] Processing request of type CallToolRequest
+INFO [dbt_mcp.mcp.server] Calling tool: parse with arguments: {}
+INFO [dbt_mcp.mcp.server] Tool parse called successfully in 1788ms
+INFO [mcp.server.lowlevel.server] Processing request of type CallToolRequest
+INFO [dbt_mcp.mcp.server] Calling tool: parse with arguments: {'__replay_unexpected__': {'replay': 'unexpected-argument'}}
+ERROR [dbt_mcp.mcp.server] Error calling tool: parse with arguments: {'__replay_unexpected__': {'replay': 'unexpected-argument'}} in 0ms: Error executing tool parse: 1 validation error for parseArguments
+__replay_unexpected__
+  Extra inputs are not permitted [type=extra_forbidden, input_value={'replay': 'unexpected-argument'}, input_type=dict]
+    For further information visit https://errors.pydantic.dev/2.14/v/extra_forbidden
+WARNING [root] Failed to validate request: 30 validation errors for ClientRequest
+PingRequest.method
+  Input should be 'ping' [type=literal_error, input_value='tools/call', input_type=str]
+    For further information visit https://errors.pydantic.dev/2.14/v/literal_error
+InitializeRequest.method
+  Input should be 'initialize' [type=literal_error, input_value='tools/call', input_type=str]
+    For further information visit https://errors.pydantic.dev/2.14/v/literal_error
+InitializeRequest.params.protocolVersion
+  Field required [type=missing, input_value={'name': 'parse', 'argume...essToken': 'replay-39'}}, input_type=dict]
+    For further information visit https://errors.pydantic.dev/2.14/v/missing
+InitializeRequest.params.capabilities
+  Field required [type=missing, input_value={'name': 'parse', 'argume...essToken': 'replay-39'}}, input_type=dict]
+    For further information visit https://errors.pydantic.dev/2.14/v/missing
+InitializeRequest.params.clientInfo
+  Field required [type=missing, input_value={'name': 'parse', 'argume...essToken': 'replay-39'}}, input_type=dict]
+    For further information visit https://errors.pydantic.dev/2.14/v/missing
+CompleteRequest.method
+  Input should be 'completion/complete' [type=literal_error, input_value='tools/call', input_type=str]
+    For further information visit https://errors.pydantic.dev/2.14/v/literal_error
+CompleteRequest.params.ref
+  Field required [type=missing, input_value={'name': 'parse', 'argume...essToken': 'replay-39'}}, input_type=dict]
+    For further information visit https://errors.pydantic.dev/2.14/v/missing
+CompleteRequest.params.argument
+  Field required [type=missing, input_value={'name': 'parse', 'argume...essToken': 'replay-39'}}, input_type=dict]
+    For further information visit https://errors.pydantic.dev/2.14/v/missing
+SetLevelRequest.method
+  Input should be 'logging/setLevel' [type=literal_error, input_value='tools/call', input_type=str]
+    For further information visit https://errors.pydantic.dev/2.14/v/literal_error
+SetLevelRequest.params.level
+  Field required [type=missing, input_value={'name': 'parse', 'argume...essToken': 'replay-39'}}, input_type=dict]
+    For further information visit https://errors.pydantic.dev/2.14/v/missing
+GetPromptRequest.method
+  Input should be 'prompts/get' [type=literal_error, input_value='tools/call', input_type=str]
+    For further information visit https://errors.pydantic.dev/2.14/v/literal_error
+GetPromptRequest.params.arguments
+  Input should be a valid dictionary [type=dict_type, input_value='not-an-object', input_type=str]
+    For further information visit https://errors.pydantic.dev/2.14/v/dict_type
+ListPromptsRequest.method
+  Input should be 'prompts/list' [type=literal_error, input_value='tools/call', input_type=str]
+    For further information visit https://errors.pydantic.dev/2.14/v/literal_error
+ListResourcesRequest.method
+  Input should be 'resources/list' [type=literal_error, input_value='tools/call', input_type=str]
+    For further information visit https://errors.pydantic.dev/2.14/v/literal_error
+ListResourceTemplatesRequest.method
+  Input should be 'resources/templates/list' [type=literal_error, input_value='tools/call', input_type=str]
+    For further information visit https://errors.pydantic.dev/2.14/v/literal_error
+ReadResourceRequest.method
+  Input should be 'resources/read' [type=literal_error, input_value='tools/call', input_type=str]
+    For further information visit https://errors.pydantic.dev/2.14/v/literal_error
+ReadResourceRequest.params.uri
+  Field required [type=missing, input_value={'name': 'parse', 'argume...essToken': 'replay-39'}}, input_type=dict]
+    For further information visit https://errors.pydantic.dev/2.14/v/missing
+SubscribeRequest.method
+  Input should be 'resources/subscribe' [type=literal_error, input_value='tools/call', input_type=str]
+    For further information visit https://errors.pydantic.dev/2.14/v/literal_error
+SubscribeRequest.params.uri
+  Field required [type=missing, input_value={'name': 'parse', 'argume...essToken': 'replay-39'}}, input_type=dict]
+    For further information visit https://errors.pydantic.dev/2.14/v/missing
+UnsubscribeRequest.method
+  Input should be 'resources/unsubscribe' [type=literal_error, input_value='tools/call', input_type=str]
+    For further information visit https://errors.pydantic.dev/2.14/v/literal_error
+UnsubscribeRequest.params.uri
+  Field required [type=missing, input_value={'name': 'parse', 'argume...essToken': 'replay-39'}}, input_type=dict]
+    For further information visit https://errors.pydantic.dev/2.14/v/missing
+CallToolRequest.params.arguments
+  Input should be a valid dictionary [type=dict_type, input_value='not-an-object', input_type=str]
+    For further information visit https://errors.pydantic.dev/2.14/v/dict_type
+ListToolsRequest.method
+  Input should be 'tools/list' [type=literal_error, input_value='tools/call', input_type=str]
+    For further information visit https://errors.pydantic.dev/2.14/v/literal_error
+GetTaskRequest.method
+  Input should be 'tasks/get' [type=literal_error, input_value='tools/call', input_type=str]
+    For further information visit https://errors.pydantic.dev/2.14/v/literal_error
+GetTaskRequest.params.taskId
+  Field required [type=missing, input_value={'name': 'parse', 'argume...essToken': 'replay-39'}}, input_type=dict]
+    For further information visit https://errors.pydantic.dev/2.14/v/missing
+GetTaskPayloadRequest.method
+  Input should be 'tasks/result' [type=literal_error, input_value='tools/call', input_type=str]
+    For further information visit https://errors.pydantic.dev/2.14/v/literal_error
+GetTaskPayloadRequest.params.taskId
+  Field required [type=missing, input_value={'name': 'parse', 'argume...essToken': 'replay-39'}}, input_type=dict]
+    For further information visit https://errors.pydantic.dev/2.14/v/missing
+ListTasksRequest.method
+  Input should be 'tasks/list' [type=literal_error, input_value='tools/call', input_type=str]
+    For further information visit https://errors.pydantic.dev/2.14/v/literal_error
+CancelTaskRequest.method
+  Input should be 'tasks/cancel' [type=literal_error, input_value='tools/call', input_type=str]
+    For further information visit https://errors.pydantic.dev/2.14/v/literal_error
+CancelTaskRequest.params.taskId
+  Field required [type=missing, input_value={'name': 'parse', 'argume...essToken': 'replay-39'}}, input_type=dict]
+    For further information visit https://errors.pydantic.dev/2.14/v/missing
+INFO [mcp.server.lowlevel.server] Processing request of type CallToolRequest
+INFO [dbt_mcp.mcp.server] Calling tool: run with arguments: {'node_selection': 'two', 'is_full_refresh': True}
+INFO [dbt_mcp.mcp.server] Tool run called successfully in 2044ms
+INFO [mcp.server.lowlevel.server] Processing request of type CallToolRequest
+INFO [dbt_mcp.mcp.server] Calling tool: run with arguments: {'node_selection': 'one', 'vars': '***'}
+ERROR [dbt_mcp.mcp.server] Error calling tool: run with arguments: {'node_selection': 'one', 'vars': '***'} in 0ms: Error executing tool run: 1 validation error for runArguments
+vars
+  Input should be a valid string [type=string_type, input_value={'k': 1}, input_type=dict]
+    For further information visit https://errors.pydantic.dev/2.14/v/string_type
+INFO [mcp.server.lowlevel.server] Processing request of type CallToolRequest
+INFO [dbt_mcp.mcp.server] Calling tool: run with arguments: {'node_selection': 'one', 'vars': '***'}
+INFO [dbt_mcp.mcp.server] Tool run called successfully in 3058ms
+INFO [mcp.server.lowlevel.server] Processing request of type CallToolRequest
+INFO [dbt_mcp.mcp.server] Calling tool: run with arguments: {}
+INFO [dbt_mcp.mcp.server] Tool run called successfully in 3152ms
+INFO [mcp.server.lowlevel.server] Processing request of type CallToolRequest
+INFO [dbt_mcp.mcp.server] Calling tool: run with arguments: {'node_selection': 'replay', 'yml_selector': 'replay', 'is_full_refresh': True, 'vars': '***', 'sample': 'replay'}
+INFO [dbt_mcp.mcp.server] Tool run called successfully in 1185ms
+INFO [mcp.server.lowlevel.server] Processing request of type CallToolRequest
+INFO [dbt_mcp.mcp.server] Calling tool: run with arguments: {'node_selection': {'replay': 'wrong-type'}, 'is_full_refresh': True}
+ERROR [dbt_mcp.mcp.server] Error calling tool: run with arguments: {'node_selection': {'replay': 'wrong-type'}, 'is_full_refresh': True} in 0ms: Error executing tool run: 1 validation error for runArguments
+node_selection
+  Input should be a valid string [type=string_type, input_value={'replay': 'wrong-type'}, input_type=dict]
+    For further information visit https://errors.pydantic.dev/2.14/v/string_type
+INFO [mcp.server.lowlevel.server] Processing request of type CallToolRequest
+INFO [dbt_mcp.mcp.server] Calling tool: run with arguments: {'node_selection': 'two', 'is_full_refresh': True, 'yml_selector': {'replay': 'wrong-type'}}
+ERROR [dbt_mcp.mcp.server] Error calling tool: run with arguments: {'node_selection': 'two', 'is_full_refresh': True, 'yml_selector': {'replay': 'wrong-type'}} in 0ms: Error executing tool run: 1 validation error for runArguments
+yml_selector
+  Input should be a valid string [type=string_type, input_value={'replay': 'wrong-type'}, input_type=dict]
+    For further information visit https://errors.pydantic.dev/2.14/v/string_type
+INFO [mcp.server.lowlevel.server] Processing request of type CallToolRequest
+INFO [dbt_mcp.mcp.server] Calling tool: test with arguments: {'node_selection': 'one'}
+INFO [dbt_mcp.mcp.server] Tool test called successfully in 1969ms
+INFO [mcp.server.lowlevel.server] Processing request of type CallToolRequest
+INFO [dbt_mcp.mcp.server] Calling tool: test with arguments: {}
+INFO [dbt_mcp.mcp.server] Tool test called successfully in 2020ms
+INFO [mcp.server.lowlevel.server] Processing request of type CallToolRequest
+INFO [dbt_mcp.mcp.server] Calling tool: test with arguments: {'node_selection': 'replay', 'yml_selector': 'replay', 'vars': '***'}
+INFO [dbt_mcp.mcp.server] Tool test called successfully in 1155ms
+INFO [mcp.server.lowlevel.server] Processing request of type CallToolRequest
+INFO [dbt_mcp.mcp.server] Calling tool: test with arguments: {'node_selection': {'replay': 'wrong-type'}}
+ERROR [dbt_mcp.mcp.server] Error calling tool: test with arguments: {'node_selection': {'replay': 'wrong-type'}} in 0ms: Error executing tool test: 1 validation error for testArguments
+node_selection
+  Input should be a valid string [type=string_type, input_value={'replay': 'wrong-type'}, input_type=dict]
+    For further information visit https://errors.pydantic.dev/2.14/v/string_type
+INFO [mcp.server.lowlevel.server] Processing request of type CallToolRequest
+INFO [dbt_mcp.mcp.server] Calling tool: test with arguments: {'node_selection': 'one', 'yml_selector': {'replay': 'wrong-type'}}
+ERROR [dbt_mcp.mcp.server] Error calling tool: test with arguments: {'node_selection': 'one', 'yml_selector': {'replay': 'wrong-type'}} in 0ms: Error executing tool test: 1 validation error for testArguments
+yml_selector
+  Input should be a valid string [type=string_type, input_value={'replay': 'wrong-type'}, input_type=dict]
+    For further information visit https://errors.pydantic.dev/2.14/v/string_type
+INFO [mcp.server.lowlevel.server] Processing request of type CallToolRequest
+INFO [dbt_mcp.mcp.server] Calling tool: show with arguments: {'sql_query': '***', 'limit': 5}
+INFO [dbt_mcp.mcp.server] Tool show called successfully in 2051ms
+INFO [mcp.server.lowlevel.server] Processing request of type CallToolRequest
+INFO [dbt_mcp.mcp.server] Calling tool: show with arguments: {'sql_query': '***'}
+INFO [dbt_mcp.mcp.server] Tool show called successfully in 2053ms
+INFO [mcp.server.lowlevel.server] Processing request of type CallToolRequest
+INFO [dbt_mcp.mcp.server] Calling tool: show with arguments: {'sql_query': '***'}
+INFO [dbt_mcp.mcp.server] Tool show called successfully in 1995ms
+INFO [mcp.server.lowlevel.server] Processing request of type CallToolRequest
+INFO [dbt_mcp.mcp.server] Calling tool: show with arguments: {'sql_query': '***', 'limit': 5}
+INFO [dbt_mcp.mcp.server] Tool show called successfully in 2019ms
+INFO [mcp.server.lowlevel.server] Processing request of type CallToolRequest
+INFO [dbt_mcp.mcp.server] Calling tool: show with arguments: {'limit': 5}
+ERROR [dbt_mcp.mcp.server] Error calling tool: show with arguments: {'limit': 5} in 0ms: Error executing tool show: 1 validation error for showArguments
+sql_query
+  Field required [type=missing, input_value={'limit': 5}, input_type=dict]
+    For further information visit https://errors.pydantic.dev/2.14/v/missing
+INFO [mcp.server.lowlevel.server] Processing request of type CallToolRequest
+INFO [dbt_mcp.mcp.server] Calling tool: show with arguments: {'sql_query': '***', 'limit': 5}
+ERROR [dbt_mcp.mcp.server] Error calling tool: show with arguments: {'sql_query': '***', 'limit': 5} in 0ms: Error executing tool show: 1 validation error for showArguments
+sql_query
+  Input should be a valid string [type=string_type, input_value={'replay': 'wrong-type'}, input_type=dict]
+    For further information visit https://errors.pydantic.dev/2.14/v/string_type
+INFO [mcp.server.lowlevel.server] Processing request of type CallToolRequest
+INFO [dbt_mcp.mcp.server] Calling tool: clone with arguments: {'state_path': '/tmp/replay-g8echqkh/fixture/target'}
+INFO [dbt_mcp.mcp.server] Tool clone called successfully in 2023ms
+INFO [mcp.server.lowlevel.server] Processing request of type CallToolRequest
+INFO [dbt_mcp.mcp.server] Calling tool: clone with arguments: {}
+INFO [dbt_mcp.mcp.server] Tool clone called successfully in 1801ms
+INFO [mcp.server.lowlevel.server] Processing request of type CallToolRequest
+INFO [dbt_mcp.mcp.server] Calling tool: clone with arguments: {'node_selection': 'replay', 'yml_selector': 'replay', 'is_full_refresh': True, 'vars': '***', 'state_path': '/tmp/replay-g8echqkh/fixture/replay.txt'}
+INFO [dbt_mcp.mcp.server] Tool clone called successfully in 1152ms
+INFO [mcp.server.lowlevel.server] Processing request of type CallToolRequest
+INFO [dbt_mcp.mcp.server] Calling tool: clone with arguments: {'state_path': '/tmp/replay-g8echqkh/fixture/target', 'node_selection': {'replay': 'wrong-type'}}
+ERROR [dbt_mcp.mcp.server] Error calling tool: clone with arguments: {'state_path': '/tmp/replay-g8echqkh/fixture/target', 'node_selection': {'replay': 'wrong-type'}} in 0ms: Error executing tool clone: 1 validation error for cloneArguments
+node_selection
+  Input should be a valid string [type=string_type, input_value={'replay': 'wrong-type'}, input_type=dict]
+    For further information visit https://errors.pydantic.dev/2.14/v/string_type
+INFO [mcp.server.lowlevel.server] Processing request of type CallToolRequest
+INFO [dbt_mcp.mcp.server] Calling tool: clone with arguments: {'state_path': '/tmp/replay-g8echqkh/fixture/target', 'yml_selector': {'replay': 'wrong-type'}}
+ERROR [dbt_mcp.mcp.server] Error calling tool: clone with arguments: {'state_path': '/tmp/replay-g8echqkh/fixture/target', 'yml_selector': {'replay': 'wrong-type'}} in 0ms: Error executing tool clone: 1 validation error for cloneArguments
+yml_selector
+  Input should be a valid string [type=string_type, input_value={'replay': 'wrong-type'}, input_type=dict]
+    For further information visit https://errors.pydantic.dev/2.14/v/string_type
+INFO [mcp.server.lowlevel.server] Processing request of type CallToolRequest
+INFO [dbt_mcp.mcp.server] Calling tool: get_lineage_dev with arguments: {'unique_id': 'model.fixture.two'}
+INFO [dbt_mcp.mcp.server] Tool get_lineage_dev called successfully in 1799ms
+INFO [mcp.server.lowlevel.server] Processing request of type CallToolRequest
+INFO [dbt_mcp.mcp.server] Calling tool: get_lineage_dev with arguments: {'unique_id': 'model.fixture.one', 'depth': 1, 'types': ['Model', 'Seed']}
+INFO [dbt_mcp.mcp.server] Tool get_lineage_dev called successfully in 1780ms
+INFO [mcp.server.lowlevel.server] Processing request of type CallToolRequest
+INFO [dbt_mcp.mcp.server] Calling tool: get_lineage_dev with arguments: {'unique_id': 'replay'}
+INFO [dbt_mcp.mcp.server] Tool get_lineage_dev called successfully in 1761ms
+INFO [mcp.server.lowlevel.server] Processing request of type CallToolRequest
+INFO [dbt_mcp.mcp.server] Calling tool: get_lineage_dev with arguments: {'unique_id': 'replay', 'types': ['Model'], 'depth': 5}
+INFO [dbt_mcp.mcp.server] Tool get_lineage_dev called successfully in 1781ms
+INFO [mcp.server.lowlevel.server] Processing request of type CallToolRequest
+INFO [dbt_mcp.mcp.server] Calling tool: get_lineage_dev with arguments: {}
+ERROR [dbt_mcp.mcp.server] Error calling tool: get_lineage_dev with arguments: {} in 0ms: Error executing tool get_lineage_dev: 1 validation error for get_lineage_devArguments
+unique_id
+  Field required [type=missing, input_value={}, input_type=dict]
+    For further information visit https://errors.pydantic.dev/2.14/v/missing
+INFO [mcp.server.lowlevel.server] Processing request of type CallToolRequest
+INFO [dbt_mcp.mcp.server] Calling tool: get_lineage_dev with arguments: {'unique_id': {'replay': 'wrong-type'}}
+ERROR [dbt_mcp.mcp.server] Error calling tool: get_lineage_dev with arguments: {'unique_id': {'replay': 'wrong-type'}} in 0ms: Error executing tool get_lineage_dev: 1 validation error for get_lineage_devArguments
+unique_id
+  Input should be a valid string [type=string_type, input_value={'replay': 'wrong-type'}, input_type=dict]
+    For further information visit https://errors.pydantic.dev/2.14/v/string_type
+INFO [mcp.server.lowlevel.server] Processing request of type CallToolRequest
+INFO [dbt_mcp.mcp.server] Calling tool: get_node_details_dev with arguments: {'node_id': 'model.fixture.one'}
+INFO [dbt_mcp.mcp.server] Tool get_node_details_dev called successfully in 3534ms
+INFO [mcp.server.lowlevel.server] Processing request of type CallToolRequest
+INFO [dbt_mcp.mcp.server] Calling tool: get_node_details_dev with arguments: {'node_id': 'two'}
+INFO [dbt_mcp.mcp.server] Tool get_node_details_dev called successfully in 1762ms
+INFO [mcp.server.lowlevel.server] Processing request of type CallToolRequest
+INFO [dbt_mcp.mcp.server] Calling tool: get_node_details_dev with arguments: {'node_id': 'replay'}
+ERROR [dbt_mcp.mcp.server] Error calling tool: get_node_details_dev with arguments: {'node_id': 'replay'} in 1770ms: Error executing tool get_node_details_dev: No node found for selector: replay
+INFO [mcp.server.lowlevel.server] Processing request of type CallToolRequest
+INFO [dbt_mcp.mcp.server] Calling tool: get_node_details_dev with arguments: {}
+ERROR [dbt_mcp.mcp.server] Error calling tool: get_node_details_dev with arguments: {} in 0ms: Error executing tool get_node_details_dev: 1 validation error for get_node_details_devArguments
+node_id
+  Field required [type=missing, input_value={}, input_type=dict]
+    For further information visit https://errors.pydantic.dev/2.14/v/missing
+INFO [mcp.server.lowlevel.server] Processing request of type CallToolRequest
+INFO [dbt_mcp.mcp.server] Calling tool: get_node_details_dev with arguments: {'node_id': {'replay': 'wrong-type'}}
+ERROR [dbt_mcp.mcp.server] Error calling tool: get_node_details_dev with arguments: {'node_id': {'replay': 'wrong-type'}} in 0ms: Error executing tool get_node_details_dev: 1 validation error for get_node_details_devArguments
+node_id
+  Input should be a valid string [type=string_type, input_value={'replay': 'wrong-type'}, input_type=dict]
+    For further information visit https://errors.pydantic.dev/2.14/v/string_type
+INFO [mcp.server.lowlevel.server] Processing request of type CallToolRequest
+WARNING [mcp.server.lowlevel.server] Tool '__replay_no_such_tool__' not listed, no validation will be performed
+INFO [dbt_mcp.mcp.server] Calling tool: __replay_no_such_tool__ with arguments: {}
+ERROR [dbt_mcp.mcp.server] Error calling tool: __replay_no_such_tool__ with arguments: {} in 0ms: Unknown or unavailable tool: __replay_no_such_tool__
+INFO [mcp.server.lowlevel.server] Processing request of type ReadResourceRequest
+INFO [httpx] HTTP Request: GET https://cloud-ui.cdn.getdbt.com/dbt-ui/mcp-apps/get-lineage/index.html "HTTP/1.1 200 OK"
+INFO [mcp.server.lowlevel.server] Processing request of type ReadResourceRequest
+INFO [mcp.server.lowlevel.server] Processing request of type GetPromptRequest
+ERROR [mcp.server.fastmcp.server] Error getting prompt __replay_no_such_prompt__
+Traceback (most recent call last):
+  File "/home/user/tower-mcp/bindings/ports/upstream/pypi/dbt-mcp/.venv/lib/python3.13/site-packages/mcp/server/fastmcp/server.py", line 1103, in get_prompt
+    raise ValueError(f"Unknown prompt: {name}")
+ValueError: Unknown prompt: __replay_no_such_prompt__
+INFO [mcp.server.lowlevel.server] Processing request of type PingRequest
+INFO [dbt_mcp.mcp.server] Shutting down MCP server

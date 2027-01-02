@@ -1,0 +1,5 @@
+{
+ "command": "node",
+ "args": ["${ENTRY_DIR}/../../upstream/_work/js-modelcontextprotocol-server-filesystem-port/server/index.js", "${FIXTURE}"],
+ "source": "../../upstream/_work/js-modelcontextprotocol-server-filesystem-port/server"
+}

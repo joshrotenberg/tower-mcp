@@ -1,0 +1,4 @@
+code,qty,when,label
+007,12,2026-01-31,=SUM(A1)
+008,3.5,2026-02-01,plain
+009,TRUE,31/12/2026,"quoted, text"

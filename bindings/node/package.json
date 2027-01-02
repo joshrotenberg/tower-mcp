@@ -1,0 +1,110 @@
+{
+  "name": "@tower-mcp/server",
+  "version": "0.1.0",
+  "description": "MCP servers in JavaScript on the tower-mcp Rust engine: the engine owns the socket, protocol, JSON, sessions, streaming and auth; your code is the handlers",
+  "license": "(MIT OR Apache-2.0)",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/joshrotenberg/tower-mcp.git",
+    "directory": "bindings/node"
+  },
+  "keywords": [
+    "mcp",
+    "model-context-protocol",
+    "server",
+    "rust",
+    "napi"
+  ],
+  "main": "index.js",
+  "module": "index.mjs",
+  "types": "index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./index.d.ts",
+      "import": "./index.mjs",
+      "require": "./index.js"
+    },
+    "./sdk": {
+      "types": "./sdk.d.ts",
+      "import": "./sdk-v1.mjs",
+      "require": "./sdk-v1.js"
+    },
+    "./sdk/*": {
+      "types": "./sdk.d.ts",
+      "import": "./sdk-v1.mjs",
+      "require": "./sdk-v1.js"
+    },
+    "./v2": {
+      "types": "./sdk.d.ts",
+      "import": "./sdk-v2.mjs",
+      "require": "./sdk-v2.js"
+    },
+    "./v2/*": {
+      "types": "./sdk.d.ts",
+      "import": "./sdk-v2.mjs",
+      "require": "./sdk-v2.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "index.js",
+    "index.mjs",
+    "index.d.ts",
+    "native.js",
+    "zod.js",
+    "sdk.js",
+    "sdk-mrtr.js",
+    "sdk-results.js",
+    "sdk-json-schema.js",
+    "sdk-v1.js",
+    "sdk-v1.mjs",
+    "sdk-v2.js",
+    "sdk-v2.mjs",
+    "sdk.d.ts",
+    "README.md"
+  ],
+  "engines": {
+    "node": ">= 18"
+  },
+  "napi": {
+    "binaryName": "tower-mcp",
+    "packageName": "@tower-mcp/server",
+    "targets": [
+      "x86_64-unknown-linux-gnu",
+      "aarch64-unknown-linux-gnu",
+      "x86_64-unknown-linux-musl",
+      "x86_64-apple-darwin",
+      "aarch64-apple-darwin",
+      "x86_64-pc-windows-msvc"
+    ]
+  },
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "build:debug": "node scripts/build.mjs --debug",
+    "test": "node scripts/test.mjs",
+    "pack:check": "node scripts/pack-check.mjs"
+  },
+  "peerDependencies": {
+    "zod": "^3.23.0 || ^4.0.0",
+    "zod-to-json-schema": "^3.23.0"
+  },
+  "peerDependenciesMeta": {
+    "zod": {
+      "optional": true
+    },
+    "zod-to-json-schema": {
+      "optional": true
+    }
+  },
+  "optionalDependencies": {
+    "@tower-mcp/server-linux-x64-gnu": "0.1.0",
+    "@tower-mcp/server-linux-arm64-gnu": "0.1.0",
+    "@tower-mcp/server-linux-x64-musl": "0.1.0",
+    "@tower-mcp/server-darwin-x64": "0.1.0",
+    "@tower-mcp/server-darwin-arm64": "0.1.0",
+    "@tower-mcp/server-win32-x64-msvc": "0.1.0"
+  },
+  "devDependencies": {
+    "zod": "^4.0.0"
+  }
+}

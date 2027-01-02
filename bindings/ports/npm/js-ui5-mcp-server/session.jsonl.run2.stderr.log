@@ -1,0 +1,127 @@
+[info] tools:get_guidelines: Retrieving UI5 guidelines...
+[info] tools:get_guidelines: Retrieving UI5 guidelines...
+[info] tools:run_ui5_linter: Running UI5 linter on project at /tmp/replay-z45j6ujm/fixture/app
+[info] tools:run_ui5_linter:   Fix enabled: false
+[info] tools:run_ui5_linter:   Provide context information: false
+[info] tools:run_ui5_linter: Running UI5 linter on project at /tmp/replay-z45j6ujm/fixture/app
+[info] tools:run_ui5_linter:   File patterns: webapp/controller/Main.controller.js
+[info] tools:run_ui5_linter:   Fix enabled: false
+[info] tools:run_ui5_linter:   Provide context information: true
+[info] tools:get_api_reference:resources: Fetching API JSON files for OpenUI5 version 1.136.5...
+[error] tools:get_api_reference:resources: Failed to fetch resource from CDN. Error: The requested resource does not exist for URL: https://sdk.openui5.org/1.136.5/resources/sap-ui-version.json
+[error] tools:get_api_reference:resources: Cause: The requested resource does not exist
+[info] tools:get_api_reference:resources: Fetching API JSON files for OpenUI5 version 1.136.5...
+[error] tools:get_api_reference:resources: Failed to fetch resource from CDN. Error: The requested resource does not exist for URL: https://sdk.openui5.org/1.136.5/resources/sap-ui-version.json
+[error] tools:get_api_reference:resources: Cause: The requested resource does not exist
+[info] tools:get_api_reference:resources: Fetching API JSON files for OpenUI5 version 1.136.5...
+[error] tools:get_api_reference:resources: Failed to fetch resource from CDN. Error: The requested resource does not exist for URL: https://sdk.openui5.org/1.136.5/resources/sap-ui-version.json
+[error] tools:get_api_reference:resources: Cause: The requested resource does not exist
+[info] tools:get_api_reference:resources: Fetching API JSON files for OpenUI5 version 1.136.5...
+[error] tools:get_api_reference:resources: Failed to fetch resource from CDN. Error: The requested resource does not exist for URL: https://sdk.openui5.org/1.136.5/resources/sap-ui-version.json
+[error] tools:get_api_reference:resources: Cause: The requested resource does not exist
+[info] tools:get_api_reference:resources: Fetching API JSON files for OpenUI5 version 1.136.5...
+[error] tools:get_api_reference:resources: Failed to fetch resource from CDN. Error: The requested resource does not exist for URL: https://sdk.openui5.org/1.136.5/resources/sap-ui-version.json
+[error] tools:get_api_reference:resources: Cause: The requested resource does not exist
+[info] tools:get_api_reference:resources: Fetching API JSON files for OpenUI5 version 1.136.5...
+[error] tools:get_api_reference:resources: Failed to fetch resource from CDN. Error: The requested resource does not exist for URL: https://sdk.openui5.org/1.136.5/resources/sap-ui-version.json
+[error] tools:get_api_reference:resources: Cause: The requested resource does not exist
+[info] tools:get_api_reference:resources: Fetching API JSON files for OpenUI5 version 1.136.5...
+[error] tools:get_api_reference:resources: Failed to fetch resource from CDN. Error: The requested resource does not exist for URL: https://sdk.openui5.org/1.136.5/resources/sap-ui-version.json
+[error] tools:get_api_reference:resources: Cause: The requested resource does not exist
+[info] tools:get_api_reference:resources: Fetching API JSON files for OpenUI5 version 1.136.5...
+[error] tools:get_api_reference:resources: Failed to fetch resource from CDN. Error: The requested resource does not exist for URL: https://sdk.openui5.org/1.136.5/resources/sap-ui-version.json
+[error] tools:get_api_reference:resources: Cause: The requested resource does not exist
+[info] tools:get_api_reference:resources: Fetching API JSON files for OpenUI5 version 1.136.5...
+[error] tools:get_api_reference:resources: Failed to fetch resource from CDN. Error: The requested resource does not exist for URL: https://sdk.openui5.org/1.136.5/resources/sap-ui-version.json
+[error] tools:get_api_reference:resources: Cause: The requested resource does not exist
+[info] tools:get_api_reference:resources: Fetching API JSON files for OpenUI5 version 1.136.5...
+[error] tools:get_api_reference:resources: Failed to fetch resource from CDN. Error: The requested resource does not exist for URL: https://sdk.openui5.org/1.136.5/resources/sap-ui-version.json
+[error] tools:get_api_reference:resources: Cause: The requested resource does not exist
+[info] tools:run_ui5_linter: Running UI5 linter on project at relative/dir
+[info] tools:run_ui5_linter:   Fix enabled: false
+[info] tools:run_ui5_linter:   Provide context information: true
+[info] tools:get_api_reference: Searching API reference with query 'sap.m.Button' based on project '/tmp/replay-z45j6ujm/fixture/app'
+[info] tools:get_api_reference:resources: Fetching API JSON files for OpenUI5 version 1.120.52...
+[info] tools:get_api_reference: Searching API reference with query 'sap.m.Button#text' based on project '/tmp/replay-z45j6ujm/fixture/app'
+[info] tools:get_api_reference: Searching API reference with query 'sap.no.SuchThing' based on project '/tmp/replay-z45j6ujm/fixture/app'
+[info] tools:get_project_info: Retrieving project info for project at '/tmp/replay-z45j6ujm/fixture/app'
+[info] tools:get_version_info:getVersionInfo: Fetching version information for OpenUI5 from https://sdk.openui5.org/version.json
+[info] tools:get_project_info: Retrieving project info for project at '/tmp/replay-z45j6ujm/fixture/app/webapp/Component.js'
+[info] tools:get_project_info: Retrieving project info for project at '/tmp/replay-z45j6ujm/fixture/nope'
+[error] utils: An internal server error occurred:
+[error] utils: ENOENT: no such file or directory, realpath '/tmp/replay-z45j6ujm/fixture/nope'
+[info] tools:create_ui5_app: Creating a new UI5 application at /tmp/replay-z45j6ujm/fixture
+[info] tools:create_ui5_app:    Using framework: OpenUI5, version: 1.120.52
+[info] tools:create_ui5_app:    Namespace: com.fixture.created
+[info] tools:create_ui5_app:    OData V4 URL: undefined
+[info] tools:create_ui5_app:    OData entity set: undefined
+[info] tools:create_ui5_app:    Create app directory: true
+[info] tools:create_ui5_app:    Run npm install: false
+[info] tools:create_ui5_app:    Initialize git repository: false
+[info] tools:create_ui5_app:    TypeScript: false
+[info] tools:create_ui5_app: Creating a new UI5 application at /tmp/replay-z45j6ujm/fixture
+[info] tools:create_ui5_app:    Using framework: OpenUI5, version: 1.120.52
+[info] tools:create_ui5_app:    Namespace: com.fixture.created
+[info] tools:create_ui5_app:    OData V4 URL: undefined
+[info] tools:create_ui5_app:    OData entity set: undefined
+[info] tools:create_ui5_app:    Create app directory: true
+[info] tools:create_ui5_app:    Run npm install: false
+[info] tools:create_ui5_app:    Initialize git repository: false
+[info] tools:create_ui5_app:    TypeScript: false
+[info] tools:create_ui5_app: Creating a new UI5 application at /tmp/replay-z45j6ujm/fixture
+[info] tools:create_ui5_app:    Using framework: OpenUI5, version: 1.120.52
+[info] tools:create_ui5_app:    Namespace: com.fixture.ts
+[info] tools:create_ui5_app:    OData V4 URL: undefined
+[info] tools:create_ui5_app:    OData entity set: undefined
+[info] tools:create_ui5_app:    Create app directory: true
+[info] tools:create_ui5_app:    Run npm install: false
+[info] tools:create_ui5_app:    Initialize git repository: false
+[info] tools:create_ui5_app:    TypeScript: true
+[info] tools:create_ui5_app: Creating a new UI5 application at relative
+[info] tools:create_ui5_app:    Using framework: SAPUI5, version: undefined
+[info] tools:create_ui5_app:    Namespace: com.fixture.rel
+[info] tools:create_ui5_app:    OData V4 URL: undefined
+[info] tools:create_ui5_app:    OData entity set: undefined
+[info] tools:create_ui5_app:    Create app directory: true
+[info] tools:create_ui5_app:    Run npm install: true
+[info] tools:create_ui5_app:    Initialize git repository: true
+[info] tools:create_ui5_app:    TypeScript: true
+[info] tools:get_version_info: Retrieving version info for framework 'OpenUI5'
+[info] tools:get_integration_cards_guidelines: Retrieving Integration Cards guidelines...
+[info] tools:get_integration_cards_guidelines: Retrieving Integration Cards guidelines...
+[info] utils:ui5Manifest: Fetching UI5 to manifest version mapping
+[info] utils:ui5Manifest: Fetched UI5 to manifest version mapping from https://raw.githubusercontent.com/UI5/manifest/main/mapping.json
+[info] tools:create_integration_card: Creating a new Integration Card at /tmp/replay-z45j6ujm/fixture
+[info] tools:create_integration_card: Card folder name: card
+[info] tools:create_integration_card: Card type: List
+[info] tools:create_integration_card: Using manifest version: 1.92.0
+[info] utils:ui5Manifest: Loading cached UI5 to manifest version mapping
+[info] tools:create_integration_card: Creating a new Integration Card at /tmp/replay-z45j6ujm/fixture
+[info] tools:create_integration_card: Card folder name: table
+[info] tools:create_integration_card: Card type: Table
+[info] tools:create_integration_card: Using manifest version: 1.92.0
+[info] utils:ui5Manifest: Loading cached UI5 to manifest version mapping
+[info] tools:create_integration_card: Creating a new Integration Card at /tmp/replay-z45j6ujm/fixture
+[info] tools:create_integration_card: Card folder name: other
+[info] tools:create_integration_card: Card type: List
+[info] tools:create_integration_card: Using manifest version: 1.92.0
+[info] tools:run_manifest_validation: Running manifest validation on /tmp/replay-z45j6ujm/fixture/app/webapp/manifest.json...
+[info] tools:run_manifest_validation:runValidation: Starting manifest validation for file: /tmp/replay-z45j6ujm/fixture/app/webapp/manifest.json
+[info] tools:run_manifest_validation:runValidation: Using manifest version: 1.59.0
+[info] utils:ui5Manifest: Fetching schema for manifest version: 1.59.0
+[info] utils:ui5Manifest: Fetched UI5 manifest schema from https://raw.githubusercontent.com/UI5/manifest/v1.59.0/schema.json
+[info] tools:run_manifest_validation:createValidationFunction: Using Draft-07 validation (detected from $schema: http://json-schema.org/draft-07/schema#)
+[info] tools:run_manifest_validation:createValidationFunction: Loading external schema: https://adaptivecards.io/schemas/adaptive-card.json
+[info] tools:run_manifest_validation:runValidation: Manifest validation successful
+[info] tools:run_manifest_validation: Running manifest validation on /tmp/replay-z45j6ujm/fixture/bad-manifest.json...
+[info] tools:run_manifest_validation:runValidation: Starting manifest validation for file: /tmp/replay-z45j6ujm/fixture/bad-manifest.json
+[info] tools:run_manifest_validation:runValidation: Using manifest version: 1.59.0
+[info] utils:ui5Manifest: Loading cached schema for manifest version: 1.59.0
+[info] tools:run_manifest_validation:createValidationFunction: Using Draft-07 validation (detected from $schema: http://json-schema.org/draft-07/schema#)
+[info] tools:run_manifest_validation:createValidationFunction: Loading cached schema: https://adaptivecards.io/schemas/adaptive-card.json
+[info] tools:run_manifest_validation:runValidation: Manifest validation failed with 4 error(s)
+[info] tools:run_manifest_validation: Running manifest validation on /tmp/replay-z45j6ujm/fixture/missing.json...
+[error] utils: An internal server error occurred:
+[error] utils: ENOENT: no such file or directory, realpath '/tmp/replay-z45j6ujm/fixture/missing.json'
+[info] tools:get_typescript_conversion_guidelines: Retrieving TypeScript conversion guidelines...
+[info] tools:get_typescript_conversion_guidelines: Retrieving TypeScript conversion guidelines...

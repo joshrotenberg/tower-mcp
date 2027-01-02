@@ -1,0 +1,3 @@
+{"command": "${ENTRY_DIR}/../../upstream/pypi/excel-mcp-server/.venv/bin/excel-mcp-server",
+ "args": ["stdio"],
+ "source": "../../upstream/pypi/excel-mcp-server/.venv/lib/python3.13/site-packages/excel_mcp"}

@@ -1,0 +1,14 @@
+{
+ "prepare": ["node", "${ENTRY_DIR}/../../manifest/tools/sync_node_binding.mjs",
+  "${ENTRY_DIR}/../../upstream/_work/js-qwen-code-node-repl-mcp-port/node_modules/@tower-mcp/server"],
+ "command": "node",
+ "args": ["${ENTRY_DIR}/../../upstream/_work/js-qwen-code-node-repl-mcp-port/node_modules/@qwen-code/node-repl-mcp/dist/index.js"],
+ "env": {
+  "HOME": "${TMPDIR}/home",
+  "XDG_CONFIG_HOME": "${TMPDIR}/home/.config",
+  "XDG_DATA_HOME": "${TMPDIR}/home/.local/share",
+  "XDG_CACHE_HOME": "${TMPDIR}/home/.cache"
+ },
+ "source": "../../upstream/_work/js-qwen-code-node-repl-mcp-port/node_modules/@qwen-code/node-repl-mcp/dist",
+ "timeoutSec": 60
+}

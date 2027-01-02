@@ -1,0 +1,350 @@
+{
+ "listar_features": {
+  "auto": false,
+  "cases": [
+   {
+    "args": {}
+   }
+  ]
+ },
+ "recomendar_tools": {
+  "auto": false,
+  "cases": [
+   {
+    "args": {
+     "query": "gastos do governo federal"
+    },
+    "note": "no ANTHROPIC_API_KEY: the tool answers with its own notice (the LLM path needs a paid key)"
+   }
+  ]
+ },
+ "planejar_consulta": {
+  "auto": false,
+  "cases": [
+   {
+    "args": {
+     "query": "compare os gastos de dois deputados"
+    },
+    "note": "same: only the keyless notice can be replayed"
+   }
+  ]
+ },
+ "listar_datasets_disponiveis": {
+  "auto": false,
+  "cases": [
+   {
+    "args": {}
+   }
+  ]
+ },
+ "executar_lote": {
+  "auto": false,
+  "cases": [
+   {
+    "args": {
+     "consultas": [
+      {
+       "tool": "redator_gerar_numeracao",
+       "args": {
+        "tipo": "oficio",
+        "numero": 652,
+        "ano": 2026,
+        "setor": "SAA/SE/MT"
+       }
+      },
+      {
+       "tool": "redator_consultar_pronome_tratamento",
+       "args": {
+        "cargo": "ministro"
+       }
+      },
+      {
+       "tool": "redator_listar_tipos_documento",
+       "args": {}
+      }
+     ]
+    },
+    "note": "three local tools in one batch"
+   },
+   {
+    "args": {
+     "consultas": "[{\"tool\": \"redator_formatar_data_extenso\", \"args\": {\"cidade\": \"Recife\", \"estado\": \"PE\"}}]"
+    },
+    "note": "consultas as a JSON string: accepted by the server's TolerantArgumentsMiddleware"
+   },
+   {
+    "args": {
+     "consultas": [
+      {
+       "tool": "redator_gerar_numeracao",
+       "args": "{\"tipo\": \"portaria\", \"numero\": 7}"
+      }
+     ]
+    },
+    "note": "args as a JSON string"
+   },
+   {
+    "args": {
+     "consultas": [
+      {
+       "tool": "nao_existe",
+       "args": {}
+      },
+      {
+       "tool": "redator_gerar_numeracao",
+       "args": {
+        "numero": 1
+       }
+      },
+      {
+       "tool": "redator_gerar_numeracao",
+       "args": 5
+      }
+     ]
+    },
+    "note": "unknown tool, missing argument, args of the wrong type"
+   },
+   {
+    "args": {
+     "consultas": []
+    },
+    "note": "empty batch"
+   },
+   {
+    "args": {
+     "consultas": [
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {}
+     ]
+    },
+    "note": "more than 10"
+   },
+   {
+    "args": {
+     "consultas": [
+      {
+       "tool": "brasilapi_consultar_cep",
+       "args": {
+        "cep": "01001000"
+       }
+      }
+     ]
+    },
+    "note": "a tool that calls a public API: the network is cut off in the replay, so this is its failure path"
+   },
+   {
+    "args": {
+     "consultas": "not json"
+    },
+    "note": "a string that is not JSON is rejected by validation"
+   }
+  ]
+ },
+ "search_tools": {
+  "auto": false,
+  "cases": [
+   {
+    "args": {
+     "query": "consultar cep endereço"
+    }
+   },
+   {
+    "args": {
+     "query": "deputados despesas câmara"
+    }
+   },
+   {
+    "args": {
+     "query": "pronome de tratamento ofício"
+    }
+   },
+   {
+    "args": {
+     "query": "taxa selic inflação IPCA"
+    }
+   },
+   {
+    "args": {
+     "query": "getHTTPStatus licitação"
+    }
+   },
+   {
+    "args": {
+     "query": "zzzzqqqq"
+    },
+    "note": "no match"
+   },
+   {
+    "args": {
+     "query": ""
+    },
+    "note": "empty query"
+   }
+  ]
+ },
+ "call_tool": {
+  "auto": false,
+  "cases": [
+   {
+    "args": {
+     "name": "redator_consultar_pronome_tratamento",
+     "arguments": {
+      "cargo": "presidente da república"
+     }
+    }
+   },
+   {
+    "args": {
+     "name": "redator_gerar_numeracao",
+     "arguments": {
+      "tipo": "memorando",
+      "numero": 12,
+      "ano": 2025
+     }
+    }
+   },
+   {
+    "args": {
+     "name": "redator_formatar_data_extenso"
+    },
+    "note": "no arguments; prints the (frozen) date"
+   },
+   {
+    "args": {
+     "name": "redator_listar_tipos_documento",
+     "arguments": null
+    }
+   },
+   {
+    "args": {
+     "name": "redator_validar_documento",
+     "arguments": {
+      "texto": "Senhor Ministro,\n\nSolicito providências.\n\nAtenciosamente,",
+      "tipo": "oficio"
+     }
+    }
+   },
+   {
+    "args": {
+     "name": "redator_validar_documento",
+     "arguments": "{\"texto\": \"Prezado, venho por meio desta\", \"tipo\": \"despacho\"}"
+    },
+    "note": "arguments as a JSON string (TolerantArgumentsMiddleware)"
+   },
+   {
+    "args": {
+     "name": "redator_gerar_numeracao",
+     "arguments": {
+      "tipo": "oficio"
+     }
+    },
+    "note": "inner tool's validation error"
+   },
+   {
+    "args": {
+     "name": "redator_gerar_numeracao",
+     "arguments": {
+      "tipo": "oficio",
+      "numero": "x"
+     }
+    },
+    "note": "inner tool's validation error (type)"
+   },
+   {
+    "args": {
+     "name": "nao_existe",
+     "arguments": {}
+    },
+    "note": "unknown inner tool"
+   },
+   {
+    "args": {
+     "name": "call_tool",
+     "arguments": {
+      "name": "listar_features"
+     }
+    },
+    "note": "the proxy refuses the synthetic tools"
+   },
+   {
+    "args": {
+     "name": "listar_features"
+    },
+    "note": "a pinned tool through the proxy"
+   },
+   {
+    "args": {
+     "name": "brasilapi_consultar_cep",
+     "arguments": {
+      "cep": "01001000"
+     }
+    },
+    "note": "public API tool with the network cut off: its failure path"
+   },
+   {
+    "args": {
+     "name": "ibge_listar_estados"
+    },
+    "note": "another public API tool, failure path"
+   }
+  ]
+ },
+ "$prompts": {
+  "camara_acompanhar_proposicao": [
+   {
+    "args": {
+     "sigla_tipo": "PL",
+     "numero": "1234",
+     "ano": "2024"
+    },
+    "note": "int arguments arrive as JSON text"
+   }
+  ],
+  "redator_redator_oficio": [
+   {
+    "args": {
+     "destinatario": "Ministro da Fazenda",
+     "cargo_destinatario": "ministro",
+     "assunto": "Solicitação de dados",
+     "orgao_remetente": "Secretaria de Gestão"
+    }
+   }
+  ],
+  "tabua_mares_analise_navegacao": [
+   {
+    "args": {
+     "lat": "-8.05",
+     "lng": "-34.88",
+     "estado": "PE"
+    }
+   }
+  ],
+  "tse_panorama_eleicao": [
+   {
+    "args": {
+     "ano": "2022",
+     "municipio": "Recife",
+     "eleicao_id": "546",
+     "cargo": "prefeito"
+    }
+   }
+  ],
+  "siconfi_comparar_entes": [
+   {
+    "args": {
+     "entes_ids": "2611606,3550308",
+     "exercicio": "2023"
+    }
+   }
+  ]
+ }
+}

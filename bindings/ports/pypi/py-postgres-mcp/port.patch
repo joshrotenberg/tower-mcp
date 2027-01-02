@@ -1,0 +1,42 @@
+diff -ruN orig/postgres_mcp/allowed_hosts.py port/postgres_mcp/allowed_hosts.py
+--- orig/postgres_mcp/allowed_hosts.py
++++ port/postgres_mcp/allowed_hosts.py
+@@ -10,7 +10,7 @@
+ import re
+ from collections.abc import Iterable
+ 
+-from mcp.server.transport_security import TransportSecuritySettings
++from tower_mcp.mcp.server.transport_security import TransportSecuritySettings
+ 
+ # The same values the MCP SDK installs for a server constructed on loopback.
+ DEFAULT_ALLOWED_HOSTS = ("127.0.0.1:*", "localhost:*", "[::1]:*")
+diff -ruN orig/postgres_mcp/database_health/database_health.py port/postgres_mcp/database_health/database_health.py
+--- orig/postgres_mcp/database_health/database_health.py
++++ port/postgres_mcp/database_health/database_health.py
+@@ -4,7 +4,7 @@
+ from enum import Enum
+ from typing import List
+ 
+-import mcp.types as types
++import tower_mcp.mcp.types as types
+ 
+ from .buffer_health_calc import BufferHealthCalc
+ from .connection_health_calc import ConnectionHealthCalc
+diff -ruN orig/postgres_mcp/server.py port/postgres_mcp/server.py
+--- orig/postgres_mcp/server.py
++++ port/postgres_mcp/server.py
+@@ -11,10 +11,10 @@
+ from typing import Literal
+ from typing import Union
+ 
+-import mcp.types as types
+-from mcp.server.fastmcp import FastMCP
+-from mcp.server.fastmcp.exceptions import ToolError
+-from mcp.types import ToolAnnotations
++import tower_mcp.mcp.types as types
++from tower_mcp.mcp.server.fastmcp import FastMCP
++from tower_mcp.mcp.server.fastmcp.exceptions import ToolError
++from tower_mcp.mcp.types import ToolAnnotations
+ from pydantic import Field
+ from pydantic import validate_call
+ 

@@ -1,0 +1,15 @@
+{
+ "command": "${ENTRY_DIR}/start.sh",
+ "args": [
+  "${ENTRY_DIR}/../../upstream/pypi/mcp-server-time/.venv/bin/python",
+  "-m",
+  "mcp_server_time",
+  "--local-timezone",
+  "UTC"
+ ],
+ "env": {
+  "HOME": "${TMPDIR}/home",
+  "PYTHONPATH": "${ENTRY_DIR}"
+ },
+ "source": "mcp_server_time"
+}

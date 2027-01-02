@@ -1,0 +1,61 @@
+{
+  "$sequence": [
+    {"tool": "trigger-long-running-operation", "args": {"duration": 1, "steps": 4}, "note": "first, and one second long: the server asks for the client's roots 350 ms after the handshake and logs the answer, which so falls inside this call on every run instead of between two requests"}
+  ],
+  "echo": [
+    {"args": {"message": "hello, everything"}, "note": "plain echo"}
+  ],
+  "get-annotated-message": [
+    {"args": {"messageType": "error"}, "note": "annotated for user and assistant, high priority"},
+    {"args": {"messageType": "success"}, "note": "annotated for the user"},
+    {"args": {"messageType": "debug", "includeImage": true}, "note": "with the image block"}
+  ],
+  "get-header-params": [
+    {"args": {"region": "eu-west", "repeat": 3}, "note": "JSON Schema input and output; no header over stdio"},
+    {"args": {"region": "eu-west", "repeat": 4}, "note": "above the maximum of the JSON Schema"}
+  ],
+  "get-resource-links": [
+    {"args": {"count": 5}, "note": "five links"}
+  ],
+  "get-resource-reference": [
+    {"args": {"resourceType": "Text", "resourceId": 3}, "note": "embedded text resource"},
+    {"args": {"resourceType": "Blob", "resourceId": 4}, "note": "embedded blob resource"}
+  ],
+  "get-structured-content": [
+    {"args": {"location": "New York"}, "note": "structured content with an output schema"},
+    {"args": {"location": "Los Angeles"}, "note": "another member of the enum"}
+  ],
+  "get-sum": [
+    {"args": {"a": 2, "b": 40}, "note": "integers"},
+    {"args": {"a": -1.25, "b": 0.5}, "note": "negative and fractional"}
+  ],
+  "gzip-file-as-resource": [
+    {"args": {"name": "hello.txt.gz", "data": "data:text/plain;base64,aGVsbG8sIGV2ZXJ5dGhpbmcK", "outputType": "resource"}, "note": "a data: URI needs no network; the compressed bytes come back embedded"},
+    {"args": {"name": "link.txt.gz", "data": "data:text/plain;base64,aGVsbG8sIGV2ZXJ5dGhpbmcK", "outputType": "resourceLink"}, "note": "as a link to a session resource"},
+    {"args": {"name": "bad.gz", "data": "ftp://example.invalid/file"}, "note": "a scheme the tool refuses"}
+  ],
+  "trigger-list-changed": [
+    {"args": {"list": "prompts"}, "note": "prompts"},
+    {"args": {"list": "resources"}, "note": "resources"}
+  ],
+  "trigger-long-running-operation": [
+    {"args": {"duration": 0.4, "steps": 2}, "note": "two progress notifications"}
+  ],
+  "trigger-resource-update": [
+    {"args": {"uri": "demo://resource/static/document/features.md"}, "note": "nobody is subscribed at this point"}
+  ],
+  "trigger-sampling-request": [
+    {"args": {"prompt": "Say hello", "maxTokens": 50}, "note": "the server asks the client to sample"}
+  ],
+  "$resources": {
+    "demo://resource/dynamic/text/{resourceId}": ["demo://resource/dynamic/text/1", "demo://resource/dynamic/text/0"],
+    "demo://resource/dynamic/blob/{resourceId}": ["demo://resource/dynamic/blob/2"],
+    "demo://resource/collection/by-category/{category}": ["demo://resource/collection/by-category/footwear"],
+    "demo://resource/collection/item/{itemId}": ["demo://resource/collection/item/3", "demo://resource/collection/item/99"]
+  },
+  "$prompts": {
+    "args-prompt": [{"args": {"city": "Lisbon", "state": "PT"}}],
+    "completable-prompt": [{"args": {"department": "Engineering", "name": "Alice"}}],
+    "resource-prompt": [{"args": {"resourceType": "Text", "resourceId": "1"}}, {"args": {"resourceType": "Blob", "resourceId": "2"}}]
+  }
+}

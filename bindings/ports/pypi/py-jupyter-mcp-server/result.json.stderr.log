@@ -1,0 +1,1 @@
+Failed to connect to Jupyter server: the 'jupyter.connect' capability is disabled by default. Enable it with '--capability jupyter.connect' (or JUPYTER_MCP_CAPABILITIES=jupyter.connect), or use 'PUT /api/connect' from the host. The previous connection is unchanged.

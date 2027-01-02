@@ -1,0 +1,10 @@
+{
+ "prepare": ["node", "${ENTRY_DIR}/../../manifest/tools/sync_node_binding.mjs",
+  "${ENTRY_DIR}/../../upstream/_work/js-react-grab-mcp-port/node_modules/@tower-mcp/server"],
+ "command": "node",
+ "args": ["${ENTRY_DIR}/with-context.mjs", "${ENTRY_DIR}/context.json", "node",
+  "${ENTRY_DIR}/../../upstream/_work/js-react-grab-mcp-port/node_modules/@react-grab/mcp/dist/cli.cjs", "--stdio"],
+ "env": {"HOME": "${TMPDIR}/home", "PORT": "8861"},
+ "source": "../../upstream/_work/js-react-grab-mcp-port/node_modules/@react-grab/mcp/dist",
+ "timeoutSec": 20
+}

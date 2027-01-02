@@ -1,0 +1,14 @@
+{
+ "command": "node",
+ "args": [
+  "${ENTRY_DIR}/index.js",
+  "postgresql://postgres@127.0.0.1:8301/postgres"
+ ],
+ "env": {
+  "HOME": "/home/user/tower-mcp/bindings/ports/upstream/_work/js-modelcontextprotocol-server-postgres/home",
+  "XDG_CONFIG_HOME": "/home/user/tower-mcp/bindings/ports/upstream/_work/js-modelcontextprotocol-server-postgres/home/.config",
+  "XDG_DATA_HOME": "/home/user/tower-mcp/bindings/ports/upstream/_work/js-modelcontextprotocol-server-postgres/home/.local/share",
+  "XDG_CACHE_HOME": "/home/user/tower-mcp/bindings/ports/upstream/_work/js-modelcontextprotocol-server-postgres/home/.cache"
+ },
+ "source": "index.js"
+}

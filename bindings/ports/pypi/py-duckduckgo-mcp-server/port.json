@@ -1,0 +1,3 @@
+{"command": "${ENTRY_DIR}/../../upstream/pypi/duckduckgo-mcp-server/.venv/bin/python", "args": ["${FIXTURE}/with_site.py", "8711", "${FIXTURE}/site", "${ENTRY_DIR}/../../upstream/pypi/duckduckgo-mcp-server/.venv/bin/python", "-m", "duckduckgo_mcp_server.server"],
+ "env": {"HOME": "${TMPDIR}/home", "DDG_ALLOW_PRIVATE_URLS": "1", "HTTPS_PROXY": "http://127.0.0.1:8719", "https_proxy": "http://127.0.0.1:8719", "ALL_PROXY": "", "all_proxy": "", "NO_PROXY": "127.0.0.1,localhost", "no_proxy": "127.0.0.1,localhost", "PYTHONPATH": "${ENTRY_DIR}/../../upstream/_work/py-duckduckgo-mcp-server-port"},
+ "source": "../../upstream/_work/py-duckduckgo-mcp-server-port/duckduckgo_mcp_server"}

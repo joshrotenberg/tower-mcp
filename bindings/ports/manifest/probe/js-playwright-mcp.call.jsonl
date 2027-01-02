@@ -1,0 +1,4 @@
+{"result":{"protocolVersion":"2025-06-18","capabilities":{"tools":{"listChanged":true}},"serverInfo":{"name":"Playwright","version":"1.67.0-alpha-2026-12-17"}},"jsonrpc":"2.0","id":1}
+{"method":"notifications/tools/list_changed","jsonrpc":"2.0"}
+{"result":{"content":[{"type":"text","text":"### Ran Playwright code\n```js\nawait page.goto('data:text/html,<title>Fx</title><h1>Fixture page</h1><button>Go</button>');\n```\n### Page\n- Page URL: data:text/html,<title>Fx</title><h1>Fixture page</h1><button>Go</button>\n- Page Title: Fx\n### Snapshot r1\n- [Snapshot](.playwright-mcp/page-2026-12-29T23-31-53-897Z.yml)"}]},"jsonrpc":"2.0","id":10}
+{"result":{"content":[{"type":"text","text":"### Page\n- Page URL: data:text/html,<title>Fx</title><h1>Fixture page</h1><button>Go</button>\n- Page Title: Fx\n### Snapshot r1\n```yaml\n- generic [active] [ref=e1]:\n  - heading \"Fixture page\" [level=1] [ref=e2]\n  - button \"Go\" [ref=e3]\n```"}]},"jsonrpc":"2.0","id":11}

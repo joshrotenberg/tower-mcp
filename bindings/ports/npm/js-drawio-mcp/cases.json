@@ -1,0 +1,183 @@
+{
+ "open_drawio_xml": [
+  {
+   "args": {
+    "content": "<mxGraphModel><root><mxCell id=\"0\"/><mxCell id=\"1\" parent=\"0\"/><mxCell id=\"a\" value=\"Start\" style=\"rounded=1;whiteSpace=wrap;html=1;\" vertex=\"1\" parent=\"1\"><mxGeometry x=\"40\" y=\"40\" width=\"120\" height=\"60\" as=\"geometry\"/></mxCell><mxCell id=\"b\" value=\"End\" style=\"rounded=1;whiteSpace=wrap;html=1;\" vertex=\"1\" parent=\"1\"><mxGeometry x=\"40\" y=\"200\" width=\"120\" height=\"60\" as=\"geometry\"/></mxCell><mxCell id=\"e\" value=\"go\" style=\"edgeStyle=orthogonalEdgeStyle;html=1;edgeVersion=1;\" edge=\"1\" parent=\"1\" source=\"a\" target=\"b\"><mxGeometry relative=\"1\" as=\"geometry\"/></mxCell></root></mxGraphModel>"
+   },
+   "note": "a two-node graph"
+  },
+  {
+   "args": {
+    "content": "<mxGraphModel><root><mxCell id=\"0\"/><mxCell id=\"1\" parent=\"0\"/><mxCell id=\"a\" value=\"Start\" style=\"rounded=1;whiteSpace=wrap;html=1;\" vertex=\"1\" parent=\"1\"><mxGeometry x=\"40\" y=\"40\" width=\"120\" height=\"60\" as=\"geometry\"/></mxCell><mxCell id=\"b\" value=\"End\" style=\"rounded=1;whiteSpace=wrap;html=1;\" vertex=\"1\" parent=\"1\"><mxGeometry x=\"40\" y=\"200\" width=\"120\" height=\"60\" as=\"geometry\"/></mxCell><mxCell id=\"e\" value=\"go\" style=\"edgeStyle=orthogonalEdgeStyle;html=1;edgeVersion=1;\" edge=\"1\" parent=\"1\" source=\"a\" target=\"b\"><mxGeometry relative=\"1\" as=\"geometry\"/></mxCell></root></mxGraphModel>",
+    "dark": "true",
+    "lightbox": true
+   }
+  },
+  {
+   "args": {
+    "content": "<mxGraphModel><root><mxCell id=\"0\"/><mxCell id=\"1\" parent=\"0\"/><mxCell id=\"a\" value=\"Start\" style=\"rounded=1;whiteSpace=wrap;html=1;\" vertex=\"1\" parent=\"1\"><mxGeometry x=\"40\" y=\"40\" width=\"120\" height=\"60\" as=\"geometry\"/></mxCell><mxCell id=\"b\" value=\"End\" style=\"rounded=1;whiteSpace=wrap;html=1;\" vertex=\"1\" parent=\"1\"><mxGeometry x=\"40\" y=\"200\" width=\"120\" height=\"60\" as=\"geometry\"/></mxCell><mxCell id=\"e\" value=\"go\" style=\"edgeStyle=orthogonalEdgeStyle;html=1;edgeVersion=1;\" edge=\"1\" parent=\"1\" source=\"a\" target=\"b\"><mxGeometry relative=\"1\" as=\"geometry\"/></mxCell></root></mxGraphModel>",
+    "direction": "horizontal",
+    "postLayout": "elk"
+   },
+   "note": "ELK layout pass"
+  },
+  {
+   "args": {
+    "content": "<mxGraphModel><root><mxCell id=\"0\"/><mxCell id=\"1\" parent=\"0\"/><mxCell id=\"a\" value=\"Start\" style=\"rounded=1;whiteSpace=wrap;html=1;\" vertex=\"1\" parent=\"1\"><mxGeometry x=\"40\" y=\"40\" width=\"120\" height=\"60\" as=\"geometry\"/></mxCell><mxCell id=\"b\" value=\"End\" style=\"rounded=1;whiteSpace=wrap;html=1;\" vertex=\"1\" parent=\"1\"><mxGeometry x=\"40\" y=\"200\" width=\"120\" height=\"60\" as=\"geometry\"/></mxCell><mxCell id=\"e\" value=\"go\" style=\"edgeStyle=orthogonalEdgeStyle;html=1;edgeVersion=1;\" edge=\"1\" parent=\"1\" source=\"a\" target=\"b\"><mxGeometry relative=\"1\" as=\"geometry\"/></mxCell></root></mxGraphModel>",
+    "routing": "libavoid"
+   },
+   "note": "libavoid routing pass"
+  },
+  {
+   "args": {
+    "content": "<mxGraphModel><root><mxCell id=\"0\"/>"
+   },
+   "note": "broken XML"
+  }
+ ],
+ "open_drawio_csv": [
+  {
+   "args": {
+    "content": "## label: %name%\n## connect: {\"from\":\"manager\",\"to\":\"name\"}\nname,manager\nAda,\nBob,Ada\n"
+   }
+  }
+ ],
+ "open_drawio_mermaid": [
+  {
+   "args": {
+    "content": "graph TD; A[Start]-->B{Ok?}; B-->|yes|C[Done]; B-->|no|A;"
+   }
+  },
+  {
+   "args": {
+    "content": "graph TD; A[Start]-->B{Ok?}; B-->|yes|C[Done]; B-->|no|A;",
+    "postLayout": "elk"
+   },
+   "note": "converted locally with ELK"
+  },
+  {
+   "args": {
+    "content": "sequenceDiagram\n  Alice->>Bob: Hi\n  Bob-->>Alice: Hello",
+    "dark": "false"
+   }
+  }
+ ],
+ "get_drawio_reference": [
+  {
+   "args": {
+    "format": "mermaid"
+   }
+  }
+ ],
+ "create_drawio_file": [
+  {
+   "args": {
+    "content": "<mxGraphModel><root><mxCell id=\"0\"/><mxCell id=\"1\" parent=\"0\"/><mxCell id=\"a\" value=\"Start\" style=\"rounded=1;whiteSpace=wrap;html=1;\" vertex=\"1\" parent=\"1\"><mxGeometry x=\"40\" y=\"40\" width=\"120\" height=\"60\" as=\"geometry\"/></mxCell><mxCell id=\"b\" value=\"End\" style=\"rounded=1;whiteSpace=wrap;html=1;\" vertex=\"1\" parent=\"1\"><mxGeometry x=\"40\" y=\"200\" width=\"120\" height=\"60\" as=\"geometry\"/></mxCell><mxCell id=\"e\" value=\"go\" style=\"edgeStyle=orthogonalEdgeStyle;html=1;edgeVersion=1;\" edge=\"1\" parent=\"1\" source=\"a\" target=\"b\"><mxGeometry relative=\"1\" as=\"geometry\"/></mxCell></root></mxGraphModel>",
+    "path": "${FIXTURE}/new.drawio"
+   },
+   "note": "new one-page file"
+  },
+  {
+   "args": {
+    "content": "<mxGraphModel><root><mxCell id=\"0\"/><mxCell id=\"1\" parent=\"0\"/><mxCell id=\"a\" value=\"Start\" style=\"rounded=1;whiteSpace=wrap;html=1;\" vertex=\"1\" parent=\"1\"><mxGeometry x=\"40\" y=\"40\" width=\"120\" height=\"60\" as=\"geometry\"/></mxCell><mxCell id=\"b\" value=\"End\" style=\"rounded=1;whiteSpace=wrap;html=1;\" vertex=\"1\" parent=\"1\"><mxGeometry x=\"40\" y=\"200\" width=\"120\" height=\"60\" as=\"geometry\"/></mxCell><mxCell id=\"e\" value=\"go\" style=\"edgeStyle=orthogonalEdgeStyle;html=1;edgeVersion=1;\" edge=\"1\" parent=\"1\" source=\"a\" target=\"b\"><mxGeometry relative=\"1\" as=\"geometry\"/></mxCell></root></mxGraphModel>",
+    "path": "${FIXTURE}/new.drawio"
+   },
+   "note": "exists now"
+  },
+  {
+   "args": {
+    "content": "<mxGraphModel><root><mxCell id=\"0\"/><mxCell id=\"1\" parent=\"0\"/><mxCell id=\"a\" value=\"Start\" style=\"rounded=1;whiteSpace=wrap;html=1;\" vertex=\"1\" parent=\"1\"><mxGeometry x=\"40\" y=\"40\" width=\"120\" height=\"60\" as=\"geometry\"/></mxCell><mxCell id=\"b\" value=\"End\" style=\"rounded=1;whiteSpace=wrap;html=1;\" vertex=\"1\" parent=\"1\"><mxGeometry x=\"40\" y=\"200\" width=\"120\" height=\"60\" as=\"geometry\"/></mxCell><mxCell id=\"e\" value=\"go\" style=\"edgeStyle=orthogonalEdgeStyle;html=1;edgeVersion=1;\" edge=\"1\" parent=\"1\" source=\"a\" target=\"b\"><mxGeometry relative=\"1\" as=\"geometry\"/></mxCell></root></mxGraphModel>",
+    "direction": "horizontal",
+    "path": "${FIXTURE}/laid-out.drawio",
+    "postLayout": "elk",
+    "routing": "libavoid"
+   }
+  },
+  {
+   "args": {
+    "content": "<mxGraphModel><root><mxCell id=\"0\"/><mxCell id=\"1\" parent=\"0\"/><mxCell id=\"a\" value=\"Start\" style=\"rounded=1;whiteSpace=wrap;html=1;\" vertex=\"1\" parent=\"1\"><mxGeometry x=\"40\" y=\"40\" width=\"120\" height=\"60\" as=\"geometry\"/></mxCell><mxCell id=\"b\" value=\"End\" style=\"rounded=1;whiteSpace=wrap;html=1;\" vertex=\"1\" parent=\"1\"><mxGeometry x=\"40\" y=\"200\" width=\"120\" height=\"60\" as=\"geometry\"/></mxCell><mxCell id=\"e\" value=\"go\" style=\"edgeStyle=orthogonalEdgeStyle;html=1;edgeVersion=1;\" edge=\"1\" parent=\"1\" source=\"a\" target=\"b\"><mxGeometry relative=\"1\" as=\"geometry\"/></mxCell></root></mxGraphModel>",
+    "path": "${FIXTURE}/no-such-dir/x.drawio"
+   }
+  }
+ ],
+ "list_pages": [
+  {
+   "args": {
+    "path": "${FIXTURE}/two-pages.drawio"
+   }
+  },
+  {
+   "args": {
+    "path": "${FIXTURE}/new.drawio"
+   }
+  },
+  {
+   "args": {
+    "path": "${FIXTURE}/missing.drawio"
+   }
+  }
+ ],
+ "get_page": [
+  {
+   "args": {
+    "page": "0",
+    "path": "${FIXTURE}/two-pages.drawio"
+   }
+  },
+  {
+   "args": {
+    "page": "Second",
+    "path": "${FIXTURE}/two-pages.drawio"
+   }
+  },
+  {
+   "args": {
+    "page": "p2",
+    "path": "${FIXTURE}/two-pages.drawio"
+   }
+  },
+  {
+   "args": {
+    "page": "7",
+    "path": "${FIXTURE}/two-pages.drawio"
+   },
+   "note": "no such page"
+  }
+ ],
+ "set_page": [
+  {
+   "args": {
+    "content": "<mxGraphModel><root><mxCell id=\"0\"/><mxCell id=\"1\" parent=\"0\"/><mxCell id=\"z\" value=\"Replaced\" style=\"ellipse;whiteSpace=wrap;html=1;\" vertex=\"1\" parent=\"1\"><mxGeometry x=\"10\" y=\"10\" width=\"80\" height=\"80\" as=\"geometry\"/></mxCell></root></mxGraphModel>",
+    "page": "Second",
+    "path": "${FIXTURE}/two-pages.drawio"
+   }
+  },
+  {
+   "args": {
+    "content": "<diagram/>",
+    "page": "0",
+    "path": "${FIXTURE}/two-pages.drawio"
+   },
+   "note": "refused content"
+  }
+ ],
+ "search_shapes": [
+  {
+   "args": {
+    "query": "aws lambda"
+   }
+  },
+  {
+   "args": {
+    "limit": 3,
+    "query": "cisco router"
+   }
+  },
+  {
+   "args": {
+    "query": "zzzzqqqq"
+   },
+   "note": "no hit"
+  }
+ ]
+}

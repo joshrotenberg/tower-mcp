@@ -1,0 +1,37 @@
+{
+  "_version": "1.59.0",
+  "sap.app": {
+    "id": "com.fixture.app",
+    "type": "application",
+    "title": "Fixture",
+    "applicationVersion": {
+      "version": "1.0.0"
+    }
+  },
+  "sap.ui": {
+    "technology": "UI5",
+    "deviceTypes": {
+      "desktop": true,
+      "tablet": true,
+      "phone": true
+    }
+  },
+  "sap.ui5": {
+    "dependencies": {
+      "minUI5Version": "1.120.52",
+      "libs": {
+        "sap.m": {},
+        "sap.ui.core": {}
+      }
+    },
+    "rootView": {
+      "viewName": "com.fixture.app.view.Main",
+      "type": "XML",
+      "id": "main"
+    },
+    "contentDensities": {
+      "compact": true,
+      "cozy": true
+    }
+  }
+}

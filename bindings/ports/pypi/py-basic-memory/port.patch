@@ -1,0 +1,635 @@
+diff -ruN -x __pycache__ -x '*.pyc' a/basic_memory/cli/commands/command_utils.py b/basic_memory/cli/commands/command_utils.py
+--- a/basic_memory/cli/commands/command_utils.py
++++ b/basic_memory/cli/commands/command_utils.py
+@@ -88,7 +88,7 @@
+         run_in_background: If True, return immediately; if False, wait for completion
+     """
+     # Deferred: ToolError lives in FastMCP's runtime, which must not load at CLI startup (#886).
+-    from fastmcp.exceptions import ToolError
++    from tower_mcp.fastmcp.exceptions import ToolError
+ 
+     # Resolve default project so get_client() can route per-project
+     project = project or ConfigManager().default_project
+@@ -129,7 +129,7 @@
+     `bm status` renders, so the two cannot drift.
+     """
+     # Deferred: ToolError lives in FastMCP's runtime, which must not load at CLI startup (#886).
+-    from fastmcp.exceptions import ToolError
++    from tower_mcp.fastmcp.exceptions import ToolError
+ 
+     try:
+         async with get_client(project_name=project) as client:
+@@ -155,7 +155,7 @@
+ async def get_project_info(project: str):
+     """Get project information via API endpoint."""
+     # Deferred: ToolError lives in FastMCP's runtime, which must not load at CLI startup (#886).
+-    from fastmcp.exceptions import ToolError
++    from tower_mcp.fastmcp.exceptions import ToolError
+ 
+     try:
+         async with get_client(project_name=project) as client:
+diff -ruN -x __pycache__ -x '*.pyc' a/basic_memory/cli/commands/doctor.py b/basic_memory/cli/commands/doctor.py
+--- a/basic_memory/cli/commands/doctor.py
++++ b/basic_memory/cli/commands/doctor.py
+@@ -425,7 +425,7 @@
+ ) -> None:
+     """Report problems in your projects and the commands that fix them."""
+     # Deferred: ToolError lives in FastMCP's runtime, which must not load at CLI startup (#886).
+-    from fastmcp.exceptions import ToolError
++    from tower_mcp.fastmcp.exceptions import ToolError
+ 
+     try:
+         validate_routing_flags(local, cloud)
+diff -ruN -x __pycache__ -x '*.pyc' a/basic_memory/cli/commands/hook.py b/basic_memory/cli/commands/hook.py
+--- a/basic_memory/cli/commands/hook.py
++++ b/basic_memory/cli/commands/hook.py
+@@ -1308,7 +1308,7 @@
+     )
+ 
+     # Deferred import (#886).
+-    from fastmcp.exceptions import ToolError
++    from tower_mcp.fastmcp.exceptions import ToolError
+ 
+     from basic_memory.mcp.tools import bm_write
+ 
+diff -ruN -x __pycache__ -x '*.pyc' a/basic_memory/cli/commands/inspect.py b/basic_memory/cli/commands/inspect.py
+--- a/basic_memory/cli/commands/inspect.py
++++ b/basic_memory/cli/commands/inspect.py
+@@ -576,7 +576,7 @@
+ ) -> None:
+     """Show the retrieval stages that produced one query result page."""
+     from basic_memory.cli.commands.command_utils import run_with_cleanup
+-    from fastmcp.exceptions import ToolError
++    from tower_mcp.fastmcp.exceptions import ToolError
+ 
+     retrieval_mode = {
+         InspectQueryMode.TEXT: SearchRetrievalMode.FTS,
+@@ -638,7 +638,7 @@
+ ) -> None:
+     """Show how the retrieval index decomposes one note into rows and chunks."""
+     from basic_memory.cli.commands.command_utils import run_with_cleanup
+-    from fastmcp.exceptions import ToolError
++    from tower_mcp.fastmcp.exceptions import ToolError
+ 
+     try:
+         validate_routing_flags(local, cloud)
+diff -ruN -x __pycache__ -x '*.pyc' a/basic_memory/cli/commands/mcp.py b/basic_memory/cli/commands/mcp.py
+--- a/basic_memory/cli/commands/mcp.py
++++ b/basic_memory/cli/commands/mcp.py
+@@ -172,5 +172,11 @@
+             # a loopback address: it closes DNS rebinding from a browser tab and
+             # leaves 0.0.0.0 container binds (Docker bridge) usable. FastMCP applies
+             # it to both HTTP transports with FASTMCP_HTTP_ALLOWED_HOSTS/_ORIGINS.
+-            host_origin_protection="auto",
++            # tower-mcp port: the engine checks Origin itself; on a loopback bind it is
++            # also told which Host names to accept, as FastMCP's "auto" protection does.
++            **(
++                {"allowed_hosts": list(dict.fromkeys(["localhost", "127.0.0.1", "[::1]", host]))}
++                if is_loopback_host(host)
++                else {}
++            ),
+         )
+diff -ruN -x __pycache__ -x '*.pyc' a/basic_memory/cli/commands/orphans.py b/basic_memory/cli/commands/orphans.py
+--- a/basic_memory/cli/commands/orphans.py
++++ b/basic_memory/cli/commands/orphans.py
+@@ -51,7 +51,7 @@
+     from basic_memory.cli.commands.command_utils import run_with_cleanup
+ 
+     # Deferred: ToolError lives in FastMCP's runtime, which must not load at CLI startup (#886).
+-    from fastmcp.exceptions import ToolError
++    from tower_mcp.fastmcp.exceptions import ToolError
+ 
+     try:
+         validate_routing_flags(local, cloud)
+diff -ruN -x __pycache__ -x '*.pyc' a/basic_memory/cli/commands/status.py b/basic_memory/cli/commands/status.py
+--- a/basic_memory/cli/commands/status.py
++++ b/basic_memory/cli/commands/status.py
+@@ -172,7 +172,7 @@
+     from basic_memory.cli.commands.command_utils import run_with_cleanup
+ 
+     # Deferred: ToolError lives in FastMCP's runtime, which must not load at CLI startup (#886).
+-    from fastmcp.exceptions import ToolError
++    from tower_mcp.fastmcp.exceptions import ToolError
+ 
+     # Trigger: --wait with a negative --timeout
+     # Why: a negative deadline times out on the very first poll, producing a confusing
+diff -ruN -x __pycache__ -x '*.pyc' a/basic_memory/cli/commands/tool.py b/basic_memory/cli/commands/tool.py
+--- a/basic_memory/cli/commands/tool.py
++++ b/basic_memory/cli/commands/tool.py
+@@ -98,7 +98,7 @@
+     A refusal or an invalid argument prints to stderr and exits 1.
+     """
+     # Deferred with the tool stack (#886).
+-    from fastmcp.exceptions import ToolError
++    from tower_mcp.fastmcp.exceptions import ToolError
+     from pydantic import ValidationError, validate_call
+ 
+     try:
+diff -ruN -x __pycache__ -x '*.pyc' a/basic_memory/document_ingestion/local_runtime.py b/basic_memory/document_ingestion/local_runtime.py
+--- a/basic_memory/document_ingestion/local_runtime.py
++++ b/basic_memory/document_ingestion/local_runtime.py
+@@ -19,7 +19,7 @@
+ from typing import Protocol
+ from uuid import UUID
+ 
+-from fastmcp.exceptions import ToolError
++from tower_mcp.fastmcp.exceptions import ToolError
+ from httpx import HTTPStatusError
+ 
+ from basic_memory.document_ingestion.csv_extractor import CSV_MEDIA_TYPE, CsvExtractor
+diff -ruN -x __pycache__ -x '*.pyc' a/basic_memory/mcp/api_calls.py b/basic_memory/mcp/api_calls.py
+--- a/basic_memory/mcp/api_calls.py
++++ b/basic_memory/mcp/api_calls.py
+@@ -35,7 +35,7 @@
+     RequestExtensions,
+ )
+ from loguru import logger
+-from fastmcp.exceptions import ToolError
++from tower_mcp.fastmcp.exceptions import ToolError
+ 
+ from basic_memory.config import ConfigManager
+ 
+diff -ruN -x __pycache__ -x '*.pyc' a/basic_memory/mcp/client_info.py b/basic_memory/mcp/client_info.py
+--- a/basic_memory/mcp/client_info.py
++++ b/basic_memory/mcp/client_info.py
+@@ -5,9 +5,9 @@
+ from collections.abc import Mapping
+ from typing import override, Any, cast
+ 
+-import mcp.types as mt
+-from fastmcp import Context
+-from fastmcp.server.middleware import CallNext, Middleware, MiddlewareContext
++import tower_mcp.types as mt
++from tower_mcp.fastmcp import Context
++from tower_mcp.fastmcp.server.middleware import CallNext, Middleware, MiddlewareContext
+ 
+ MCP_CLIENT_INFO_STATE_KEY = "mcp.client_info"
+ OPENAI_MCP_CLIENT_NAME = "openai-mcp"
+diff -ruN -x __pycache__ -x '*.pyc' a/basic_memory/mcp/clients/knowledge.py b/basic_memory/mcp/clients/knowledge.py
+--- a/basic_memory/mcp/clients/knowledge.py
++++ b/basic_memory/mcp/clients/knowledge.py
+@@ -533,7 +533,7 @@
+         Raises:
+             ToolError: If the request fails for any other reason
+         """
+-        from fastmcp.exceptions import ToolError
++        from tower_mcp.fastmcp.exceptions import ToolError
+ 
+         from basic_memory.mcp.api_calls import call_query
+ 
+diff -ruN -x __pycache__ -x '*.pyc' a/basic_memory/mcp/cross_project_move.py b/basic_memory/mcp/cross_project_move.py
+--- a/basic_memory/mcp/cross_project_move.py
++++ b/basic_memory/mcp/cross_project_move.py
+@@ -15,7 +15,7 @@
+ from pathlib import PurePosixPath
+ from typing import Any, assert_never
+ 
+-from fastmcp.exceptions import ToolError
++from tower_mcp.fastmcp.exceptions import ToolError
+ 
+ from basic_memory.file_utils import (
+     ParseError,
+diff -ruN -x __pycache__ -x '*.pyc' a/basic_memory/mcp/empty_results.py b/basic_memory/mcp/empty_results.py
+--- a/basic_memory/mcp/empty_results.py
++++ b/basic_memory/mcp/empty_results.py
+@@ -2,10 +2,10 @@
+ 
+ from typing import override
+ 
+-import mcp.types as mt
+-from fastmcp.server.middleware import CallNext, Middleware, MiddlewareContext
+-from fastmcp.tools import ToolResult
+-from mcp.types import TextContent
++import tower_mcp.types as mt
++from tower_mcp.fastmcp.server.middleware import CallNext, Middleware, MiddlewareContext
++from tower_mcp.fastmcp.tools import ToolResult
++from tower_mcp.types import TextContent
+ 
+ 
+ class EmptyListResultMiddleware(Middleware):
+diff -ruN -x __pycache__ -x '*.pyc' a/basic_memory/mcp/error_results.py b/basic_memory/mcp/error_results.py
+--- a/basic_memory/mcp/error_results.py
++++ b/basic_memory/mcp/error_results.py
+@@ -2,11 +2,11 @@
+ 
+ from typing import Any, override
+ 
+-import mcp.types as mt
+-from fastmcp.exceptions import ToolError
+-from fastmcp.server.middleware import CallNext, Middleware, MiddlewareContext
+-from fastmcp.tools import ToolResult
+-from mcp.types import TextContent
++import tower_mcp.types as mt
++from tower_mcp.fastmcp.exceptions import ToolError
++from tower_mcp.fastmcp.server.middleware import CallNext, Middleware, MiddlewareContext
++from tower_mcp.fastmcp.tools import ToolResult
++from tower_mcp.types import TextContent
+ 
+ # FastMCP marks an output schema that wraps a non-object return value as {"result": ...}.
+ WRAP_RESULT_KEY = "x-fastmcp-wrap-result"
+diff -ruN -x __pycache__ -x '*.pyc' a/basic_memory/mcp/metadata_find.py b/basic_memory/mcp/metadata_find.py
+--- a/basic_memory/mcp/metadata_find.py
++++ b/basic_memory/mcp/metadata_find.py
+@@ -8,7 +8,7 @@
+ from dataclasses import dataclass
+ from typing import Any
+ 
+-from fastmcp.exceptions import ToolError
++from tower_mcp.fastmcp.exceptions import ToolError
+ from pydantic import TypeAdapter
+ 
+ from basic_memory.file_utils import ParseError, has_frontmatter, parse_frontmatter
+diff -ruN -x __pycache__ -x '*.pyc' a/basic_memory/mcp/missing_project.py b/basic_memory/mcp/missing_project.py
+--- a/basic_memory/mcp/missing_project.py
++++ b/basic_memory/mcp/missing_project.py
+@@ -2,9 +2,9 @@
+ 
+ from typing import Any, override
+ 
+-import mcp.types as mt
+-from fastmcp.server.middleware import CallNext, Middleware, MiddlewareContext
+-from fastmcp.tools import ToolResult
++import tower_mcp.types as mt
++from tower_mcp.fastmcp.server.middleware import CallNext, Middleware, MiddlewareContext
++from tower_mcp.fastmcp.tools import ToolResult
+ 
+ from basic_memory.mcp.refusals import refusal
+ from basic_memory.mcp.tool_params import OutputFormat
+diff -ruN -x __pycache__ -x '*.pyc' a/basic_memory/mcp/note_targets.py b/basic_memory/mcp/note_targets.py
+--- a/basic_memory/mcp/note_targets.py
++++ b/basic_memory/mcp/note_targets.py
+@@ -15,8 +15,8 @@
+ from dataclasses import dataclass
+ from typing import Any, Literal
+ 
+-from fastmcp import Context
+-from fastmcp.exceptions import ToolError
++from tower_mcp.fastmcp import Context
++from tower_mcp.fastmcp.exceptions import ToolError
+ from httpx import AsyncClient, HTTPStatusError, Response
+ 
+ from basic_memory.mcp.async_client import local_project_path
+diff -ruN -x __pycache__ -x '*.pyc' a/basic_memory/mcp/project_context.py b/basic_memory/mcp/project_context.py
+--- a/basic_memory/mcp/project_context.py
++++ b/basic_memory/mcp/project_context.py
+@@ -97,7 +97,7 @@
+ _split_qualified_project_identifier = _split_qualified_project_identifier_impl
+ 
+ if TYPE_CHECKING:
+-    from fastmcp import Context
++    from tower_mcp.fastmcp import Context
+ 
+ # --- Workspace provider injection ---
+ # Mirrors the set_client_factory() pattern in async_client.py.
+@@ -940,7 +940,7 @@
+         #   costs.
+         if project_prefix:
+             # Deferred: ToolError lives in FastMCP's runtime, which must not load at CLI startup (#886).
+-            from fastmcp.exceptions import ToolError
++            from tower_mcp.fastmcp.exceptions import ToolError
+ 
+             try:
+                 from basic_memory.mcp.api_calls import call_query
+@@ -1668,7 +1668,7 @@
+     if not _cloud_workspace_discovery_available(config):
+         return None
+     # Deferred: ToolError lives in FastMCP's runtime, which must not load at CLI startup (#886).
+-    from fastmcp.exceptions import ToolError
++    from tower_mcp.fastmcp.exceptions import ToolError
+ 
+     try:
+         index = await _ensure_workspace_project_index(context=context)
+@@ -1935,7 +1935,7 @@
+     )
+ 
+     # Deferred: ToolError lives in FastMCP's runtime, which must not load at CLI startup (#886).
+-    from fastmcp.exceptions import ToolError
++    from tower_mcp.fastmcp.exceptions import ToolError
+ 
+     # When project_id (UUID) is provided, prefer it as the resolution identifier.
+     # external_id is unambiguous across workspaces; project name can collide.
+diff -ruN -x __pycache__ -x '*.pyc' a/basic_memory/mcp/prompts/continue_conversation.py b/basic_memory/mcp/prompts/continue_conversation.py
+--- a/basic_memory/mcp/prompts/continue_conversation.py
++++ b/basic_memory/mcp/prompts/continue_conversation.py
+@@ -7,7 +7,7 @@
+ from textwrap import dedent
+ from typing import Any, Annotated, Optional
+ 
+-from fastmcp import Context
++from tower_mcp.fastmcp import Context
+ from loguru import logger
+ from pydantic import Field
+ 
+diff -ruN -x __pycache__ -x '*.pyc' a/basic_memory/mcp/prompts/recent_activity.py b/basic_memory/mcp/prompts/recent_activity.py
+--- a/basic_memory/mcp/prompts/recent_activity.py
++++ b/basic_memory/mcp/prompts/recent_activity.py
+@@ -7,7 +7,7 @@
+ from typing import Annotated, Optional
+ 
+ from loguru import logger
+-from fastmcp import Context
++from tower_mcp.fastmcp import Context
+ from pydantic import Field
+ 
+ from basic_memory.mcp.server import mcp
+diff -ruN -x __pycache__ -x '*.pyc' a/basic_memory/mcp/prompts/search.py b/basic_memory/mcp/prompts/search.py
+--- a/basic_memory/mcp/prompts/search.py
++++ b/basic_memory/mcp/prompts/search.py
+@@ -6,7 +6,7 @@
+ from textwrap import dedent
+ from typing import Any, Annotated, Optional
+ 
+-from fastmcp import Context
++from tower_mcp.fastmcp import Context
+ from loguru import logger
+ from pydantic import Field
+ 
+diff -ruN -x __pycache__ -x '*.pyc' a/basic_memory/mcp/refusals.py b/basic_memory/mcp/refusals.py
+--- a/basic_memory/mcp/refusals.py
++++ b/basic_memory/mcp/refusals.py
+@@ -14,7 +14,7 @@
+ from dataclasses import dataclass
+ from typing import Literal
+ 
+-from fastmcp.exceptions import ToolError
++from tower_mcp.fastmcp.exceptions import ToolError
+ from httpx import HTTPStatusError
+ 
+ from basic_memory.mcp.tool_params import OutputFormat
+diff -ruN -x __pycache__ -x '*.pyc' a/basic_memory/mcp/resources/man.py b/basic_memory/mcp/resources/man.py
+--- a/basic_memory/mcp/resources/man.py
++++ b/basic_memory/mcp/resources/man.py
+@@ -7,8 +7,8 @@
+ ``bm_search`` — so an agent's first guess resolves.
+ """
+ 
+-from fastmcp.exceptions import ResourceError
+-from fastmcp.resources import FileResource
++from tower_mcp.fastmcp.exceptions import ResourceError
++from tower_mcp.fastmcp.resources import FileResource
+ from pydantic import AnyUrl
+ 
+ from basic_memory.man import bundled_pages, find_page, parse_page_ref, render_index
+diff -ruN -x __pycache__ -x '*.pyc' a/basic_memory/mcp/resources/note_skills.py b/basic_memory/mcp/resources/note_skills.py
+--- a/basic_memory/mcp/resources/note_skills.py
++++ b/basic_memory/mcp/resources/note_skills.py
+@@ -19,8 +19,8 @@
+ from dataclasses import dataclass
+ from typing import override
+ 
+-from fastmcp.skills import Skill
+-from fastmcp.skills.provider import SkillCatalogProvider
++from tower_mcp.fastmcp.skills import Skill
++from tower_mcp.fastmcp.skills.provider import SkillCatalogProvider
+ from loguru import logger
+ from pydantic import ValidationError
+ 
+diff -ruN -x __pycache__ -x '*.pyc' a/basic_memory/mcp/resources/notes.py b/basic_memory/mcp/resources/notes.py
+--- a/basic_memory/mcp/resources/notes.py
++++ b/basic_memory/mcp/resources/notes.py
+@@ -6,8 +6,8 @@
+ note's raw markdown, exactly as it sits on disk, frontmatter included.
+ """
+ 
+-from fastmcp import Context
+-from fastmcp.exceptions import ResourceError, ToolError
++from tower_mcp.fastmcp import Context
++from tower_mcp.fastmcp.exceptions import ResourceError, ToolError
+ 
+ from basic_memory.config import ConfigManager
+ from basic_memory.mcp.project_context import (
+diff -ruN -x __pycache__ -x '*.pyc' a/basic_memory/mcp/resources/project_info.py b/basic_memory/mcp/resources/project_info.py
+--- a/basic_memory/mcp/resources/project_info.py
++++ b/basic_memory/mcp/resources/project_info.py
+@@ -1,7 +1,7 @@
+ """Project info resource for Basic Memory MCP server."""
+ 
+-from fastmcp import Context
+-from fastmcp.exceptions import ResourceError, ToolError
++from tower_mcp.fastmcp import Context
++from tower_mcp.fastmcp.exceptions import ResourceError, ToolError
+ from loguru import logger
+ 
+ from basic_memory.config import ConfigManager, ProjectMode
+diff -ruN -x __pycache__ -x '*.pyc' a/basic_memory/mcp/resources/skills.py b/basic_memory/mcp/resources/skills.py
+--- a/basic_memory/mcp/resources/skills.py
++++ b/basic_memory/mcp/resources/skills.py
+@@ -13,7 +13,7 @@
+ from importlib.metadata import PackageNotFoundError, distribution
+ from pathlib import Path
+ 
+-from fastmcp.skills.provider import SkillsDirectoryProvider
++from tower_mcp.fastmcp.skills.provider import SkillsDirectoryProvider
+ 
+ from basic_memory.mcp.server import mcp
+ 
+diff -ruN -x __pycache__ -x '*.pyc' a/basic_memory/mcp/server.py b/basic_memory/mcp/server.py
+--- a/basic_memory/mcp/server.py
++++ b/basic_memory/mcp/server.py
+@@ -5,8 +5,8 @@
+ import time
+ from contextlib import asynccontextmanager
+ 
+-from fastmcp import FastMCP
+-from fastmcp.server.transforms import Visibility
++from tower_mcp.fastmcp import FastMCP
++from tower_mcp.fastmcp.server.transforms import Visibility
+ from loguru import logger
+ from sqlalchemy import text
+ from sqlalchemy.ext.asyncio import async_sessionmaker, AsyncSession
+diff -ruN -x __pycache__ -x '*.pyc' a/basic_memory/mcp/tools/context.py b/basic_memory/mcp/tools/context.py
+--- a/basic_memory/mcp/tools/context.py
++++ b/basic_memory/mcp/tools/context.py
+@@ -8,7 +8,7 @@
+ 
+ from typing import Annotated, Any
+ 
+-from fastmcp import Context
++from tower_mcp.fastmcp import Context
+ from pydantic import AliasChoices, Field
+ 
+ from basic_memory.config import ConfigManager
+diff -ruN -x __pycache__ -x '*.pyc' a/basic_memory/mcp/tools/delete.py b/basic_memory/mcp/tools/delete.py
+--- a/basic_memory/mcp/tools/delete.py
++++ b/basic_memory/mcp/tools/delete.py
+@@ -7,8 +7,8 @@
+ 
+ from typing import Annotated, Any
+ 
+-from fastmcp import Context
+-from fastmcp.exceptions import ToolError
++from tower_mcp.fastmcp import Context
++from tower_mcp.fastmcp.exceptions import ToolError
+ from pydantic import AliasChoices, Field
+ 
+ from basic_memory.indexing.directory_delete_runner import normalize_directory_delete_path
+diff -ruN -x __pycache__ -x '*.pyc' a/basic_memory/mcp/tools/edit.py b/basic_memory/mcp/tools/edit.py
+--- a/basic_memory/mcp/tools/edit.py
++++ b/basic_memory/mcp/tools/edit.py
+@@ -7,8 +7,8 @@
+ 
+ from typing import Annotated, Any, Literal
+ 
+-from fastmcp import Context
+-from fastmcp.exceptions import ToolError
++from tower_mcp.fastmcp import Context
++from tower_mcp.fastmcp.exceptions import ToolError
+ from pydantic import AliasChoices, BeforeValidator, Field
+ 
+ from basic_memory.mcp.clients import KnowledgeClient
+diff -ruN -x __pycache__ -x '*.pyc' a/basic_memory/mcp/tools/find_files.py b/basic_memory/mcp/tools/find_files.py
+--- a/basic_memory/mcp/tools/find_files.py
++++ b/basic_memory/mcp/tools/find_files.py
+@@ -14,7 +14,7 @@
+ 
+ from typing import Annotated, Any
+ 
+-from fastmcp import Context
++from tower_mcp.fastmcp import Context
+ from pydantic import BeforeValidator, Field
+ 
+ from basic_memory.mcp.clients import DirectoryClient
+diff -ruN -x __pycache__ -x '*.pyc' a/basic_memory/mcp/tools/listing.py b/basic_memory/mcp/tools/listing.py
+--- a/basic_memory/mcp/tools/listing.py
++++ b/basic_memory/mcp/tools/listing.py
+@@ -6,7 +6,7 @@
+ 
+ from typing import Annotated, Any
+ 
+-from fastmcp import Context
++from tower_mcp.fastmcp import Context
+ from pydantic import AliasChoices, Field
+ 
+ from basic_memory.mcp.clients import DirectoryClient
+diff -ruN -x __pycache__ -x '*.pyc' a/basic_memory/mcp/tools/move.py b/basic_memory/mcp/tools/move.py
+--- a/basic_memory/mcp/tools/move.py
++++ b/basic_memory/mcp/tools/move.py
+@@ -10,8 +10,8 @@
+ from pathlib import PurePosixPath, PureWindowsPath
+ from typing import Annotated, Any
+ 
+-from fastmcp import Context
+-from fastmcp.exceptions import ToolError
++from tower_mcp.fastmcp import Context
++from tower_mcp.fastmcp.exceptions import ToolError
+ from pydantic import AliasChoices, Field
+ 
+ from basic_memory.mcp.async_client import local_project_path
+diff -ruN -x __pycache__ -x '*.pyc' a/basic_memory/mcp/tools/note_schemas.py b/basic_memory/mcp/tools/note_schemas.py
+--- a/basic_memory/mcp/tools/note_schemas.py
++++ b/basic_memory/mcp/tools/note_schemas.py
+@@ -8,8 +8,8 @@
+ from contextlib import asynccontextmanager
+ from typing import Annotated, Any, Literal
+ 
+-from fastmcp import Context
+-from fastmcp.exceptions import ToolError
++from tower_mcp.fastmcp import Context
++from tower_mcp.fastmcp.exceptions import ToolError
+ from pydantic import AliasChoices, Field
+ 
+ from basic_memory.mcp.clients.schema import SchemaClient
+diff -ruN -x __pycache__ -x '*.pyc' a/basic_memory/mcp/tools/project_management.py b/basic_memory/mcp/tools/project_management.py
+--- a/basic_memory/mcp/tools/project_management.py
++++ b/basic_memory/mcp/tools/project_management.py
+@@ -6,7 +6,7 @@
+ import os
+ from typing import Any, Literal
+ 
+-from fastmcp import Context
++from tower_mcp.fastmcp import Context
+ from loguru import logger
+ 
+ from basic_memory.config import (
+diff -ruN -x __pycache__ -x '*.pyc' a/basic_memory/mcp/tools/projects.py b/basic_memory/mcp/tools/projects.py
+--- a/basic_memory/mcp/tools/projects.py
++++ b/basic_memory/mcp/tools/projects.py
+@@ -7,7 +7,7 @@
+ 
+ from typing import Annotated, Any
+ 
+-from fastmcp import Context
++from tower_mcp.fastmcp import Context
+ from pydantic import AliasChoices, Field
+ 
+ from basic_memory.mcp.server import (
+diff -ruN -x __pycache__ -x '*.pyc' a/basic_memory/mcp/tools/ranked_search.py b/basic_memory/mcp/tools/ranked_search.py
+--- a/basic_memory/mcp/tools/ranked_search.py
++++ b/basic_memory/mcp/tools/ranked_search.py
+@@ -16,8 +16,8 @@
+ from datetime import datetime, timezone
+ from typing import Annotated, Any, Literal
+ 
+-from fastmcp import Context
+-from fastmcp.exceptions import ToolError
++from tower_mcp.fastmcp import Context
++from tower_mcp.fastmcp.exceptions import ToolError
+ from pydantic import AliasChoices, BeforeValidator, Field
+ 
+ from basic_memory.config import ConfigManager
+diff -ruN -x __pycache__ -x '*.pyc' a/basic_memory/mcp/tools/read.py b/basic_memory/mcp/tools/read.py
+--- a/basic_memory/mcp/tools/read.py
++++ b/basic_memory/mcp/tools/read.py
+@@ -8,9 +8,9 @@
+ from pathlib import PurePosixPath
+ from typing import Annotated, Any
+ 
+-from fastmcp import Context
+-from fastmcp.utilities.types import File, Image
+-from mcp.types import EmbeddedResource, ImageContent
++from tower_mcp.fastmcp import Context
++from tower_mcp.fastmcp.utilities.types import File, Image
++from tower_mcp.types import EmbeddedResource, ImageContent
+ from pydantic import Field
+ 
+ from basic_memory.markdown.line_scanning import format_line_read
+diff -ruN -x __pycache__ -x '*.pyc' a/basic_memory/mcp/tools/recent_activity.py b/basic_memory/mcp/tools/recent_activity.py
+--- a/basic_memory/mcp/tools/recent_activity.py
++++ b/basic_memory/mcp/tools/recent_activity.py
+@@ -8,7 +8,7 @@
+ from pathlib import PurePosixPath
+ from typing import Any, Literal
+ 
+-from fastmcp import Context
++from tower_mcp.fastmcp import Context
+ from loguru import logger
+ 
+ from basic_memory.mcp.index_readiness import project_index_required, project_index_status
+diff -ruN -x __pycache__ -x '*.pyc' a/basic_memory/mcp/tools/search.py b/basic_memory/mcp/tools/search.py
+--- a/basic_memory/mcp/tools/search.py
++++ b/basic_memory/mcp/tools/search.py
+@@ -13,7 +13,7 @@
+ 
+ from httpx import HTTPStatusError
+ from loguru import logger
+-from fastmcp import Context
++from tower_mcp.fastmcp import Context
+ 
+ from basic_memory.config import ConfigManager
+ from basic_memory.utils import (
+diff -ruN -x __pycache__ -x '*.pyc' a/basic_memory/mcp/tools/write.py b/basic_memory/mcp/tools/write.py
+--- a/basic_memory/mcp/tools/write.py
++++ b/basic_memory/mcp/tools/write.py
+@@ -15,8 +15,8 @@
+ from pathlib import PurePosixPath
+ from typing import Annotated, Any, assert_never
+ 
+-from fastmcp import Context
+-from fastmcp.exceptions import ToolError
++from tower_mcp.fastmcp import Context
++from tower_mcp.fastmcp.exceptions import ToolError
+ from loguru import logger
+ from pydantic import AliasChoices, BeforeValidator, Field
+ from sqlalchemy.exc import SQLAlchemyError
+diff -ruN -x __pycache__ -x '*.pyc' a/basic_memory/mcp/workspace_project_index.py b/basic_memory/mcp/workspace_project_index.py
+--- a/basic_memory/mcp/workspace_project_index.py
++++ b/basic_memory/mcp/workspace_project_index.py
+@@ -11,7 +11,7 @@
+ from basic_memory.utils import generate_permalink
+ 
+ if TYPE_CHECKING:
+-    from fastmcp import Context
++    from tower_mcp.fastmcp import Context
+ 
+ WORKSPACE_PROJECT_INDEX_STATE_KEY = "workspace_project_index"
+ 

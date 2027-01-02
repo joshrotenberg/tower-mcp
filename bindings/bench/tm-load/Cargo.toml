@@ -1,0 +1,16 @@
+[package]
+name = "tm-load"
+description = "Load client for the tower-mcp bindings benchmarks: MCP over streamable HTTP and stdio"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish = false
+
+[dependencies]
+tokio = { workspace = true, features = ["process"] }
+serde_json.workspace = true
+hyper = { version = "1", features = ["client", "http1"] }
+hyper-util = { version = "0.1", features = ["tokio"] }
+http-body-util = "0.1"
+bytes = "1"

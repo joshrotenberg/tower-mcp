@@ -1,0 +1,14 @@
+diff -ruN a/word_document_server/main.py b/word_document_server/main.py
+--- a/word_document_server/main.py
++++ b/word_document_server/main.py
+@@ -13,8 +13,8 @@
+ load_dotenv()
+ # Set required environment variable for FastMCP 2.8.1+
+ os.environ.setdefault('FASTMCP_LOG_LEVEL', 'INFO')
+-from fastmcp import FastMCP
+-from mcp.types import ToolAnnotations
++from tower_mcp.fastmcp import FastMCP
++from tower_mcp.types import ToolAnnotations
+ from word_document_server.tools import (
+     document_tools,
+     content_tools,

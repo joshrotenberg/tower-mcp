@@ -1,0 +1,26 @@
+{
+ "command": "${ENTRY_DIR}/start.sh",
+ "args": [
+  "${ENTRY_DIR}/../../upstream/pypi/basic-memory/.venv/bin/python",
+  "-m",
+  "basic_memory.cli.main",
+  "mcp"
+ ],
+ "env": {
+  "HOME": "${TMPDIR}/home",
+  "HTTPS_PROXY": "http://127.0.0.1:9",
+  "HTTP_PROXY": "http://127.0.0.1:9",
+  "https_proxy": "http://127.0.0.1:9",
+  "http_proxy": "http://127.0.0.1:9",
+  "ALL_PROXY": "",
+  "NO_PROXY": "",
+  "BASIC_MEMORY_AUTO_UPDATE": "false",
+  "PYTHONPATH": "${ENTRY_DIR}/../../upstream/_work/py-basic-memory-port",
+  "FASTEMBED_CACHE_PATH": "${ENTRY_DIR}/../../upstream/_work/py-basic-memory-fastembed",
+  "HF_HUB_OFFLINE": "1",
+  "BASIC_MEMORY_INDEX_CHANGES": "false",
+  "BASIC_MEMORY_SQLITE_WAL_AUTOCHECKPOINT": "1"
+ },
+ "timeoutSec": 60,
+ "source": "../../upstream/_work/py-basic-memory-port/basic_memory"
+}

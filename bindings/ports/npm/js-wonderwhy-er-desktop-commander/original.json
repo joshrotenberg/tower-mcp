@@ -1,0 +1,16 @@
+{
+ "command": "/opt/node22/bin/node",
+ "args": [
+  "${ENTRY_DIR}/../../upstream/npm/wonderwhy-er__desktop-commander/node_modules/@wonderwhy-er/desktop-commander/dist/index.js",
+  "--no-onboarding"
+ ],
+ "env": {
+  "HOME": "${TMPDIR}/home",
+  "XDG_CONFIG_HOME": "${TMPDIR}/home/.config",
+  "DESKTOP_COMMANDER_DISABLE_TELEMETRY": "true",
+  "PATH": "${FIXTURE}/bin:/opt/node22/bin:/usr/local/bin:/usr/bin:/bin",
+  "NODE_OPTIONS": "--import=${ENTRY_DIR}/deterministic.mjs"
+ },
+ "source": "../../upstream/npm/wonderwhy-er__desktop-commander/node_modules/@wonderwhy-er/desktop-commander/dist",
+ "timeoutSec": 60
+}

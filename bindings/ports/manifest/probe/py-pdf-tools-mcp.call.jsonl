@@ -1,0 +1,3 @@
+{"jsonrpc":"2.0","id":1,"result":{"protocolVersion":"2025-06-18","capabilities":{"experimental":{},"prompts":{"listChanged":false},"resources":{"subscribe":false,"listChanged":false},"tools":{"listChanged":false}},"serverInfo":{"name":"pdf-tools","version":"1.30.0"}}}
+{"jsonrpc":"2.0","id":10,"result":{"content":[{"type":"text","text":"PDF file information:\nTotal pages: 1\n"}],"structuredContent":{"result":"PDF file information:\nTotal pages: 1\n"},"isError":false}}
+{"jsonrpc":"2.0","id":11,"result":{"content":[{"type":"text","text":"PDF total pages: 1\nExtracted page range: 1-1\n\n=== Page 1 ===\nHello PDF fixture"}],"structuredContent":{"result":"PDF total pages: 1\nExtracted page range: 1-1\n\n=== Page 1 ===\nHello PDF fixture"},"isError":false}}

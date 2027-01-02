@@ -1,0 +1,2546 @@
+2026-12-30 05:14:29,081 - mcp-clickhouse - INFO - ClickHouse tools registered
+2026-12-30 05:14:29,081 - mcp-clickhouse - INFO - Creating chDB client with data_path=:memory:
+2026-12-30 05:14:29,172 - mcp-clickhouse - INFO - Successfully connected to chDB with data_path=:memory:
+2026-12-30 05:14:29,174 - mcp-clickhouse - INFO - chDB tools and prompts registered
+
+
+╭──────────────────────────────────────────────────────────────────────────────╮
+│                                                                              │
+│                                                                              │
+│                         ▄▀▀ ▄▀█ █▀▀ ▀█▀ █▀▄▀█ █▀▀ █▀█                        │
+│                         █▀  █▀█ ▄▄█  █  █ ▀ █ █▄▄ █▀▀                        │
+│                                                                              │
+│                                                                              │
+│                                                                              │
+│                                FastMCP 4.2.12                                │
+│                            https://gofastmcp.com                             │
+│                                                                              │
+│                  🖥  Server:      mcp-clickhouse, 0.10.0                      │
+│                  🚀 Deploy free: https://horizon.prefect.io                  │
+│                                                                              │
+╰──────────────────────────────────────────────────────────────────────────────╯
+
+
+[12/30/26 05:14:29] INFO     Starting MCP server                transport.py:320
+                             'mcp-clickhouse' with transport                    
+                             'stdio'                                            
+2026-12-30 05:14:29,593 - mcp-clickhouse - INFO - Executing chDB SELECT query: CREATE TABLE t (id UInt32, name String, score Float64) ENGINE = Memory
+2026-12-30 05:14:29,628 - mcp-clickhouse - INFO - Executing chDB SELECT query: INSERT INTO t VALUES (1, 'ada', 9.5), (2, 'bob', 7.25), (3, 'cy', 8)
+2026-12-30 05:14:29,662 - mcp-clickhouse - INFO - Listing all databases
+2026-12-30 05:14:29,663 - mcp-clickhouse - INFO - Creating ClickHouse client connection to 127.0.0.1:8762 as default (secure=False, verify=True, connect_timeout=2s, send_receive_timeout=35s)
+2026-12-30 05:14:29,664 - urllib3.connectionpool - WARNING - Retrying (Retry(total=0, connect=None, read=None, redirect=0, status=None)) after connection broken by 'NewConnectionError("HTTPConnection(host='127.0.0.1', port=8762): Failed to establish a new connection: [Errno 111] Connection refused")': /?query_id=3e56d5fe-b3be-4473-a530-8a227276e9ba
+2026-12-30 05:14:29,665 - clickhouse_connect.driver._backend.http_sync - WARNING - Unexpected Http Driver Exception
+Traceback (most recent call last):
+  File "/home/user/tower-mcp/bindings/ports/upstream/pypi/mcp-clickhouse/.venv/lib/python3.13/site-packages/urllib3/connection.py", line 252, in _new_conn
+    sock = connection.create_connection(
+        (self._dns_host, self.port),
+    ...<2 lines>...
+        socket_options=self.socket_options,
+    )
+  File "/home/user/tower-mcp/bindings/ports/upstream/pypi/mcp-clickhouse/.venv/lib/python3.13/site-packages/urllib3/util/connection.py", line 85, in create_connection
+    raise err
+  File "/home/user/tower-mcp/bindings/ports/upstream/pypi/mcp-clickhouse/.venv/lib/python3.13/site-packages/urllib3/util/connection.py", line 73, in create_connection
+    sock.connect(sa)
+    ~~~~~~~~~~~~^^^^
+ConnectionRefusedError: [Errno 111] Connection refused
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "/home/user/tower-mcp/bindings/ports/upstream/pypi/mcp-clickhouse/.venv/lib/python3.13/site-packages/urllib3/connectionpool.py", line 783, in urlopen
+    response = self._make_request(
+        conn,
+    ...<10 lines>...
+        **response_kw,
+    )
+  File "/home/user/tower-mcp/bindings/ports/upstream/pypi/mcp-clickhouse/.venv/lib/python3.13/site-packages/urllib3/connectionpool.py", line 499, in _make_request
+    conn.request(
+    ~~~~~~~~~~~~^
+        method,
+        ^^^^^^^
+    ...<6 lines>...
+        enforce_content_length=enforce_content_length,
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "/home/user/tower-mcp/bindings/ports/upstream/pypi/mcp-clickhouse/.venv/lib/python3.13/site-packages/urllib3/connection.py", line 593, in request
+    self.endheaders()
+    ~~~~~~~~~~~~~~~^^
+  File "/usr/local/lib/python3.13/http/client.py", line 1381, in endheaders
+    self._send_output(message_body, encode_chunked=encode_chunked)
+    ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/http/client.py", line 1141, in _send_output
+    self.send(msg)
+    ~~~~~~~~~^^^^^
+  File "/usr/local/lib/python3.13/http/client.py", line 1085, in send
+    self.connect()
+    ~~~~~~~~~~~~^^
+  File "/home/user/tower-mcp/bindings/ports/upstream/pypi/mcp-clickhouse/.venv/lib/python3.13/site-packages/urllib3/connection.py", line 411, in connect
+    self.sock = self._new_conn()
+                ~~~~~~~~~~~~~~^^
+  File "/home/user/tower-mcp/bindings/ports/upstream/pypi/mcp-clickhouse/.venv/lib/python3.13/site-packages/urllib3/connection.py", line 267, in _new_conn
+    raise NewConnectionError(
+        self, f"Failed to establish a new connection: {e}"
+    ) from e
+urllib3.exceptions.NewConnectionError: HTTPConnection(host='127.0.0.1', port=8762): Failed to establish a new connection: [Errno 111] Connection refused
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "/home/user/tower-mcp/bindings/ports/upstream/pypi/mcp-clickhouse/.venv/lib/python3.13/site-packages/clickhouse_connect/driver/_backend/http_sync.py", line 357, in request
+    response: HTTPResponse = cast(HTTPResponse, cast(PoolManager, self.http).request(method, url, **kwargs))
+                                                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/user/tower-mcp/bindings/ports/upstream/pypi/mcp-clickhouse/.venv/lib/python3.13/site-packages/urllib3/_request_methods.py", line 143, in request
+    return self.request_encode_body(
+           ~~~~~~~~~~~~~~~~~~~~~~~~^
+        method, url, fields=fields, headers=headers, **urlopen_kw
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "/home/user/tower-mcp/bindings/ports/upstream/pypi/mcp-clickhouse/.venv/lib/python3.13/site-packages/urllib3/_request_methods.py", line 278, in request_encode_body
+    return self.urlopen(method, url, **extra_kw)
+           ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/user/tower-mcp/bindings/ports/upstream/pypi/mcp-clickhouse/.venv/lib/python3.13/site-packages/urllib3/poolmanager.py", line 472, in urlopen
+    response = conn.urlopen(method, u.request_uri, **kw)
+  File "/home/user/tower-mcp/bindings/ports/upstream/pypi/mcp-clickhouse/.venv/lib/python3.13/site-packages/urllib3/connectionpool.py", line 876, in urlopen
+    return self.urlopen(
+           ~~~~~~~~~~~~^
+        method,
+        ^^^^^^^
+    ...<13 lines>...
+        **response_kw,
+        ^^^^^^^^^^^^^^
+    )
+    ^
+  File "/home/user/tower-mcp/bindings/ports/upstream/pypi/mcp-clickhouse/.venv/lib/python3.13/site-packages/urllib3/connectionpool.py", line 837, in urlopen
+    retries = retries.increment(
+        method, url, error=new_e, _pool=self, _stacktrace=sys.exc_info()[2]
+    )
+  File "/home/user/tower-mcp/bindings/ports/upstream/pypi/mcp-clickhouse/.venv/lib/python3.13/site-packages/urllib3/util/retry.py", line 564, in increment
+    raise MaxRetryError(_pool, url, reason) from reason  # type: ignore[arg-type]
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+urllib3.exceptions.MaxRetryError: HTTPConnectionPool(host='127.0.0.1', port=8762): Max retries exceeded with url: /?query_id=3e56d5fe-b3be-4473-a530-8a227276e9ba (Caused by NewConnectionError("HTTPConnection(host='127.0.0.1', port=8762): Failed to establish a new connection: [Errno 111] Connection refused"))
+2026-12-30 05:14:29,667 - mcp-clickhouse - ERROR - Failed to connect to ClickHouse: Error executing HTTP request
+Hint: Connection to 127.0.0.1:8762 failed. Verify ClickHouse is running and reachable at this address and that network or proxy routing permits access. Then confirm CLICKHOUSE_SECURE=false matches whether ClickHouse expects HTTPS, and that CLICKHOUSE_PORT is an HTTP interface port (8123/8443), not a native TCP port (9000/9440). These settings configure the database client, not the MCP server transport.
+2026-12-30 05:14:29,667 - mcp-clickhouse - WARNING - list_databases connection error, retrying: Error executing HTTP request
+2026-12-30 05:14:29,668 - mcp-clickhouse - INFO - Creating ClickHouse client connection to 127.0.0.1:8762 as default (secure=False, verify=True, connect_timeout=2s, send_receive_timeout=35s)
+2026-12-30 05:14:29,668 - urllib3.connectionpool - WARNING - Retrying (Retry(total=0, connect=None, read=None, redirect=0, status=None)) after connection broken by 'NewConnectionError("HTTPConnection(host='127.0.0.1', port=8762): Failed to establish a new connection: [Errno 111] Connection refused")': /?query_id=7650ec72-6389-48dc-9790-3a04a0b6ab17
+2026-12-30 05:14:29,668 - clickhouse_connect.driver._backend.http_sync - WARNING - Unexpected Http Driver Exception
+Traceback (most recent call last):
+  File "/home/user/tower-mcp/bindings/ports/upstream/pypi/mcp-clickhouse/.venv/lib/python3.13/site-packages/urllib3/connection.py", line 252, in _new_conn
+    sock = connection.create_connection(
+        (self._dns_host, self.port),
+    ...<2 lines>...
+        socket_options=self.socket_options,
+    )
+  File "/home/user/tower-mcp/bindings/ports/upstream/pypi/mcp-clickhouse/.venv/lib/python3.13/site-packages/urllib3/util/connection.py", line 85, in create_connection
+    raise err
+  File "/home/user/tower-mcp/bindings/ports/upstream/pypi/mcp-clickhouse/.venv/lib/python3.13/site-packages/urllib3/util/connection.py", line 73, in create_connection
+    sock.connect(sa)
+    ~~~~~~~~~~~~^^^^
+ConnectionRefusedError: [Errno 111] Connection refused
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "/home/user/tower-mcp/bindings/ports/upstream/pypi/mcp-clickhouse/.venv/lib/python3.13/site-packages/urllib3/connectionpool.py", line 783, in urlopen
+    response = self._make_request(
+        conn,
+    ...<10 lines>...
+        **response_kw,
+    )
+  File "/home/user/tower-mcp/bindings/ports/upstream/pypi/mcp-clickhouse/.venv/lib/python3.13/site-packages/urllib3/connectionpool.py", line 499, in _make_request
+    conn.request(
+    ~~~~~~~~~~~~^
+        method,
+        ^^^^^^^
+    ...<6 lines>...
+        enforce_content_length=enforce_content_length,
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "/home/user/tower-mcp/bindings/ports/upstream/pypi/mcp-clickhouse/.venv/lib/python3.13/site-packages/urllib3/connection.py", line 593, in request
+    self.endheaders()
+    ~~~~~~~~~~~~~~~^^
+  File "/usr/local/lib/python3.13/http/client.py", line 1381, in endheaders
+    self._send_output(message_body, encode_chunked=encode_chunked)
+    ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/http/client.py", line 1141, in _send_output
+    self.send(msg)
+    ~~~~~~~~~^^^^^
+  File "/usr/local/lib/python3.13/http/client.py", line 1085, in send
+    self.connect()
+    ~~~~~~~~~~~~^^
+  File "/home/user/tower-mcp/bindings/ports/upstream/pypi/mcp-clickhouse/.venv/lib/python3.13/site-packages/urllib3/connection.py", line 411, in connect
+    self.sock = self._new_conn()
+                ~~~~~~~~~~~~~~^^
+  File "/home/user/tower-mcp/bindings/ports/upstream/pypi/mcp-clickhouse/.venv/lib/python3.13/site-packages/urllib3/connection.py", line 267, in _new_conn
+    raise NewConnectionError(
+        self, f"Failed to establish a new connection: {e}"
+    ) from e
+urllib3.exceptions.NewConnectionError: HTTPConnection(host='127.0.0.1', port=8762): Failed to establish a new connection: [Errno 111] Connection refused
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "/home/user/tower-mcp/bindings/ports/upstream/pypi/mcp-clickhouse/.venv/lib/python3.13/site-packages/clickhouse_connect/driver/_backend/http_sync.py", line 357, in request
+    response: HTTPResponse = cast(HTTPResponse, cast(PoolManager, self.http).request(method, url, **kwargs))
+                                                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/user/tower-mcp/bindings/ports/upstream/pypi/mcp-clickhouse/.venv/lib/python3.13/site-packages/urllib3/_request_methods.py", line 143, in request
+    return self.request_encode_body(
+           ~~~~~~~~~~~~~~~~~~~~~~~~^
+        method, url, fields=fields, headers=headers, **urlopen_kw
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "/home/user/tower-mcp/bindings/ports/upstream/pypi/mcp-clickhouse/.venv/lib/python3.13/site-packages/urllib3/_request_methods.py", line 278, in request_encode_body
+    return self.urlopen(method, url, **extra_kw)
+           ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/user/tower-mcp/bindings/ports/upstream/pypi/mcp-clickhouse/.venv/lib/python3.13/site-packages/urllib3/poolmanager.py", line 472, in urlopen
+    response = conn.urlopen(method, u.request_uri, **kw)
+  File "/home/user/tower-mcp/bindings/ports/upstream/pypi/mcp-clickhouse/.venv/lib/python3.13/site-packages/urllib3/connectionpool.py", line 876, in urlopen
+    return self.urlopen(
+           ~~~~~~~~~~~~^
+        method,
+        ^^^^^^^
+    ...<13 lines>...
+        **response_kw,
+        ^^^^^^^^^^^^^^
+    )
+    ^
+  File "/home/user/tower-mcp/bindings/ports/upstream/pypi/mcp-clickhouse/.venv/lib/python3.13/site-packages/urllib3/connectionpool.py", line 837, in urlopen
+    retries = retries.increment(
+        method, url, error=new_e, _pool=self, _stacktrace=sys.exc_info()[2]
+    )
+  File "/home/user/tower-mcp/bindings/ports/upstream/pypi/mcp-clickhouse/.venv/lib/python3.13/site-packages/urllib3/util/retry.py", line 564, in increment
+    raise MaxRetryError(_pool, url, reason) from reason  # type: ignore[arg-type]
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+urllib3.exceptions.MaxRetryError: HTTPConnectionPool(host='127.0.0.1', port=8762): Max retries exceeded with url: /?query_id=7650ec72-6389-48dc-9790-3a04a0b6ab17 (Caused by NewConnectionError("HTTPConnection(host='127.0.0.1', port=8762): Failed to establish a new connection: [Errno 111] Connection refused"))
+2026-12-30 05:14:29,670 - mcp-clickhouse - ERROR - Failed to connect to ClickHouse: Error executing HTTP request
+Hint: Connection to 127.0.0.1:8762 failed. Verify ClickHouse is running and reachable at this address and that network or proxy routing permits access. Then confirm CLICKHOUSE_SECURE=false matches whether ClickHouse expects HTTPS, and that CLICKHOUSE_PORT is an HTTP interface port (8123/8443), not a native TCP port (9000/9440). These settings configure the database client, not the MCP server transport.
+[12/30/26 05:14:29] Error calling tool 'list_databases'                         
+                    ╭─────────── Traceback (most recent call last) ────────────╮
+                    │ /home/user/tower-mcp/bindings/ports/upstream/pypi/mcp-cl │
+                    │ ickhouse/.venv/lib/python3.13/site-packages/urllib3/conn │
+                    │ ection.py:252 in _new_conn                               │
+                    │                                                          │
+                    │    249 │   │   :return: New socket connection.           │
+                    │    250 │   │   """                                       │
+                    │    251 │   │   try:                                      │
+                    │ ❱  252 │   │   │   sock = connection.create_connection(  │
+                    │    253 │   │   │   │   (self._dns_host, self.port),      │
+                    │    254 │   │   │   │   self.timeout,                     │
+                    │    255 │   │   │   │   source_address=self.source_addres │
+                    │                                                          │
+                    │ /home/user/tower-mcp/bindings/ports/upstream/pypi/mcp-cl │
+                    │ ickhouse/.venv/lib/python3.13/site-packages/urllib3/util │
+                    │ /connection.py:85 in create_connection                   │
+                    │                                                          │
+                    │    82 │                                                  │
+                    │    83 │   if err is not None:                            │
+                    │    84 │   │   try:                                       │
+                    │ ❱  85 │   │   │   raise err                              │
+                    │    86 │   │   finally:                                   │
+                    │    87 │   │   │   # Break explicitly a reference cycle   │
+                    │    88 │   │   │   err = None                             │
+                    │                                                          │
+                    │ /home/user/tower-mcp/bindings/ports/upstream/pypi/mcp-cl │
+                    │ ickhouse/.venv/lib/python3.13/site-packages/urllib3/util │
+                    │ /connection.py:73 in create_connection                   │
+                    │                                                          │
+                    │    70 │   │   │   │   sock.settimeout(timeout)           │
+                    │    71 │   │   │   if source_address:                     │
+                    │    72 │   │   │   │   sock.bind(source_address)          │
+                    │ ❱  73 │   │   │   sock.connect(sa)                       │
+                    │    74 │   │   │   # Break explicitly a reference cycle   │
+                    │    75 │   │   │   err = None                             │
+                    │    76 │   │   │   return sock                            │
+                    ╰──────────────────────────────────────────────────────────╯
+                    ConnectionRefusedError: [Errno 111] Connection refused      
+                                                                                
+                    The above exception was the direct cause of the following   
+                    exception:                                                  
+                                                                                
+                    ╭─────────── Traceback (most recent call last) ────────────╮
+                    │ /home/user/tower-mcp/bindings/ports/upstream/pypi/mcp-cl │
+                    │ ickhouse/.venv/lib/python3.13/site-packages/urllib3/conn │
+                    │ ectionpool.py:783 in urlopen                             │
+                    │                                                          │
+                    │    780 │   │   │   │   outgoing_headers.update(self.prox │
+                    │    781 │   │   │                                         │
+                    │    782 │   │   │   # Make the request on the HTTPConnect │
+                    │ ❱  783 │   │   │   response = self._make_request(        │
+                    │    784 │   │   │   │   conn,                             │
+                    │    785 │   │   │   │   method,                           │
+                    │    786 │   │   │   │   url,                              │
+                    │                                                          │
+                    │ /home/user/tower-mcp/bindings/ports/upstream/pypi/mcp-cl │
+                    │ ickhouse/.venv/lib/python3.13/site-packages/urllib3/conn │
+                    │ ectionpool.py:499 in _make_request                       │
+                    │                                                          │
+                    │    496 │   │   # conn.request() calls http.client.*.requ │
+                    │    497 │   │   # urllib3.request. It also calls makefile │
+                    │    498 │   │   try:                                      │
+                    │ ❱  499 │   │   │   conn.request(                         │
+                    │    500 │   │   │   │   method,                           │
+                    │    501 │   │   │   │   url,                              │
+                    │    502 │   │   │   │   body=body,                        │
+                    │                                                          │
+                    │                 ... 4 frames hidden ...                  │
+                    │                                                          │
+                    │ /home/user/tower-mcp/bindings/ports/upstream/pypi/mcp-cl │
+                    │ ickhouse/.venv/lib/python3.13/site-packages/urllib3/conn │
+                    │ ection.py:411 in connect                                 │
+                    │                                                          │
+                    │    408 │   │   │   │   │   response.close()              │
+                    │    409 │                                                 │
+                    │    410 │   def connect(self) -> None:                    │
+                    │ ❱  411 │   │   self.sock = self._new_conn()              │
+                    │    412 │   │   if self._tunnel_host:                     │
+                    │    413 │   │   │   # If we're tunneling it means we're c │
+                    │    414 │   │   │   self._has_connected_to_proxy = True   │
+                    │                                                          │
+                    │ /home/user/tower-mcp/bindings/ports/upstream/pypi/mcp-cl │
+                    │ ickhouse/.venv/lib/python3.13/site-packages/urllib3/conn │
+                    │ ection.py:267 in _new_conn                               │
+                    │                                                          │
+                    │    264 │   │   │   ) from e                              │
+                    │    265 │   │                                             │
+                    │    266 │   │   except OSError as e:                      │
+                    │ ❱  267 │   │   │   raise NewConnectionError(             │
+                    │    268 │   │   │   │   self, f"Failed to establish a new │
+                    │    269 │   │   │   ) from e                              │
+                    │    270                                                   │
+                    ╰──────────────────────────────────────────────────────────╯
+                    NewConnectionError: HTTPConnection(host='127.0.0.1',        
+                    port=8762): Failed to establish a new connection: [Errno    
+                    111] Connection refused                                     
+                                                                                
+                    The above exception was the direct cause of the following   
+                    exception:                                                  
+                                                                                
+                    ╭─────────── Traceback (most recent call last) ────────────╮
+                    │ /home/user/tower-mcp/bindings/ports/upstream/pypi/mcp-cl │
+                    │ ickhouse/.venv/lib/python3.13/site-packages/clickhouse_c │
+                    │ onnect/driver/_backend/http_sync.py:357 in request       │
+                    │                                                          │
+                    │   354 │   │   │   │   # throw an error instead, but in m │
+                    │       be thrown first                                    │
+                    │   355 │   │   │   │   self._active_session = query_sessi │
+                    │   356 │   │   │   try:                                   │
+                    │ ❱ 357 │   │   │   │   response: HTTPResponse = cast(HTTP │
+                    │       self.http).request(method, url, **kwargs))         │
+                    │   358 │   │   │   │   # http.client accepts EOF as the e │
+                    │       progress                                           │
+                    │   359 │   │   │   │   # headers until it finalizes the r │
+                    │   360 │   │   │   │   if (                               │
+                    │                                                          │
+                    │ /home/user/tower-mcp/bindings/ports/upstream/pypi/mcp-cl │
+                    │ ickhouse/.venv/lib/python3.13/site-packages/urllib3/_req │
+                    │ uest_methods.py:143 in request                           │
+                    │                                                          │
+                    │   140 │   │   │   │   **urlopen_kw,                      │
+                    │   141 │   │   │   )                                      │
+                    │   142 │   │   else:                                      │
+                    │ ❱ 143 │   │   │   return self.request_encode_body(       │
+                    │   144 │   │   │   │   method, url, fields=fields, header │
+                    │   145 │   │   │   )                                      │
+                    │   146                                                    │
+                    │                                                          │
+                    │                 ... 3 frames hidden ...                  │
+                    │                                                          │
+                    │ /home/user/tower-mcp/bindings/ports/upstream/pypi/mcp-cl │
+                    │ ickhouse/.venv/lib/python3.13/site-packages/urllib3/conn │
+                    │ ectionpool.py:837 in urlopen                             │
+                    │                                                          │
+                    │    834 │   │   │   elif isinstance(new_e, (OSError, HTTP │
+                    │    835 │   │   │   │   new_e = ProtocolError("Connection │
+                    │    836 │   │   │                                         │
+                    │ ❱  837 │   │   │   retries = retries.increment(          │
+                    │    838 │   │   │   │   method, url, error=new_e, _pool=s │
+                    │    839 │   │   │   )                                     │
+                    │    840 │   │   │   retries.sleep()                       │
+                    │                                                          │
+                    │ /home/user/tower-mcp/bindings/ports/upstream/pypi/mcp-cl │
+                    │ ickhouse/.venv/lib/python3.13/site-packages/urllib3/util │
+                    │ /retry.py:564 in increment                               │
+                    │                                                          │
+                    │   561 │   │                                              │
+                    │   562 │   │   if new_retry.is_exhausted():               │
+                    │   563 │   │   │   reason = error or ResponseError(cause) │
+                    │ ❱ 564 │   │   │   raise MaxRetryError(_pool, url, reason │
+                    │       ignore[arg-type]                                   │
+                    │   565 │   │                                              │
+                    │   566 │   │   log.debug("Incremented Retry for (url='%s' │
+                    │   567                                                    │
+                    ╰──────────────────────────────────────────────────────────╯
+                    MaxRetryError: HTTPConnectionPool(host='127.0.0.1',         
+                    port=8762): Max retries exceeded with url:                  
+                    /?query_id=7650ec72-6389-48dc-9790-3a04a0b6ab17 (Caused by  
+                    NewConnectionError("HTTPConnection(host='127.0.0.1',        
+                    port=8762): Failed to establish a new connection: [Errno    
+                    111] Connection refused"))                                  
+                                                                                
+                    The above exception was the direct cause of the following   
+                    exception:                                                  
+                                                                                
+                    ╭─────────── Traceback (most recent call last) ────────────╮
+                    │ /home/user/tower-mcp/bindings/ports/upstream/pypi/mcp-cl │
+                    │ ickhouse/.venv/lib/python3.13/site-packages/fastmcp/serv │
+                    │ er/server.py:1886 in call_tool                           │
+                    │                                                          │
+                    │ /home/user/tower-mcp/bindings/ports/upstream/pypi/mcp-cl │
+                    │ ickhouse/.venv/lib/python3.13/site-packages/fastmcp/tool │
+                    │ s/base.py:626 in _run                                    │
+                    │                                                          │
+                    │                 ... 20 frames hidden ...                 │
+                    │                                                          │
+                    │ /home/user/tower-mcp/bindings/ports/upstream/pypi/mcp-cl │
+                    │ ickhouse/.venv/lib/python3.13/site-packages/clickhouse_c │
+                    │ onnect/driver/_backend/http_sync.py:282 in               │
+                    │ execute_command                                          │
+                    │                                                          │
+                    │   279 │   ) -> CommandExecution:                         │
+                    │   280 │   │   """Execute an already-bound command, retur │
+                    │   281 │   │   plan = plan_command_request(bound_cmd, bin │
+                    │       runtime, transport_settings)                       │
+                    │ ❱ 282 │   │   response = self.request(                   │
+                    │   283 │   │   │   plan.payload,                          │
+                    │   284 │   │   │   plan.params,                           │
+                    │   285 │   │   │   plan.headers,                          │
+                    │                                                          │
+                    │ /home/user/tower-mcp/bindings/ports/upstream/pypi/mcp-cl │
+                    │ ickhouse/.venv/lib/python3.13/site-packages/clickhouse_c │
+                    │ onnect/driver/_backend/http_sync.py:393 in request       │
+                    │                                                          │
+                    │   390 │   │   │   │   │   logger.warning("Unexpected Htt │
+                    │   391 │   │   │   │   │   raise OperationalError(f"Error │
+                    │       {attempts} ({self.url})") from ex                  │
+                    │   392 │   │   │   │   logger.warning("Unexpected Http Dr │
+                    │ ❱ 393 │   │   │   │   raise OperationalError("Error exec │
+                    │   394 │   │   │   finally:                               │
+                    │   395 │   │   │   │   if query_session:                  │
+                    │   396 │   │   │   │   │   self._active_session = None  # │
+                    ╰──────────────────────────────────────────────────────────╯
+                    OperationalError: Error executing HTTP request              
+                    WARNING  Invalid arguments for tool           server.py:1891
+                             'list_databases': {'error_count': 1,               
+                             'error_types':                                     
+                             ['unexpected_keyword_argument']}                   
+2026-12-30 05:14:29,987 - mcp-clickhouse - INFO - Listing tables in database 'default' with like=None, not_like=None, page_token=None, page_size=50, include_detailed_columns=True
+2026-12-30 05:14:29,987 - mcp-clickhouse - INFO - Creating ClickHouse client connection to 127.0.0.1:8762 as default (secure=False, verify=True, connect_timeout=2s, send_receive_timeout=35s)
+2026-12-30 05:14:29,988 - urllib3.connectionpool - WARNING - Retrying (Retry(total=0, connect=None, read=None, redirect=0, status=None)) after connection broken by 'NewConnectionError("HTTPConnection(host='127.0.0.1', port=8762): Failed to establish a new connection: [Errno 111] Connection refused")': /?query_id=dff54716-767b-4096-9faa-0ad1f9c27cfa
+2026-12-30 05:14:29,988 - clickhouse_connect.driver._backend.http_sync - WARNING - Unexpected Http Driver Exception
+Traceback (most recent call last):
+  File "/home/user/tower-mcp/bindings/ports/upstream/pypi/mcp-clickhouse/.venv/lib/python3.13/site-packages/urllib3/connection.py", line 252, in _new_conn
+    sock = connection.create_connection(
+        (self._dns_host, self.port),
+    ...<2 lines>...
+        socket_options=self.socket_options,
+    )
+  File "/home/user/tower-mcp/bindings/ports/upstream/pypi/mcp-clickhouse/.venv/lib/python3.13/site-packages/urllib3/util/connection.py", line 85, in create_connection
+    raise err
+  File "/home/user/tower-mcp/bindings/ports/upstream/pypi/mcp-clickhouse/.venv/lib/python3.13/site-packages/urllib3/util/connection.py", line 73, in create_connection
+    sock.connect(sa)
+    ~~~~~~~~~~~~^^^^
+ConnectionRefusedError: [Errno 111] Connection refused
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "/home/user/tower-mcp/bindings/ports/upstream/pypi/mcp-clickhouse/.venv/lib/python3.13/site-packages/urllib3/connectionpool.py", line 783, in urlopen
+    response = self._make_request(
+        conn,
+    ...<10 lines>...
+        **response_kw,
+    )
+  File "/home/user/tower-mcp/bindings/ports/upstream/pypi/mcp-clickhouse/.venv/lib/python3.13/site-packages/urllib3/connectionpool.py", line 499, in _make_request
+    conn.request(
+    ~~~~~~~~~~~~^
+        method,
+        ^^^^^^^
+    ...<6 lines>...
+        enforce_content_length=enforce_content_length,
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "/home/user/tower-mcp/bindings/ports/upstream/pypi/mcp-clickhouse/.venv/lib/python3.13/site-packages/urllib3/connection.py", line 593, in request
+    self.endheaders()
+    ~~~~~~~~~~~~~~~^^
+  File "/usr/local/lib/python3.13/http/client.py", line 1381, in endheaders
+    self._send_output(message_body, encode_chunked=encode_chunked)
+    ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/http/client.py", line 1141, in _send_output
+    self.send(msg)
+    ~~~~~~~~~^^^^^
+  File "/usr/local/lib/python3.13/http/client.py", line 1085, in send
+    self.connect()
+    ~~~~~~~~~~~~^^
+  File "/home/user/tower-mcp/bindings/ports/upstream/pypi/mcp-clickhouse/.venv/lib/python3.13/site-packages/urllib3/connection.py", line 411, in connect
+    self.sock = self._new_conn()
+                ~~~~~~~~~~~~~~^^
+  File "/home/user/tower-mcp/bindings/ports/upstream/pypi/mcp-clickhouse/.venv/lib/python3.13/site-packages/urllib3/connection.py", line 267, in _new_conn
+    raise NewConnectionError(
+        self, f"Failed to establish a new connection: {e}"
+    ) from e
+urllib3.exceptions.NewConnectionError: HTTPConnection(host='127.0.0.1', port=8762): Failed to establish a new connection: [Errno 111] Connection refused
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "/home/user/tower-mcp/bindings/ports/upstream/pypi/mcp-clickhouse/.venv/lib/python3.13/site-packages/clickhouse_connect/driver/_backend/http_sync.py", line 357, in request
+    response: HTTPResponse = cast(HTTPResponse, cast(PoolManager, self.http).request(method, url, **kwargs))
+                                                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/user/tower-mcp/bindings/ports/upstream/pypi/mcp-clickhouse/.venv/lib/python3.13/site-packages/urllib3/_request_methods.py", line 143, in request
+    return self.request_encode_body(
+           ~~~~~~~~~~~~~~~~~~~~~~~~^
+        method, url, fields=fields, headers=headers, **urlopen_kw
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "/home/user/tower-mcp/bindings/ports/upstream/pypi/mcp-clickhouse/.venv/lib/python3.13/site-packages/urllib3/_request_methods.py", line 278, in request_encode_body
+    return self.urlopen(method, url, **extra_kw)
+           ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/user/tower-mcp/bindings/ports/upstream/pypi/mcp-clickhouse/.venv/lib/python3.13/site-packages/urllib3/poolmanager.py", line 472, in urlopen
+    response = conn.urlopen(method, u.request_uri, **kw)
+  File "/home/user/tower-mcp/bindings/ports/upstream/pypi/mcp-clickhouse/.venv/lib/python3.13/site-packages/urllib3/connectionpool.py", line 876, in urlopen
+    return self.urlopen(
+           ~~~~~~~~~~~~^
+        method,
+        ^^^^^^^
+    ...<13 lines>...
+        **response_kw,
+        ^^^^^^^^^^^^^^
+    )
+    ^
+  File "/home/user/tower-mcp/bindings/ports/upstream/pypi/mcp-clickhouse/.venv/lib/python3.13/site-packages/urllib3/connectionpool.py", line 837, in urlopen
+    retries = retries.increment(
+        method, url, error=new_e, _pool=self, _stacktrace=sys.exc_info()[2]
+    )
+  File "/home/user/tower-mcp/bindings/ports/upstream/pypi/mcp-clickhouse/.venv/lib/python3.13/site-packages/urllib3/util/retry.py", line 564, in increment
+    raise MaxRetryError(_pool, url, reason) from reason  # type: ignore[arg-type]
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+urllib3.exceptions.MaxRetryError: HTTPConnectionPool(host='127.0.0.1', port=8762): Max retries exceeded with url: /?query_id=dff54716-767b-4096-9faa-0ad1f9c27cfa (Caused by NewConnectionError("HTTPConnection(host='127.0.0.1', port=8762): Failed to establish a new connection: [Errno 111] Connection refused"))
+2026-12-30 05:14:29,990 - mcp-clickhouse - ERROR - Failed to connect to ClickHouse: Error executing HTTP request
+Hint: Connection to 127.0.0.1:8762 failed. Verify ClickHouse is running and reachable at this address and that network or proxy routing permits access. Then confirm CLICKHOUSE_SECURE=false matches whether ClickHouse expects HTTPS, and that CLICKHOUSE_PORT is an HTTP interface port (8123/8443), not a native TCP port (9000/9440). These settings configure the database client, not the MCP server transport.
+2026-12-30 05:14:29,990 - mcp-clickhouse - WARNING - list_tables connection error, retrying: Error executing HTTP request
+2026-12-30 05:14:29,990 - mcp-clickhouse - INFO - Creating ClickHouse client connection to 127.0.0.1:8762 as default (secure=False, verify=True, connect_timeout=2s, send_receive_timeout=35s)
+2026-12-30 05:14:29,991 - urllib3.connectionpool - WARNING - Retrying (Retry(total=0, connect=None, read=None, redirect=0, status=None)) after connection broken by 'NewConnectionError("HTTPConnection(host='127.0.0.1', port=8762): Failed to establish a new connection: [Errno 111] Connection refused")': /?query_id=da13bf45-6896-4abb-b3b0-4672759de56b
+2026-12-30 05:14:29,991 - clickhouse_connect.driver._backend.http_sync - WARNING - Unexpected Http Driver Exception
+Traceback (most recent call last):
+  File "/home/user/tower-mcp/bindings/ports/upstream/pypi/mcp-clickhouse/.venv/lib/python3.13/site-packages/urllib3/connection.py", line 252, in _new_conn
+    sock = connection.create_connection(
+        (self._dns_host, self.port),
+    ...<2 lines>...
+        socket_options=self.socket_options,
+    )
+  File "/home/user/tower-mcp/bindings/ports/upstream/pypi/mcp-clickhouse/.venv/lib/python3.13/site-packages/urllib3/util/connection.py", line 85, in create_connection
+    raise err
+  File "/home/user/tower-mcp/bindings/ports/upstream/pypi/mcp-clickhouse/.venv/lib/python3.13/site-packages/urllib3/util/connection.py", line 73, in create_connection
+    sock.connect(sa)
+    ~~~~~~~~~~~~^^^^
+ConnectionRefusedError: [Errno 111] Connection refused
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "/home/user/tower-mcp/bindings/ports/upstream/pypi/mcp-clickhouse/.venv/lib/python3.13/site-packages/urllib3/connectionpool.py", line 783, in urlopen
+    response = self._make_request(
+        conn,
+    ...<10 lines>...
+        **response_kw,
+    )
+  File "/home/user/tower-mcp/bindings/ports/upstream/pypi/mcp-clickhouse/.venv/lib/python3.13/site-packages/urllib3/connectionpool.py", line 499, in _make_request
+    conn.request(
+    ~~~~~~~~~~~~^
+        method,
+        ^^^^^^^
+    ...<6 lines>...
+        enforce_content_length=enforce_content_length,
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "/home/user/tower-mcp/bindings/ports/upstream/pypi/mcp-clickhouse/.venv/lib/python3.13/site-packages/urllib3/connection.py", line 593, in request
+    self.endheaders()
+    ~~~~~~~~~~~~~~~^^
+  File "/usr/local/lib/python3.13/http/client.py", line 1381, in endheaders
+    self._send_output(message_body, encode_chunked=encode_chunked)
+    ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/http/client.py", line 1141, in _send_output
+    self.send(msg)
+    ~~~~~~~~~^^^^^
+  File "/usr/local/lib/python3.13/http/client.py", line 1085, in send
+    self.connect()
+    ~~~~~~~~~~~~^^
+  File "/home/user/tower-mcp/bindings/ports/upstream/pypi/mcp-clickhouse/.venv/lib/python3.13/site-packages/urllib3/connection.py", line 411, in connect
+    self.sock = self._new_conn()
+                ~~~~~~~~~~~~~~^^
+  File "/home/user/tower-mcp/bindings/ports/upstream/pypi/mcp-clickhouse/.venv/lib/python3.13/site-packages/urllib3/connection.py", line 267, in _new_conn
+    raise NewConnectionError(
+        self, f"Failed to establish a new connection: {e}"
+    ) from e
+urllib3.exceptions.NewConnectionError: HTTPConnection(host='127.0.0.1', port=8762): Failed to establish a new connection: [Errno 111] Connection refused
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "/home/user/tower-mcp/bindings/ports/upstream/pypi/mcp-clickhouse/.venv/lib/python3.13/site-packages/clickhouse_connect/driver/_backend/http_sync.py", line 357, in request
+    response: HTTPResponse = cast(HTTPResponse, cast(PoolManager, self.http).request(method, url, **kwargs))
+                                                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/user/tower-mcp/bindings/ports/upstream/pypi/mcp-clickhouse/.venv/lib/python3.13/site-packages/urllib3/_request_methods.py", line 143, in request
+    return self.request_encode_body(
+           ~~~~~~~~~~~~~~~~~~~~~~~~^
+        method, url, fields=fields, headers=headers, **urlopen_kw
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "/home/user/tower-mcp/bindings/ports/upstream/pypi/mcp-clickhouse/.venv/lib/python3.13/site-packages/urllib3/_request_methods.py", line 278, in request_encode_body
+    return self.urlopen(method, url, **extra_kw)
+           ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/user/tower-mcp/bindings/ports/upstream/pypi/mcp-clickhouse/.venv/lib/python3.13/site-packages/urllib3/poolmanager.py", line 472, in urlopen
+    response = conn.urlopen(method, u.request_uri, **kw)
+  File "/home/user/tower-mcp/bindings/ports/upstream/pypi/mcp-clickhouse/.venv/lib/python3.13/site-packages/urllib3/connectionpool.py", line 876, in urlopen
+    return self.urlopen(
+           ~~~~~~~~~~~~^
+        method,
+        ^^^^^^^
+    ...<13 lines>...
+        **response_kw,
+        ^^^^^^^^^^^^^^
+    )
+    ^
+  File "/home/user/tower-mcp/bindings/ports/upstream/pypi/mcp-clickhouse/.venv/lib/python3.13/site-packages/urllib3/connectionpool.py", line 837, in urlopen
+    retries = retries.increment(
+        method, url, error=new_e, _pool=self, _stacktrace=sys.exc_info()[2]
+    )
+  File "/home/user/tower-mcp/bindings/ports/upstream/pypi/mcp-clickhouse/.venv/lib/python3.13/site-packages/urllib3/util/retry.py", line 564, in increment
+    raise MaxRetryError(_pool, url, reason) from reason  # type: ignore[arg-type]
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+urllib3.exceptions.MaxRetryError: HTTPConnectionPool(host='127.0.0.1', port=8762): Max retries exceeded with url: /?query_id=da13bf45-6896-4abb-b3b0-4672759de56b (Caused by NewConnectionError("HTTPConnection(host='127.0.0.1', port=8762): Failed to establish a new connection: [Errno 111] Connection refused"))
+2026-12-30 05:14:29,992 - mcp-clickhouse - ERROR - Failed to connect to ClickHouse: Error executing HTTP request
+Hint: Connection to 127.0.0.1:8762 failed. Verify ClickHouse is running and reachable at this address and that network or proxy routing permits access. Then confirm CLICKHOUSE_SECURE=false matches whether ClickHouse expects HTTPS, and that CLICKHOUSE_PORT is an HTTP interface port (8123/8443), not a native TCP port (9000/9440). These settings configure the database client, not the MCP server transport.
+                    Error calling tool 'list_tables'                            
+                    ╭─────────── Traceback (most recent call last) ────────────╮
+                    │ /home/user/tower-mcp/bindings/ports/upstream/pypi/mcp-cl │
+                    │ ickhouse/.venv/lib/python3.13/site-packages/urllib3/conn │
+                    │ ection.py:252 in _new_conn                               │
+                    │                                                          │
+                    │    249 │   │   :return: New socket connection.           │
+                    │    250 │   │   """                                       │
+                    │    251 │   │   try:                                      │
+                    │ ❱  252 │   │   │   sock = connection.create_connection(  │
+                    │    253 │   │   │   │   (self._dns_host, self.port),      │
+                    │    254 │   │   │   │   self.timeout,                     │
+                    │    255 │   │   │   │   source_address=self.source_addres │
+                    │                                                          │
+                    │ /home/user/tower-mcp/bindings/ports/upstream/pypi/mcp-cl │
+                    │ ickhouse/.venv/lib/python3.13/site-packages/urllib3/util │
+                    │ /connection.py:85 in create_connection                   │
+                    │                                                          │
+                    │    82 │                                                  │
+                    │    83 │   if err is not None:                            │
+                    │    84 │   │   try:                                       │
+                    │ ❱  85 │   │   │   raise err                              │
+                    │    86 │   │   finally:                                   │
+                    │    87 │   │   │   # Break explicitly a reference cycle   │
+                    │    88 │   │   │   err = None                             │
+                    │                                                          │
+                    │ /home/user/tower-mcp/bindings/ports/upstream/pypi/mcp-cl │
+                    │ ickhouse/.venv/lib/python3.13/site-packages/urllib3/util │
+                    │ /connection.py:73 in create_connection                   │
+                    │                                                          │
+                    │    70 │   │   │   │   sock.settimeout(timeout)           │
+                    │    71 │   │   │   if source_address:                     │
+                    │    72 │   │   │   │   sock.bind(source_address)          │
+                    │ ❱  73 │   │   │   sock.connect(sa)                       │
+                    │    74 │   │   │   # Break explicitly a reference cycle   │
+                    │    75 │   │   │   err = None                             │
+                    │    76 │   │   │   return sock                            │
+                    ╰──────────────────────────────────────────────────────────╯
+                    ConnectionRefusedError: [Errno 111] Connection refused      
+                                                                                
+                    The above exception was the direct cause of the following   
+                    exception:                                                  
+                                                                                
+                    ╭─────────── Traceback (most recent call last) ────────────╮
+                    │ /home/user/tower-mcp/bindings/ports/upstream/pypi/mcp-cl │
+                    │ ickhouse/.venv/lib/python3.13/site-packages/urllib3/conn │
+                    │ ectionpool.py:783 in urlopen                             │
+                    │                                                          │
+                    │    780 │   │   │   │   outgoing_headers.update(self.prox │
+                    │    781 │   │   │                                         │
+                    │    782 │   │   │   # Make the request on the HTTPConnect │
+                    │ ❱  783 │   │   │   response = self._make_request(        │
+                    │    784 │   │   │   │   conn,                             │
+                    │    785 │   │   │   │   method,                           │
+                    │    786 │   │   │   │   url,                              │
+                    │                                                          │
+                    │ /home/user/tower-mcp/bindings/ports/upstream/pypi/mcp-cl │
+                    │ ickhouse/.venv/lib/python3.13/site-packages/urllib3/conn │
+                    │ ectionpool.py:499 in _make_request                       │
+                    │                                                          │
+                    │    496 │   │   # conn.request() calls http.client.*.requ │
+                    │    497 │   │   # urllib3.request. It also calls makefile │
+                    │    498 │   │   try:                                      │
+                    │ ❱  499 │   │   │   conn.request(                         │
+                    │    500 │   │   │   │   method,                           │
+                    │    501 │   │   │   │   url,                              │
+                    │    502 │   │   │   │   body=body,                        │
+                    │                                                          │
+                    │                 ... 4 frames hidden ...                  │
+                    │                                                          │
+                    │ /home/user/tower-mcp/bindings/ports/upstream/pypi/mcp-cl │
+                    │ ickhouse/.venv/lib/python3.13/site-packages/urllib3/conn │
+                    │ ection.py:411 in connect                                 │
+                    │                                                          │
+                    │    408 │   │   │   │   │   response.close()              │
+                    │    409 │                                                 │
+                    │    410 │   def connect(self) -> None:                    │
+                    │ ❱  411 │   │   self.sock = self._new_conn()              │
+                    │    412 │   │   if self._tunnel_host:                     │
+                    │    413 │   │   │   # If we're tunneling it means we're c │
+                    │    414 │   │   │   self._has_connected_to_proxy = True   │
+                    │                                                          │
+                    │ /home/user/tower-mcp/bindings/ports/upstream/pypi/mcp-cl │
+                    │ ickhouse/.venv/lib/python3.13/site-packages/urllib3/conn │
+                    │ ection.py:267 in _new_conn                               │
+                    │                                                          │
+                    │    264 │   │   │   ) from e                              │
+                    │    265 │   │                                             │
+                    │    266 │   │   except OSError as e:                      │
+                    │ ❱  267 │   │   │   raise NewConnectionError(             │
+                    │    268 │   │   │   │   self, f"Failed to establish a new │
+                    │    269 │   │   │   ) from e                              │
+                    │    270                                                   │
+                    ╰──────────────────────────────────────────────────────────╯
+                    NewConnectionError: HTTPConnection(host='127.0.0.1',        
+                    port=8762): Failed to establish a new connection: [Errno    
+                    111] Connection refused                                     
+                                                                                
+                    The above exception was the direct cause of the following   
+                    exception:                                                  
+                                                                                
+                    ╭─────────── Traceback (most recent call last) ────────────╮
+                    │ /home/user/tower-mcp/bindings/ports/upstream/pypi/mcp-cl │
+                    │ ickhouse/.venv/lib/python3.13/site-packages/clickhouse_c │
+                    │ onnect/driver/_backend/http_sync.py:357 in request       │
+                    │                                                          │
+                    │   354 │   │   │   │   # throw an error instead, but in m │
+                    │       be thrown first                                    │
+                    │   355 │   │   │   │   self._active_session = query_sessi │
+                    │   356 │   │   │   try:                                   │
+                    │ ❱ 357 │   │   │   │   response: HTTPResponse = cast(HTTP │
+                    │       self.http).request(method, url, **kwargs))         │
+                    │   358 │   │   │   │   # http.client accepts EOF as the e │
+                    │       progress                                           │
+                    │   359 │   │   │   │   # headers until it finalizes the r │
+                    │   360 │   │   │   │   if (                               │
+                    │                                                          │
+                    │ /home/user/tower-mcp/bindings/ports/upstream/pypi/mcp-cl │
+                    │ ickhouse/.venv/lib/python3.13/site-packages/urllib3/_req │
+                    │ uest_methods.py:143 in request                           │
+                    │                                                          │
+                    │   140 │   │   │   │   **urlopen_kw,                      │
+                    │   141 │   │   │   )                                      │
+                    │   142 │   │   else:                                      │
+                    │ ❱ 143 │   │   │   return self.request_encode_body(       │
+                    │   144 │   │   │   │   method, url, fields=fields, header │
+                    │   145 │   │   │   )                                      │
+                    │   146                                                    │
+                    │                                                          │
+                    │                 ... 3 frames hidden ...                  │
+                    │                                                          │
+                    │ /home/user/tower-mcp/bindings/ports/upstream/pypi/mcp-cl │
+                    │ ickhouse/.venv/lib/python3.13/site-packages/urllib3/conn │
+                    │ ectionpool.py:837 in urlopen                             │
+                    │                                                          │
+                    │    834 │   │   │   elif isinstance(new_e, (OSError, HTTP │
+                    │    835 │   │   │   │   new_e = ProtocolError("Connection │
+                    │    836 │   │   │                                         │
+                    │ ❱  837 │   │   │   retries = retries.increment(          │
+                    │    838 │   │   │   │   method, url, error=new_e, _pool=s │
+                    │    839 │   │   │   )                                     │
+                    │    840 │   │   │   retries.sleep()                       │
+                    │                                                          │
+                    │ /home/user/tower-mcp/bindings/ports/upstream/pypi/mcp-cl │
+                    │ ickhouse/.venv/lib/python3.13/site-packages/urllib3/util │
+                    │ /retry.py:564 in increment                               │
+                    │                                                          │
+                    │   561 │   │                                              │
+                    │   562 │   │   if new_retry.is_exhausted():               │
+                    │   563 │   │   │   reason = error or ResponseError(cause) │
+                    │ ❱ 564 │   │   │   raise MaxRetryError(_pool, url, reason │
+                    │       ignore[arg-type]                                   │
+                    │   565 │   │                                              │
+                    │   566 │   │   log.debug("Incremented Retry for (url='%s' │
+                    │   567                                                    │
+                    ╰──────────────────────────────────────────────────────────╯
+                    MaxRetryError: HTTPConnectionPool(host='127.0.0.1',         
+                    port=8762): Max retries exceeded with url:                  
+                    /?query_id=da13bf45-6896-4abb-b3b0-4672759de56b (Caused by  
+                    NewConnectionError("HTTPConnection(host='127.0.0.1',        
+                    port=8762): Failed to establish a new connection: [Errno    
+                    111] Connection refused"))                                  
+                                                                                
+                    The above exception was the direct cause of the following   
+                    exception:                                                  
+                                                                                
+                    ╭─────────── Traceback (most recent call last) ────────────╮
+                    │ /home/user/tower-mcp/bindings/ports/upstream/pypi/mcp-cl │
+                    │ ickhouse/.venv/lib/python3.13/site-packages/fastmcp/serv │
+                    │ er/server.py:1886 in call_tool                           │
+                    │                                                          │
+                    │ /home/user/tower-mcp/bindings/ports/upstream/pypi/mcp-cl │
+                    │ ickhouse/.venv/lib/python3.13/site-packages/fastmcp/tool │
+                    │ s/base.py:626 in _run                                    │
+                    │                                                          │
+                    │                 ... 20 frames hidden ...                 │
+                    │                                                          │
+                    │ /home/user/tower-mcp/bindings/ports/upstream/pypi/mcp-cl │
+                    │ ickhouse/.venv/lib/python3.13/site-packages/clickhouse_c │
+                    │ onnect/driver/_backend/http_sync.py:282 in               │
+                    │ execute_command                                          │
+                    │                                                          │
+                    │   279 │   ) -> CommandExecution:                         │
+                    │   280 │   │   """Execute an already-bound command, retur │
+                    │   281 │   │   plan = plan_command_request(bound_cmd, bin │
+                    │       runtime, transport_settings)                       │
+                    │ ❱ 282 │   │   response = self.request(                   │
+                    │   283 │   │   │   plan.payload,                          │
+                    │   284 │   │   │   plan.params,                           │
+                    │   285 │   │   │   plan.headers,                          │
+                    │                                                          │
+                    │ /home/user/tower-mcp/bindings/ports/upstream/pypi/mcp-cl │
+                    │ ickhouse/.venv/lib/python3.13/site-packages/clickhouse_c │
+                    │ onnect/driver/_backend/http_sync.py:393 in request       │
+                    │                                                          │
+                    │   390 │   │   │   │   │   logger.warning("Unexpected Htt │
+                    │   391 │   │   │   │   │   raise OperationalError(f"Error │
+                    │       {attempts} ({self.url})") from ex                  │
+                    │   392 │   │   │   │   logger.warning("Unexpected Http Dr │
+                    │ ❱ 393 │   │   │   │   raise OperationalError("Error exec │
+                    │   394 │   │   │   finally:                               │
+                    │   395 │   │   │   │   if query_session:                  │
+                    │   396 │   │   │   │   │   self._active_session = None  # │
+                    ╰──────────────────────────────────────────────────────────╯
+                    OperationalError: Error executing HTTP request              
+2026-12-30 05:14:30,208 - mcp-clickhouse - INFO - Listing tables in database 'default' with like=t%, not_like=None, page_token=None, page_size=5, include_detailed_columns=False
+2026-12-30 05:14:30,208 - mcp-clickhouse - INFO - Creating ClickHouse client connection to 127.0.0.1:8762 as default (secure=False, verify=True, connect_timeout=2s, send_receive_timeout=35s)
+2026-12-30 05:14:30,209 - urllib3.connectionpool - WARNING - Retrying (Retry(total=0, connect=None, read=None, redirect=0, status=None)) after connection broken by 'NewConnectionError("HTTPConnection(host='127.0.0.1', port=8762): Failed to establish a new connection: [Errno 111] Connection refused")': /?query_id=8eb41f95-5dd9-4a6d-9c68-762bb9768bd8
+2026-12-30 05:14:30,209 - clickhouse_connect.driver._backend.http_sync - WARNING - Unexpected Http Driver Exception
+Traceback (most recent call last):
+  File "/home/user/tower-mcp/bindings/ports/upstream/pypi/mcp-clickhouse/.venv/lib/python3.13/site-packages/urllib3/connection.py", line 252, in _new_conn
+    sock = connection.create_connection(
+        (self._dns_host, self.port),
+    ...<2 lines>...
+        socket_options=self.socket_options,
+    )
+  File "/home/user/tower-mcp/bindings/ports/upstream/pypi/mcp-clickhouse/.venv/lib/python3.13/site-packages/urllib3/util/connection.py", line 85, in create_connection
+    raise err
+  File "/home/user/tower-mcp/bindings/ports/upstream/pypi/mcp-clickhouse/.venv/lib/python3.13/site-packages/urllib3/util/connection.py", line 73, in create_connection
+    sock.connect(sa)
+    ~~~~~~~~~~~~^^^^
+ConnectionRefusedError: [Errno 111] Connection refused
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "/home/user/tower-mcp/bindings/ports/upstream/pypi/mcp-clickhouse/.venv/lib/python3.13/site-packages/urllib3/connectionpool.py", line 783, in urlopen
+    response = self._make_request(
+        conn,
+    ...<10 lines>...
+        **response_kw,
+    )
+  File "/home/user/tower-mcp/bindings/ports/upstream/pypi/mcp-clickhouse/.venv/lib/python3.13/site-packages/urllib3/connectionpool.py", line 499, in _make_request
+    conn.request(
+    ~~~~~~~~~~~~^
+        method,
+        ^^^^^^^
+    ...<6 lines>...
+        enforce_content_length=enforce_content_length,
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "/home/user/tower-mcp/bindings/ports/upstream/pypi/mcp-clickhouse/.venv/lib/python3.13/site-packages/urllib3/connection.py", line 593, in request
+    self.endheaders()
+    ~~~~~~~~~~~~~~~^^
+  File "/usr/local/lib/python3.13/http/client.py", line 1381, in endheaders
+    self._send_output(message_body, encode_chunked=encode_chunked)
+    ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/http/client.py", line 1141, in _send_output
+    self.send(msg)
+    ~~~~~~~~~^^^^^
+  File "/usr/local/lib/python3.13/http/client.py", line 1085, in send
+    self.connect()
+    ~~~~~~~~~~~~^^
+  File "/home/user/tower-mcp/bindings/ports/upstream/pypi/mcp-clickhouse/.venv/lib/python3.13/site-packages/urllib3/connection.py", line 411, in connect
+    self.sock = self._new_conn()
+                ~~~~~~~~~~~~~~^^
+  File "/home/user/tower-mcp/bindings/ports/upstream/pypi/mcp-clickhouse/.venv/lib/python3.13/site-packages/urllib3/connection.py", line 267, in _new_conn
+    raise NewConnectionError(
+        self, f"Failed to establish a new connection: {e}"
+    ) from e
+urllib3.exceptions.NewConnectionError: HTTPConnection(host='127.0.0.1', port=8762): Failed to establish a new connection: [Errno 111] Connection refused
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "/home/user/tower-mcp/bindings/ports/upstream/pypi/mcp-clickhouse/.venv/lib/python3.13/site-packages/clickhouse_connect/driver/_backend/http_sync.py", line 357, in request
+    response: HTTPResponse = cast(HTTPResponse, cast(PoolManager, self.http).request(method, url, **kwargs))
+                                                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/user/tower-mcp/bindings/ports/upstream/pypi/mcp-clickhouse/.venv/lib/python3.13/site-packages/urllib3/_request_methods.py", line 143, in request
+    return self.request_encode_body(
+           ~~~~~~~~~~~~~~~~~~~~~~~~^
+        method, url, fields=fields, headers=headers, **urlopen_kw
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "/home/user/tower-mcp/bindings/ports/upstream/pypi/mcp-clickhouse/.venv/lib/python3.13/site-packages/urllib3/_request_methods.py", line 278, in request_encode_body
+    return self.urlopen(method, url, **extra_kw)
+           ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/user/tower-mcp/bindings/ports/upstream/pypi/mcp-clickhouse/.venv/lib/python3.13/site-packages/urllib3/poolmanager.py", line 472, in urlopen
+    response = conn.urlopen(method, u.request_uri, **kw)
+  File "/home/user/tower-mcp/bindings/ports/upstream/pypi/mcp-clickhouse/.venv/lib/python3.13/site-packages/urllib3/connectionpool.py", line 876, in urlopen
+    return self.urlopen(
+           ~~~~~~~~~~~~^
+        method,
+        ^^^^^^^
+    ...<13 lines>...
+        **response_kw,
+        ^^^^^^^^^^^^^^
+    )
+    ^
+  File "/home/user/tower-mcp/bindings/ports/upstream/pypi/mcp-clickhouse/.venv/lib/python3.13/site-packages/urllib3/connectionpool.py", line 837, in urlopen
+    retries = retries.increment(
+        method, url, error=new_e, _pool=self, _stacktrace=sys.exc_info()[2]
+    )
+  File "/home/user/tower-mcp/bindings/ports/upstream/pypi/mcp-clickhouse/.venv/lib/python3.13/site-packages/urllib3/util/retry.py", line 564, in increment
+    raise MaxRetryError(_pool, url, reason) from reason  # type: ignore[arg-type]
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+urllib3.exceptions.MaxRetryError: HTTPConnectionPool(host='127.0.0.1', port=8762): Max retries exceeded with url: /?query_id=8eb41f95-5dd9-4a6d-9c68-762bb9768bd8 (Caused by NewConnectionError("HTTPConnection(host='127.0.0.1', port=8762): Failed to establish a new connection: [Errno 111] Connection refused"))
+2026-12-30 05:14:30,211 - mcp-clickhouse - ERROR - Failed to connect to ClickHouse: Error executing HTTP request
+Hint: Connection to 127.0.0.1:8762 failed. Verify ClickHouse is running and reachable at this address and that network or proxy routing permits access. Then confirm CLICKHOUSE_SECURE=false matches whether ClickHouse expects HTTPS, and that CLICKHOUSE_PORT is an HTTP interface port (8123/8443), not a native TCP port (9000/9440). These settings configure the database client, not the MCP server transport.
+2026-12-30 05:14:30,211 - mcp-clickhouse - WARNING - list_tables connection error, retrying: Error executing HTTP request
+2026-12-30 05:14:30,211 - mcp-clickhouse - INFO - Creating ClickHouse client connection to 127.0.0.1:8762 as default (secure=False, verify=True, connect_timeout=2s, send_receive_timeout=35s)
+2026-12-30 05:14:30,211 - urllib3.connectionpool - WARNING - Retrying (Retry(total=0, connect=None, read=None, redirect=0, status=None)) after connection broken by 'NewConnectionError("HTTPConnection(host='127.0.0.1', port=8762): Failed to establish a new connection: [Errno 111] Connection refused")': /?query_id=24e256ae-9828-44ee-97aa-c21648fdbddd
+2026-12-30 05:14:30,212 - clickhouse_connect.driver._backend.http_sync - WARNING - Unexpected Http Driver Exception
+Traceback (most recent call last):
+  File "/home/user/tower-mcp/bindings/ports/upstream/pypi/mcp-clickhouse/.venv/lib/python3.13/site-packages/urllib3/connection.py", line 252, in _new_conn
+    sock = connection.create_connection(
+        (self._dns_host, self.port),
+    ...<2 lines>...
+        socket_options=self.socket_options,
+    )
+  File "/home/user/tower-mcp/bindings/ports/upstream/pypi/mcp-clickhouse/.venv/lib/python3.13/site-packages/urllib3/util/connection.py", line 85, in create_connection
+    raise err
+  File "/home/user/tower-mcp/bindings/ports/upstream/pypi/mcp-clickhouse/.venv/lib/python3.13/site-packages/urllib3/util/connection.py", line 73, in create_connection
+    sock.connect(sa)
+    ~~~~~~~~~~~~^^^^
+ConnectionRefusedError: [Errno 111] Connection refused
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "/home/user/tower-mcp/bindings/ports/upstream/pypi/mcp-clickhouse/.venv/lib/python3.13/site-packages/urllib3/connectionpool.py", line 783, in urlopen
+    response = self._make_request(
+        conn,
+    ...<10 lines>...
+        **response_kw,
+    )
+  File "/home/user/tower-mcp/bindings/ports/upstream/pypi/mcp-clickhouse/.venv/lib/python3.13/site-packages/urllib3/connectionpool.py", line 499, in _make_request
+    conn.request(
+    ~~~~~~~~~~~~^
+        method,
+        ^^^^^^^
+    ...<6 lines>...
+        enforce_content_length=enforce_content_length,
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "/home/user/tower-mcp/bindings/ports/upstream/pypi/mcp-clickhouse/.venv/lib/python3.13/site-packages/urllib3/connection.py", line 593, in request
+    self.endheaders()
+    ~~~~~~~~~~~~~~~^^
+  File "/usr/local/lib/python3.13/http/client.py", line 1381, in endheaders
+    self._send_output(message_body, encode_chunked=encode_chunked)
+    ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/http/client.py", line 1141, in _send_output
+    self.send(msg)
+    ~~~~~~~~~^^^^^
+  File "/usr/local/lib/python3.13/http/client.py", line 1085, in send
+    self.connect()
+    ~~~~~~~~~~~~^^
+  File "/home/user/tower-mcp/bindings/ports/upstream/pypi/mcp-clickhouse/.venv/lib/python3.13/site-packages/urllib3/connection.py", line 411, in connect
+    self.sock = self._new_conn()
+                ~~~~~~~~~~~~~~^^
+  File "/home/user/tower-mcp/bindings/ports/upstream/pypi/mcp-clickhouse/.venv/lib/python3.13/site-packages/urllib3/connection.py", line 267, in _new_conn
+    raise NewConnectionError(
+        self, f"Failed to establish a new connection: {e}"
+    ) from e
+urllib3.exceptions.NewConnectionError: HTTPConnection(host='127.0.0.1', port=8762): Failed to establish a new connection: [Errno 111] Connection refused
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "/home/user/tower-mcp/bindings/ports/upstream/pypi/mcp-clickhouse/.venv/lib/python3.13/site-packages/clickhouse_connect/driver/_backend/http_sync.py", line 357, in request
+    response: HTTPResponse = cast(HTTPResponse, cast(PoolManager, self.http).request(method, url, **kwargs))
+                                                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/user/tower-mcp/bindings/ports/upstream/pypi/mcp-clickhouse/.venv/lib/python3.13/site-packages/urllib3/_request_methods.py", line 143, in request
+    return self.request_encode_body(
+           ~~~~~~~~~~~~~~~~~~~~~~~~^
+        method, url, fields=fields, headers=headers, **urlopen_kw
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "/home/user/tower-mcp/bindings/ports/upstream/pypi/mcp-clickhouse/.venv/lib/python3.13/site-packages/urllib3/_request_methods.py", line 278, in request_encode_body
+    return self.urlopen(method, url, **extra_kw)
+           ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/user/tower-mcp/bindings/ports/upstream/pypi/mcp-clickhouse/.venv/lib/python3.13/site-packages/urllib3/poolmanager.py", line 472, in urlopen
+    response = conn.urlopen(method, u.request_uri, **kw)
+  File "/home/user/tower-mcp/bindings/ports/upstream/pypi/mcp-clickhouse/.venv/lib/python3.13/site-packages/urllib3/connectionpool.py", line 876, in urlopen
+    return self.urlopen(
+           ~~~~~~~~~~~~^
+        method,
+        ^^^^^^^
+    ...<13 lines>...
+        **response_kw,
+        ^^^^^^^^^^^^^^
+    )
+    ^
+  File "/home/user/tower-mcp/bindings/ports/upstream/pypi/mcp-clickhouse/.venv/lib/python3.13/site-packages/urllib3/connectionpool.py", line 837, in urlopen
+    retries = retries.increment(
+        method, url, error=new_e, _pool=self, _stacktrace=sys.exc_info()[2]
+    )
+  File "/home/user/tower-mcp/bindings/ports/upstream/pypi/mcp-clickhouse/.venv/lib/python3.13/site-packages/urllib3/util/retry.py", line 564, in increment
+    raise MaxRetryError(_pool, url, reason) from reason  # type: ignore[arg-type]
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+urllib3.exceptions.MaxRetryError: HTTPConnectionPool(host='127.0.0.1', port=8762): Max retries exceeded with url: /?query_id=24e256ae-9828-44ee-97aa-c21648fdbddd (Caused by NewConnectionError("HTTPConnection(host='127.0.0.1', port=8762): Failed to establish a new connection: [Errno 111] Connection refused"))
+2026-12-30 05:14:30,213 - mcp-clickhouse - ERROR - Failed to connect to ClickHouse: Error executing HTTP request
+Hint: Connection to 127.0.0.1:8762 failed. Verify ClickHouse is running and reachable at this address and that network or proxy routing permits access. Then confirm CLICKHOUSE_SECURE=false matches whether ClickHouse expects HTTPS, and that CLICKHOUSE_PORT is an HTTP interface port (8123/8443), not a native TCP port (9000/9440). These settings configure the database client, not the MCP server transport.
+[12/30/26 05:14:30] Error calling tool 'list_tables'                            
+                    ╭─────────── Traceback (most recent call last) ────────────╮
+                    │ /home/user/tower-mcp/bindings/ports/upstream/pypi/mcp-cl │
+                    │ ickhouse/.venv/lib/python3.13/site-packages/urllib3/conn │
+                    │ ection.py:252 in _new_conn                               │
+                    │                                                          │
+                    │    249 │   │   :return: New socket connection.           │
+                    │    250 │   │   """                                       │
+                    │    251 │   │   try:                                      │
+                    │ ❱  252 │   │   │   sock = connection.create_connection(  │
+                    │    253 │   │   │   │   (self._dns_host, self.port),      │
+                    │    254 │   │   │   │   self.timeout,                     │
+                    │    255 │   │   │   │   source_address=self.source_addres │
+                    │                                                          │
+                    │ /home/user/tower-mcp/bindings/ports/upstream/pypi/mcp-cl │
+                    │ ickhouse/.venv/lib/python3.13/site-packages/urllib3/util │
+                    │ /connection.py:85 in create_connection                   │
+                    │                                                          │
+                    │    82 │                                                  │
+                    │    83 │   if err is not None:                            │
+                    │    84 │   │   try:                                       │
+                    │ ❱  85 │   │   │   raise err                              │
+                    │    86 │   │   finally:                                   │
+                    │    87 │   │   │   # Break explicitly a reference cycle   │
+                    │    88 │   │   │   err = None                             │
+                    │                                                          │
+                    │ /home/user/tower-mcp/bindings/ports/upstream/pypi/mcp-cl │
+                    │ ickhouse/.venv/lib/python3.13/site-packages/urllib3/util │
+                    │ /connection.py:73 in create_connection                   │
+                    │                                                          │
+                    │    70 │   │   │   │   sock.settimeout(timeout)           │
+                    │    71 │   │   │   if source_address:                     │
+                    │    72 │   │   │   │   sock.bind(source_address)          │
+                    │ ❱  73 │   │   │   sock.connect(sa)                       │
+                    │    74 │   │   │   # Break explicitly a reference cycle   │
+                    │    75 │   │   │   err = None                             │
+                    │    76 │   │   │   return sock                            │
+                    ╰──────────────────────────────────────────────────────────╯
+                    ConnectionRefusedError: [Errno 111] Connection refused      
+                                                                                
+                    The above exception was the direct cause of the following   
+                    exception:                                                  
+                                                                                
+                    ╭─────────── Traceback (most recent call last) ────────────╮
+                    │ /home/user/tower-mcp/bindings/ports/upstream/pypi/mcp-cl │
+                    │ ickhouse/.venv/lib/python3.13/site-packages/urllib3/conn │
+                    │ ectionpool.py:783 in urlopen                             │
+                    │                                                          │
+                    │    780 │   │   │   │   outgoing_headers.update(self.prox │
+                    │    781 │   │   │                                         │
+                    │    782 │   │   │   # Make the request on the HTTPConnect │
+                    │ ❱  783 │   │   │   response = self._make_request(        │
+                    │    784 │   │   │   │   conn,                             │
+                    │    785 │   │   │   │   method,                           │
+                    │    786 │   │   │   │   url,                              │
+                    │                                                          │
+                    │ /home/user/tower-mcp/bindings/ports/upstream/pypi/mcp-cl │
+                    │ ickhouse/.venv/lib/python3.13/site-packages/urllib3/conn │
+                    │ ectionpool.py:499 in _make_request                       │
+                    │                                                          │
+                    │    496 │   │   # conn.request() calls http.client.*.requ │
+                    │    497 │   │   # urllib3.request. It also calls makefile │
+                    │    498 │   │   try:                                      │
+                    │ ❱  499 │   │   │   conn.request(                         │
+                    │    500 │   │   │   │   method,                           │
+                    │    501 │   │   │   │   url,                              │
+                    │    502 │   │   │   │   body=body,                        │
+                    │                                                          │
+                    │                 ... 4 frames hidden ...                  │
+                    │                                                          │
+                    │ /home/user/tower-mcp/bindings/ports/upstream/pypi/mcp-cl │
+                    │ ickhouse/.venv/lib/python3.13/site-packages/urllib3/conn │
+                    │ ection.py:411 in connect                                 │
+                    │                                                          │
+                    │    408 │   │   │   │   │   response.close()              │
+                    │    409 │                                                 │
+                    │    410 │   def connect(self) -> None:                    │
+                    │ ❱  411 │   │   self.sock = self._new_conn()              │
+                    │    412 │   │   if self._tunnel_host:                     │
+                    │    413 │   │   │   # If we're tunneling it means we're c │
+                    │    414 │   │   │   self._has_connected_to_proxy = True   │
+                    │                                                          │
+                    │ /home/user/tower-mcp/bindings/ports/upstream/pypi/mcp-cl │
+                    │ ickhouse/.venv/lib/python3.13/site-packages/urllib3/conn │
+                    │ ection.py:267 in _new_conn                               │
+                    │                                                          │
+                    │    264 │   │   │   ) from e                              │
+                    │    265 │   │                                             │
+                    │    266 │   │   except OSError as e:                      │
+                    │ ❱  267 │   │   │   raise NewConnectionError(             │
+                    │    268 │   │   │   │   self, f"Failed to establish a new │
+                    │    269 │   │   │   ) from e                              │
+                    │    270                                                   │
+                    ╰──────────────────────────────────────────────────────────╯
+                    NewConnectionError: HTTPConnection(host='127.0.0.1',        
+                    port=8762): Failed to establish a new connection: [Errno    
+                    111] Connection refused                                     
+                                                                                
+                    The above exception was the direct cause of the following   
+                    exception:                                                  
+                                                                                
+                    ╭─────────── Traceback (most recent call last) ────────────╮
+                    │ /home/user/tower-mcp/bindings/ports/upstream/pypi/mcp-cl │
+                    │ ickhouse/.venv/lib/python3.13/site-packages/clickhouse_c │
+                    │ onnect/driver/_backend/http_sync.py:357 in request       │
+                    │                                                          │
+                    │   354 │   │   │   │   # throw an error instead, but in m │
+                    │       be thrown first                                    │
+                    │   355 │   │   │   │   self._active_session = query_sessi │
+                    │   356 │   │   │   try:                                   │
+                    │ ❱ 357 │   │   │   │   response: HTTPResponse = cast(HTTP │
+                    │       self.http).request(method, url, **kwargs))         │
+                    │   358 │   │   │   │   # http.client accepts EOF as the e │
+                    │       progress                                           │
+                    │   359 │   │   │   │   # headers until it finalizes the r │
+                    │   360 │   │   │   │   if (                               │
+                    │                                                          │
+                    │ /home/user/tower-mcp/bindings/ports/upstream/pypi/mcp-cl │
+                    │ ickhouse/.venv/lib/python3.13/site-packages/urllib3/_req │
+                    │ uest_methods.py:143 in request                           │
+                    │                                                          │
+                    │   140 │   │   │   │   **urlopen_kw,                      │
+                    │   141 │   │   │   )                                      │
+                    │   142 │   │   else:                                      │
+                    │ ❱ 143 │   │   │   return self.request_encode_body(       │
+                    │   144 │   │   │   │   method, url, fields=fields, header │
+                    │   145 │   │   │   )                                      │
+                    │   146                                                    │
+                    │                                                          │
+                    │                 ... 3 frames hidden ...                  │
+                    │                                                          │
+                    │ /home/user/tower-mcp/bindings/ports/upstream/pypi/mcp-cl │
+                    │ ickhouse/.venv/lib/python3.13/site-packages/urllib3/conn │
+                    │ ectionpool.py:837 in urlopen                             │
+                    │                                                          │
+                    │    834 │   │   │   elif isinstance(new_e, (OSError, HTTP │
+                    │    835 │   │   │   │   new_e = ProtocolError("Connection │
+                    │    836 │   │   │                                         │
+                    │ ❱  837 │   │   │   retries = retries.increment(          │
+                    │    838 │   │   │   │   method, url, error=new_e, _pool=s │
+                    │    839 │   │   │   )                                     │
+                    │    840 │   │   │   retries.sleep()                       │
+                    │                                                          │
+                    │ /home/user/tower-mcp/bindings/ports/upstream/pypi/mcp-cl │
+                    │ ickhouse/.venv/lib/python3.13/site-packages/urllib3/util │
+                    │ /retry.py:564 in increment                               │
+                    │                                                          │
+                    │   561 │   │                                              │
+                    │   562 │   │   if new_retry.is_exhausted():               │
+                    │   563 │   │   │   reason = error or ResponseError(cause) │
+                    │ ❱ 564 │   │   │   raise MaxRetryError(_pool, url, reason │
+                    │       ignore[arg-type]                                   │
+                    │   565 │   │                                              │
+                    │   566 │   │   log.debug("Incremented Retry for (url='%s' │
+                    │   567                                                    │
+                    ╰──────────────────────────────────────────────────────────╯
+                    MaxRetryError: HTTPConnectionPool(host='127.0.0.1',         
+                    port=8762): Max retries exceeded with url:                  
+                    /?query_id=24e256ae-9828-44ee-97aa-c21648fdbddd (Caused by  
+                    NewConnectionError("HTTPConnection(host='127.0.0.1',        
+                    port=8762): Failed to establish a new connection: [Errno    
+                    111] Connection refused"))                                  
+                                                                                
+                    The above exception was the direct cause of the following   
+                    exception:                                                  
+                                                                                
+                    ╭─────────── Traceback (most recent call last) ────────────╮
+                    │ /home/user/tower-mcp/bindings/ports/upstream/pypi/mcp-cl │
+                    │ ickhouse/.venv/lib/python3.13/site-packages/fastmcp/serv │
+                    │ er/server.py:1886 in call_tool                           │
+                    │                                                          │
+                    │ /home/user/tower-mcp/bindings/ports/upstream/pypi/mcp-cl │
+                    │ ickhouse/.venv/lib/python3.13/site-packages/fastmcp/tool │
+                    │ s/base.py:626 in _run                                    │
+                    │                                                          │
+                    │                 ... 20 frames hidden ...                 │
+                    │                                                          │
+                    │ /home/user/tower-mcp/bindings/ports/upstream/pypi/mcp-cl │
+                    │ ickhouse/.venv/lib/python3.13/site-packages/clickhouse_c │
+                    │ onnect/driver/_backend/http_sync.py:282 in               │
+                    │ execute_command                                          │
+                    │                                                          │
+                    │   279 │   ) -> CommandExecution:                         │
+                    │   280 │   │   """Execute an already-bound command, retur │
+                    │   281 │   │   plan = plan_command_request(bound_cmd, bin │
+                    │       runtime, transport_settings)                       │
+                    │ ❱ 282 │   │   response = self.request(                   │
+                    │   283 │   │   │   plan.payload,                          │
+                    │   284 │   │   │   plan.params,                           │
+                    │   285 │   │   │   plan.headers,                          │
+                    │                                                          │
+                    │ /home/user/tower-mcp/bindings/ports/upstream/pypi/mcp-cl │
+                    │ ickhouse/.venv/lib/python3.13/site-packages/clickhouse_c │
+                    │ onnect/driver/_backend/http_sync.py:393 in request       │
+                    │                                                          │
+                    │   390 │   │   │   │   │   logger.warning("Unexpected Htt │
+                    │   391 │   │   │   │   │   raise OperationalError(f"Error │
+                    │       {attempts} ({self.url})") from ex                  │
+                    │   392 │   │   │   │   logger.warning("Unexpected Http Dr │
+                    │ ❱ 393 │   │   │   │   raise OperationalError("Error exec │
+                    │   394 │   │   │   finally:                               │
+                    │   395 │   │   │   │   if query_session:                  │
+                    │   396 │   │   │   │   │   self._active_session = None  # │
+                    ╰──────────────────────────────────────────────────────────╯
+                    OperationalError: Error executing HTTP request              
+2026-12-30 05:14:30,430 - mcp-clickhouse - INFO - Listing tables in database 'replay' with like=None, not_like=None, page_token=None, page_size=50, include_detailed_columns=True
+2026-12-30 05:14:30,430 - mcp-clickhouse - INFO - Creating ClickHouse client connection to 127.0.0.1:8762 as default (secure=False, verify=True, connect_timeout=2s, send_receive_timeout=35s)
+2026-12-30 05:14:30,431 - urllib3.connectionpool - WARNING - Retrying (Retry(total=0, connect=None, read=None, redirect=0, status=None)) after connection broken by 'NewConnectionError("HTTPConnection(host='127.0.0.1', port=8762): Failed to establish a new connection: [Errno 111] Connection refused")': /?query_id=f1dc3853-430f-4fd3-8749-db01545768fa
+2026-12-30 05:14:30,431 - clickhouse_connect.driver._backend.http_sync - WARNING - Unexpected Http Driver Exception
+Traceback (most recent call last):
+  File "/home/user/tower-mcp/bindings/ports/upstream/pypi/mcp-clickhouse/.venv/lib/python3.13/site-packages/urllib3/connection.py", line 252, in _new_conn
+    sock = connection.create_connection(
+        (self._dns_host, self.port),
+    ...<2 lines>...
+        socket_options=self.socket_options,
+    )
+  File "/home/user/tower-mcp/bindings/ports/upstream/pypi/mcp-clickhouse/.venv/lib/python3.13/site-packages/urllib3/util/connection.py", line 85, in create_connection
+    raise err
+  File "/home/user/tower-mcp/bindings/ports/upstream/pypi/mcp-clickhouse/.venv/lib/python3.13/site-packages/urllib3/util/connection.py", line 73, in create_connection
+    sock.connect(sa)
+    ~~~~~~~~~~~~^^^^
+ConnectionRefusedError: [Errno 111] Connection refused
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "/home/user/tower-mcp/bindings/ports/upstream/pypi/mcp-clickhouse/.venv/lib/python3.13/site-packages/urllib3/connectionpool.py", line 783, in urlopen
+    response = self._make_request(
+        conn,
+    ...<10 lines>...
+        **response_kw,
+    )
+  File "/home/user/tower-mcp/bindings/ports/upstream/pypi/mcp-clickhouse/.venv/lib/python3.13/site-packages/urllib3/connectionpool.py", line 499, in _make_request
+    conn.request(
+    ~~~~~~~~~~~~^
+        method,
+        ^^^^^^^
+    ...<6 lines>...
+        enforce_content_length=enforce_content_length,
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "/home/user/tower-mcp/bindings/ports/upstream/pypi/mcp-clickhouse/.venv/lib/python3.13/site-packages/urllib3/connection.py", line 593, in request
+    self.endheaders()
+    ~~~~~~~~~~~~~~~^^
+  File "/usr/local/lib/python3.13/http/client.py", line 1381, in endheaders
+    self._send_output(message_body, encode_chunked=encode_chunked)
+    ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/http/client.py", line 1141, in _send_output
+    self.send(msg)
+    ~~~~~~~~~^^^^^
+  File "/usr/local/lib/python3.13/http/client.py", line 1085, in send
+    self.connect()
+    ~~~~~~~~~~~~^^
+  File "/home/user/tower-mcp/bindings/ports/upstream/pypi/mcp-clickhouse/.venv/lib/python3.13/site-packages/urllib3/connection.py", line 411, in connect
+    self.sock = self._new_conn()
+                ~~~~~~~~~~~~~~^^
+  File "/home/user/tower-mcp/bindings/ports/upstream/pypi/mcp-clickhouse/.venv/lib/python3.13/site-packages/urllib3/connection.py", line 267, in _new_conn
+    raise NewConnectionError(
+        self, f"Failed to establish a new connection: {e}"
+    ) from e
+urllib3.exceptions.NewConnectionError: HTTPConnection(host='127.0.0.1', port=8762): Failed to establish a new connection: [Errno 111] Connection refused
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "/home/user/tower-mcp/bindings/ports/upstream/pypi/mcp-clickhouse/.venv/lib/python3.13/site-packages/clickhouse_connect/driver/_backend/http_sync.py", line 357, in request
+    response: HTTPResponse = cast(HTTPResponse, cast(PoolManager, self.http).request(method, url, **kwargs))
+                                                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/user/tower-mcp/bindings/ports/upstream/pypi/mcp-clickhouse/.venv/lib/python3.13/site-packages/urllib3/_request_methods.py", line 143, in request
+    return self.request_encode_body(
+           ~~~~~~~~~~~~~~~~~~~~~~~~^
+        method, url, fields=fields, headers=headers, **urlopen_kw
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "/home/user/tower-mcp/bindings/ports/upstream/pypi/mcp-clickhouse/.venv/lib/python3.13/site-packages/urllib3/_request_methods.py", line 278, in request_encode_body
+    return self.urlopen(method, url, **extra_kw)
+           ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/user/tower-mcp/bindings/ports/upstream/pypi/mcp-clickhouse/.venv/lib/python3.13/site-packages/urllib3/poolmanager.py", line 472, in urlopen
+    response = conn.urlopen(method, u.request_uri, **kw)
+  File "/home/user/tower-mcp/bindings/ports/upstream/pypi/mcp-clickhouse/.venv/lib/python3.13/site-packages/urllib3/connectionpool.py", line 876, in urlopen
+    return self.urlopen(
+           ~~~~~~~~~~~~^
+        method,
+        ^^^^^^^
+    ...<13 lines>...
+        **response_kw,
+        ^^^^^^^^^^^^^^
+    )
+    ^
+  File "/home/user/tower-mcp/bindings/ports/upstream/pypi/mcp-clickhouse/.venv/lib/python3.13/site-packages/urllib3/connectionpool.py", line 837, in urlopen
+    retries = retries.increment(
+        method, url, error=new_e, _pool=self, _stacktrace=sys.exc_info()[2]
+    )
+  File "/home/user/tower-mcp/bindings/ports/upstream/pypi/mcp-clickhouse/.venv/lib/python3.13/site-packages/urllib3/util/retry.py", line 564, in increment
+    raise MaxRetryError(_pool, url, reason) from reason  # type: ignore[arg-type]
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+urllib3.exceptions.MaxRetryError: HTTPConnectionPool(host='127.0.0.1', port=8762): Max retries exceeded with url: /?query_id=f1dc3853-430f-4fd3-8749-db01545768fa (Caused by NewConnectionError("HTTPConnection(host='127.0.0.1', port=8762): Failed to establish a new connection: [Errno 111] Connection refused"))
+2026-12-30 05:14:30,433 - mcp-clickhouse - ERROR - Failed to connect to ClickHouse: Error executing HTTP request
+Hint: Connection to 127.0.0.1:8762 failed. Verify ClickHouse is running and reachable at this address and that network or proxy routing permits access. Then confirm CLICKHOUSE_SECURE=false matches whether ClickHouse expects HTTPS, and that CLICKHOUSE_PORT is an HTTP interface port (8123/8443), not a native TCP port (9000/9440). These settings configure the database client, not the MCP server transport.
+2026-12-30 05:14:30,433 - mcp-clickhouse - WARNING - list_tables connection error, retrying: Error executing HTTP request
+2026-12-30 05:14:30,433 - mcp-clickhouse - INFO - Creating ClickHouse client connection to 127.0.0.1:8762 as default (secure=False, verify=True, connect_timeout=2s, send_receive_timeout=35s)
+2026-12-30 05:14:30,433 - urllib3.connectionpool - WARNING - Retrying (Retry(total=0, connect=None, read=None, redirect=0, status=None)) after connection broken by 'NewConnectionError("HTTPConnection(host='127.0.0.1', port=8762): Failed to establish a new connection: [Errno 111] Connection refused")': /?query_id=91868a73-7627-4d65-886c-3df52045056c
+2026-12-30 05:14:30,434 - clickhouse_connect.driver._backend.http_sync - WARNING - Unexpected Http Driver Exception
+Traceback (most recent call last):
+  File "/home/user/tower-mcp/bindings/ports/upstream/pypi/mcp-clickhouse/.venv/lib/python3.13/site-packages/urllib3/connection.py", line 252, in _new_conn
+    sock = connection.create_connection(
+        (self._dns_host, self.port),
+    ...<2 lines>...
+        socket_options=self.socket_options,
+    )
+  File "/home/user/tower-mcp/bindings/ports/upstream/pypi/mcp-clickhouse/.venv/lib/python3.13/site-packages/urllib3/util/connection.py", line 85, in create_connection
+    raise err
+  File "/home/user/tower-mcp/bindings/ports/upstream/pypi/mcp-clickhouse/.venv/lib/python3.13/site-packages/urllib3/util/connection.py", line 73, in create_connection
+    sock.connect(sa)
+    ~~~~~~~~~~~~^^^^
+ConnectionRefusedError: [Errno 111] Connection refused
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "/home/user/tower-mcp/bindings/ports/upstream/pypi/mcp-clickhouse/.venv/lib/python3.13/site-packages/urllib3/connectionpool.py", line 783, in urlopen
+    response = self._make_request(
+        conn,
+    ...<10 lines>...
+        **response_kw,
+    )
+  File "/home/user/tower-mcp/bindings/ports/upstream/pypi/mcp-clickhouse/.venv/lib/python3.13/site-packages/urllib3/connectionpool.py", line 499, in _make_request
+    conn.request(
+    ~~~~~~~~~~~~^
+        method,
+        ^^^^^^^
+    ...<6 lines>...
+        enforce_content_length=enforce_content_length,
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "/home/user/tower-mcp/bindings/ports/upstream/pypi/mcp-clickhouse/.venv/lib/python3.13/site-packages/urllib3/connection.py", line 593, in request
+    self.endheaders()
+    ~~~~~~~~~~~~~~~^^
+  File "/usr/local/lib/python3.13/http/client.py", line 1381, in endheaders
+    self._send_output(message_body, encode_chunked=encode_chunked)
+    ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/http/client.py", line 1141, in _send_output
+    self.send(msg)
+    ~~~~~~~~~^^^^^
+  File "/usr/local/lib/python3.13/http/client.py", line 1085, in send
+    self.connect()
+    ~~~~~~~~~~~~^^
+  File "/home/user/tower-mcp/bindings/ports/upstream/pypi/mcp-clickhouse/.venv/lib/python3.13/site-packages/urllib3/connection.py", line 411, in connect
+    self.sock = self._new_conn()
+                ~~~~~~~~~~~~~~^^
+  File "/home/user/tower-mcp/bindings/ports/upstream/pypi/mcp-clickhouse/.venv/lib/python3.13/site-packages/urllib3/connection.py", line 267, in _new_conn
+    raise NewConnectionError(
+        self, f"Failed to establish a new connection: {e}"
+    ) from e
+urllib3.exceptions.NewConnectionError: HTTPConnection(host='127.0.0.1', port=8762): Failed to establish a new connection: [Errno 111] Connection refused
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "/home/user/tower-mcp/bindings/ports/upstream/pypi/mcp-clickhouse/.venv/lib/python3.13/site-packages/clickhouse_connect/driver/_backend/http_sync.py", line 357, in request
+    response: HTTPResponse = cast(HTTPResponse, cast(PoolManager, self.http).request(method, url, **kwargs))
+                                                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/user/tower-mcp/bindings/ports/upstream/pypi/mcp-clickhouse/.venv/lib/python3.13/site-packages/urllib3/_request_methods.py", line 143, in request
+    return self.request_encode_body(
+           ~~~~~~~~~~~~~~~~~~~~~~~~^
+        method, url, fields=fields, headers=headers, **urlopen_kw
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "/home/user/tower-mcp/bindings/ports/upstream/pypi/mcp-clickhouse/.venv/lib/python3.13/site-packages/urllib3/_request_methods.py", line 278, in request_encode_body
+    return self.urlopen(method, url, **extra_kw)
+           ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/user/tower-mcp/bindings/ports/upstream/pypi/mcp-clickhouse/.venv/lib/python3.13/site-packages/urllib3/poolmanager.py", line 472, in urlopen
+    response = conn.urlopen(method, u.request_uri, **kw)
+  File "/home/user/tower-mcp/bindings/ports/upstream/pypi/mcp-clickhouse/.venv/lib/python3.13/site-packages/urllib3/connectionpool.py", line 876, in urlopen
+    return self.urlopen(
+           ~~~~~~~~~~~~^
+        method,
+        ^^^^^^^
+    ...<13 lines>...
+        **response_kw,
+        ^^^^^^^^^^^^^^
+    )
+    ^
+  File "/home/user/tower-mcp/bindings/ports/upstream/pypi/mcp-clickhouse/.venv/lib/python3.13/site-packages/urllib3/connectionpool.py", line 837, in urlopen
+    retries = retries.increment(
+        method, url, error=new_e, _pool=self, _stacktrace=sys.exc_info()[2]
+    )
+  File "/home/user/tower-mcp/bindings/ports/upstream/pypi/mcp-clickhouse/.venv/lib/python3.13/site-packages/urllib3/util/retry.py", line 564, in increment
+    raise MaxRetryError(_pool, url, reason) from reason  # type: ignore[arg-type]
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+urllib3.exceptions.MaxRetryError: HTTPConnectionPool(host='127.0.0.1', port=8762): Max retries exceeded with url: /?query_id=91868a73-7627-4d65-886c-3df52045056c (Caused by NewConnectionError("HTTPConnection(host='127.0.0.1', port=8762): Failed to establish a new connection: [Errno 111] Connection refused"))
+2026-12-30 05:14:30,435 - mcp-clickhouse - ERROR - Failed to connect to ClickHouse: Error executing HTTP request
+Hint: Connection to 127.0.0.1:8762 failed. Verify ClickHouse is running and reachable at this address and that network or proxy routing permits access. Then confirm CLICKHOUSE_SECURE=false matches whether ClickHouse expects HTTPS, and that CLICKHOUSE_PORT is an HTTP interface port (8123/8443), not a native TCP port (9000/9440). These settings configure the database client, not the MCP server transport.
+                    Error calling tool 'list_tables'                            
+                    ╭─────────── Traceback (most recent call last) ────────────╮
+                    │ /home/user/tower-mcp/bindings/ports/upstream/pypi/mcp-cl │
+                    │ ickhouse/.venv/lib/python3.13/site-packages/urllib3/conn │
+                    │ ection.py:252 in _new_conn                               │
+                    │                                                          │
+                    │    249 │   │   :return: New socket connection.           │
+                    │    250 │   │   """                                       │
+                    │    251 │   │   try:                                      │
+                    │ ❱  252 │   │   │   sock = connection.create_connection(  │
+                    │    253 │   │   │   │   (self._dns_host, self.port),      │
+                    │    254 │   │   │   │   self.timeout,                     │
+                    │    255 │   │   │   │   source_address=self.source_addres │
+                    │                                                          │
+                    │ /home/user/tower-mcp/bindings/ports/upstream/pypi/mcp-cl │
+                    │ ickhouse/.venv/lib/python3.13/site-packages/urllib3/util │
+                    │ /connection.py:85 in create_connection                   │
+                    │                                                          │
+                    │    82 │                                                  │
+                    │    83 │   if err is not None:                            │
+                    │    84 │   │   try:                                       │
+                    │ ❱  85 │   │   │   raise err                              │
+                    │    86 │   │   finally:                                   │
+                    │    87 │   │   │   # Break explicitly a reference cycle   │
+                    │    88 │   │   │   err = None                             │
+                    │                                                          │
+                    │ /home/user/tower-mcp/bindings/ports/upstream/pypi/mcp-cl │
+                    │ ickhouse/.venv/lib/python3.13/site-packages/urllib3/util │
+                    │ /connection.py:73 in create_connection                   │
+                    │                                                          │
+                    │    70 │   │   │   │   sock.settimeout(timeout)           │
+                    │    71 │   │   │   if source_address:                     │
+                    │    72 │   │   │   │   sock.bind(source_address)          │
+                    │ ❱  73 │   │   │   sock.connect(sa)                       │
+                    │    74 │   │   │   # Break explicitly a reference cycle   │
+                    │    75 │   │   │   err = None                             │
+                    │    76 │   │   │   return sock                            │
+                    ╰──────────────────────────────────────────────────────────╯
+                    ConnectionRefusedError: [Errno 111] Connection refused      
+                                                                                
+                    The above exception was the direct cause of the following   
+                    exception:                                                  
+                                                                                
+                    ╭─────────── Traceback (most recent call last) ────────────╮
+                    │ /home/user/tower-mcp/bindings/ports/upstream/pypi/mcp-cl │
+                    │ ickhouse/.venv/lib/python3.13/site-packages/urllib3/conn │
+                    │ ectionpool.py:783 in urlopen                             │
+                    │                                                          │
+                    │    780 │   │   │   │   outgoing_headers.update(self.prox │
+                    │    781 │   │   │                                         │
+                    │    782 │   │   │   # Make the request on the HTTPConnect │
+                    │ ❱  783 │   │   │   response = self._make_request(        │
+                    │    784 │   │   │   │   conn,                             │
+                    │    785 │   │   │   │   method,                           │
+                    │    786 │   │   │   │   url,                              │
+                    │                                                          │
+                    │ /home/user/tower-mcp/bindings/ports/upstream/pypi/mcp-cl │
+                    │ ickhouse/.venv/lib/python3.13/site-packages/urllib3/conn │
+                    │ ectionpool.py:499 in _make_request                       │
+                    │                                                          │
+                    │    496 │   │   # conn.request() calls http.client.*.requ │
+                    │    497 │   │   # urllib3.request. It also calls makefile │
+                    │    498 │   │   try:                                      │
+                    │ ❱  499 │   │   │   conn.request(                         │
+                    │    500 │   │   │   │   method,                           │
+                    │    501 │   │   │   │   url,                              │
+                    │    502 │   │   │   │   body=body,                        │
+                    │                                                          │
+                    │                 ... 4 frames hidden ...                  │
+                    │                                                          │
+                    │ /home/user/tower-mcp/bindings/ports/upstream/pypi/mcp-cl │
+                    │ ickhouse/.venv/lib/python3.13/site-packages/urllib3/conn │
+                    │ ection.py:411 in connect                                 │
+                    │                                                          │
+                    │    408 │   │   │   │   │   response.close()              │
+                    │    409 │                                                 │
+                    │    410 │   def connect(self) -> None:                    │
+                    │ ❱  411 │   │   self.sock = self._new_conn()              │
+                    │    412 │   │   if self._tunnel_host:                     │
+                    │    413 │   │   │   # If we're tunneling it means we're c │
+                    │    414 │   │   │   self._has_connected_to_proxy = True   │
+                    │                                                          │
+                    │ /home/user/tower-mcp/bindings/ports/upstream/pypi/mcp-cl │
+                    │ ickhouse/.venv/lib/python3.13/site-packages/urllib3/conn │
+                    │ ection.py:267 in _new_conn                               │
+                    │                                                          │
+                    │    264 │   │   │   ) from e                              │
+                    │    265 │   │                                             │
+                    │    266 │   │   except OSError as e:                      │
+                    │ ❱  267 │   │   │   raise NewConnectionError(             │
+                    │    268 │   │   │   │   self, f"Failed to establish a new │
+                    │    269 │   │   │   ) from e                              │
+                    │    270                                                   │
+                    ╰──────────────────────────────────────────────────────────╯
+                    NewConnectionError: HTTPConnection(host='127.0.0.1',        
+                    port=8762): Failed to establish a new connection: [Errno    
+                    111] Connection refused                                     
+                                                                                
+                    The above exception was the direct cause of the following   
+                    exception:                                                  
+                                                                                
+                    ╭─────────── Traceback (most recent call last) ────────────╮
+                    │ /home/user/tower-mcp/bindings/ports/upstream/pypi/mcp-cl │
+                    │ ickhouse/.venv/lib/python3.13/site-packages/clickhouse_c │
+                    │ onnect/driver/_backend/http_sync.py:357 in request       │
+                    │                                                          │
+                    │   354 │   │   │   │   # throw an error instead, but in m │
+                    │       be thrown first                                    │
+                    │   355 │   │   │   │   self._active_session = query_sessi │
+                    │   356 │   │   │   try:                                   │
+                    │ ❱ 357 │   │   │   │   response: HTTPResponse = cast(HTTP │
+                    │       self.http).request(method, url, **kwargs))         │
+                    │   358 │   │   │   │   # http.client accepts EOF as the e │
+                    │       progress                                           │
+                    │   359 │   │   │   │   # headers until it finalizes the r │
+                    │   360 │   │   │   │   if (                               │
+                    │                                                          │
+                    │ /home/user/tower-mcp/bindings/ports/upstream/pypi/mcp-cl │
+                    │ ickhouse/.venv/lib/python3.13/site-packages/urllib3/_req │
+                    │ uest_methods.py:143 in request                           │
+                    │                                                          │
+                    │   140 │   │   │   │   **urlopen_kw,                      │
+                    │   141 │   │   │   )                                      │
+                    │   142 │   │   else:                                      │
+                    │ ❱ 143 │   │   │   return self.request_encode_body(       │
+                    │   144 │   │   │   │   method, url, fields=fields, header │
+                    │   145 │   │   │   )                                      │
+                    │   146                                                    │
+                    │                                                          │
+                    │                 ... 3 frames hidden ...                  │
+                    │                                                          │
+                    │ /home/user/tower-mcp/bindings/ports/upstream/pypi/mcp-cl │
+                    │ ickhouse/.venv/lib/python3.13/site-packages/urllib3/conn │
+                    │ ectionpool.py:837 in urlopen                             │
+                    │                                                          │
+                    │    834 │   │   │   elif isinstance(new_e, (OSError, HTTP │
+                    │    835 │   │   │   │   new_e = ProtocolError("Connection │
+                    │    836 │   │   │                                         │
+                    │ ❱  837 │   │   │   retries = retries.increment(          │
+                    │    838 │   │   │   │   method, url, error=new_e, _pool=s │
+                    │    839 │   │   │   )                                     │
+                    │    840 │   │   │   retries.sleep()                       │
+                    │                                                          │
+                    │ /home/user/tower-mcp/bindings/ports/upstream/pypi/mcp-cl │
+                    │ ickhouse/.venv/lib/python3.13/site-packages/urllib3/util │
+                    │ /retry.py:564 in increment                               │
+                    │                                                          │
+                    │   561 │   │                                              │
+                    │   562 │   │   if new_retry.is_exhausted():               │
+                    │   563 │   │   │   reason = error or ResponseError(cause) │
+                    │ ❱ 564 │   │   │   raise MaxRetryError(_pool, url, reason │
+                    │       ignore[arg-type]                                   │
+                    │   565 │   │                                              │
+                    │   566 │   │   log.debug("Incremented Retry for (url='%s' │
+                    │   567                                                    │
+                    ╰──────────────────────────────────────────────────────────╯
+                    MaxRetryError: HTTPConnectionPool(host='127.0.0.1',         
+                    port=8762): Max retries exceeded with url:                  
+                    /?query_id=91868a73-7627-4d65-886c-3df52045056c (Caused by  
+                    NewConnectionError("HTTPConnection(host='127.0.0.1',        
+                    port=8762): Failed to establish a new connection: [Errno    
+                    111] Connection refused"))                                  
+                                                                                
+                    The above exception was the direct cause of the following   
+                    exception:                                                  
+                                                                                
+                    ╭─────────── Traceback (most recent call last) ────────────╮
+                    │ /home/user/tower-mcp/bindings/ports/upstream/pypi/mcp-cl │
+                    │ ickhouse/.venv/lib/python3.13/site-packages/fastmcp/serv │
+                    │ er/server.py:1886 in call_tool                           │
+                    │                                                          │
+                    │ /home/user/tower-mcp/bindings/ports/upstream/pypi/mcp-cl │
+                    │ ickhouse/.venv/lib/python3.13/site-packages/fastmcp/tool │
+                    │ s/base.py:626 in _run                                    │
+                    │                                                          │
+                    │                 ... 20 frames hidden ...                 │
+                    │                                                          │
+                    │ /home/user/tower-mcp/bindings/ports/upstream/pypi/mcp-cl │
+                    │ ickhouse/.venv/lib/python3.13/site-packages/clickhouse_c │
+                    │ onnect/driver/_backend/http_sync.py:282 in               │
+                    │ execute_command                                          │
+                    │                                                          │
+                    │   279 │   ) -> CommandExecution:                         │
+                    │   280 │   │   """Execute an already-bound command, retur │
+                    │   281 │   │   plan = plan_command_request(bound_cmd, bin │
+                    │       runtime, transport_settings)                       │
+                    │ ❱ 282 │   │   response = self.request(                   │
+                    │   283 │   │   │   plan.payload,                          │
+                    │   284 │   │   │   plan.params,                           │
+                    │   285 │   │   │   plan.headers,                          │
+                    │                                                          │
+                    │ /home/user/tower-mcp/bindings/ports/upstream/pypi/mcp-cl │
+                    │ ickhouse/.venv/lib/python3.13/site-packages/clickhouse_c │
+                    │ onnect/driver/_backend/http_sync.py:393 in request       │
+                    │                                                          │
+                    │   390 │   │   │   │   │   logger.warning("Unexpected Htt │
+                    │   391 │   │   │   │   │   raise OperationalError(f"Error │
+                    │       {attempts} ({self.url})") from ex                  │
+                    │   392 │   │   │   │   logger.warning("Unexpected Http Dr │
+                    │ ❱ 393 │   │   │   │   raise OperationalError("Error exec │
+                    │   394 │   │   │   finally:                               │
+                    │   395 │   │   │   │   if query_session:                  │
+                    │   396 │   │   │   │   │   self._active_session = None  # │
+                    ╰──────────────────────────────────────────────────────────╯
+                    OperationalError: Error executing HTTP request              
+2026-12-30 05:14:30,651 - mcp-clickhouse - INFO - Listing tables in database 'replay' with like=replay, not_like=replay, page_token=replay, page_size=50, include_detailed_columns=True
+2026-12-30 05:14:30,652 - mcp-clickhouse - INFO - Creating ClickHouse client connection to 127.0.0.1:8762 as default (secure=False, verify=True, connect_timeout=2s, send_receive_timeout=35s)
+2026-12-30 05:14:30,652 - urllib3.connectionpool - WARNING - Retrying (Retry(total=0, connect=None, read=None, redirect=0, status=None)) after connection broken by 'NewConnectionError("HTTPConnection(host='127.0.0.1', port=8762): Failed to establish a new connection: [Errno 111] Connection refused")': /?query_id=dd46b6c5-3aed-4e21-9be9-8832a70b4377
+2026-12-30 05:14:30,652 - clickhouse_connect.driver._backend.http_sync - WARNING - Unexpected Http Driver Exception
+Traceback (most recent call last):
+  File "/home/user/tower-mcp/bindings/ports/upstream/pypi/mcp-clickhouse/.venv/lib/python3.13/site-packages/urllib3/connection.py", line 252, in _new_conn
+    sock = connection.create_connection(
+        (self._dns_host, self.port),
+    ...<2 lines>...
+        socket_options=self.socket_options,
+    )
+  File "/home/user/tower-mcp/bindings/ports/upstream/pypi/mcp-clickhouse/.venv/lib/python3.13/site-packages/urllib3/util/connection.py", line 85, in create_connection
+    raise err
+  File "/home/user/tower-mcp/bindings/ports/upstream/pypi/mcp-clickhouse/.venv/lib/python3.13/site-packages/urllib3/util/connection.py", line 73, in create_connection
+    sock.connect(sa)
+    ~~~~~~~~~~~~^^^^
+ConnectionRefusedError: [Errno 111] Connection refused
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "/home/user/tower-mcp/bindings/ports/upstream/pypi/mcp-clickhouse/.venv/lib/python3.13/site-packages/urllib3/connectionpool.py", line 783, in urlopen
+    response = self._make_request(
+        conn,
+    ...<10 lines>...
+        **response_kw,
+    )
+  File "/home/user/tower-mcp/bindings/ports/upstream/pypi/mcp-clickhouse/.venv/lib/python3.13/site-packages/urllib3/connectionpool.py", line 499, in _make_request
+    conn.request(
+    ~~~~~~~~~~~~^
+        method,
+        ^^^^^^^
+    ...<6 lines>...
+        enforce_content_length=enforce_content_length,
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "/home/user/tower-mcp/bindings/ports/upstream/pypi/mcp-clickhouse/.venv/lib/python3.13/site-packages/urllib3/connection.py", line 593, in request
+    self.endheaders()
+    ~~~~~~~~~~~~~~~^^
+  File "/usr/local/lib/python3.13/http/client.py", line 1381, in endheaders
+    self._send_output(message_body, encode_chunked=encode_chunked)
+    ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/http/client.py", line 1141, in _send_output
+    self.send(msg)
+    ~~~~~~~~~^^^^^
+  File "/usr/local/lib/python3.13/http/client.py", line 1085, in send
+    self.connect()
+    ~~~~~~~~~~~~^^
+  File "/home/user/tower-mcp/bindings/ports/upstream/pypi/mcp-clickhouse/.venv/lib/python3.13/site-packages/urllib3/connection.py", line 411, in connect
+    self.sock = self._new_conn()
+                ~~~~~~~~~~~~~~^^
+  File "/home/user/tower-mcp/bindings/ports/upstream/pypi/mcp-clickhouse/.venv/lib/python3.13/site-packages/urllib3/connection.py", line 267, in _new_conn
+    raise NewConnectionError(
+        self, f"Failed to establish a new connection: {e}"
+    ) from e
+urllib3.exceptions.NewConnectionError: HTTPConnection(host='127.0.0.1', port=8762): Failed to establish a new connection: [Errno 111] Connection refused
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "/home/user/tower-mcp/bindings/ports/upstream/pypi/mcp-clickhouse/.venv/lib/python3.13/site-packages/clickhouse_connect/driver/_backend/http_sync.py", line 357, in request
+    response: HTTPResponse = cast(HTTPResponse, cast(PoolManager, self.http).request(method, url, **kwargs))
+                                                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/user/tower-mcp/bindings/ports/upstream/pypi/mcp-clickhouse/.venv/lib/python3.13/site-packages/urllib3/_request_methods.py", line 143, in request
+    return self.request_encode_body(
+           ~~~~~~~~~~~~~~~~~~~~~~~~^
+        method, url, fields=fields, headers=headers, **urlopen_kw
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "/home/user/tower-mcp/bindings/ports/upstream/pypi/mcp-clickhouse/.venv/lib/python3.13/site-packages/urllib3/_request_methods.py", line 278, in request_encode_body
+    return self.urlopen(method, url, **extra_kw)
+           ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/user/tower-mcp/bindings/ports/upstream/pypi/mcp-clickhouse/.venv/lib/python3.13/site-packages/urllib3/poolmanager.py", line 472, in urlopen
+    response = conn.urlopen(method, u.request_uri, **kw)
+  File "/home/user/tower-mcp/bindings/ports/upstream/pypi/mcp-clickhouse/.venv/lib/python3.13/site-packages/urllib3/connectionpool.py", line 876, in urlopen
+    return self.urlopen(
+           ~~~~~~~~~~~~^
+        method,
+        ^^^^^^^
+    ...<13 lines>...
+        **response_kw,
+        ^^^^^^^^^^^^^^
+    )
+    ^
+  File "/home/user/tower-mcp/bindings/ports/upstream/pypi/mcp-clickhouse/.venv/lib/python3.13/site-packages/urllib3/connectionpool.py", line 837, in urlopen
+    retries = retries.increment(
+        method, url, error=new_e, _pool=self, _stacktrace=sys.exc_info()[2]
+    )
+  File "/home/user/tower-mcp/bindings/ports/upstream/pypi/mcp-clickhouse/.venv/lib/python3.13/site-packages/urllib3/util/retry.py", line 564, in increment
+    raise MaxRetryError(_pool, url, reason) from reason  # type: ignore[arg-type]
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+urllib3.exceptions.MaxRetryError: HTTPConnectionPool(host='127.0.0.1', port=8762): Max retries exceeded with url: /?query_id=dd46b6c5-3aed-4e21-9be9-8832a70b4377 (Caused by NewConnectionError("HTTPConnection(host='127.0.0.1', port=8762): Failed to establish a new connection: [Errno 111] Connection refused"))
+2026-12-30 05:14:30,654 - mcp-clickhouse - ERROR - Failed to connect to ClickHouse: Error executing HTTP request
+Hint: Connection to 127.0.0.1:8762 failed. Verify ClickHouse is running and reachable at this address and that network or proxy routing permits access. Then confirm CLICKHOUSE_SECURE=false matches whether ClickHouse expects HTTPS, and that CLICKHOUSE_PORT is an HTTP interface port (8123/8443), not a native TCP port (9000/9440). These settings configure the database client, not the MCP server transport.
+2026-12-30 05:14:30,654 - mcp-clickhouse - WARNING - list_tables connection error, retrying: Error executing HTTP request
+2026-12-30 05:14:30,654 - mcp-clickhouse - INFO - Creating ClickHouse client connection to 127.0.0.1:8762 as default (secure=False, verify=True, connect_timeout=2s, send_receive_timeout=35s)
+2026-12-30 05:14:30,655 - urllib3.connectionpool - WARNING - Retrying (Retry(total=0, connect=None, read=None, redirect=0, status=None)) after connection broken by 'NewConnectionError("HTTPConnection(host='127.0.0.1', port=8762): Failed to establish a new connection: [Errno 111] Connection refused")': /?query_id=aa9c0261-b994-4391-9464-51b013f18d4e
+2026-12-30 05:14:30,655 - clickhouse_connect.driver._backend.http_sync - WARNING - Unexpected Http Driver Exception
+Traceback (most recent call last):
+  File "/home/user/tower-mcp/bindings/ports/upstream/pypi/mcp-clickhouse/.venv/lib/python3.13/site-packages/urllib3/connection.py", line 252, in _new_conn
+    sock = connection.create_connection(
+        (self._dns_host, self.port),
+    ...<2 lines>...
+        socket_options=self.socket_options,
+    )
+  File "/home/user/tower-mcp/bindings/ports/upstream/pypi/mcp-clickhouse/.venv/lib/python3.13/site-packages/urllib3/util/connection.py", line 85, in create_connection
+    raise err
+  File "/home/user/tower-mcp/bindings/ports/upstream/pypi/mcp-clickhouse/.venv/lib/python3.13/site-packages/urllib3/util/connection.py", line 73, in create_connection
+    sock.connect(sa)
+    ~~~~~~~~~~~~^^^^
+ConnectionRefusedError: [Errno 111] Connection refused
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "/home/user/tower-mcp/bindings/ports/upstream/pypi/mcp-clickhouse/.venv/lib/python3.13/site-packages/urllib3/connectionpool.py", line 783, in urlopen
+    response = self._make_request(
+        conn,
+    ...<10 lines>...
+        **response_kw,
+    )
+  File "/home/user/tower-mcp/bindings/ports/upstream/pypi/mcp-clickhouse/.venv/lib/python3.13/site-packages/urllib3/connectionpool.py", line 499, in _make_request
+    conn.request(
+    ~~~~~~~~~~~~^
+        method,
+        ^^^^^^^
+    ...<6 lines>...
+        enforce_content_length=enforce_content_length,
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "/home/user/tower-mcp/bindings/ports/upstream/pypi/mcp-clickhouse/.venv/lib/python3.13/site-packages/urllib3/connection.py", line 593, in request
+    self.endheaders()
+    ~~~~~~~~~~~~~~~^^
+  File "/usr/local/lib/python3.13/http/client.py", line 1381, in endheaders
+    self._send_output(message_body, encode_chunked=encode_chunked)
+    ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/http/client.py", line 1141, in _send_output
+    self.send(msg)
+    ~~~~~~~~~^^^^^
+  File "/usr/local/lib/python3.13/http/client.py", line 1085, in send
+    self.connect()
+    ~~~~~~~~~~~~^^
+  File "/home/user/tower-mcp/bindings/ports/upstream/pypi/mcp-clickhouse/.venv/lib/python3.13/site-packages/urllib3/connection.py", line 411, in connect
+    self.sock = self._new_conn()
+                ~~~~~~~~~~~~~~^^
+  File "/home/user/tower-mcp/bindings/ports/upstream/pypi/mcp-clickhouse/.venv/lib/python3.13/site-packages/urllib3/connection.py", line 267, in _new_conn
+    raise NewConnectionError(
+        self, f"Failed to establish a new connection: {e}"
+    ) from e
+urllib3.exceptions.NewConnectionError: HTTPConnection(host='127.0.0.1', port=8762): Failed to establish a new connection: [Errno 111] Connection refused
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "/home/user/tower-mcp/bindings/ports/upstream/pypi/mcp-clickhouse/.venv/lib/python3.13/site-packages/clickhouse_connect/driver/_backend/http_sync.py", line 357, in request
+    response: HTTPResponse = cast(HTTPResponse, cast(PoolManager, self.http).request(method, url, **kwargs))
+                                                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/user/tower-mcp/bindings/ports/upstream/pypi/mcp-clickhouse/.venv/lib/python3.13/site-packages/urllib3/_request_methods.py", line 143, in request
+    return self.request_encode_body(
+           ~~~~~~~~~~~~~~~~~~~~~~~~^
+        method, url, fields=fields, headers=headers, **urlopen_kw
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "/home/user/tower-mcp/bindings/ports/upstream/pypi/mcp-clickhouse/.venv/lib/python3.13/site-packages/urllib3/_request_methods.py", line 278, in request_encode_body
+    return self.urlopen(method, url, **extra_kw)
+           ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/user/tower-mcp/bindings/ports/upstream/pypi/mcp-clickhouse/.venv/lib/python3.13/site-packages/urllib3/poolmanager.py", line 472, in urlopen
+    response = conn.urlopen(method, u.request_uri, **kw)
+  File "/home/user/tower-mcp/bindings/ports/upstream/pypi/mcp-clickhouse/.venv/lib/python3.13/site-packages/urllib3/connectionpool.py", line 876, in urlopen
+    return self.urlopen(
+           ~~~~~~~~~~~~^
+        method,
+        ^^^^^^^
+    ...<13 lines>...
+        **response_kw,
+        ^^^^^^^^^^^^^^
+    )
+    ^
+  File "/home/user/tower-mcp/bindings/ports/upstream/pypi/mcp-clickhouse/.venv/lib/python3.13/site-packages/urllib3/connectionpool.py", line 837, in urlopen
+    retries = retries.increment(
+        method, url, error=new_e, _pool=self, _stacktrace=sys.exc_info()[2]
+    )
+  File "/home/user/tower-mcp/bindings/ports/upstream/pypi/mcp-clickhouse/.venv/lib/python3.13/site-packages/urllib3/util/retry.py", line 564, in increment
+    raise MaxRetryError(_pool, url, reason) from reason  # type: ignore[arg-type]
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+urllib3.exceptions.MaxRetryError: HTTPConnectionPool(host='127.0.0.1', port=8762): Max retries exceeded with url: /?query_id=aa9c0261-b994-4391-9464-51b013f18d4e (Caused by NewConnectionError("HTTPConnection(host='127.0.0.1', port=8762): Failed to establish a new connection: [Errno 111] Connection refused"))
+2026-12-30 05:14:30,656 - mcp-clickhouse - ERROR - Failed to connect to ClickHouse: Error executing HTTP request
+Hint: Connection to 127.0.0.1:8762 failed. Verify ClickHouse is running and reachable at this address and that network or proxy routing permits access. Then confirm CLICKHOUSE_SECURE=false matches whether ClickHouse expects HTTPS, and that CLICKHOUSE_PORT is an HTTP interface port (8123/8443), not a native TCP port (9000/9440). These settings configure the database client, not the MCP server transport.
+                    Error calling tool 'list_tables'                            
+                    ╭─────────── Traceback (most recent call last) ────────────╮
+                    │ /home/user/tower-mcp/bindings/ports/upstream/pypi/mcp-cl │
+                    │ ickhouse/.venv/lib/python3.13/site-packages/urllib3/conn │
+                    │ ection.py:252 in _new_conn                               │
+                    │                                                          │
+                    │    249 │   │   :return: New socket connection.           │
+                    │    250 │   │   """                                       │
+                    │    251 │   │   try:                                      │
+                    │ ❱  252 │   │   │   sock = connection.create_connection(  │
+                    │    253 │   │   │   │   (self._dns_host, self.port),      │
+                    │    254 │   │   │   │   self.timeout,                     │
+                    │    255 │   │   │   │   source_address=self.source_addres │
+                    │                                                          │
+                    │ /home/user/tower-mcp/bindings/ports/upstream/pypi/mcp-cl │
+                    │ ickhouse/.venv/lib/python3.13/site-packages/urllib3/util │
+                    │ /connection.py:85 in create_connection                   │
+                    │                                                          │
+                    │    82 │                                                  │
+                    │    83 │   if err is not None:                            │
+                    │    84 │   │   try:                                       │
+                    │ ❱  85 │   │   │   raise err                              │
+                    │    86 │   │   finally:                                   │
+                    │    87 │   │   │   # Break explicitly a reference cycle   │
+                    │    88 │   │   │   err = None                             │
+                    │                                                          │
+                    │ /home/user/tower-mcp/bindings/ports/upstream/pypi/mcp-cl │
+                    │ ickhouse/.venv/lib/python3.13/site-packages/urllib3/util │
+                    │ /connection.py:73 in create_connection                   │
+                    │                                                          │
+                    │    70 │   │   │   │   sock.settimeout(timeout)           │
+                    │    71 │   │   │   if source_address:                     │
+                    │    72 │   │   │   │   sock.bind(source_address)          │
+                    │ ❱  73 │   │   │   sock.connect(sa)                       │
+                    │    74 │   │   │   # Break explicitly a reference cycle   │
+                    │    75 │   │   │   err = None                             │
+                    │    76 │   │   │   return sock                            │
+                    ╰──────────────────────────────────────────────────────────╯
+                    ConnectionRefusedError: [Errno 111] Connection refused      
+                                                                                
+                    The above exception was the direct cause of the following   
+                    exception:                                                  
+                                                                                
+                    ╭─────────── Traceback (most recent call last) ────────────╮
+                    │ /home/user/tower-mcp/bindings/ports/upstream/pypi/mcp-cl │
+                    │ ickhouse/.venv/lib/python3.13/site-packages/urllib3/conn │
+                    │ ectionpool.py:783 in urlopen                             │
+                    │                                                          │
+                    │    780 │   │   │   │   outgoing_headers.update(self.prox │
+                    │    781 │   │   │                                         │
+                    │    782 │   │   │   # Make the request on the HTTPConnect │
+                    │ ❱  783 │   │   │   response = self._make_request(        │
+                    │    784 │   │   │   │   conn,                             │
+                    │    785 │   │   │   │   method,                           │
+                    │    786 │   │   │   │   url,                              │
+                    │                                                          │
+                    │ /home/user/tower-mcp/bindings/ports/upstream/pypi/mcp-cl │
+                    │ ickhouse/.venv/lib/python3.13/site-packages/urllib3/conn │
+                    │ ectionpool.py:499 in _make_request                       │
+                    │                                                          │
+                    │    496 │   │   # conn.request() calls http.client.*.requ │
+                    │    497 │   │   # urllib3.request. It also calls makefile │
+                    │    498 │   │   try:                                      │
+                    │ ❱  499 │   │   │   conn.request(                         │
+                    │    500 │   │   │   │   method,                           │
+                    │    501 │   │   │   │   url,                              │
+                    │    502 │   │   │   │   body=body,                        │
+                    │                                                          │
+                    │                 ... 4 frames hidden ...                  │
+                    │                                                          │
+                    │ /home/user/tower-mcp/bindings/ports/upstream/pypi/mcp-cl │
+                    │ ickhouse/.venv/lib/python3.13/site-packages/urllib3/conn │
+                    │ ection.py:411 in connect                                 │
+                    │                                                          │
+                    │    408 │   │   │   │   │   response.close()              │
+                    │    409 │                                                 │
+                    │    410 │   def connect(self) -> None:                    │
+                    │ ❱  411 │   │   self.sock = self._new_conn()              │
+                    │    412 │   │   if self._tunnel_host:                     │
+                    │    413 │   │   │   # If we're tunneling it means we're c │
+                    │    414 │   │   │   self._has_connected_to_proxy = True   │
+                    │                                                          │
+                    │ /home/user/tower-mcp/bindings/ports/upstream/pypi/mcp-cl │
+                    │ ickhouse/.venv/lib/python3.13/site-packages/urllib3/conn │
+                    │ ection.py:267 in _new_conn                               │
+                    │                                                          │
+                    │    264 │   │   │   ) from e                              │
+                    │    265 │   │                                             │
+                    │    266 │   │   except OSError as e:                      │
+                    │ ❱  267 │   │   │   raise NewConnectionError(             │
+                    │    268 │   │   │   │   self, f"Failed to establish a new │
+                    │    269 │   │   │   ) from e                              │
+                    │    270                                                   │
+                    ╰──────────────────────────────────────────────────────────╯
+                    NewConnectionError: HTTPConnection(host='127.0.0.1',        
+                    port=8762): Failed to establish a new connection: [Errno    
+                    111] Connection refused                                     
+                                                                                
+                    The above exception was the direct cause of the following   
+                    exception:                                                  
+                                                                                
+                    ╭─────────── Traceback (most recent call last) ────────────╮
+                    │ /home/user/tower-mcp/bindings/ports/upstream/pypi/mcp-cl │
+                    │ ickhouse/.venv/lib/python3.13/site-packages/clickhouse_c │
+                    │ onnect/driver/_backend/http_sync.py:357 in request       │
+                    │                                                          │
+                    │   354 │   │   │   │   # throw an error instead, but in m │
+                    │       be thrown first                                    │
+                    │   355 │   │   │   │   self._active_session = query_sessi │
+                    │   356 │   │   │   try:                                   │
+                    │ ❱ 357 │   │   │   │   response: HTTPResponse = cast(HTTP │
+                    │       self.http).request(method, url, **kwargs))         │
+                    │   358 │   │   │   │   # http.client accepts EOF as the e │
+                    │       progress                                           │
+                    │   359 │   │   │   │   # headers until it finalizes the r │
+                    │   360 │   │   │   │   if (                               │
+                    │                                                          │
+                    │ /home/user/tower-mcp/bindings/ports/upstream/pypi/mcp-cl │
+                    │ ickhouse/.venv/lib/python3.13/site-packages/urllib3/_req │
+                    │ uest_methods.py:143 in request                           │
+                    │                                                          │
+                    │   140 │   │   │   │   **urlopen_kw,                      │
+                    │   141 │   │   │   )                                      │
+                    │   142 │   │   else:                                      │
+                    │ ❱ 143 │   │   │   return self.request_encode_body(       │
+                    │   144 │   │   │   │   method, url, fields=fields, header │
+                    │   145 │   │   │   )                                      │
+                    │   146                                                    │
+                    │                                                          │
+                    │                 ... 3 frames hidden ...                  │
+                    │                                                          │
+                    │ /home/user/tower-mcp/bindings/ports/upstream/pypi/mcp-cl │
+                    │ ickhouse/.venv/lib/python3.13/site-packages/urllib3/conn │
+                    │ ectionpool.py:837 in urlopen                             │
+                    │                                                          │
+                    │    834 │   │   │   elif isinstance(new_e, (OSError, HTTP │
+                    │    835 │   │   │   │   new_e = ProtocolError("Connection │
+                    │    836 │   │   │                                         │
+                    │ ❱  837 │   │   │   retries = retries.increment(          │
+                    │    838 │   │   │   │   method, url, error=new_e, _pool=s │
+                    │    839 │   │   │   )                                     │
+                    │    840 │   │   │   retries.sleep()                       │
+                    │                                                          │
+                    │ /home/user/tower-mcp/bindings/ports/upstream/pypi/mcp-cl │
+                    │ ickhouse/.venv/lib/python3.13/site-packages/urllib3/util │
+                    │ /retry.py:564 in increment                               │
+                    │                                                          │
+                    │   561 │   │                                              │
+                    │   562 │   │   if new_retry.is_exhausted():               │
+                    │   563 │   │   │   reason = error or ResponseError(cause) │
+                    │ ❱ 564 │   │   │   raise MaxRetryError(_pool, url, reason │
+                    │       ignore[arg-type]                                   │
+                    │   565 │   │                                              │
+                    │   566 │   │   log.debug("Incremented Retry for (url='%s' │
+                    │   567                                                    │
+                    ╰──────────────────────────────────────────────────────────╯
+                    MaxRetryError: HTTPConnectionPool(host='127.0.0.1',         
+                    port=8762): Max retries exceeded with url:                  
+                    /?query_id=aa9c0261-b994-4391-9464-51b013f18d4e (Caused by  
+                    NewConnectionError("HTTPConnection(host='127.0.0.1',        
+                    port=8762): Failed to establish a new connection: [Errno    
+                    111] Connection refused"))                                  
+                                                                                
+                    The above exception was the direct cause of the following   
+                    exception:                                                  
+                                                                                
+                    ╭─────────── Traceback (most recent call last) ────────────╮
+                    │ /home/user/tower-mcp/bindings/ports/upstream/pypi/mcp-cl │
+                    │ ickhouse/.venv/lib/python3.13/site-packages/fastmcp/serv │
+                    │ er/server.py:1886 in call_tool                           │
+                    │                                                          │
+                    │ /home/user/tower-mcp/bindings/ports/upstream/pypi/mcp-cl │
+                    │ ickhouse/.venv/lib/python3.13/site-packages/fastmcp/tool │
+                    │ s/base.py:626 in _run                                    │
+                    │                                                          │
+                    │                 ... 20 frames hidden ...                 │
+                    │                                                          │
+                    │ /home/user/tower-mcp/bindings/ports/upstream/pypi/mcp-cl │
+                    │ ickhouse/.venv/lib/python3.13/site-packages/clickhouse_c │
+                    │ onnect/driver/_backend/http_sync.py:282 in               │
+                    │ execute_command                                          │
+                    │                                                          │
+                    │   279 │   ) -> CommandExecution:                         │
+                    │   280 │   │   """Execute an already-bound command, retur │
+                    │   281 │   │   plan = plan_command_request(bound_cmd, bin │
+                    │       runtime, transport_settings)                       │
+                    │ ❱ 282 │   │   response = self.request(                   │
+                    │   283 │   │   │   plan.payload,                          │
+                    │   284 │   │   │   plan.params,                           │
+                    │   285 │   │   │   plan.headers,                          │
+                    │                                                          │
+                    │ /home/user/tower-mcp/bindings/ports/upstream/pypi/mcp-cl │
+                    │ ickhouse/.venv/lib/python3.13/site-packages/clickhouse_c │
+                    │ onnect/driver/_backend/http_sync.py:393 in request       │
+                    │                                                          │
+                    │   390 │   │   │   │   │   logger.warning("Unexpected Htt │
+                    │   391 │   │   │   │   │   raise OperationalError(f"Error │
+                    │       {attempts} ({self.url})") from ex                  │
+                    │   392 │   │   │   │   logger.warning("Unexpected Http Dr │
+                    │ ❱ 393 │   │   │   │   raise OperationalError("Error exec │
+                    │   394 │   │   │   finally:                               │
+                    │   395 │   │   │   │   if query_session:                  │
+                    │   396 │   │   │   │   │   self._active_session = None  # │
+                    ╰──────────────────────────────────────────────────────────╯
+                    OperationalError: Error executing HTTP request              
+[12/30/26 05:14:30] WARNING  Invalid arguments for tool           server.py:1891
+                             'list_tables': {'error_count': 1,                  
+                             'error_types': ['missing_argument']}               
+                    WARNING  Invalid arguments for tool           server.py:1891
+                             'list_tables': {'error_count': 1,                  
+                             'error_types': ['string_type']}                    
+2026-12-30 05:14:30,939 - mcp-clickhouse - INFO - Executing query: SELECT 1
+2026-12-30 05:14:30,940 - mcp-clickhouse - INFO - Creating ClickHouse client connection to 127.0.0.1:8762 as default (secure=False, verify=True, connect_timeout=2s, send_receive_timeout=35s)
+2026-12-30 05:14:30,940 - urllib3.connectionpool - WARNING - Retrying (Retry(total=0, connect=None, read=None, redirect=0, status=None)) after connection broken by 'NewConnectionError("HTTPConnection(host='127.0.0.1', port=8762): Failed to establish a new connection: [Errno 111] Connection refused")': /?query_id=68d218bc-7757-4b78-a35f-ec0dea5d632c
+2026-12-30 05:14:30,941 - clickhouse_connect.driver._backend.http_sync - WARNING - Unexpected Http Driver Exception
+Traceback (most recent call last):
+  File "/home/user/tower-mcp/bindings/ports/upstream/pypi/mcp-clickhouse/.venv/lib/python3.13/site-packages/urllib3/connection.py", line 252, in _new_conn
+    sock = connection.create_connection(
+        (self._dns_host, self.port),
+    ...<2 lines>...
+        socket_options=self.socket_options,
+    )
+  File "/home/user/tower-mcp/bindings/ports/upstream/pypi/mcp-clickhouse/.venv/lib/python3.13/site-packages/urllib3/util/connection.py", line 85, in create_connection
+    raise err
+  File "/home/user/tower-mcp/bindings/ports/upstream/pypi/mcp-clickhouse/.venv/lib/python3.13/site-packages/urllib3/util/connection.py", line 73, in create_connection
+    sock.connect(sa)
+    ~~~~~~~~~~~~^^^^
+ConnectionRefusedError: [Errno 111] Connection refused
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "/home/user/tower-mcp/bindings/ports/upstream/pypi/mcp-clickhouse/.venv/lib/python3.13/site-packages/urllib3/connectionpool.py", line 783, in urlopen
+    response = self._make_request(
+        conn,
+    ...<10 lines>...
+        **response_kw,
+    )
+  File "/home/user/tower-mcp/bindings/ports/upstream/pypi/mcp-clickhouse/.venv/lib/python3.13/site-packages/urllib3/connectionpool.py", line 499, in _make_request
+    conn.request(
+    ~~~~~~~~~~~~^
+        method,
+        ^^^^^^^
+    ...<6 lines>...
+        enforce_content_length=enforce_content_length,
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "/home/user/tower-mcp/bindings/ports/upstream/pypi/mcp-clickhouse/.venv/lib/python3.13/site-packages/urllib3/connection.py", line 593, in request
+    self.endheaders()
+    ~~~~~~~~~~~~~~~^^
+  File "/usr/local/lib/python3.13/http/client.py", line 1381, in endheaders
+    self._send_output(message_body, encode_chunked=encode_chunked)
+    ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/http/client.py", line 1141, in _send_output
+    self.send(msg)
+    ~~~~~~~~~^^^^^
+  File "/usr/local/lib/python3.13/http/client.py", line 1085, in send
+    self.connect()
+    ~~~~~~~~~~~~^^
+  File "/home/user/tower-mcp/bindings/ports/upstream/pypi/mcp-clickhouse/.venv/lib/python3.13/site-packages/urllib3/connection.py", line 411, in connect
+    self.sock = self._new_conn()
+                ~~~~~~~~~~~~~~^^
+  File "/home/user/tower-mcp/bindings/ports/upstream/pypi/mcp-clickhouse/.venv/lib/python3.13/site-packages/urllib3/connection.py", line 267, in _new_conn
+    raise NewConnectionError(
+        self, f"Failed to establish a new connection: {e}"
+    ) from e
+urllib3.exceptions.NewConnectionError: HTTPConnection(host='127.0.0.1', port=8762): Failed to establish a new connection: [Errno 111] Connection refused
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "/home/user/tower-mcp/bindings/ports/upstream/pypi/mcp-clickhouse/.venv/lib/python3.13/site-packages/clickhouse_connect/driver/_backend/http_sync.py", line 357, in request
+    response: HTTPResponse = cast(HTTPResponse, cast(PoolManager, self.http).request(method, url, **kwargs))
+                                                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/user/tower-mcp/bindings/ports/upstream/pypi/mcp-clickhouse/.venv/lib/python3.13/site-packages/urllib3/_request_methods.py", line 143, in request
+    return self.request_encode_body(
+           ~~~~~~~~~~~~~~~~~~~~~~~~^
+        method, url, fields=fields, headers=headers, **urlopen_kw
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "/home/user/tower-mcp/bindings/ports/upstream/pypi/mcp-clickhouse/.venv/lib/python3.13/site-packages/urllib3/_request_methods.py", line 278, in request_encode_body
+    return self.urlopen(method, url, **extra_kw)
+           ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/user/tower-mcp/bindings/ports/upstream/pypi/mcp-clickhouse/.venv/lib/python3.13/site-packages/urllib3/poolmanager.py", line 472, in urlopen
+    response = conn.urlopen(method, u.request_uri, **kw)
+  File "/home/user/tower-mcp/bindings/ports/upstream/pypi/mcp-clickhouse/.venv/lib/python3.13/site-packages/urllib3/connectionpool.py", line 876, in urlopen
+    return self.urlopen(
+           ~~~~~~~~~~~~^
+        method,
+        ^^^^^^^
+    ...<13 lines>...
+        **response_kw,
+        ^^^^^^^^^^^^^^
+    )
+    ^
+  File "/home/user/tower-mcp/bindings/ports/upstream/pypi/mcp-clickhouse/.venv/lib/python3.13/site-packages/urllib3/connectionpool.py", line 837, in urlopen
+    retries = retries.increment(
+        method, url, error=new_e, _pool=self, _stacktrace=sys.exc_info()[2]
+    )
+  File "/home/user/tower-mcp/bindings/ports/upstream/pypi/mcp-clickhouse/.venv/lib/python3.13/site-packages/urllib3/util/retry.py", line 564, in increment
+    raise MaxRetryError(_pool, url, reason) from reason  # type: ignore[arg-type]
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+urllib3.exceptions.MaxRetryError: HTTPConnectionPool(host='127.0.0.1', port=8762): Max retries exceeded with url: /?query_id=68d218bc-7757-4b78-a35f-ec0dea5d632c (Caused by NewConnectionError("HTTPConnection(host='127.0.0.1', port=8762): Failed to establish a new connection: [Errno 111] Connection refused"))
+2026-12-30 05:14:30,942 - mcp-clickhouse - ERROR - Failed to connect to ClickHouse: Error executing HTTP request
+Hint: Connection to 127.0.0.1:8762 failed. Verify ClickHouse is running and reachable at this address and that network or proxy routing permits access. Then confirm CLICKHOUSE_SECURE=false matches whether ClickHouse expects HTTPS, and that CLICKHOUSE_PORT is an HTTP interface port (8123/8443), not a native TCP port (9000/9440). These settings configure the database client, not the MCP server transport.
+2026-12-30 05:14:30,942 - mcp-clickhouse - ERROR - Error executing query fa64b5b6-e2ee-4f37-a0aa-555372b6214e: Error executing HTTP request
+                    Error calling tool 'run_query'                              
+2026-12-30 05:14:30,975 - mcp-clickhouse - INFO - Executing query: SELECT {x:UInt8} AS x
+2026-12-30 05:14:30,975 - mcp-clickhouse - INFO - Creating ClickHouse client connection to 127.0.0.1:8762 as default (secure=False, verify=True, connect_timeout=2s, send_receive_timeout=35s)
+2026-12-30 05:14:30,976 - urllib3.connectionpool - WARNING - Retrying (Retry(total=0, connect=None, read=None, redirect=0, status=None)) after connection broken by 'NewConnectionError("HTTPConnection(host='127.0.0.1', port=8762): Failed to establish a new connection: [Errno 111] Connection refused")': /?query_id=798034d6-fdb2-4437-b128-3dad5f3e4e38
+2026-12-30 05:14:30,976 - clickhouse_connect.driver._backend.http_sync - WARNING - Unexpected Http Driver Exception
+Traceback (most recent call last):
+  File "/home/user/tower-mcp/bindings/ports/upstream/pypi/mcp-clickhouse/.venv/lib/python3.13/site-packages/urllib3/connection.py", line 252, in _new_conn
+    sock = connection.create_connection(
+        (self._dns_host, self.port),
+    ...<2 lines>...
+        socket_options=self.socket_options,
+    )
+  File "/home/user/tower-mcp/bindings/ports/upstream/pypi/mcp-clickhouse/.venv/lib/python3.13/site-packages/urllib3/util/connection.py", line 85, in create_connection
+    raise err
+  File "/home/user/tower-mcp/bindings/ports/upstream/pypi/mcp-clickhouse/.venv/lib/python3.13/site-packages/urllib3/util/connection.py", line 73, in create_connection
+    sock.connect(sa)
+    ~~~~~~~~~~~~^^^^
+ConnectionRefusedError: [Errno 111] Connection refused
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "/home/user/tower-mcp/bindings/ports/upstream/pypi/mcp-clickhouse/.venv/lib/python3.13/site-packages/urllib3/connectionpool.py", line 783, in urlopen
+    response = self._make_request(
+        conn,
+    ...<10 lines>...
+        **response_kw,
+    )
+  File "/home/user/tower-mcp/bindings/ports/upstream/pypi/mcp-clickhouse/.venv/lib/python3.13/site-packages/urllib3/connectionpool.py", line 499, in _make_request
+    conn.request(
+    ~~~~~~~~~~~~^
+        method,
+        ^^^^^^^
+    ...<6 lines>...
+        enforce_content_length=enforce_content_length,
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "/home/user/tower-mcp/bindings/ports/upstream/pypi/mcp-clickhouse/.venv/lib/python3.13/site-packages/urllib3/connection.py", line 593, in request
+    self.endheaders()
+    ~~~~~~~~~~~~~~~^^
+  File "/usr/local/lib/python3.13/http/client.py", line 1381, in endheaders
+    self._send_output(message_body, encode_chunked=encode_chunked)
+    ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/http/client.py", line 1141, in _send_output
+    self.send(msg)
+    ~~~~~~~~~^^^^^
+  File "/usr/local/lib/python3.13/http/client.py", line 1085, in send
+    self.connect()
+    ~~~~~~~~~~~~^^
+  File "/home/user/tower-mcp/bindings/ports/upstream/pypi/mcp-clickhouse/.venv/lib/python3.13/site-packages/urllib3/connection.py", line 411, in connect
+    self.sock = self._new_conn()
+                ~~~~~~~~~~~~~~^^
+  File "/home/user/tower-mcp/bindings/ports/upstream/pypi/mcp-clickhouse/.venv/lib/python3.13/site-packages/urllib3/connection.py", line 267, in _new_conn
+    raise NewConnectionError(
+        self, f"Failed to establish a new connection: {e}"
+    ) from e
+urllib3.exceptions.NewConnectionError: HTTPConnection(host='127.0.0.1', port=8762): Failed to establish a new connection: [Errno 111] Connection refused
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "/home/user/tower-mcp/bindings/ports/upstream/pypi/mcp-clickhouse/.venv/lib/python3.13/site-packages/clickhouse_connect/driver/_backend/http_sync.py", line 357, in request
+    response: HTTPResponse = cast(HTTPResponse, cast(PoolManager, self.http).request(method, url, **kwargs))
+                                                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/user/tower-mcp/bindings/ports/upstream/pypi/mcp-clickhouse/.venv/lib/python3.13/site-packages/urllib3/_request_methods.py", line 143, in request
+    return self.request_encode_body(
+           ~~~~~~~~~~~~~~~~~~~~~~~~^
+        method, url, fields=fields, headers=headers, **urlopen_kw
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "/home/user/tower-mcp/bindings/ports/upstream/pypi/mcp-clickhouse/.venv/lib/python3.13/site-packages/urllib3/_request_methods.py", line 278, in request_encode_body
+    return self.urlopen(method, url, **extra_kw)
+           ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/user/tower-mcp/bindings/ports/upstream/pypi/mcp-clickhouse/.venv/lib/python3.13/site-packages/urllib3/poolmanager.py", line 472, in urlopen
+    response = conn.urlopen(method, u.request_uri, **kw)
+  File "/home/user/tower-mcp/bindings/ports/upstream/pypi/mcp-clickhouse/.venv/lib/python3.13/site-packages/urllib3/connectionpool.py", line 876, in urlopen
+    return self.urlopen(
+           ~~~~~~~~~~~~^
+        method,
+        ^^^^^^^
+    ...<13 lines>...
+        **response_kw,
+        ^^^^^^^^^^^^^^
+    )
+    ^
+  File "/home/user/tower-mcp/bindings/ports/upstream/pypi/mcp-clickhouse/.venv/lib/python3.13/site-packages/urllib3/connectionpool.py", line 837, in urlopen
+    retries = retries.increment(
+        method, url, error=new_e, _pool=self, _stacktrace=sys.exc_info()[2]
+    )
+  File "/home/user/tower-mcp/bindings/ports/upstream/pypi/mcp-clickhouse/.venv/lib/python3.13/site-packages/urllib3/util/retry.py", line 564, in increment
+    raise MaxRetryError(_pool, url, reason) from reason  # type: ignore[arg-type]
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+urllib3.exceptions.MaxRetryError: HTTPConnectionPool(host='127.0.0.1', port=8762): Max retries exceeded with url: /?query_id=798034d6-fdb2-4437-b128-3dad5f3e4e38 (Caused by NewConnectionError("HTTPConnection(host='127.0.0.1', port=8762): Failed to establish a new connection: [Errno 111] Connection refused"))
+2026-12-30 05:14:30,978 - mcp-clickhouse - ERROR - Failed to connect to ClickHouse: Error executing HTTP request
+Hint: Connection to 127.0.0.1:8762 failed. Verify ClickHouse is running and reachable at this address and that network or proxy routing permits access. Then confirm CLICKHOUSE_SECURE=false matches whether ClickHouse expects HTTPS, and that CLICKHOUSE_PORT is an HTTP interface port (8123/8443), not a native TCP port (9000/9440). These settings configure the database client, not the MCP server transport.
+2026-12-30 05:14:30,978 - mcp-clickhouse - ERROR - Error executing query f56de046-5e42-4049-8fb2-86afa4467add: Error executing HTTP request
+                    Error calling tool 'run_query'                              
+2026-12-30 05:14:31,010 - mcp-clickhouse - INFO - Executing query: DROP TABLE t
+2026-12-30 05:14:31,011 - mcp-clickhouse - INFO - Creating ClickHouse client connection to 127.0.0.1:8762 as default (secure=False, verify=True, connect_timeout=2s, send_receive_timeout=35s)
+2026-12-30 05:14:31,011 - urllib3.connectionpool - WARNING - Retrying (Retry(total=0, connect=None, read=None, redirect=0, status=None)) after connection broken by 'NewConnectionError("HTTPConnection(host='127.0.0.1', port=8762): Failed to establish a new connection: [Errno 111] Connection refused")': /?query_id=d9fe4ade-b198-40d5-bc32-eed31526820b
+2026-12-30 05:14:31,011 - clickhouse_connect.driver._backend.http_sync - WARNING - Unexpected Http Driver Exception
+Traceback (most recent call last):
+  File "/home/user/tower-mcp/bindings/ports/upstream/pypi/mcp-clickhouse/.venv/lib/python3.13/site-packages/urllib3/connection.py", line 252, in _new_conn
+    sock = connection.create_connection(
+        (self._dns_host, self.port),
+    ...<2 lines>...
+        socket_options=self.socket_options,
+    )
+  File "/home/user/tower-mcp/bindings/ports/upstream/pypi/mcp-clickhouse/.venv/lib/python3.13/site-packages/urllib3/util/connection.py", line 85, in create_connection
+    raise err
+  File "/home/user/tower-mcp/bindings/ports/upstream/pypi/mcp-clickhouse/.venv/lib/python3.13/site-packages/urllib3/util/connection.py", line 73, in create_connection
+    sock.connect(sa)
+    ~~~~~~~~~~~~^^^^
+ConnectionRefusedError: [Errno 111] Connection refused
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "/home/user/tower-mcp/bindings/ports/upstream/pypi/mcp-clickhouse/.venv/lib/python3.13/site-packages/urllib3/connectionpool.py", line 783, in urlopen
+    response = self._make_request(
+        conn,
+    ...<10 lines>...
+        **response_kw,
+    )
+  File "/home/user/tower-mcp/bindings/ports/upstream/pypi/mcp-clickhouse/.venv/lib/python3.13/site-packages/urllib3/connectionpool.py", line 499, in _make_request
+    conn.request(
+    ~~~~~~~~~~~~^
+        method,
+        ^^^^^^^
+    ...<6 lines>...
+        enforce_content_length=enforce_content_length,
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "/home/user/tower-mcp/bindings/ports/upstream/pypi/mcp-clickhouse/.venv/lib/python3.13/site-packages/urllib3/connection.py", line 593, in request
+    self.endheaders()
+    ~~~~~~~~~~~~~~~^^
+  File "/usr/local/lib/python3.13/http/client.py", line 1381, in endheaders
+    self._send_output(message_body, encode_chunked=encode_chunked)
+    ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/http/client.py", line 1141, in _send_output
+    self.send(msg)
+    ~~~~~~~~~^^^^^
+  File "/usr/local/lib/python3.13/http/client.py", line 1085, in send
+    self.connect()
+    ~~~~~~~~~~~~^^
+  File "/home/user/tower-mcp/bindings/ports/upstream/pypi/mcp-clickhouse/.venv/lib/python3.13/site-packages/urllib3/connection.py", line 411, in connect
+    self.sock = self._new_conn()
+                ~~~~~~~~~~~~~~^^
+  File "/home/user/tower-mcp/bindings/ports/upstream/pypi/mcp-clickhouse/.venv/lib/python3.13/site-packages/urllib3/connection.py", line 267, in _new_conn
+    raise NewConnectionError(
+        self, f"Failed to establish a new connection: {e}"
+    ) from e
+urllib3.exceptions.NewConnectionError: HTTPConnection(host='127.0.0.1', port=8762): Failed to establish a new connection: [Errno 111] Connection refused
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "/home/user/tower-mcp/bindings/ports/upstream/pypi/mcp-clickhouse/.venv/lib/python3.13/site-packages/clickhouse_connect/driver/_backend/http_sync.py", line 357, in request
+    response: HTTPResponse = cast(HTTPResponse, cast(PoolManager, self.http).request(method, url, **kwargs))
+                                                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/user/tower-mcp/bindings/ports/upstream/pypi/mcp-clickhouse/.venv/lib/python3.13/site-packages/urllib3/_request_methods.py", line 143, in request
+    return self.request_encode_body(
+           ~~~~~~~~~~~~~~~~~~~~~~~~^
+        method, url, fields=fields, headers=headers, **urlopen_kw
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "/home/user/tower-mcp/bindings/ports/upstream/pypi/mcp-clickhouse/.venv/lib/python3.13/site-packages/urllib3/_request_methods.py", line 278, in request_encode_body
+    return self.urlopen(method, url, **extra_kw)
+           ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/user/tower-mcp/bindings/ports/upstream/pypi/mcp-clickhouse/.venv/lib/python3.13/site-packages/urllib3/poolmanager.py", line 472, in urlopen
+    response = conn.urlopen(method, u.request_uri, **kw)
+  File "/home/user/tower-mcp/bindings/ports/upstream/pypi/mcp-clickhouse/.venv/lib/python3.13/site-packages/urllib3/connectionpool.py", line 876, in urlopen
+    return self.urlopen(
+           ~~~~~~~~~~~~^
+        method,
+        ^^^^^^^
+    ...<13 lines>...
+        **response_kw,
+        ^^^^^^^^^^^^^^
+    )
+    ^
+  File "/home/user/tower-mcp/bindings/ports/upstream/pypi/mcp-clickhouse/.venv/lib/python3.13/site-packages/urllib3/connectionpool.py", line 837, in urlopen
+    retries = retries.increment(
+        method, url, error=new_e, _pool=self, _stacktrace=sys.exc_info()[2]
+    )
+  File "/home/user/tower-mcp/bindings/ports/upstream/pypi/mcp-clickhouse/.venv/lib/python3.13/site-packages/urllib3/util/retry.py", line 564, in increment
+    raise MaxRetryError(_pool, url, reason) from reason  # type: ignore[arg-type]
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+urllib3.exceptions.MaxRetryError: HTTPConnectionPool(host='127.0.0.1', port=8762): Max retries exceeded with url: /?query_id=d9fe4ade-b198-40d5-bc32-eed31526820b (Caused by NewConnectionError("HTTPConnection(host='127.0.0.1', port=8762): Failed to establish a new connection: [Errno 111] Connection refused"))
+2026-12-30 05:14:31,013 - mcp-clickhouse - ERROR - Failed to connect to ClickHouse: Error executing HTTP request
+Hint: Connection to 127.0.0.1:8762 failed. Verify ClickHouse is running and reachable at this address and that network or proxy routing permits access. Then confirm CLICKHOUSE_SECURE=false matches whether ClickHouse expects HTTPS, and that CLICKHOUSE_PORT is an HTTP interface port (8123/8443), not a native TCP port (9000/9440). These settings configure the database client, not the MCP server transport.
+2026-12-30 05:14:31,013 - mcp-clickhouse - ERROR - Error executing query de2ad82f-9b4f-449a-a963-d085b51b1f0b: Error executing HTTP request
+[12/30/26 05:14:31] Error calling tool 'run_query'                              
+2026-12-30 05:14:31,046 - mcp-clickhouse - INFO - Executing query: SELECT 1
+                    Error calling tool 'run_query'                              
+2026-12-30 05:14:31,078 - mcp-clickhouse - INFO - Executing query: replay
+2026-12-30 05:14:31,079 - mcp-clickhouse - INFO - Creating ClickHouse client connection to 127.0.0.1:8762 as default (secure=False, verify=True, connect_timeout=2s, send_receive_timeout=35s)
+2026-12-30 05:14:31,079 - urllib3.connectionpool - WARNING - Retrying (Retry(total=0, connect=None, read=None, redirect=0, status=None)) after connection broken by 'NewConnectionError("HTTPConnection(host='127.0.0.1', port=8762): Failed to establish a new connection: [Errno 111] Connection refused")': /?query_id=245a45e1-0fc8-4d99-95cf-7efec38126ba
+2026-12-30 05:14:31,079 - clickhouse_connect.driver._backend.http_sync - WARNING - Unexpected Http Driver Exception
+Traceback (most recent call last):
+  File "/home/user/tower-mcp/bindings/ports/upstream/pypi/mcp-clickhouse/.venv/lib/python3.13/site-packages/urllib3/connection.py", line 252, in _new_conn
+    sock = connection.create_connection(
+        (self._dns_host, self.port),
+    ...<2 lines>...
+        socket_options=self.socket_options,
+    )
+  File "/home/user/tower-mcp/bindings/ports/upstream/pypi/mcp-clickhouse/.venv/lib/python3.13/site-packages/urllib3/util/connection.py", line 85, in create_connection
+    raise err
+  File "/home/user/tower-mcp/bindings/ports/upstream/pypi/mcp-clickhouse/.venv/lib/python3.13/site-packages/urllib3/util/connection.py", line 73, in create_connection
+    sock.connect(sa)
+    ~~~~~~~~~~~~^^^^
+ConnectionRefusedError: [Errno 111] Connection refused
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "/home/user/tower-mcp/bindings/ports/upstream/pypi/mcp-clickhouse/.venv/lib/python3.13/site-packages/urllib3/connectionpool.py", line 783, in urlopen
+    response = self._make_request(
+        conn,
+    ...<10 lines>...
+        **response_kw,
+    )
+  File "/home/user/tower-mcp/bindings/ports/upstream/pypi/mcp-clickhouse/.venv/lib/python3.13/site-packages/urllib3/connectionpool.py", line 499, in _make_request
+    conn.request(
+    ~~~~~~~~~~~~^
+        method,
+        ^^^^^^^
+    ...<6 lines>...
+        enforce_content_length=enforce_content_length,
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "/home/user/tower-mcp/bindings/ports/upstream/pypi/mcp-clickhouse/.venv/lib/python3.13/site-packages/urllib3/connection.py", line 593, in request
+    self.endheaders()
+    ~~~~~~~~~~~~~~~^^
+  File "/usr/local/lib/python3.13/http/client.py", line 1381, in endheaders
+    self._send_output(message_body, encode_chunked=encode_chunked)
+    ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/http/client.py", line 1141, in _send_output
+    self.send(msg)
+    ~~~~~~~~~^^^^^
+  File "/usr/local/lib/python3.13/http/client.py", line 1085, in send
+    self.connect()
+    ~~~~~~~~~~~~^^
+  File "/home/user/tower-mcp/bindings/ports/upstream/pypi/mcp-clickhouse/.venv/lib/python3.13/site-packages/urllib3/connection.py", line 411, in connect
+    self.sock = self._new_conn()
+                ~~~~~~~~~~~~~~^^
+  File "/home/user/tower-mcp/bindings/ports/upstream/pypi/mcp-clickhouse/.venv/lib/python3.13/site-packages/urllib3/connection.py", line 267, in _new_conn
+    raise NewConnectionError(
+        self, f"Failed to establish a new connection: {e}"
+    ) from e
+urllib3.exceptions.NewConnectionError: HTTPConnection(host='127.0.0.1', port=8762): Failed to establish a new connection: [Errno 111] Connection refused
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "/home/user/tower-mcp/bindings/ports/upstream/pypi/mcp-clickhouse/.venv/lib/python3.13/site-packages/clickhouse_connect/driver/_backend/http_sync.py", line 357, in request
+    response: HTTPResponse = cast(HTTPResponse, cast(PoolManager, self.http).request(method, url, **kwargs))
+                                                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/user/tower-mcp/bindings/ports/upstream/pypi/mcp-clickhouse/.venv/lib/python3.13/site-packages/urllib3/_request_methods.py", line 143, in request
+    return self.request_encode_body(
+           ~~~~~~~~~~~~~~~~~~~~~~~~^
+        method, url, fields=fields, headers=headers, **urlopen_kw
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "/home/user/tower-mcp/bindings/ports/upstream/pypi/mcp-clickhouse/.venv/lib/python3.13/site-packages/urllib3/_request_methods.py", line 278, in request_encode_body
+    return self.urlopen(method, url, **extra_kw)
+           ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/user/tower-mcp/bindings/ports/upstream/pypi/mcp-clickhouse/.venv/lib/python3.13/site-packages/urllib3/poolmanager.py", line 472, in urlopen
+    response = conn.urlopen(method, u.request_uri, **kw)
+  File "/home/user/tower-mcp/bindings/ports/upstream/pypi/mcp-clickhouse/.venv/lib/python3.13/site-packages/urllib3/connectionpool.py", line 876, in urlopen
+    return self.urlopen(
+           ~~~~~~~~~~~~^
+        method,
+        ^^^^^^^
+    ...<13 lines>...
+        **response_kw,
+        ^^^^^^^^^^^^^^
+    )
+    ^
+  File "/home/user/tower-mcp/bindings/ports/upstream/pypi/mcp-clickhouse/.venv/lib/python3.13/site-packages/urllib3/connectionpool.py", line 837, in urlopen
+    retries = retries.increment(
+        method, url, error=new_e, _pool=self, _stacktrace=sys.exc_info()[2]
+    )
+  File "/home/user/tower-mcp/bindings/ports/upstream/pypi/mcp-clickhouse/.venv/lib/python3.13/site-packages/urllib3/util/retry.py", line 564, in increment
+    raise MaxRetryError(_pool, url, reason) from reason  # type: ignore[arg-type]
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+urllib3.exceptions.MaxRetryError: HTTPConnectionPool(host='127.0.0.1', port=8762): Max retries exceeded with url: /?query_id=245a45e1-0fc8-4d99-95cf-7efec38126ba (Caused by NewConnectionError("HTTPConnection(host='127.0.0.1', port=8762): Failed to establish a new connection: [Errno 111] Connection refused"))
+2026-12-30 05:14:31,081 - mcp-clickhouse - ERROR - Failed to connect to ClickHouse: Error executing HTTP request
+Hint: Connection to 127.0.0.1:8762 failed. Verify ClickHouse is running and reachable at this address and that network or proxy routing permits access. Then confirm CLICKHOUSE_SECURE=false matches whether ClickHouse expects HTTPS, and that CLICKHOUSE_PORT is an HTTP interface port (8123/8443), not a native TCP port (9000/9440). These settings configure the database client, not the MCP server transport.
+2026-12-30 05:14:31,081 - mcp-clickhouse - ERROR - Error executing query 2775dbef-dba2-4df5-b7bc-8299b5ac6606: Error executing HTTP request
+                    Error calling tool 'run_query'                              
+2026-12-30 05:14:31,114 - mcp-clickhouse - INFO - Executing query: replay
+2026-12-30 05:14:31,114 - mcp-clickhouse - INFO - Creating ClickHouse client connection to 127.0.0.1:8762 as default (secure=False, verify=True, connect_timeout=2s, send_receive_timeout=35s)
+2026-12-30 05:14:31,115 - urllib3.connectionpool - WARNING - Retrying (Retry(total=0, connect=None, read=None, redirect=0, status=None)) after connection broken by 'NewConnectionError("HTTPConnection(host='127.0.0.1', port=8762): Failed to establish a new connection: [Errno 111] Connection refused")': /?query_id=de045949-2959-4ce3-b749-822e81d8e969
+2026-12-30 05:14:31,115 - clickhouse_connect.driver._backend.http_sync - WARNING - Unexpected Http Driver Exception
+Traceback (most recent call last):
+  File "/home/user/tower-mcp/bindings/ports/upstream/pypi/mcp-clickhouse/.venv/lib/python3.13/site-packages/urllib3/connection.py", line 252, in _new_conn
+    sock = connection.create_connection(
+        (self._dns_host, self.port),
+    ...<2 lines>...
+        socket_options=self.socket_options,
+    )
+  File "/home/user/tower-mcp/bindings/ports/upstream/pypi/mcp-clickhouse/.venv/lib/python3.13/site-packages/urllib3/util/connection.py", line 85, in create_connection
+    raise err
+  File "/home/user/tower-mcp/bindings/ports/upstream/pypi/mcp-clickhouse/.venv/lib/python3.13/site-packages/urllib3/util/connection.py", line 73, in create_connection
+    sock.connect(sa)
+    ~~~~~~~~~~~~^^^^
+ConnectionRefusedError: [Errno 111] Connection refused
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "/home/user/tower-mcp/bindings/ports/upstream/pypi/mcp-clickhouse/.venv/lib/python3.13/site-packages/urllib3/connectionpool.py", line 783, in urlopen
+    response = self._make_request(
+        conn,
+    ...<10 lines>...
+        **response_kw,
+    )
+  File "/home/user/tower-mcp/bindings/ports/upstream/pypi/mcp-clickhouse/.venv/lib/python3.13/site-packages/urllib3/connectionpool.py", line 499, in _make_request
+    conn.request(
+    ~~~~~~~~~~~~^
+        method,
+        ^^^^^^^
+    ...<6 lines>...
+        enforce_content_length=enforce_content_length,
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "/home/user/tower-mcp/bindings/ports/upstream/pypi/mcp-clickhouse/.venv/lib/python3.13/site-packages/urllib3/connection.py", line 593, in request
+    self.endheaders()
+    ~~~~~~~~~~~~~~~^^
+  File "/usr/local/lib/python3.13/http/client.py", line 1381, in endheaders
+    self._send_output(message_body, encode_chunked=encode_chunked)
+    ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/http/client.py", line 1141, in _send_output
+    self.send(msg)
+    ~~~~~~~~~^^^^^
+  File "/usr/local/lib/python3.13/http/client.py", line 1085, in send
+    self.connect()
+    ~~~~~~~~~~~~^^
+  File "/home/user/tower-mcp/bindings/ports/upstream/pypi/mcp-clickhouse/.venv/lib/python3.13/site-packages/urllib3/connection.py", line 411, in connect
+    self.sock = self._new_conn()
+                ~~~~~~~~~~~~~~^^
+  File "/home/user/tower-mcp/bindings/ports/upstream/pypi/mcp-clickhouse/.venv/lib/python3.13/site-packages/urllib3/connection.py", line 267, in _new_conn
+    raise NewConnectionError(
+        self, f"Failed to establish a new connection: {e}"
+    ) from e
+urllib3.exceptions.NewConnectionError: HTTPConnection(host='127.0.0.1', port=8762): Failed to establish a new connection: [Errno 111] Connection refused
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "/home/user/tower-mcp/bindings/ports/upstream/pypi/mcp-clickhouse/.venv/lib/python3.13/site-packages/clickhouse_connect/driver/_backend/http_sync.py", line 357, in request
+    response: HTTPResponse = cast(HTTPResponse, cast(PoolManager, self.http).request(method, url, **kwargs))
+                                                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/user/tower-mcp/bindings/ports/upstream/pypi/mcp-clickhouse/.venv/lib/python3.13/site-packages/urllib3/_request_methods.py", line 143, in request
+    return self.request_encode_body(
+           ~~~~~~~~~~~~~~~~~~~~~~~~^
+        method, url, fields=fields, headers=headers, **urlopen_kw
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "/home/user/tower-mcp/bindings/ports/upstream/pypi/mcp-clickhouse/.venv/lib/python3.13/site-packages/urllib3/_request_methods.py", line 278, in request_encode_body
+    return self.urlopen(method, url, **extra_kw)
+           ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/user/tower-mcp/bindings/ports/upstream/pypi/mcp-clickhouse/.venv/lib/python3.13/site-packages/urllib3/poolmanager.py", line 472, in urlopen
+    response = conn.urlopen(method, u.request_uri, **kw)
+  File "/home/user/tower-mcp/bindings/ports/upstream/pypi/mcp-clickhouse/.venv/lib/python3.13/site-packages/urllib3/connectionpool.py", line 876, in urlopen
+    return self.urlopen(
+           ~~~~~~~~~~~~^
+        method,
+        ^^^^^^^
+    ...<13 lines>...
+        **response_kw,
+        ^^^^^^^^^^^^^^
+    )
+    ^
+  File "/home/user/tower-mcp/bindings/ports/upstream/pypi/mcp-clickhouse/.venv/lib/python3.13/site-packages/urllib3/connectionpool.py", line 837, in urlopen
+    retries = retries.increment(
+        method, url, error=new_e, _pool=self, _stacktrace=sys.exc_info()[2]
+    )
+  File "/home/user/tower-mcp/bindings/ports/upstream/pypi/mcp-clickhouse/.venv/lib/python3.13/site-packages/urllib3/util/retry.py", line 564, in increment
+    raise MaxRetryError(_pool, url, reason) from reason  # type: ignore[arg-type]
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+urllib3.exceptions.MaxRetryError: HTTPConnectionPool(host='127.0.0.1', port=8762): Max retries exceeded with url: /?query_id=de045949-2959-4ce3-b749-822e81d8e969 (Caused by NewConnectionError("HTTPConnection(host='127.0.0.1', port=8762): Failed to establish a new connection: [Errno 111] Connection refused"))
+2026-12-30 05:14:31,116 - mcp-clickhouse - ERROR - Failed to connect to ClickHouse: Error executing HTTP request
+Hint: Connection to 127.0.0.1:8762 failed. Verify ClickHouse is running and reachable at this address and that network or proxy routing permits access. Then confirm CLICKHOUSE_SECURE=false matches whether ClickHouse expects HTTPS, and that CLICKHOUSE_PORT is an HTTP interface port (8123/8443), not a native TCP port (9000/9440). These settings configure the database client, not the MCP server transport.
+2026-12-30 05:14:31,116 - mcp-clickhouse - ERROR - Error executing query 56fd4a13-0ec7-4b6b-8092-fd9277ddd427: Error executing HTTP request
+                    Error calling tool 'run_query'                              
+[12/30/26 05:14:31] WARNING  Invalid arguments for tool           server.py:1891
+                             'run_query': {'error_count': 1,                    
+                             'error_types': ['missing_argument']}               
+                    WARNING  Invalid arguments for tool           server.py:1891
+                             'run_query': {'error_count': 1,                    
+                             'error_types': ['string_type']}                    
+2026-12-30 05:14:31,215 - mcp-clickhouse - INFO - Executing chDB SELECT query: SELECT 1 + 1 AS x
+2026-12-30 05:14:31,250 - mcp-clickhouse - INFO - Executing chDB SELECT query: SELECT id, name, score FROM t ORDER BY id
+2026-12-30 05:14:31,284 - mcp-clickhouse - INFO - Executing chDB SELECT query: SELECT count() AS n, avg(score) AS mean, max(name) AS last FROM t
+2026-12-30 05:14:31,318 - mcp-clickhouse - INFO - Executing chDB SELECT query: SELECT number, toString(number * 3) AS s FROM numbers(5)
+2026-12-30 05:14:31,352 - mcp-clickhouse - INFO - Executing chDB SELECT query: SELECT 9007199254740993 AS big, -9007199254740993 AS small, 9007199254740991 AS safe
+2026-12-30 05:14:31,386 - mcp-clickhouse - INFO - Executing chDB SELECT query: SELECT [1, 2, 3] AS arr, map('a', 1) AS m, toDate('2024-02-29') AS d, NULL AS nothing, 'héllo 世界' AS text
+2026-12-30 05:14:31,419 - mcp-clickhouse - INFO - Executing chDB SELECT query: SELECT * FROM t WHERE id > 100
+2026-12-30 05:14:31,453 - mcp-clickhouse - INFO - Executing chDB SELECT query: SELECT nope FROM t
+2026-12-30 05:14:31,455 - mcp-clickhouse - ERROR - Error executing chDB query: Code: 47. DB::Exception: Unknown expression identifier `nope`. Maybe you meant: ['name']. In scope SELECT nope FROM t. (UNKNOWN_IDENTIFIER)
+2026-12-30 05:14:31,455 - mcp-clickhouse - WARNING - chDB query failed: Code: 47. DB::Exception: Unknown expression identifier `nope`. Maybe you meant: ['name']. In scope SELECT nope FROM t. (UNKNOWN_IDENTIFIER)
+2026-12-30 05:14:31,487 - mcp-clickhouse - INFO - Executing chDB SELECT query: SELEC 1
+2026-12-30 05:14:31,488 - mcp-clickhouse - ERROR - Error executing chDB query: Code: 62. DB::Exception: Syntax error: failed at position 7 (1): 1. Expected one of: token sequence, Dot, token, OR, AND, IS NOT DISTINCT FROM, IS DISTINCT FROM, IS NOT UNKNOWN, IS UNKNOWN, IS NOT FALSE, IS FALSE, IS NOT TRUE, IS TRUE, IS NULL, IS NOT NULL, BETWEEN, NOT BETWEEN, LIKE, ILIKE, NOT LIKE, NOT ILIKE, REGEXP, IN, NOT IN, GLOBAL IN, GLOBAL NOT IN, SIMILAR TO, NOT SIMILAR TO, AT TIME ZONE, MOD, DIV, alias, AS, identifier, Comma, FROM, PREWHERE, WHERE, GROUP BY, WITH, HAVING, WINDOW, QUALIFY, ORDER BY, SHUFFLE, LIMIT, OFFSET, FETCH, SETTINGS, end of query. (SYNTAX_ERROR)
+2026-12-30 05:14:31,488 - mcp-clickhouse - WARNING - chDB query failed: Code: 62. DB::Exception: Syntax error: failed at position 7 (1): 1. Expected one of: token sequence, Dot, token, OR, AND, IS NOT DISTINCT FROM, IS DISTINCT FROM, IS NOT UNKNOWN, IS UNKNOWN, IS NOT FALSE, IS FALSE, IS NOT TRUE, IS TRUE, IS NULL, IS NOT NULL, BETWEEN, NOT BETWEEN, LIKE, ILIKE, NOT LIKE, NOT ILIKE, REGEXP, IN, NOT IN, GLOBAL IN, GLOBAL NOT IN, SIMILAR TO, NOT SIMILAR TO, AT TIME ZONE, MOD, DIV, alias, AS, identifier, Comma, FROM, PREWHERE, WHERE, GROUP BY, WITH, HAVING, WINDOW, QUALIFY, ORDER BY, SHUFFLE, LIMIT, OFFSET, FETCH, SETTINGS, end of query. (SYNTAX_ERROR)
+2026-12-30 05:14:31,520 - mcp-clickhouse - INFO - Executing chDB SELECT query: 
+2026-12-30 05:14:31,552 - mcp-clickhouse - INFO - Executing chDB SELECT query: replay
+2026-12-30 05:14:31,553 - mcp-clickhouse - ERROR - Error executing chDB query: Code: 47. DB::Exception: Unknown expression identifier `replay`. In scope SELECT replay: Note: the query does not have the FROM clause. Did you forget to add it?. (UNKNOWN_IDENTIFIER)
+2026-12-30 05:14:31,553 - mcp-clickhouse - WARNING - chDB query failed: Code: 47. DB::Exception: Unknown expression identifier `replay`. In scope SELECT replay: Note: the query does not have the FROM clause. Did you forget to add it?. (UNKNOWN_IDENTIFIER)
+                    WARNING  Invalid arguments for tool           server.py:1891
+                             'run_chdb_select_query':                           
+                             {'error_count': 1, 'error_types':                  
+                             ['missing_argument']}                              
+                    WARNING  Invalid arguments for tool           server.py:1891
+                             'run_chdb_select_query':                           
+                             {'error_count': 1, 'error_types':                  
+                             ['string_type']}                                   

@@ -1,0 +1,6 @@
+{
+ "command": "node",
+ "args": ["/home/user/tower-mcp/bindings/ports/upstream/npm/modelcontextprotocol__server-sequential-thinking/node_modules/@modelcontextprotocol/server-sequential-thinking/dist/index.js"],
+ "env": {"DISABLE_THOUGHT_LOGGING": "true"},
+ "source": "/home/user/tower-mcp/bindings/ports/upstream/npm/modelcontextprotocol__server-sequential-thinking/node_modules/@modelcontextprotocol/server-sequential-thinking/dist"
+}

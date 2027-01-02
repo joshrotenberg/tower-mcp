@@ -1,0 +1,8 @@
+Loading configuration from .env file...
+Transport: stdio
+Starting Word Document MCP Server with stdio transport...
+Server running on stdio transport
+{"jsonrpc":"2.0","id":1,"result":{"protocolVersion":"2025-06-18","capabilities":{"logging":{},"prompts":{"listChanged":true},"resources":{"subscribe":false,"listChanged":true},"tools":{"listChanged":true},"extensions":{"io.modelcontextprotocol/ui":{}}},"serverInfo":{"name":"Word Document Server","version":"4.2.12"}}}
+{"jsonrpc":"2.0","id":10,"result":{"content":[{"text":"Document t.docx created successfully","type":"text"}],"isError":false}}
+{"jsonrpc":"2.0","id":11,"result":{"content":[{"text":"Paragraph added to t.docx","type":"text"}],"isError":false}}
+{"jsonrpc":"2.0","id":12,"result":{"content":[{"text":"hello","type":"text"}],"isError":false}}

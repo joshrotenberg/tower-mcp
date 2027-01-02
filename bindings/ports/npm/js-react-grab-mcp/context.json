@@ -1,0 +1,7 @@
+{
+  "content": [
+    "<button class=\"btn primary\" type=\"submit\">Save changes</button>\n  in SaveButton (at src/components/SaveButton.tsx:12:5)\n  in SettingsForm (at src/pages/Settings.tsx:48:9)",
+    "<h2 class=\"title\">Profile</h2>\n  in SettingsForm (at src/pages/Settings.tsx:31:7)"
+  ],
+  "prompt": "Make this button full width"
+}

@@ -1,0 +1,771 @@
+{
+ "$sequence": [
+  {
+   "tool": "create_presentation",
+   "args": {
+    "id": "deck"
+   },
+   "note": "state for the later calls"
+  },
+  {
+   "tool": "add_slide",
+   "args": {
+    "presentation_id": "deck",
+    "layout_index": 1,
+    "title": "Agenda"
+   },
+   "note": "slide 0: title and content"
+  },
+  {
+   "tool": "add_slide",
+   "args": {
+    "presentation_id": "deck",
+    "layout_index": 6
+   },
+   "note": "slide 1: blank"
+  },
+  {
+   "tool": "save_presentation",
+   "args": {
+    "presentation_id": "deck",
+    "file_path": "${FIXTURE}/deck.pptx"
+   },
+   "note": "a file for the open/template tools"
+  }
+ ],
+ "create_presentation": [
+  {
+   "args": {
+    "id": "second"
+   }
+  }
+ ],
+ "create_presentation_from_template": [
+  {
+   "args": {
+    "template_path": "${FIXTURE}/deck.pptx",
+    "id": "fromtpl"
+   }
+  },
+  {
+   "args": {
+    "template_path": "${FIXTURE}/missing.pptx"
+   },
+   "note": "not found"
+  }
+ ],
+ "open_presentation": [
+  {
+   "args": {
+    "file_path": "${FIXTURE}/deck.pptx",
+    "id": "opened"
+   }
+  }
+ ],
+ "save_presentation": [
+  {
+   "args": {
+    "presentation_id": "deck",
+    "file_path": "${FIXTURE}/out.pptx"
+   }
+  }
+ ],
+ "get_presentation_info": [
+  {
+   "args": {
+    "presentation_id": "deck"
+   }
+  },
+  {
+   "args": {
+    "presentation_id": "opened"
+   }
+  }
+ ],
+ "get_template_file_info": [
+  {
+   "args": {
+    "template_path": "${FIXTURE}/deck.pptx"
+   }
+  }
+ ],
+ "set_core_properties": [
+  {
+   "args": {
+    "presentation_id": "deck",
+    "title": "Quarterly review",
+    "author": "Replay",
+    "subject": "Numbers",
+    "keywords": "a, b"
+   }
+  }
+ ],
+ "add_slide": [
+  {
+   "args": {
+    "presentation_id": "deck",
+    "layout_index": 5,
+    "title": "Gradient",
+    "background_type": "gradient",
+    "background_colors": [
+     [
+      10,
+      20,
+      30
+     ],
+     [
+      200,
+      210,
+      220
+     ]
+    ],
+    "gradient_direction": "vertical"
+   }
+  },
+  {
+   "args": {
+    "presentation_id": "deck",
+    "layout_index": 0,
+    "title": "Scheme",
+    "background_type": "professional_gradient",
+    "color_scheme": "corporate_gray"
+   }
+  },
+  {
+   "args": {
+    "presentation_id": "deck",
+    "layout_index": 99
+   },
+   "note": "bad layout"
+  }
+ ],
+ "get_slide_info": [
+  {
+   "args": {
+    "presentation_id": "deck",
+    "slide_index": 0
+   }
+  },
+  {
+   "args": {
+    "presentation_id": "deck",
+    "slide_index": 1
+   }
+  }
+ ],
+ "extract_slide_text": [
+  {
+   "args": {
+    "presentation_id": "deck",
+    "slide_index": 0
+   }
+  }
+ ],
+ "extract_presentation_text": [
+  {
+   "args": {
+    "presentation_id": "deck"
+   }
+  },
+  {
+   "args": {
+    "presentation_id": "deck",
+    "include_slide_info": false
+   }
+  }
+ ],
+ "populate_placeholder": [
+  {
+   "args": {
+    "presentation_id": "deck",
+    "slide_index": 0,
+    "placeholder_idx": 1,
+    "text": "First point"
+   }
+  },
+  {
+   "args": {
+    "presentation_id": "deck",
+    "slide_index": 0,
+    "placeholder_idx": 42,
+    "text": "x"
+   },
+   "note": "no such placeholder"
+  }
+ ],
+ "add_bullet_points": [
+  {
+   "args": {
+    "presentation_id": "deck",
+    "slide_index": 0,
+    "placeholder_idx": 1,
+    "bullet_points": [
+     "One",
+     "Two",
+     "Three"
+    ]
+   }
+  }
+ ],
+ "manage_text": [
+  {
+   "args": {
+    "presentation_id": "deck",
+    "slide_index": 1,
+    "operation": "add",
+    "text": "Hello box",
+    "left": 1,
+    "top": 1,
+    "width": 4,
+    "height": 1,
+    "font_size": 18,
+    "bold": true,
+    "color": [
+     255,
+     0,
+     0
+    ],
+    "alignment": "center"
+   },
+   "note": "shape 0 on slide 1"
+  },
+  {
+   "args": {
+    "presentation_id": "deck",
+    "slide_index": 1,
+    "operation": "format",
+    "shape_index": 0,
+    "font_name": "Arial",
+    "italic": true,
+    "font_size": 20
+   }
+  },
+  {
+   "args": {
+    "presentation_id": "deck",
+    "slide_index": 1,
+    "operation": "validate",
+    "shape_index": 0
+   }
+  },
+  {
+   "args": {
+    "presentation_id": "deck",
+    "slide_index": 1,
+    "operation": "format_runs",
+    "shape_index": 0,
+    "text_runs": [
+     {
+      "text": "Bold ",
+      "bold": true
+     },
+     {
+      "text": "plain"
+     }
+    ]
+   }
+  }
+ ],
+ "manage_image": [
+  {
+   "args": {
+    "presentation_id": "deck",
+    "slide_index": 1,
+    "operation": "add",
+    "image_source": "${FIXTURE}/picture.png",
+    "left": 5,
+    "top": 1,
+    "width": 2
+   },
+   "note": "shape 1 on slide 1"
+  },
+  {
+   "args": {
+    "presentation_id": "deck",
+    "slide_index": 1,
+    "operation": "enhance",
+    "image_source": "${FIXTURE}/picture.png",
+    "brightness": 1.2,
+    "contrast": 1.1,
+    "output_path": "${FIXTURE}/enhanced.png"
+   }
+  },
+  {
+   "args": {
+    "presentation_id": "deck",
+    "slide_index": 1,
+    "operation": "add",
+    "image_source": "${FIXTURE}/missing.png"
+   }
+  }
+ ],
+ "add_table": [
+  {
+   "args": {
+    "presentation_id": "deck",
+    "slide_index": 1,
+    "rows": 2,
+    "cols": 2,
+    "left": 1,
+    "top": 3,
+    "width": 4,
+    "height": 1.5,
+    "data": [
+     [
+      "Name",
+      "Value"
+     ],
+     [
+      "a",
+      "1"
+     ]
+    ],
+    "header_bg_color": [
+     0,
+     0,
+     128
+    ]
+   },
+   "note": "shape 2 on slide 1"
+  }
+ ],
+ "format_table_cell": [
+  {
+   "args": {
+    "presentation_id": "deck",
+    "slide_index": 1,
+    "shape_index": 2,
+    "row": 1,
+    "col": 1,
+    "bold": true,
+    "bg_color": [
+     255,
+     255,
+     0
+    ],
+    "alignment": "right",
+    "font_size": 14
+   }
+  },
+  {
+   "args": {
+    "presentation_id": "deck",
+    "slide_index": 1,
+    "shape_index": 0,
+    "row": 0,
+    "col": 0
+   },
+   "note": "not a table"
+  }
+ ],
+ "add_shape": [
+  {
+   "args": {
+    "presentation_id": "deck",
+    "slide_index": 1,
+    "shape_type": "rectangle",
+    "left": 6,
+    "top": 3,
+    "width": 2,
+    "height": 1,
+    "fill_color": [
+     0,
+     128,
+     0
+    ],
+    "text": "Box",
+    "font_size": 12
+   },
+   "note": "shape 3 on slide 1"
+  },
+  {
+   "args": {
+    "presentation_id": "deck",
+    "slide_index": 1,
+    "shape_type": "no_such_shape",
+    "left": 1,
+    "top": 1,
+    "width": 1,
+    "height": 1
+   }
+  }
+ ],
+ "add_chart": [
+  {
+   "args": {
+    "presentation_id": "deck",
+    "slide_index": 1,
+    "chart_type": "column",
+    "left": 1,
+    "top": 5,
+    "width": 5,
+    "height": 2,
+    "categories": [
+     "Q1",
+     "Q2"
+    ],
+    "series_names": [
+     "Sales",
+     "Costs"
+    ],
+    "series_values": [
+     [
+      1.5,
+      2.5
+     ],
+     [
+      1,
+      2
+     ]
+    ],
+    "title": "Numbers",
+    "has_legend": true
+   },
+   "note": "shape 4 on slide 1"
+  },
+  {
+   "args": {
+    "presentation_id": "deck",
+    "slide_index": 1,
+    "chart_type": "pie",
+    "left": 6,
+    "top": 5,
+    "width": 3,
+    "height": 2,
+    "categories": [
+     "a",
+     "b"
+    ],
+    "series_names": [
+     "s"
+    ],
+    "series_values": [
+     [
+      3,
+      7
+     ]
+    ]
+   }
+  }
+ ],
+ "apply_professional_design": [
+  {
+   "args": {
+    "operation": "get_schemes"
+   }
+  },
+  {
+   "args": {
+    "presentation_id": "deck",
+    "operation": "professional_slide",
+    "slide_type": "title_content",
+    "color_scheme": "modern_blue",
+    "title": "Pro slide",
+    "content": [
+     "alpha",
+     "beta"
+    ]
+   }
+  },
+  {
+   "args": {
+    "presentation_id": "deck",
+    "operation": "theme",
+    "color_scheme": "elegant_green"
+   }
+  },
+  {
+   "args": {
+    "presentation_id": "deck",
+    "operation": "enhance",
+    "slide_index": 0,
+    "color_scheme": "warm_red"
+   }
+  }
+ ],
+ "apply_picture_effects": [
+  {
+   "args": {
+    "presentation_id": "deck",
+    "slide_index": 1,
+    "shape_index": 1,
+    "effects": {
+     "rotation": {
+      "rotation": 15.0
+     },
+     "shadow": {
+      "blur_radius": 3.0,
+      "distance": 2.0
+     },
+     "soft_edges": {
+      "radius": 2.0
+     }
+    }
+   },
+   "note": "effect names in sorted order: the harness replays object keys sorted, and the answer lists them in the order received"
+  },
+  {
+   "args": {
+    "presentation_id": "deck",
+    "slide_index": 1,
+    "shape_index": 99,
+    "effects": {}
+   }
+  }
+ ],
+ "manage_fonts": [
+  {
+   "args": {
+    "operation": "analyze",
+    "font_path": "${FIXTURE}/boxes.ttf"
+   }
+  },
+  {
+   "args": {
+    "operation": "recommend",
+    "font_path": "${FIXTURE}/boxes.ttf",
+    "presentation_type": "creative"
+   }
+  },
+  {
+   "args": {
+    "operation": "optimize",
+    "font_path": "${FIXTURE}/boxes.ttf",
+    "output_path": "${FIXTURE}/boxes-subset.ttf",
+    "text_content": "ABab"
+   }
+  },
+  {
+   "args": {
+    "operation": "analyze",
+    "font_path": "${FIXTURE}/missing.ttf"
+   }
+  }
+ ],
+ "apply_slide_template": [
+  {
+   "args": {
+    "presentation_id": "deck",
+    "slide_index": 0,
+    "template_id": "title_slide",
+    "color_scheme": "modern_blue",
+    "content_mapping": {
+     "title": "Templated",
+     "subtitle": "Sub"
+    }
+   }
+  }
+ ],
+ "create_slide_from_template": [
+  {
+   "args": {
+    "presentation_id": "deck",
+    "template_id": "two_column_text",
+    "content_mapping": {
+     "title": "Two columns"
+    }
+   }
+  }
+ ],
+ "create_presentation_from_templates": [
+  {
+   "args": {
+    "presentation_id": "second",
+    "template_sequence": [
+     {
+      "template_id": "title_slide",
+      "content": {
+       "title": "T",
+       "subtitle": "S"
+      }
+     },
+     {
+      "template_id": "two_column_text",
+      "content": {
+       "title": "Cols"
+      }
+     }
+    ],
+    "presentation_title": "From templates"
+   }
+  }
+ ],
+ "get_template_info": [
+  {
+   "args": {
+    "template_id": "title_slide"
+   }
+  }
+ ],
+ "auto_generate_presentation": [
+  {
+   "args": {
+    "presentation_id": "second",
+    "topic": "Rust",
+    "slide_count": 3,
+    "presentation_type": "business",
+    "include_charts": false
+   }
+  }
+ ],
+ "optimize_slide_text": [
+  {
+   "args": {
+    "presentation_id": "deck",
+    "slide_index": 1,
+    "min_font_size": 10,
+    "max_font_size": 24
+   }
+  }
+ ],
+ "manage_hyperlinks": [
+  {
+   "args": {
+    "presentation_id": "deck",
+    "slide_index": 1,
+    "operation": "add",
+    "shape_index": 0,
+    "text": "link",
+    "url": "https://example.com/"
+   }
+  },
+  {
+   "args": {
+    "presentation_id": "deck",
+    "slide_index": 1,
+    "operation": "list"
+   }
+  },
+  {
+   "args": {
+    "presentation_id": "deck",
+    "slide_index": 1,
+    "operation": "update",
+    "shape_index": 0,
+    "run_index": 0,
+    "url": "https://example.org/"
+   }
+  },
+  {
+   "args": {
+    "presentation_id": "deck",
+    "slide_index": 1,
+    "operation": "remove",
+    "shape_index": 0,
+    "run_index": 0
+   }
+  }
+ ],
+ "update_chart_data": [
+  {
+   "args": {
+    "presentation_id": "deck",
+    "slide_index": 1,
+    "shape_index": 4,
+    "categories": [
+     "H1",
+     "H2"
+    ],
+    "series_data": [
+     {
+      "name": "Sales",
+      "values": [
+       4,
+       5
+      ]
+     }
+    ]
+   }
+  }
+ ],
+ "add_connector": [
+  {
+   "args": {
+    "presentation_id": "deck",
+    "slide_index": 1,
+    "connector_type": "straight",
+    "start_x": 1,
+    "start_y": 1,
+    "end_x": 3,
+    "end_y": 2,
+    "line_width": 2.0,
+    "color": [
+     10,
+     20,
+     30
+    ]
+   }
+  },
+  {
+   "args": {
+    "presentation_id": "deck",
+    "slide_index": 1,
+    "connector_type": "elbow",
+    "start_x": 2,
+    "start_y": 2,
+    "end_x": 4,
+    "end_y": 4
+   }
+  }
+ ],
+ "manage_slide_masters": [
+  {
+   "args": {
+    "presentation_id": "deck",
+    "operation": "list"
+   }
+  },
+  {
+   "args": {
+    "presentation_id": "deck",
+    "operation": "get_layouts",
+    "master_index": 0
+   }
+  },
+  {
+   "args": {
+    "presentation_id": "deck",
+    "operation": "get_info",
+    "master_index": 0,
+    "layout_index": 1
+   }
+  }
+ ],
+ "manage_slide_transitions": [
+  {
+   "args": {
+    "presentation_id": "deck",
+    "slide_index": 0,
+    "operation": "set",
+    "transition_type": "fade",
+    "duration": 1.5
+   }
+  },
+  {
+   "args": {
+    "presentation_id": "deck",
+    "slide_index": 0,
+    "operation": "get"
+   }
+  },
+  {
+   "args": {
+    "presentation_id": "deck",
+    "slide_index": 0,
+    "operation": "remove"
+   }
+  }
+ ],
+ "switch_presentation": [
+  {
+   "args": {
+    "presentation_id": "deck"
+   }
+  },
+  {
+   "args": {
+    "presentation_id": "nope"
+   }
+  }
+ ]
+}

@@ -1,0 +1,231 @@
+diff -ruN -x __pycache__ a/jupyter_mcp_server/capabilities.py b/jupyter_mcp_server/capabilities.py
+--- a/jupyter_mcp_server/capabilities.py	2026-12-29 23:09:24.936927896 +0000
++++ b/jupyter_mcp_server/capabilities.py	2026-12-30 00:35:48.578639353 +0000
+@@ -283,7 +283,7 @@
+     ``capabilities()`` will not appear here; the resource is the live answer
+     and says so.
+     """
+-    from mcp.server.mcpserver import Extension
++    from tower_mcp.mcpserver import Extension
+ 
+     class CapabilitiesExtension(Extension):
+         identifier = CAPABILITIES_EXTENSION
+diff -ruN -x __pycache__ a/jupyter_mcp_server/identity.py b/jupyter_mcp_server/identity.py
+--- a/jupyter_mcp_server/identity.py	2026-12-29 23:09:24.947357445 +0000
++++ b/jupyter_mcp_server/identity.py	2026-12-30 00:35:48.572304531 +0000
+@@ -50,7 +50,7 @@
+     # Only for the annotations: the contract is the MCP SDK's `AccessToken`,
+     # and naming it here documents it without making this module import the
+     # SDK at startup.
+-    from mcp.server.auth.provider import AccessToken
++    from tower_mcp.mcpserver.auth import AccessToken
+ 
+ #: Import path of the token verifier to use in MCP_SERVER mode, as
+ #: ``package.module:ClassName`` or ``package.module.ClassName``. The class is
+diff -ruN -x __pycache__ a/jupyter_mcp_server/jupyter_extension/backends/base.py b/jupyter_mcp_server/jupyter_extension/backends/base.py
+--- a/jupyter_mcp_server/jupyter_extension/backends/base.py	2026-12-29 23:09:25.031644752 +0000
++++ b/jupyter_mcp_server/jupyter_extension/backends/base.py	2026-12-30 00:35:48.571655412 +0000
+@@ -11,7 +11,7 @@
+ from abc import ABC, abstractmethod
+ from typing import Any, Literal
+ 
+-from mcp.types import ImageContent
++from tower_mcp.types import ImageContent
+ 
+ 
+ class Backend(ABC):
+diff -ruN -x __pycache__ a/jupyter_mcp_server/jupyter_extension/backends/local_backend.py b/jupyter_mcp_server/jupyter_extension/backends/local_backend.py
+--- a/jupyter_mcp_server/jupyter_extension/backends/local_backend.py	2026-12-29 23:09:25.031644752 +0000
++++ b/jupyter_mcp_server/jupyter_extension/backends/local_backend.py	2026-12-30 00:35:48.571751038 +0000
+@@ -14,7 +14,7 @@
+ from typing import TYPE_CHECKING, Any, Literal
+ 
+ from jupyter_core.utils import ensure_async
+-from mcp.types import ImageContent
++from tower_mcp.types import ImageContent
+ 
+ from jupyter_mcp_server.jupyter_extension.backends.base import Backend
+ from jupyter_mcp_server.utils import safe_extract_outputs
+diff -ruN -x __pycache__ a/jupyter_mcp_server/jupyter_extension/backends/remote_backend.py b/jupyter_mcp_server/jupyter_extension/backends/remote_backend.py
+--- a/jupyter_mcp_server/jupyter_extension/backends/remote_backend.py	2026-12-29 23:09:25.039644752 +0000
++++ b/jupyter_mcp_server/jupyter_extension/backends/remote_backend.py	2026-12-30 00:35:48.571913837 +0000
+@@ -23,7 +23,7 @@
+ from typing import Any, Literal
+ 
+ from jupyter_server_client import JupyterServerClient
+-from mcp.types import ImageContent
++from tower_mcp.types import ImageContent
+ 
+ from jupyter_mcp_server.jupyter_extension.backends.base import Backend
+ from jupyter_mcp_server.notebook_manager import NotebookConnection, NotebookRoom
+diff -ruN -x __pycache__ a/jupyter_mcp_server/jupyter_extension/handlers.py b/jupyter_mcp_server/jupyter_extension/handlers.py
+--- a/jupyter_mcp_server/jupyter_extension/handlers.py	2026-12-29 23:09:25.026204270 +0000
++++ b/jupyter_mcp_server/jupyter_extension/handlers.py	2026-12-30 00:35:48.571199191 +0000
+@@ -15,8 +15,8 @@
+ from typing import Any
+ 
+ from jupyter_server.base.handlers import JupyterHandler
+-from mcp.server.mcpserver.exceptions import ResourceError, ResourceNotFoundError
+-from mcp.types import (
++from tower_mcp.mcpserver.exceptions import ResourceError, ResourceNotFoundError
++from tower_mcp.types import (
+     INTERNAL_ERROR,
+     INVALID_PARAMS,
+     BlobResourceContents,
+diff -ruN -x __pycache__ a/jupyter_mcp_server/jupyter_extension/protocol/messages.py b/jupyter_mcp_server/jupyter_extension/protocol/messages.py
+--- a/jupyter_mcp_server/jupyter_extension/protocol/messages.py	2026-12-29 23:09:25.055644751 +0000
++++ b/jupyter_mcp_server/jupyter_extension/protocol/messages.py	2026-12-30 00:35:48.570987849 +0000
+@@ -11,7 +11,7 @@
+ 
+ from typing import Any, Literal
+ 
+-from mcp.types import ImageContent
++from tower_mcp.types import ImageContent
+ from pydantic import BaseModel, Field
+ 
+ 
+diff -ruN -x __pycache__ a/jupyter_mcp_server/notifications.py b/jupyter_mcp_server/notifications.py
+--- a/jupyter_mcp_server/notifications.py	2026-12-29 23:09:24.959644756 +0000
++++ b/jupyter_mcp_server/notifications.py	2026-12-30 00:47:26.002719654 +0000
+@@ -322,7 +322,7 @@
+         # answer, and a `False` here is read as "nothing is listening".
+         for uri in uris:
+             try:
+-                from mcp.server.subscriptions import ResourceUpdated  # noqa: PLC0415
++                from tower_mcp.mcpserver.subscriptions import ResourceUpdated  # noqa: PLC0415
+ 
+                 await bus.publish(ResourceUpdated(uri=uri))
+                 told = True
+diff -ruN -x __pycache__ a/jupyter_mcp_server/results.py b/jupyter_mcp_server/results.py
+--- a/jupyter_mcp_server/results.py	2026-12-29 23:09:24.975644755 +0000
++++ b/jupyter_mcp_server/results.py	2026-12-30 00:35:48.572068028 +0000
+@@ -37,7 +37,7 @@
+ from functools import wraps
+ from typing import Any
+ 
+-from mcp.types import Annotations, CallToolResult, ImageContent, TextContent
++from tower_mcp.types import Annotations, CallToolResult, ImageContent, TextContent
+ from pydantic import BaseModel, ConfigDict, Field
+ 
+ logger = logging.getLogger(__name__)
+diff -ruN -x __pycache__ a/jupyter_mcp_server/revalidation.py b/jupyter_mcp_server/revalidation.py
+--- a/jupyter_mcp_server/revalidation.py	2026-12-29 23:09:24.980993139 +0000
++++ b/jupyter_mcp_server/revalidation.py	2026-12-30 00:35:48.573331499 +0000
+@@ -33,8 +33,8 @@
+ import logging
+ from typing import Any
+ 
+-from mcp.server.extension import Extension
+-from mcp.types import CallToolRequestParams, CallToolResult
++from tower_mcp.mcpserver.extension import Extension
++from tower_mcp.types import CallToolRequestParams, CallToolResult
+ 
+ from jupyter_mcp_server.results import CACHE_META_KEY
+ 
+diff -ruN -x __pycache__ a/jupyter_mcp_server/server.py b/jupyter_mcp_server/server.py
+--- a/jupyter_mcp_server/server.py	2026-12-29 23:09:24.983644755 +0000
++++ b/jupyter_mcp_server/server.py	2026-12-30 00:35:48.575411965 +0000
+@@ -14,12 +14,12 @@
+ 
+ from code_sandboxes import CodeSandboxClient
+ from fastapi import Request
+-from mcp.server import MCPServer
+-from mcp.server.auth.provider import AccessToken
+-from mcp.server.mcpserver import Context
+-from mcp.server.mcpserver.exceptions import ResourceError, ToolError, UnexpectedToolError
+-from mcp.shared.exceptions import MCPError
+-from mcp.types import ImageContent, ToolAnnotations
++from tower_mcp.mcpserver import MCPServer
++from tower_mcp.mcpserver.auth import AccessToken
++from tower_mcp.mcpserver import Context
++from tower_mcp.mcpserver.exceptions import ResourceError, ToolError, UnexpectedToolError
++from tower_mcp.mcpserver.exceptions import MCPError
++from tower_mcp.types import ImageContent, ToolAnnotations
+ from pydantic import Field
+ from starlette.applications import Starlette
+ from starlette.middleware.base import BaseHTTPMiddleware
+@@ -38,7 +38,7 @@
+ from jupyter_mcp_server.enroll import auto_enroll_document
+ from jupyter_mcp_server.extensions import get_extension_manager
+ from jupyter_mcp_server.revalidation import revalidation_extension
+-from mcp.types import (
++from tower_mcp.types import (
+     INVALID_PARAMS,
+     EmptyResult,
+     SetLevelRequestParams,
+diff -ruN -x __pycache__ a/jupyter_mcp_server/tasks.py b/jupyter_mcp_server/tasks.py
+--- a/jupyter_mcp_server/tasks.py	2026-12-29 23:09:24.987825207 +0000
++++ b/jupyter_mcp_server/tasks.py	2026-12-30 00:35:48.579739066 +0000
+@@ -64,9 +64,9 @@
+ from pydantic import Field
+ from typing import Any, Protocol
+ 
+-from mcp.server.extension import Extension, MethodBinding
+-from mcp.shared.exceptions import MCPError
+-from mcp.types import (
++from tower_mcp.mcpserver.extension import Extension, MethodBinding
++from tower_mcp.mcpserver.exceptions import MCPError
++from tower_mcp.types import (
+     INVALID_PARAMS,
+     CallToolRequestParams,
+     CallToolResult,
+diff -ruN -x __pycache__ a/jupyter_mcp_server/tools/execute_cell_tool.py b/jupyter_mcp_server/tools/execute_cell_tool.py
+--- a/jupyter_mcp_server/tools/execute_cell_tool.py	2026-12-29 23:09:25.064161511 +0000
++++ b/jupyter_mcp_server/tools/execute_cell_tool.py	2026-12-30 00:35:48.572578233 +0000
+@@ -11,7 +11,7 @@
+ from pathlib import Path
+ 
+ import nbformat
+-from mcp.types import ImageContent
++from tower_mcp.types import ImageContent
+ 
+ from jupyter_mcp_server.hooks import HookEvent, HookRegistry
+ from jupyter_mcp_server.tools._base import BaseTool, ServerMode
+diff -ruN -x __pycache__ a/jupyter_mcp_server/tools/execute_code_tool.py b/jupyter_mcp_server/tools/execute_code_tool.py
+--- a/jupyter_mcp_server/tools/execute_code_tool.py	2026-12-29 23:09:25.064856040 +0000
++++ b/jupyter_mcp_server/tools/execute_code_tool.py	2026-12-30 00:35:48.573011342 +0000
+@@ -10,7 +10,7 @@
+ 
+ from code_sandboxes import CodeSandboxClient
+ from jupyter_server_client import JupyterServerClient
+-from mcp.types import ImageContent
++from tower_mcp.types import ImageContent
+ 
+ from jupyter_mcp_server.hooks import HookEvent, HookRegistry
+ from jupyter_mcp_server.notebook_manager import NotebookManager
+diff -ruN -x __pycache__ a/jupyter_mcp_server/tools/jupyter_cite_prompt.py b/jupyter_mcp_server/tools/jupyter_cite_prompt.py
+--- a/jupyter_mcp_server/tools/jupyter_cite_prompt.py	2026-12-29 23:09:25.065898538 +0000
++++ b/jupyter_mcp_server/tools/jupyter_cite_prompt.py	2026-12-30 00:35:48.572468298 +0000
+@@ -8,7 +8,7 @@
+ 
+ from jupyter_core.utils import ensure_async
+ from jupyter_server_client import JupyterServerClient
+-from mcp.server.mcpserver import UserMessage
++from tower_mcp.mcpserver import UserMessage
+ 
+ from jupyter_mcp_server.models import Notebook
+ from jupyter_mcp_server.notebook_manager import NotebookManager
+diff -ruN -x __pycache__ a/jupyter_mcp_server/tools/read_cell_tool.py b/jupyter_mcp_server/tools/read_cell_tool.py
+--- a/jupyter_mcp_server/tools/read_cell_tool.py	2026-12-29 23:09:25.067644751 +0000
++++ b/jupyter_mcp_server/tools/read_cell_tool.py	2026-12-30 00:35:48.573204061 +0000
+@@ -9,7 +9,7 @@
+ 
+ from jupyter_core.utils import ensure_async
+ from jupyter_server_client import JupyterServerClient
+-from mcp.types import ImageContent
++from tower_mcp.types import ImageContent
+ 
+ from jupyter_mcp_server.models import Notebook, NotebookWindow
+ from jupyter_mcp_server.notebook_manager import NotebookManager
+diff -ruN -x __pycache__ a/jupyter_mcp_server/utils.py b/jupyter_mcp_server/utils.py
+--- a/jupyter_mcp_server/utils.py	2026-12-29 23:09:24.987825207 +0000
++++ b/jupyter_mcp_server/utils.py	2026-12-30 00:35:48.578794615 +0000
+@@ -15,7 +15,7 @@
+ 
+ import nbformat
+ from code_sandboxes import CodeSandboxClient
+-from mcp.types import ImageContent
++from tower_mcp.types import ImageContent
+ 
+ # The capability name is declared once, where the registry declares it: two
+ # spellings would drift, and the one that drifted would silently govern

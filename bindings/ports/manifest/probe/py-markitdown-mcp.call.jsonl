@@ -1,0 +1,2 @@
+{"jsonrpc":"2.0","id":1,"result":{"capabilities":{"prompts":{"listChanged":false},"resources":{"listChanged":false,"subscribe":false},"tools":{"listChanged":false}},"protocolVersion":"2025-06-18","serverInfo":{"name":"markitdown","version":""}}}
+{"jsonrpc":"2.0","id":10,"result":{"content":[{"text":"Fixture\n\n# Fixture page\n\nhello\n\n[link](#x)","type":"text"}],"isError":false,"structuredContent":{"result":"Fixture\n\n# Fixture page\n\nhello\n\n[link](#x)"}}}

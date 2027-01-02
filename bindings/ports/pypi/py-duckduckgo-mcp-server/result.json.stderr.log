@@ -1,0 +1,13 @@
+DuckDuckGo MCP Server initialized:
+  SafeSearch: MODERATE (kp=-1)
+  Default Region: none
+  Search backend: auto
+  Rate limit: strategy=sliding search=30/min fetch=20/min host=0/min
+  Content cache: ttl=300s max_entries=64
+  Parse mode: text
+  Long URL shortening: >120 chars -> ref:// tokens
+  Fetch backend: httpx
+  Allow private URLs: True
+  Rate limit: strategy=sliding search=30/min fetch=20/min host=0/min
+  Content cache: ttl=300s max_entries=64
+  Parse mode: text

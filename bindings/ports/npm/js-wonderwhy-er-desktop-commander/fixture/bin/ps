@@ -1,0 +1,8 @@
+#!/bin/sh
+# Stand-in for ps(1) so that list_processes answers the same on every run (see PORT.md).
+cat <<'OUT'
+USER         PID %CPU %MEM    VSZ   RSS TTY      STAT START   TIME COMMAND
+root           1  0.0  0.1   4476  3300 ?        Ss   00:00   0:00 /sbin/init
+root          42  1.5  2.0 101000 48000 ?        Sl   00:01   0:03 node /srv/app/server.js --port 3000
+www          107  0.0  0.3  12000  6000 pts/0    S+   00:02   0:00 tail -f /var/log/app.log
+OUT

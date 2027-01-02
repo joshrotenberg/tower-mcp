@@ -1,0 +1,24 @@
+{
+  "fetch": {"auto": false, "cases": [
+    {"args": {"url": "http://127.0.0.1:8710/index.html"}, "note": "HTML simplified to markdown"},
+    {"args": {"url": "http://127.0.0.1:8710/index.html", "raw": true}, "note": "raw HTML"},
+    {"args": {"url": "http://127.0.0.1:8710/docs/guide.html", "max_length": 300}, "note": "truncated, with the continuation hint"},
+    {"args": {"url": "http://127.0.0.1:8710/docs/guide.html", "max_length": 300, "start_index": 300}, "note": "next slice"},
+    {"args": {"url": "http://127.0.0.1:8710/docs/guide.html", "start_index": 1000000}, "note": "past the end"},
+    {"args": {"url": "http://127.0.0.1:8710/data.json"}, "note": "JSON is returned raw"},
+    {"args": {"url": "http://127.0.0.1:8710/notes.txt", "timeout_ms": 5000}, "note": "plain text"},
+    {"args": {"url": "http://127.0.0.1:8710/missing.html"}, "note": "404 -> ToolError"},
+    {"args": {"url": "http://127.0.0.1:8710/private/secret.html"}, "note": "robots.txt disallows -> ToolError"},
+    {"args": {"url": "http://127.0.0.1:8719/"}, "note": "nothing listens -> ToolError"},
+    {"args": {"url": "not a url"}, "note": "AnyUrl validation"},
+    {"args": {"url": "http://127.0.0.1:8710/index.html", "max_length": 0}, "note": "below minimum"},
+    {"args": {"url": "http://127.0.0.1:8710/index.html", "max_length": "10"}, "note": "strict int"},
+    {"args": {"url": "http://127.0.0.1:8710/index.html", "raw": "yes"}, "note": "strict bool"}
+  ]},
+  "$prompts": {"fetch": [
+    {"args": {"url": "http://127.0.0.1:8710/index.html"}, "note": "manual fetch: robots.txt not consulted"},
+    {"args": {"url": "http://127.0.0.1:8710/private/secret.html"}},
+    {"args": {"url": "http://127.0.0.1:8710/missing.html"}, "note": "failure is the prompt text"},
+    {"args": {"url": "not a url"}, "note": "-32602"}
+  ]}
+}

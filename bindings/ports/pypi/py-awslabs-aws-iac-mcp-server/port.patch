@@ -1,0 +1,47 @@
+diff -ruN a/awslabs/aws_iac_mcp_server/client/aws_knowledge_client.py b/awslabs/aws_iac_mcp_server/client/aws_knowledge_client.py
+--- a/awslabs/aws_iac_mcp_server/client/aws_knowledge_client.py
++++ b/awslabs/aws_iac_mcp_server/client/aws_knowledge_client.py
+@@ -16,10 +16,10 @@
+ import os
+ import sys
+ from ..knowledge_models import KnowledgeResult
+-from fastmcp.client import Client
+-from fastmcp.client.client import CallToolResult
+ from loguru import logger
+-from mcp.types import TextContent
++from tower_mcp.fastmcp.client import Client
++from tower_mcp.fastmcp.client.client import CallToolResult
++from tower_mcp.types import TextContent
+ from typing import List
+ 
+ 
+diff -ruN a/awslabs/aws_iac_mcp_server/client/mcp_proxy.py b/awslabs/aws_iac_mcp_server/client/mcp_proxy.py
+--- a/awslabs/aws_iac_mcp_server/client/mcp_proxy.py
++++ b/awslabs/aws_iac_mcp_server/client/mcp_proxy.py
+@@ -14,9 +14,9 @@
+ 
+ import os
+ import sys
+-from fastmcp import FastMCP
+-from fastmcp.server.proxy import ProxyClient
+-from fastmcp.tools import Tool
++from tower_mcp.fastmcp.server.proxy import ProxyClient
++from tower_mcp.fastmcp.tools import Tool
++from tower_mcp.fastmcp.v3 import FastMCP
+ from loguru import logger
+ from typing import Any, Callable, Dict, Optional
+ 
+diff -ruN a/awslabs/aws_iac_mcp_server/server.py b/awslabs/aws_iac_mcp_server/server.py
+--- a/awslabs/aws_iac_mcp_server/server.py
++++ b/awslabs/aws_iac_mcp_server/server.py
+@@ -30,8 +30,8 @@
+     search_cloudformation_documentation_tool,
+ )
+ from dataclasses import asdict
+-from fastmcp import FastMCP
+-from fastmcp.server.proxy import ProxyClient
++from tower_mcp.fastmcp.server.proxy import ProxyClient
++from tower_mcp.fastmcp.v3 import FastMCP
+ from loguru import logger
+ from typing import Optional
+ 

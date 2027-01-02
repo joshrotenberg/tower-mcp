@@ -1,0 +1,1554 @@
+[12/30/26 05:22:52] INFO     Start command received -               utils.py:410
+                             code_sandbox_url:                                  
+                             'http://127.0.0.1:8721', document_url:             
+                             'http://127.0.0.1:8721',                           
+                             document_provider: jupyter,                        
+                             notebook_toolset: notebooks,                       
+                             transport: stdio                                   
+                    INFO     Updated jupyter_extension              utils.py:462
+                             ServerContext with jupyterlab=True                 
+                    INFO     Initializing MCP_SERVER mode  server_context.py:164
+                             with code_sandbox_url:                             
+                             http://127.0.0.1:8721                              
+                    INFO     Server mode initialized:      server_context.py:265
+                             ServerMode.MCP_SERVER                              
+                    INFO     Starting the kernel client…           client.py:440
+                    INFO     KernelHttpManager created a new      manager.py:277
+                             kernel: {'id':                                     
+                             '10686cb4-8079-442a-b026-5b042c7eea0               
+                             6', 'name': 'python3',                             
+                             'last_activity':                                   
+                             '2026-12-30T05:22:52.956375Z',                     
+                             'execution_state': 'starting',                     
+                             'connections': 0}                                  
+[12/30/26 05:22:53] INFO     Websocket connected                 _logging.py:104
+                    INFO     Code sandbox created and started       utils.py:957
+                             successfully                                       
+                    INFO     Default notebook code sandbox started  utils.py:973
+                             successfully                                       
+                    INFO     Starting Jupyter MCP Server with       utils.py:512
+                             transport: stdio                                   
+[12/30/26 05:22:54] INFO     Starting the kernel client…           client.py:440
+                    INFO     KernelHttpManager created a new      manager.py:277
+                             kernel: {'id':                                     
+                             '80fc7965-6f7e-47e4-a446-e90e5ea56ed               
+                             5', 'name': 'python3',                             
+                             'last_activity':                                   
+                             '2026-12-30T05:22:54.276139Z',                     
+                             'execution_state': 'starting',                     
+                             'connections': 0}                                  
+                    INFO     Websocket connected                 _logging.py:104
+[12/30/26 05:22:55] INFO     Created Jupyter session                utils.py:945
+                             'd1bccd79-65fb-40a5-8578-a90e1aa7bbfc'             
+                             for notebook 'nb.ipynb' with kernel                
+                             '80fc7965-6f7e-47e4-a446-e90e5ea56ed5'             
+                    INFO     Code sandbox created and started       utils.py:957
+                             successfully                                       
+                    INFO     👀 Watching notebook [nb] for       watchers.py:290
+                             changes made elsewhere                             
+                    INFO     Executing cell 1 in        execute_cell_tool.py:566
+                             streaming mode (timeout:                           
+                             120s, interval: 5s)                                
+[12/30/26 05:22:56] INFO     Executing cell 2 in        execute_cell_tool.py:566
+                             streaming mode (timeout:                           
+                             120s, interval: 5s)                                
+[12/30/26 05:22:57] INFO     Tool 'clear_cell_output' failed:      server.py:542
+                             'Error executing tool                              
+                             clear_cell_output: name the cell to                
+                             act on, by cell_index or by cell_id'               
+                    INFO     Tool 'clear_cell_output' rejected     server.py:539
+                             arguments: ['cell_index']                          
+                    INFO     Tool 'clear_cell_output' rejected     server.py:539
+                             arguments: ['notebook_name']                       
+                    INFO     Connecting to Jupyter   connect_jupyter_tool.py:124
+                             server - URL:                                      
+                             http://127.0.0.1:8721,                             
+                             Token: ***                                         
+                    ERROR    Failed to connect to    connect_jupyter_tool.py:144
+                             Jupyter server: the                                
+                             'jupyter.connect'                                  
+                             capability is disabled                             
+                             by default. Enable it                              
+                             with '--capability                                 
+                             jupyter.connect' (or                               
+                             JUPYTER_MCP_CAPABILITIE                            
+                             S=jupyter.connect), or                             
+                             use 'PUT /api/connect'                             
+                             from the host. The                                 
+                             previous connection is                             
+                             unchanged.                                         
+                    INFO     Tool 'connect_to_jupyter' failed:     server.py:542
+                             "Error executing tool                              
+                             connect_to_jupyter: Failed to connect              
+                             to Jupyter server: the                             
+                             'jupyter.connect' capability is                    
+                             disabled by default. Enable it with                
+                             '--capability jupyter.connect' (or                 
+                             JUPYTER_MCP_CAPABILITIES=jupyter.conn              
+                             ect), or use 'PUT /api/connect' from               
+                             the host. The previous connection is               
+                             unchanged."                                        
+                    INFO     Tool 'connect_to_jupyter' rejected    server.py:539
+                             arguments: ['jupyter_url']                         
+                    INFO     Tool 'connect_to_jupyter' rejected    server.py:539
+                             arguments: ['jupyter_url']                         
+                    INFO     Tool 'delete_cell' failed: 'Error     server.py:542
+                             executing tool delete_cell: Cell                   
+                             index 99 is out of range. Notebook                 
+                             has 3 cells.'                                      
+                    INFO     Tool 'delete_cell' rejected           server.py:539
+                             arguments: ['cell_indices']                        
+                    INFO     Tool 'delete_cell' rejected           server.py:539
+                             arguments: ['include_source']                      
+                    INFO     Tool 'edit_cell_source' failed:       server.py:542
+                             'Error executing tool                              
+                             edit_cell_source: old_string not                   
+                             found in cell source'                              
+                    INFO     Tool 'edit_cell_source' rejected      server.py:539
+                             arguments: ['old_string']                          
+                    INFO     Tool 'edit_cell_source' rejected      server.py:539
+                             arguments: ['old_string']                          
+                    INFO     Executing cell 1 in        execute_cell_tool.py:566
+                             streaming mode (timeout:                           
+                             120s, interval: 5s)                                
+[12/30/26 05:22:58] INFO     Executing cell 2 in        execute_cell_tool.py:566
+                             streaming mode (timeout:                           
+                             120s, interval: 5s)                                
+[12/30/26 05:22:59] INFO     Tool 'execute_cell' failed: 'Error    server.py:542
+                             executing tool execute_cell: Cell                  
+                             index 99 out of range (notebook has 3              
+                             cells)'                                            
+[12/30/26 05:23:00] INFO     Tool 'execute_cell' rejected          server.py:539
+                             arguments: ['cell_index']                          
+                    INFO     Tool 'execute_cell' rejected          server.py:539
+                             arguments: ['timeout']                             
+                    INFO     Executing IPython in       execute_code_tool.py:391
+                             MCP_SERVER mode with                               
+                             kernel_id=None                                     
+                    INFO     Executing IPython code     execute_code_tool.py:178
+                             with timeout 30s: x * 2...                         
+[12/30/26 05:23:01] INFO     IPython execution          execute_code_tool.py:264
+                             completed successfully                             
+                             with 1 outputs                                     
+                    INFO     Executing IPython in       execute_code_tool.py:391
+                             MCP_SERVER mode with                               
+                             kernel_id=None                                     
+                    INFO     Executing IPython code     execute_code_tool.py:178
+                             with timeout 30s:                                  
+                             print('a'); 1/0...                                 
+[12/30/26 05:23:02] INFO     IPython execution          execute_code_tool.py:264
+                             completed successfully                             
+                             with 2 outputs                                     
+                    INFO     Executing IPython in       execute_code_tool.py:391
+                             MCP_SERVER mode with                               
+                             kernel_id=no-such-kernel                           
+                    INFO     Executing IPython in       execute_code_tool.py:391
+                             MCP_SERVER mode with                               
+                             kernel_id=None                                     
+                    INFO     Executing IPython code     execute_code_tool.py:178
+                             with timeout 30s: from                             
+                             IPython.display import                             
+                             Image, display                                     
+                             import base64                                      
+                             display(Image(data=base64.                         
+                             b64decode('iVBORw...                               
+[12/30/26 05:23:03] INFO     IPython execution          execute_code_tool.py:264
+                             completed successfully                             
+                             with 1 outputs                                     
+                    INFO     Tool 'execute_code' rejected          server.py:539
+                             arguments: ['code']                                
+                    INFO     Tool 'execute_code' rejected          server.py:539
+                             arguments: ['code']                                
+                    INFO     Tool 'insert_cell' failed: 'Error     server.py:542
+                             executing tool insert_cell: Index 99               
+                             is outside valid range [-1, 4]. Use                
+                             -1 to append at end.'                              
+                    INFO     Tool 'insert_cell' rejected           server.py:539
+                             arguments: ['cell_index']                          
+                    INFO     Tool 'insert_cell' rejected           server.py:539
+                             arguments: ['cell_index']                          
+                    INFO     Executing cell 2 in        execute_cell_tool.py:566
+                             streaming mode (timeout:                           
+                             120s, interval: 5s)                                
+[12/30/26 05:23:04] INFO     Tool 'insert_execute_code_cell'       server.py:539
+                             rejected arguments: ['cell_index']                 
+                    INFO     Tool 'insert_execute_code_cell'       server.py:539
+                             rejected arguments: ['cell_index']                 
+                    INFO     Tool 'list_files' rejected arguments: server.py:539
+                             ['path']                                           
+                    INFO     Tool 'list_files' rejected arguments: server.py:539
+                             ['max_depth']                                      
+[12/30/26 05:23:05] INFO     Tool 'move_cell' failed: 'Error       server.py:542
+                             executing tool move_cell: Source                   
+                             index 99 is out of range. Notebook                 
+                             has 5 cells (valid: 0-4).'                         
+                    INFO     Tool 'move_cell' rejected arguments:  server.py:539
+                             ['source_index']                                   
+                    INFO     Tool 'move_cell' rejected arguments:  server.py:539
+                             ['target_index']                                   
+                    INFO     Tool 'overwrite_cell_source' rejected server.py:539
+                             arguments: ['cell_source']                         
+                    INFO     Tool 'overwrite_cell_source' rejected server.py:539
+                             arguments: ['cell_source']                         
+                    INFO     Tool 'read_cell' failed: "Error       server.py:542
+                             executing tool read_cell: No cell                  
+                             'no-such-cell' in this notebook. It                
+                             was deleted, or it belongs to another              
+                             notebook. Read the notebook again for              
+                             current cell ids."                                 
+                    INFO     Tool 'read_cell' rejected arguments:  server.py:539
+                             ['cell_index']                                     
+                    INFO     Tool 'read_cell' rejected arguments:  server.py:539
+                             ['include_outputs']                                
+                    INFO     Tool 'read_notebook' rejected         server.py:539
+                             arguments: ['notebook_name']                       
+                    INFO     Tool 'read_notebook' rejected         server.py:539
+                             arguments: ['notebook_name']                       
+                    INFO     Tool 'restart_notebook' rejected      server.py:539
+                             arguments: ['notebook_name']                       
+                    INFO     Tool 'restart_notebook' rejected      server.py:539
+                             arguments: ['notebook_name']                       
+                    INFO     Stopping the kernel client…           client.py:461
+[12/30/26 05:23:06] INFO     Tool 'unuse_notebook' rejected        server.py:539
+                             arguments: ['notebook_name']                       
+                    INFO     Tool 'unuse_notebook' rejected        server.py:539
+                             arguments: ['notebook_name']                       
+                    INFO     Starting the kernel client…           client.py:440
+                    INFO     KernelHttpManager created a new      manager.py:277
+                             kernel: {'id':                                     
+                             '0f43f761-2b4a-47f9-8276-30f5353f53b               
+                             6', 'name': 'python3',                             
+                             'last_activity':                                   
+                             '2026-12-30T05:23:06.345754Z',                     
+                             'execution_state': 'starting',                     
+                             'connections': 0}                                  
+                    INFO     Websocket connected                 _logging.py:104
+[12/30/26 05:23:07] INFO     Created Jupyter session                utils.py:945
+                             'f52c22a4-7a35-419e-a34a-d25a7ac140af'             
+                             for notebook 'nb.ipynb' with kernel                
+                             '0f43f761-2b4a-47f9-8276-30f5353f53b6'             
+                    INFO     Code sandbox created and started       utils.py:957
+                             successfully                                       
+                    INFO     👀 Watching notebook [nb] for       watchers.py:290
+                             changes made elsewhere                             
+                    INFO     Stopping the kernel client…           client.py:461
+                    INFO     Starting the kernel client…           client.py:440
+                    INFO     KernelHttpManager created a new      manager.py:277
+                             kernel: {'id':                                     
+                             '1e6da3f7-7f09-4806-8e72-19b71a026f2               
+                             d', 'name': 'python3',                             
+                             'last_activity':                                   
+                             '2026-12-30T05:23:07.413777Z',                     
+                             'execution_state': 'starting',                     
+                             'connections': 0}                                  
+                    INFO     Websocket connected                 _logging.py:104
+                    INFO     Created Jupyter session                utils.py:945
+                             'e3e43d01-4f65-450b-8e6e-3786c78a79ae'             
+                             for notebook 'new.ipynb' with kernel               
+                             '1e6da3f7-7f09-4806-8e72-19b71a026f2d'             
+                    INFO     Code sandbox created and started       utils.py:957
+                             successfully                                       
+                    INFO     👀 Watching notebook [made] for     watchers.py:290
+                             changes made elsewhere                             
+                    INFO     Tool 'use_notebook' rejected          server.py:539
+                             arguments: ['notebook_path']                       
+                    INFO     Tool 'use_notebook' rejected          server.py:539
+                             arguments: ['notebook_path']                       
+[12/30/26 05:23:08] INFO     Tool 'use_notebook_by_name' rejected  server.py:539
+                             arguments: ['notebook_name']                       
+                    INFO     Tool 'use_notebook_by_name' rejected  server.py:539
+                             arguments: ['notebook_name']                       
+                    INFO     Tool '__replay_no_such_tool__'        server.py:542
+                             failed: 'Unknown tool:                             
+                             __replay_no_such_tool__'                           
+                    ERROR    Resource 'notebook://replay'       _resources.py:94
+                             raised an unexpected exception                     
+                             Traceback (most recent call last):                 
+                               File                                             
+                             "/home/user/tower-mcp/bindings/por                 
+                             ts/upstream/pypi/jupyter-mcp-serve                 
+                             r/.venv/lib/python3.13/site-packag                 
+                             es/mcp/server/mcpserver/resources/                 
+                             templates.py", line 232, in                        
+                             create_resource                                    
+                                 result = await fn(**params)                    
+                                          ^^^^^^^^^^^^^^^^^^                    
+                               File                                             
+                             "/home/user/tower-mcp/bindings/por                 
+                             ts/upstream/pypi/jupyter-mcp-serve                 
+                             r/.venv/lib/python3.13/site-packag                 
+                             es/pydantic/_internal/_validate_ca                 
+                             ll.py", line 35, in                                
+                             wrapper_function                                   
+                                 return await wrapper(*args,                    
+                             **kwargs)                                          
+                                        ^^^^^^^^^^^^^^^^^^^^^^^                 
+                             ^^^^^^^                                            
+                               File                                             
+                             "/home/user/tower-mcp/bindings/por                 
+                             ts/upstream/pypi/jupyter-mcp-serve                 
+                             r/.venv/lib/python3.13/site-packag                 
+                             es/jupyter_mcp_server/server.py",                  
+                             line 643, in notebook_resource                     
+                                 notebook = await                               
+                             resources.read_notebook(notebook_m                 
+                             anager, name)                                      
+                                            ^^^^^^^^^^^^^^^^^^^                 
+                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^                 
+                               File                                             
+                             "/home/user/tower-mcp/bindings/por                 
+                             ts/upstream/pypi/jupyter-mcp-serve                 
+                             r/.venv/lib/python3.13/site-packag                 
+                             es/jupyter_mcp_server/resources.py                 
+                             ", line 175, in read_notebook                      
+                                 raise ResourceNotFound(                        
+                                 ...<2 lines>...                                
+                                 )                                              
+                             jupyter_mcp_server.resources.Resou                 
+                             rceNotFound: No notebook named                     
+                             'replay' is in use. Open one with                  
+                             use_notebook, and list what is                     
+                             open with list_notebooks.                          
+                                                                                
+                             The above exception was the direct                 
+                             cause of the following exception:                  
+                                                                                
+                             Traceback (most recent call last):                 
+                               File                                             
+                             "/home/user/tower-mcp/bindings/por                 
+                             ts/upstream/pypi/jupyter-mcp-serve                 
+                             r/.venv/lib/python3.13/site-packag                 
+                             es/mcp/server/mcpserver/_resources                 
+                             .py", line 91, in                                  
+                             resource_error_as_response                         
+                                 return await read                              
+                                        ^^^^^^^^^^                              
+                               File                                             
+                             "/home/user/tower-mcp/bindings/por                 
+                             ts/upstream/pypi/jupyter-mcp-serve                 
+                             r/.venv/lib/python3.13/site-packag                 
+                             es/jupyter_mcp_server/server.py",                  
+                             line 418, in read_resource                         
+                                 return await                                   
+                             super().read_resource(uri,                         
+                             context)                                           
+                                        ^^^^^^^^^^^^^^^^^^^^^^^                 
+                             ^^^^^^^^^^^^^^^^^^                                 
+                               File                                             
+                             "/home/user/tower-mcp/bindings/por                 
+                             ts/upstream/pypi/jupyter-mcp-serve                 
+                             r/.venv/lib/python3.13/site-packag                 
+                             es/mcp/server/mcpserver/server.py"                 
+                             , line 663, in read_resource                       
+                                 return await                                   
+                             crash_as_resource_error(str(uri),                  
+                             read())                                            
+                                        ^^^^^^^^^^^^^^^^^^^^^^^                 
+                             ^^^^^^^^^^^^^^^^^^^^^^^^                           
+                               File                                             
+                             "/home/user/tower-mcp/bindings/por                 
+                             ts/upstream/pypi/jupyter-mcp-serve                 
+                             r/.venv/lib/python3.13/site-packag                 
+                             es/mcp/server/mcpserver/_resources                 
+                             .py", line 81, in                                  
+                             crash_as_resource_error                            
+                                 return await read                              
+                                        ^^^^^^^^^^                              
+                               File                                             
+                             "/home/user/tower-mcp/bindings/por                 
+                             ts/upstream/pypi/jupyter-mcp-serve                 
+                             r/.venv/lib/python3.13/site-packag                 
+                             es/mcp/server/mcpserver/server.py"                 
+                             , line 660, in read                                
+                                 resource = await                               
+                             self._resource_manager.get_resourc                 
+                             e(uri, context)                                    
+                                            ^^^^^^^^^^^^^^^^^^^                 
+                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^                 
+                             ^^                                                 
+                               File                                             
+                             "/home/user/tower-mcp/bindings/por                 
+                             ts/upstream/pypi/jupyter-mcp-serve                 
+                             r/.venv/lib/python3.13/site-packag                 
+                             es/mcp/server/mcpserver/resources/                 
+                             resource_manager.py", line 144, in                 
+                             get_resource                                       
+                                 return await                                   
+                             template.create_resource(uri_str,                  
+                             params, context=context)                           
+                                        ^^^^^^^^^^^^^^^^^^^^^^^                 
+                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^                 
+                             ^^^^^^^                                            
+                               File                                             
+                             "/home/user/tower-mcp/bindings/por                 
+                             ts/upstream/pypi/jupyter-mcp-serve                 
+                             r/.venv/lib/python3.13/site-packag                 
+                             es/mcp/server/mcpserver/resources/                 
+                             templates.py", line 260, in                        
+                             create_resource                                    
+                                 raise                                          
+                             UnexpectedResourceError(f"Error                    
+                             creating resource from template                    
+                             {uri}") from exc                                   
+                             mcp.server.mcpserver.exceptions.Un                 
+                             expectedResourceError: Error                       
+                             creating resource from template                    
+                             notebook://replay                                  
+                    ERROR    Resource                           _resources.py:94
+                             'notebook://nb/cells/replay'                       
+                             raised an unexpected exception                     
+                             Traceback (most recent call last):                 
+                               File                                             
+                             "/home/user/tower-mcp/bindings/por                 
+                             ts/upstream/pypi/jupyter-mcp-serve                 
+                             r/.venv/lib/python3.13/site-packag                 
+                             es/mcp/server/mcpserver/resources/                 
+                             templates.py", line 232, in                        
+                             create_resource                                    
+                                 result = await fn(**params)                    
+                                          ^^^^^^^^^^^^^^^^^^                    
+                               File                                             
+                             "/home/user/tower-mcp/bindings/por                 
+                             ts/upstream/pypi/jupyter-mcp-serve                 
+                             r/.venv/lib/python3.13/site-packag                 
+                             es/pydantic/_internal/_validate_ca                 
+                             ll.py", line 35, in                                
+                             wrapper_function                                   
+                                 return await wrapper(*args,                    
+                             **kwargs)                                          
+                                        ^^^^^^^^^^^^^^^^^^^^^^^                 
+                             ^^^^^^^                                            
+                               File                                             
+                             "/home/user/tower-mcp/bindings/por                 
+                             ts/upstream/pypi/jupyter-mcp-serve                 
+                             r/.venv/lib/python3.13/site-packag                 
+                             es/jupyter_mcp_server/server.py",                  
+                             line 667, in cell_resource                         
+                                 index, cell =                                  
+                             resources.find_cell(notebook,                      
+                             cell_id)                                           
+                                               ~~~~~~~~~~~~~~~~                 
+                             ~~~^^^^^^^^^^^^^^^^^^^                             
+                               File                                             
+                             "/home/user/tower-mcp/bindings/por                 
+                             ts/upstream/pypi/jupyter-mcp-serve                 
+                             r/.venv/lib/python3.13/site-packag                 
+                             es/jupyter_mcp_server/resources.py                 
+                             ", line 226, in find_cell                          
+                                 raise ResourceNotFound(                        
+                                 ...<2 lines>...                                
+                                 )                                              
+                             jupyter_mcp_server.resources.Resou                 
+                             rceNotFound: No cell with id                       
+                             'replay' in this notebook. Cell                    
+                             ids are on every cell result; an                   
+                             index is not an id.                                
+                                                                                
+                             The above exception was the direct                 
+                             cause of the following exception:                  
+                                                                                
+                             Traceback (most recent call last):                 
+                               File                                             
+                             "/home/user/tower-mcp/bindings/por                 
+                             ts/upstream/pypi/jupyter-mcp-serve                 
+                             r/.venv/lib/python3.13/site-packag                 
+                             es/mcp/server/mcpserver/_resources                 
+                             .py", line 91, in                                  
+                             resource_error_as_response                         
+                                 return await read                              
+                                        ^^^^^^^^^^                              
+                               File                                             
+                             "/home/user/tower-mcp/bindings/por                 
+                             ts/upstream/pypi/jupyter-mcp-serve                 
+                             r/.venv/lib/python3.13/site-packag                 
+                             es/jupyter_mcp_server/server.py",                  
+                             line 418, in read_resource                         
+                                 return await                                   
+                             super().read_resource(uri,                         
+                             context)                                           
+                                        ^^^^^^^^^^^^^^^^^^^^^^^                 
+                             ^^^^^^^^^^^^^^^^^^                                 
+                               File                                             
+                             "/home/user/tower-mcp/bindings/por                 
+                             ts/upstream/pypi/jupyter-mcp-serve                 
+                             r/.venv/lib/python3.13/site-packag                 
+                             es/mcp/server/mcpserver/server.py"                 
+                             , line 663, in read_resource                       
+                                 return await                                   
+                             crash_as_resource_error(str(uri),                  
+                             read())                                            
+                                        ^^^^^^^^^^^^^^^^^^^^^^^                 
+                             ^^^^^^^^^^^^^^^^^^^^^^^^                           
+                               File                                             
+                             "/home/user/tower-mcp/bindings/por                 
+                             ts/upstream/pypi/jupyter-mcp-serve                 
+                             r/.venv/lib/python3.13/site-packag                 
+                             es/mcp/server/mcpserver/_resources                 
+                             .py", line 81, in                                  
+                             crash_as_resource_error                            
+                                 return await read                              
+                                        ^^^^^^^^^^                              
+                               File                                             
+                             "/home/user/tower-mcp/bindings/por                 
+                             ts/upstream/pypi/jupyter-mcp-serve                 
+                             r/.venv/lib/python3.13/site-packag                 
+                             es/mcp/server/mcpserver/server.py"                 
+                             , line 660, in read                                
+                                 resource = await                               
+                             self._resource_manager.get_resourc                 
+                             e(uri, context)                                    
+                                            ^^^^^^^^^^^^^^^^^^^                 
+                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^                 
+                             ^^                                                 
+                               File                                             
+                             "/home/user/tower-mcp/bindings/por                 
+                             ts/upstream/pypi/jupyter-mcp-serve                 
+                             r/.venv/lib/python3.13/site-packag                 
+                             es/mcp/server/mcpserver/resources/                 
+                             resource_manager.py", line 144, in                 
+                             get_resource                                       
+                                 return await                                   
+                             template.create_resource(uri_str,                  
+                             params, context=context)                           
+                                        ^^^^^^^^^^^^^^^^^^^^^^^                 
+                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^                 
+                             ^^^^^^^                                            
+                               File                                             
+                             "/home/user/tower-mcp/bindings/por                 
+                             ts/upstream/pypi/jupyter-mcp-serve                 
+                             r/.venv/lib/python3.13/site-packag                 
+                             es/mcp/server/mcpserver/resources/                 
+                             templates.py", line 260, in                        
+                             create_resource                                    
+                                 raise                                          
+                             UnexpectedResourceError(f"Error                    
+                             creating resource from template                    
+                             {uri}") from exc                                   
+                             mcp.server.mcpserver.exceptions.Un                 
+                             expectedResourceError: Error                       
+                             creating resource from template                    
+                             notebook://nb/cells/replay                         
+                    ERROR    Resource                           _resources.py:94
+                             'notebook://replay/cells/replay/ou                 
+                             tputs/replay' raised an unexpected                 
+                             exception                                          
+                             Traceback (most recent call last):                 
+                               File                                             
+                             "/home/user/tower-mcp/bindings/por                 
+                             ts/upstream/pypi/jupyter-mcp-serve                 
+                             r/.venv/lib/python3.13/site-packag                 
+                             es/mcp/server/mcpserver/resources/                 
+                             templates.py", line 232, in                        
+                             create_resource                                    
+                                 result = await fn(**params)                    
+                                          ^^^^^^^^^^^^^^^^^^                    
+                               File                                             
+                             "/home/user/tower-mcp/bindings/por                 
+                             ts/upstream/pypi/jupyter-mcp-serve                 
+                             r/.venv/lib/python3.13/site-packag                 
+                             es/pydantic/_internal/_validate_ca                 
+                             ll.py", line 35, in                                
+                             wrapper_function                                   
+                                 return await wrapper(*args,                    
+                             **kwargs)                                          
+                                        ^^^^^^^^^^^^^^^^^^^^^^^                 
+                             ^^^^^^^                                            
+                               File                                             
+                             "/home/user/tower-mcp/bindings/por                 
+                             ts/upstream/pypi/jupyter-mcp-serve                 
+                             r/.venv/lib/python3.13/site-packag                 
+                             es/jupyter_mcp_server/server.py",                  
+                             line 698, in cell_output_resource                  
+                                 notebook = await                               
+                             resources.read_notebook(notebook_m                 
+                             anager, name)                                      
+                                            ^^^^^^^^^^^^^^^^^^^                 
+                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^                 
+                               File                                             
+                             "/home/user/tower-mcp/bindings/por                 
+                             ts/upstream/pypi/jupyter-mcp-serve                 
+                             r/.venv/lib/python3.13/site-packag                 
+                             es/jupyter_mcp_server/resources.py                 
+                             ", line 175, in read_notebook                      
+                                 raise ResourceNotFound(                        
+                                 ...<2 lines>...                                
+                                 )                                              
+                             jupyter_mcp_server.resources.Resou                 
+                             rceNotFound: No notebook named                     
+                             'replay' is in use. Open one with                  
+                             use_notebook, and list what is                     
+                             open with list_notebooks.                          
+                                                                                
+                             The above exception was the direct                 
+                             cause of the following exception:                  
+                                                                                
+                             Traceback (most recent call last):                 
+                               File                                             
+                             "/home/user/tower-mcp/bindings/por                 
+                             ts/upstream/pypi/jupyter-mcp-serve                 
+                             r/.venv/lib/python3.13/site-packag                 
+                             es/mcp/server/mcpserver/_resources                 
+                             .py", line 91, in                                  
+                             resource_error_as_response                         
+                                 return await read                              
+                                        ^^^^^^^^^^                              
+                               File                                             
+                             "/home/user/tower-mcp/bindings/por                 
+                             ts/upstream/pypi/jupyter-mcp-serve                 
+                             r/.venv/lib/python3.13/site-packag                 
+                             es/jupyter_mcp_server/server.py",                  
+                             line 418, in read_resource                         
+                                 return await                                   
+                             super().read_resource(uri,                         
+                             context)                                           
+                                        ^^^^^^^^^^^^^^^^^^^^^^^                 
+                             ^^^^^^^^^^^^^^^^^^                                 
+                               File                                             
+                             "/home/user/tower-mcp/bindings/por                 
+                             ts/upstream/pypi/jupyter-mcp-serve                 
+                             r/.venv/lib/python3.13/site-packag                 
+                             es/mcp/server/mcpserver/server.py"                 
+                             , line 663, in read_resource                       
+                                 return await                                   
+                             crash_as_resource_error(str(uri),                  
+                             read())                                            
+                                        ^^^^^^^^^^^^^^^^^^^^^^^                 
+                             ^^^^^^^^^^^^^^^^^^^^^^^^                           
+                               File                                             
+                             "/home/user/tower-mcp/bindings/por                 
+                             ts/upstream/pypi/jupyter-mcp-serve                 
+                             r/.venv/lib/python3.13/site-packag                 
+                             es/mcp/server/mcpserver/_resources                 
+                             .py", line 81, in                                  
+                             crash_as_resource_error                            
+                                 return await read                              
+                                        ^^^^^^^^^^                              
+                               File                                             
+                             "/home/user/tower-mcp/bindings/por                 
+                             ts/upstream/pypi/jupyter-mcp-serve                 
+                             r/.venv/lib/python3.13/site-packag                 
+                             es/mcp/server/mcpserver/server.py"                 
+                             , line 660, in read                                
+                                 resource = await                               
+                             self._resource_manager.get_resourc                 
+                             e(uri, context)                                    
+                                            ^^^^^^^^^^^^^^^^^^^                 
+                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^                 
+                             ^^                                                 
+                               File                                             
+                             "/home/user/tower-mcp/bindings/por                 
+                             ts/upstream/pypi/jupyter-mcp-serve                 
+                             r/.venv/lib/python3.13/site-packag                 
+                             es/mcp/server/mcpserver/resources/                 
+                             resource_manager.py", line 144, in                 
+                             get_resource                                       
+                                 return await                                   
+                             template.create_resource(uri_str,                  
+                             params, context=context)                           
+                                        ^^^^^^^^^^^^^^^^^^^^^^^                 
+                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^                 
+                             ^^^^^^^                                            
+                               File                                             
+                             "/home/user/tower-mcp/bindings/por                 
+                             ts/upstream/pypi/jupyter-mcp-serve                 
+                             r/.venv/lib/python3.13/site-packag                 
+                             es/mcp/server/mcpserver/resources/                 
+                             templates.py", line 260, in                        
+                             create_resource                                    
+                                 raise                                          
+                             UnexpectedResourceError(f"Error                    
+                             creating resource from template                    
+                             {uri}") from exc                                   
+                             mcp.server.mcpserver.exceptions.Un                 
+                             expectedResourceError: Error                       
+                             creating resource from template                    
+                             notebook://replay/cells/replay/out                 
+                             puts/replay                                        
+                    INFO     Resource                           _resources.py:96
+                             'replay://no-such-resource'                        
+                             failed: 'Unknown resource:                         
+                             replay://no-such-resource'                         
+                    ERROR    handler for 'prompts/get' jsonrpc_dispatcher.py:796
+                             raised                                             
+                             Traceback (most recent                             
+                             call last):                                        
+                               File                                             
+                             "/home/user/tower-mcp/bin                          
+                             dings/ports/upstream/pypi                          
+                             /jupyter-mcp-server/.venv                          
+                             /lib/python3.13/site-pack                          
+                             ages/mcp/server/mcpserver                          
+                             /prompts/base.py", line                            
+                             194, in render                                     
+                                 result = await                                 
+                             fn(**call_args)                                    
+                                          ^^^^^^^^^^^^                          
+                             ^^^^^^^^^                                          
+                               File                                             
+                             "/home/user/tower-mcp/bin                          
+                             dings/ports/upstream/pypi                          
+                             /jupyter-mcp-server/.venv                          
+                             /lib/python3.13/site-pack                          
+                             ages/pydantic/_internal/_                          
+                             validate_call.py", line                            
+                             35, in wrapper_function                            
+                                 return await                                   
+                             wrapper(*args, **kwargs)                           
+                                        ^^^^^^^^^^^^^^                          
+                             ^^^^^^^^^^^^^^^^                                   
+                               File                                             
+                             "/home/user/tower-mcp/bin                          
+                             dings/ports/upstream/pypi                          
+                             /jupyter-mcp-server/.venv                          
+                             /lib/python3.13/site-pack                          
+                             ages/jupyter_mcp_server/s                          
+                             erver.py", line 2038, in                           
+                             jupyter_cite                                       
+                                 return await                                   
+                             safe_notebook_operation(                           
+                                        ^^^^^^^^^^^^^^                          
+                             ^^^^^^^^^^^^^^^^                                   
+                                 ...<9 lines>...                                
+                                 )                                              
+                                 ^                                              
+                               File                                             
+                             "/home/user/tower-mcp/bin                          
+                             dings/ports/upstream/pypi                          
+                             /jupyter-mcp-server/.venv                          
+                             /lib/python3.13/site-pack                          
+                             ages/jupyter_mcp_server/u                          
+                             tils.py", line 1358, in                            
+                             safe_notebook_operation                            
+                                 raise e                                        
+                               File                                             
+                             "/home/user/tower-mcp/bin                          
+                             dings/ports/upstream/pypi                          
+                             /jupyter-mcp-server/.venv                          
+                             /lib/python3.13/site-pack                          
+                             ages/jupyter_mcp_server/u                          
+                             tils.py", line 1336, in                            
+                             safe_notebook_operation                            
+                                 return await                                   
+                             operation_func()                                   
+                                        ^^^^^^^^^^^^^^                          
+                             ^^^^^^^^                                           
+                               File                                             
+                             "/home/user/tower-mcp/bin                          
+                             dings/ports/upstream/pypi                          
+                             /jupyter-mcp-server/.venv                          
+                             /lib/python3.13/site-pack                          
+                             ages/jupyter_mcp_server/t                          
+                             ools/jupyter_cite_prompt.                          
+                             py", line 191, in execute                          
+                                 parsed_indices =                               
+                             self._parse_cell_indices(                          
+                             cell_indices,                                      
+                             len(notebook))                                     
+                               File                                             
+                             "/home/user/tower-mcp/bin                          
+                             dings/ports/upstream/pypi                          
+                             /jupyter-mcp-server/.venv                          
+                             /lib/python3.13/site-pack                          
+                             ages/jupyter_mcp_server/t                          
+                             ools/jupyter_cite_prompt.                          
+                             py", line 112, in                                  
+                             _parse_cell_indices                                
+                                 raise ValueError(                              
+                                     f"Cell index                               
+                             {index} is out of range.                           
+                             Notebook has {max_cells}                           
+                             cells."                                            
+                                 )                                              
+                             ValueError: Cell index 99                          
+                             is out of range. Notebook                          
+                             has 5 cells.                                       
+                                                                                
+                             The above exception was                            
+                             the direct cause of the                            
+                             following exception:                               
+                                                                                
+                             Traceback (most recent                             
+                             call last):                                        
+                               File                                             
+                             "/home/user/tower-mcp/bin                          
+                             dings/ports/upstream/pypi                          
+                             /jupyter-mcp-server/.venv                          
+                             /lib/python3.13/site-pack                          
+                             ages/mcp/server/mcpserver                          
+                             /server.py", line 1448,                            
+                             in get_prompt                                      
+                                 rendered = await                               
+                             prompt.render(arguments,                           
+                             context)                                           
+                                            ^^^^^^^^^^                          
+                             ^^^^^^^^^^^^^^^^^^^^^^^^^                          
+                             ^^^^                                               
+                               File                                             
+                             "/home/user/tower-mcp/bin                          
+                             dings/ports/upstream/pypi                          
+                             /jupyter-mcp-server/.venv                          
+                             /lib/python3.13/site-pack                          
+                             ages/mcp/server/mcpserver                          
+                             /prompts/base.py", line                            
+                             222, in render                                     
+                                 raise                                          
+                             ValueError(f"Error                                 
+                             rendering prompt                                   
+                             {self.name}") from exc                             
+                             ValueError: Error                                  
+                             rendering prompt                                   
+                             jupyter_cite                                       
+                                                                                
+                             The above exception was                            
+                             the direct cause of the                            
+                             following exception:                               
+                                                                                
+                             Traceback (most recent                             
+                             call last):                                        
+                               File                                             
+                             "/home/user/tower-mcp/bin                          
+                             dings/ports/upstream/pypi                          
+                             /jupyter-mcp-server/.venv                          
+                             /lib/python3.13/site-pack                          
+                             ages/mcp/shared/jsonrpc_d                          
+                             ispatcher.py", line 762,                           
+                             in _handle_request                                 
+                                 result = await                                 
+                             on_request(dctx,                                   
+                             req.method, req.params)                            
+                                          ^^^^^^^^^^^^                          
+                             ^^^^^^^^^^^^^^^^^^^^^^^^^                          
+                             ^^^^^^^^^                                          
+                               File                                             
+                             "/home/user/tower-mcp/bin                          
+                             dings/ports/upstream/pypi                          
+                             /jupyter-mcp-server/.venv                          
+                             /lib/python3.13/site-pack                          
+                             ages/mcp/server/runner.py                          
+                             ", line 748, in                                    
+                             on_request                                         
+                                 return await                                   
+                             runner.on_request(dctx,                            
+                             method, params)                                    
+                                        ^^^^^^^^^^^^^^                          
+                             ^^^^^^^^^^^^^^^^^^^^^^^^^                          
+                             ^^^^^^                                             
+                               File                                             
+                             "/home/user/tower-mcp/bin                          
+                             dings/ports/upstream/pypi                          
+                             /jupyter-mcp-server/.venv                          
+                             /lib/python3.13/site-pack                          
+                             ages/mcp/server/runner.py                          
+                             ", line 223, in                                    
+                             _on_request                                        
+                                 result =                                       
+                             _dump_result(await                                 
+                             call(ctx))                                         
+                                                                                
+                              ^^^^^^^^^^^^^^^                                   
+                               File                                             
+                             "/home/user/tower-mcp/bin                          
+                             dings/ports/upstream/pypi                          
+                             /jupyter-mcp-server/.venv                          
+                             /lib/python3.13/site-pack                          
+                             ages/mcp/server/_otel.py"                          
+                             , line 44, in __call__                             
+                                 result = await                                 
+                             call_next(ctx)                                     
+                                          ^^^^^^^^^^^^                          
+                             ^^^^^^^^                                           
+                               File                                             
+                             "/home/user/tower-mcp/bin                          
+                             dings/ports/upstream/pypi                          
+                             /jupyter-mcp-server/.venv                          
+                             /lib/python3.13/site-pack                          
+                             ages/mcp/server/request_s                          
+                             tate.py", line 361, in                             
+                             __call__                                           
+                                 result = await                                 
+                             call_next(ctx)                                     
+                                          ^^^^^^^^^^^^                          
+                             ^^^^^^^^                                           
+                               File                                             
+                             "/home/user/tower-mcp/bin                          
+                             dings/ports/upstream/pypi                          
+                             /jupyter-mcp-server/.venv                          
+                             /lib/python3.13/site-pack                          
+                             ages/mcp/server/runner.py                          
+                             ", line 210, in _inner                             
+                                 result = await                                 
+                             self._wrap(entry.handler)                          
+                             (ctx, typed_params)                                
+                                          ^^^^^^^^^^^^                          
+                             ^^^^^^^^^^^^^^^^^^^^^^^^^                          
+                             ^^^^^^^^^^^^^                                      
+                               File                                             
+                             "/home/user/tower-mcp/bin                          
+                             dings/ports/upstream/pypi                          
+                             /jupyter-mcp-server/.venv                          
+                             /lib/python3.13/site-pack                          
+                             ages/mcp/server/_extensio                          
+                             ns.py", line 99, in                                
+                             __call__                                           
+                                 return await                                   
+                             handler(ctx, params)                               
+                                        ^^^^^^^^^^^^^^                          
+                             ^^^^^^^^^^^^                                       
+                               File                                             
+                             "/home/user/tower-mcp/bin                          
+                             dings/ports/upstream/pypi                          
+                             /jupyter-mcp-server/.venv                          
+                             /lib/python3.13/site-pack                          
+                             ages/mcp/server/_extensio                          
+                             ns.py", line 120, in                               
+                             __call__                                           
+                                 return await                                   
+                             handler(ctx, params)                               
+                                        ^^^^^^^^^^^^^^                          
+                             ^^^^^^^^^^^^                                       
+                               File                                             
+                             "/home/user/tower-mcp/bin                          
+                             dings/ports/upstream/pypi                          
+                             /jupyter-mcp-server/.venv                          
+                             /lib/python3.13/site-pack                          
+                             ages/mcp/server/mcpserver                          
+                             /server.py", line 576, in                          
+                             _handle_get_prompt                                 
+                                 return await                                   
+                             self.get_prompt(params.na                          
+                             me, params.arguments,                              
+                             context)                                           
+                                        ^^^^^^^^^^^^^^                          
+                             ^^^^^^^^^^^^^^^^^^^^^^^^^                          
+                             ^^^^^^^^^^^^^^^^^^^^^^                             
+                               File                                             
+                             "/home/user/tower-mcp/bin                          
+                             dings/ports/upstream/pypi                          
+                             /jupyter-mcp-server/.venv                          
+                             /lib/python3.13/site-pack                          
+                             ages/jupyter_mcp_server/s                          
+                             erver.py", line 433, in                            
+                             get_prompt                                         
+                                 return await                                   
+                             super().get_prompt(name,                           
+                             arguments, context)                                
+                                        ^^^^^^^^^^^^^^                          
+                             ^^^^^^^^^^^^^^^^^^^^^^^^^                          
+                             ^^^^^^^^^^^                                        
+                               File                                             
+                             "/home/user/tower-mcp/bin                          
+                             dings/ports/upstream/pypi                          
+                             /jupyter-mcp-server/.venv                          
+                             /lib/python3.13/site-pack                          
+                             ages/mcp/server/mcpserver                          
+                             /server.py", line 1460,                            
+                             in get_prompt                                      
+                                 raise                                          
+                             ValueError(str(e)) from e                          
+                             ValueError: Error                                  
+                             rendering prompt                                   
+                             jupyter_cite                                       
+                    ERROR    handler for 'prompts/get' jsonrpc_dispatcher.py:796
+                             raised                                             
+                             Traceback (most recent                             
+                             call last):                                        
+                               File                                             
+                             "/home/user/tower-mcp/bin                          
+                             dings/ports/upstream/pypi                          
+                             /jupyter-mcp-server/.venv                          
+                             /lib/python3.13/site-pack                          
+                             ages/jupyter_mcp_server/t                          
+                             ools/jupyter_cite_prompt.                          
+                             py", line 105, in                                  
+                             _parse_cell_indices                                
+                                 index = int(part)                              
+                             ValueError: invalid                                
+                             literal for int() with                             
+                             base 10: 'replay'                                  
+                                                                                
+                             During handling of the                             
+                             above exception, another                           
+                             exception occurred:                                
+                                                                                
+                             Traceback (most recent                             
+                             call last):                                        
+                               File                                             
+                             "/home/user/tower-mcp/bin                          
+                             dings/ports/upstream/pypi                          
+                             /jupyter-mcp-server/.venv                          
+                             /lib/python3.13/site-pack                          
+                             ages/mcp/server/mcpserver                          
+                             /prompts/base.py", line                            
+                             194, in render                                     
+                                 result = await                                 
+                             fn(**call_args)                                    
+                                          ^^^^^^^^^^^^                          
+                             ^^^^^^^^^                                          
+                               File                                             
+                             "/home/user/tower-mcp/bin                          
+                             dings/ports/upstream/pypi                          
+                             /jupyter-mcp-server/.venv                          
+                             /lib/python3.13/site-pack                          
+                             ages/pydantic/_internal/_                          
+                             validate_call.py", line                            
+                             35, in wrapper_function                            
+                                 return await                                   
+                             wrapper(*args, **kwargs)                           
+                                        ^^^^^^^^^^^^^^                          
+                             ^^^^^^^^^^^^^^^^                                   
+                               File                                             
+                             "/home/user/tower-mcp/bin                          
+                             dings/ports/upstream/pypi                          
+                             /jupyter-mcp-server/.venv                          
+                             /lib/python3.13/site-pack                          
+                             ages/jupyter_mcp_server/s                          
+                             erver.py", line 2038, in                           
+                             jupyter_cite                                       
+                                 return await                                   
+                             safe_notebook_operation(                           
+                                        ^^^^^^^^^^^^^^                          
+                             ^^^^^^^^^^^^^^^^                                   
+                                 ...<9 lines>...                                
+                                 )                                              
+                                 ^                                              
+                               File                                             
+                             "/home/user/tower-mcp/bin                          
+                             dings/ports/upstream/pypi                          
+                             /jupyter-mcp-server/.venv                          
+                             /lib/python3.13/site-pack                          
+                             ages/jupyter_mcp_server/u                          
+                             tils.py", line 1358, in                            
+                             safe_notebook_operation                            
+                                 raise e                                        
+                               File                                             
+                             "/home/user/tower-mcp/bin                          
+                             dings/ports/upstream/pypi                          
+                             /jupyter-mcp-server/.venv                          
+                             /lib/python3.13/site-pack                          
+                             ages/jupyter_mcp_server/u                          
+                             tils.py", line 1336, in                            
+                             safe_notebook_operation                            
+                                 return await                                   
+                             operation_func()                                   
+                                        ^^^^^^^^^^^^^^                          
+                             ^^^^^^^^                                           
+                               File                                             
+                             "/home/user/tower-mcp/bin                          
+                             dings/ports/upstream/pypi                          
+                             /jupyter-mcp-server/.venv                          
+                             /lib/python3.13/site-pack                          
+                             ages/jupyter_mcp_server/t                          
+                             ools/jupyter_cite_prompt.                          
+                             py", line 191, in execute                          
+                                 parsed_indices =                               
+                             self._parse_cell_indices(                          
+                             cell_indices,                                      
+                             len(notebook))                                     
+                               File                                             
+                             "/home/user/tower-mcp/bin                          
+                             dings/ports/upstream/pypi                          
+                             /jupyter-mcp-server/.venv                          
+                             /lib/python3.13/site-pack                          
+                             ages/jupyter_mcp_server/t                          
+                             ools/jupyter_cite_prompt.                          
+                             py", line 107, in                                  
+                             _parse_cell_indices                                
+                                 raise                                          
+                             ValueError(f"Invalid cell                          
+                             index: {part}")                                    
+                             ValueError: Invalid cell                           
+                             index: replay                                      
+                                                                                
+                             The above exception was                            
+                             the direct cause of the                            
+                             following exception:                               
+                                                                                
+                             Traceback (most recent                             
+                             call last):                                        
+                               File                                             
+                             "/home/user/tower-mcp/bin                          
+                             dings/ports/upstream/pypi                          
+                             /jupyter-mcp-server/.venv                          
+                             /lib/python3.13/site-pack                          
+                             ages/mcp/server/mcpserver                          
+                             /server.py", line 1448,                            
+                             in get_prompt                                      
+                                 rendered = await                               
+                             prompt.render(arguments,                           
+                             context)                                           
+                                            ^^^^^^^^^^                          
+                             ^^^^^^^^^^^^^^^^^^^^^^^^^                          
+                             ^^^^                                               
+                               File                                             
+                             "/home/user/tower-mcp/bin                          
+                             dings/ports/upstream/pypi                          
+                             /jupyter-mcp-server/.venv                          
+                             /lib/python3.13/site-pack                          
+                             ages/mcp/server/mcpserver                          
+                             /prompts/base.py", line                            
+                             222, in render                                     
+                                 raise                                          
+                             ValueError(f"Error                                 
+                             rendering prompt                                   
+                             {self.name}") from exc                             
+                             ValueError: Error                                  
+                             rendering prompt                                   
+                             jupyter_cite                                       
+                                                                                
+                             The above exception was                            
+                             the direct cause of the                            
+                             following exception:                               
+                                                                                
+                             Traceback (most recent                             
+                             call last):                                        
+                               File                                             
+                             "/home/user/tower-mcp/bin                          
+                             dings/ports/upstream/pypi                          
+                             /jupyter-mcp-server/.venv                          
+                             /lib/python3.13/site-pack                          
+                             ages/mcp/shared/jsonrpc_d                          
+                             ispatcher.py", line 762,                           
+                             in _handle_request                                 
+                                 result = await                                 
+                             on_request(dctx,                                   
+                             req.method, req.params)                            
+                                          ^^^^^^^^^^^^                          
+                             ^^^^^^^^^^^^^^^^^^^^^^^^^                          
+                             ^^^^^^^^^                                          
+                               File                                             
+                             "/home/user/tower-mcp/bin                          
+                             dings/ports/upstream/pypi                          
+                             /jupyter-mcp-server/.venv                          
+                             /lib/python3.13/site-pack                          
+                             ages/mcp/server/runner.py                          
+                             ", line 748, in                                    
+                             on_request                                         
+                                 return await                                   
+                             runner.on_request(dctx,                            
+                             method, params)                                    
+                                        ^^^^^^^^^^^^^^                          
+                             ^^^^^^^^^^^^^^^^^^^^^^^^^                          
+                             ^^^^^^                                             
+                               File                                             
+                             "/home/user/tower-mcp/bin                          
+                             dings/ports/upstream/pypi                          
+                             /jupyter-mcp-server/.venv                          
+                             /lib/python3.13/site-pack                          
+                             ages/mcp/server/runner.py                          
+                             ", line 223, in                                    
+                             _on_request                                        
+                                 result =                                       
+                             _dump_result(await                                 
+                             call(ctx))                                         
+                                                                                
+                              ^^^^^^^^^^^^^^^                                   
+                               File                                             
+                             "/home/user/tower-mcp/bin                          
+                             dings/ports/upstream/pypi                          
+                             /jupyter-mcp-server/.venv                          
+                             /lib/python3.13/site-pack                          
+                             ages/mcp/server/_otel.py"                          
+                             , line 44, in __call__                             
+                                 result = await                                 
+                             call_next(ctx)                                     
+                                          ^^^^^^^^^^^^                          
+                             ^^^^^^^^                                           
+                               File                                             
+                             "/home/user/tower-mcp/bin                          
+                             dings/ports/upstream/pypi                          
+                             /jupyter-mcp-server/.venv                          
+                             /lib/python3.13/site-pack                          
+                             ages/mcp/server/request_s                          
+                             tate.py", line 361, in                             
+                             __call__                                           
+                                 result = await                                 
+                             call_next(ctx)                                     
+                                          ^^^^^^^^^^^^                          
+                             ^^^^^^^^                                           
+                               File                                             
+                             "/home/user/tower-mcp/bin                          
+                             dings/ports/upstream/pypi                          
+                             /jupyter-mcp-server/.venv                          
+                             /lib/python3.13/site-pack                          
+                             ages/mcp/server/runner.py                          
+                             ", line 210, in _inner                             
+                                 result = await                                 
+                             self._wrap(entry.handler)                          
+                             (ctx, typed_params)                                
+                                          ^^^^^^^^^^^^                          
+                             ^^^^^^^^^^^^^^^^^^^^^^^^^                          
+                             ^^^^^^^^^^^^^                                      
+                               File                                             
+                             "/home/user/tower-mcp/bin                          
+                             dings/ports/upstream/pypi                          
+                             /jupyter-mcp-server/.venv                          
+                             /lib/python3.13/site-pack                          
+                             ages/mcp/server/_extensio                          
+                             ns.py", line 99, in                                
+                             __call__                                           
+                                 return await                                   
+                             handler(ctx, params)                               
+                                        ^^^^^^^^^^^^^^                          
+                             ^^^^^^^^^^^^                                       
+                               File                                             
+                             "/home/user/tower-mcp/bin                          
+                             dings/ports/upstream/pypi                          
+                             /jupyter-mcp-server/.venv                          
+                             /lib/python3.13/site-pack                          
+                             ages/mcp/server/_extensio                          
+                             ns.py", line 120, in                               
+                             __call__                                           
+                                 return await                                   
+                             handler(ctx, params)                               
+                                        ^^^^^^^^^^^^^^                          
+                             ^^^^^^^^^^^^                                       
+                               File                                             
+                             "/home/user/tower-mcp/bin                          
+                             dings/ports/upstream/pypi                          
+                             /jupyter-mcp-server/.venv                          
+                             /lib/python3.13/site-pack                          
+                             ages/mcp/server/mcpserver                          
+                             /server.py", line 576, in                          
+                             _handle_get_prompt                                 
+                                 return await                                   
+                             self.get_prompt(params.na                          
+                             me, params.arguments,                              
+                             context)                                           
+                                        ^^^^^^^^^^^^^^                          
+                             ^^^^^^^^^^^^^^^^^^^^^^^^^                          
+                             ^^^^^^^^^^^^^^^^^^^^^^                             
+                               File                                             
+                             "/home/user/tower-mcp/bin                          
+                             dings/ports/upstream/pypi                          
+                             /jupyter-mcp-server/.venv                          
+                             /lib/python3.13/site-pack                          
+                             ages/jupyter_mcp_server/s                          
+                             erver.py", line 433, in                            
+                             get_prompt                                         
+                                 return await                                   
+                             super().get_prompt(name,                           
+                             arguments, context)                                
+                                        ^^^^^^^^^^^^^^                          
+                             ^^^^^^^^^^^^^^^^^^^^^^^^^                          
+                             ^^^^^^^^^^^                                        
+                               File                                             
+                             "/home/user/tower-mcp/bin                          
+                             dings/ports/upstream/pypi                          
+                             /jupyter-mcp-server/.venv                          
+                             /lib/python3.13/site-pack                          
+                             ages/mcp/server/mcpserver                          
+                             /server.py", line 1460,                            
+                             in get_prompt                                      
+                                 raise                                          
+                             ValueError(str(e)) from e                          
+                             ValueError: Error                                  
+                             rendering prompt                                   
+                             jupyter_cite                                       
+                    ERROR    handler for 'prompts/get' jsonrpc_dispatcher.py:796
+                             raised                                             
+                             Traceback (most recent                             
+                             call last):                                        
+                               File                                             
+                             "/home/user/tower-mcp/bin                          
+                             dings/ports/upstream/pypi                          
+                             /jupyter-mcp-server/.venv                          
+                             /lib/python3.13/site-pack                          
+                             ages/mcp/server/mcpserver                          
+                             /prompts/base.py", line                            
+                             194, in render                                     
+                                 result = await                                 
+                             fn(**call_args)                                    
+                                          ^^^^^^^^^^^^                          
+                             ^^^^^^^^^                                          
+                               File                                             
+                             "/home/user/tower-mcp/bin                          
+                             dings/ports/upstream/pypi                          
+                             /jupyter-mcp-server/.venv                          
+                             /lib/python3.13/site-pack                          
+                             ages/pydantic/_internal/_                          
+                             validate_call.py", line                            
+                             35, in wrapper_function                            
+                                 return await                                   
+                             wrapper(*args, **kwargs)                           
+                                        ^^^^^^^^^^^^^^                          
+                             ^^^^^^^^^^^^^^^^                                   
+                               File                                             
+                             "/home/user/tower-mcp/bin                          
+                             dings/ports/upstream/pypi                          
+                             /jupyter-mcp-server/.venv                          
+                             /lib/python3.13/site-pack                          
+                             ages/jupyter_mcp_server/s                          
+                             erver.py", line 2038, in                           
+                             jupyter_cite                                       
+                                 return await                                   
+                             safe_notebook_operation(                           
+                                        ^^^^^^^^^^^^^^                          
+                             ^^^^^^^^^^^^^^^^                                   
+                                 ...<9 lines>...                                
+                                 )                                              
+                                 ^                                              
+                               File                                             
+                             "/home/user/tower-mcp/bin                          
+                             dings/ports/upstream/pypi                          
+                             /jupyter-mcp-server/.venv                          
+                             /lib/python3.13/site-pack                          
+                             ages/jupyter_mcp_server/u                          
+                             tils.py", line 1358, in                            
+                             safe_notebook_operation                            
+                                 raise e                                        
+                               File                                             
+                             "/home/user/tower-mcp/bin                          
+                             dings/ports/upstream/pypi                          
+                             /jupyter-mcp-server/.venv                          
+                             /lib/python3.13/site-pack                          
+                             ages/jupyter_mcp_server/u                          
+                             tils.py", line 1336, in                            
+                             safe_notebook_operation                            
+                                 return await                                   
+                             operation_func()                                   
+                                        ^^^^^^^^^^^^^^                          
+                             ^^^^^^^^                                           
+                               File                                             
+                             "/home/user/tower-mcp/bin                          
+                             dings/ports/upstream/pypi                          
+                             /jupyter-mcp-server/.venv                          
+                             /lib/python3.13/site-pack                          
+                             ages/jupyter_mcp_server/t                          
+                             ools/jupyter_cite_prompt.                          
+                             py", line 150, in execute                          
+                                 raise ValueError(                              
+                                     f"Notebook                                 
+                             '{notebook_name}' is not                           
+                             connected. All currently                           
+                             connected notebooks:                               
+                             {list(notebook_manager.li                          
+                             st_all_notebooks().keys()                          
+                             )}"                                                
+                                 )                                              
+                             ValueError: Notebook                               
+                             'replay' is not                                    
+                             connected. All currently                           
+                             connected notebooks:                               
+                             ['default', 'nb', 'made']                          
+                                                                                
+                             The above exception was                            
+                             the direct cause of the                            
+                             following exception:                               
+                                                                                
+                             Traceback (most recent                             
+                             call last):                                        
+                               File                                             
+                             "/home/user/tower-mcp/bin                          
+                             dings/ports/upstream/pypi                          
+                             /jupyter-mcp-server/.venv                          
+                             /lib/python3.13/site-pack                          
+                             ages/mcp/server/mcpserver                          
+                             /server.py", line 1448,                            
+                             in get_prompt                                      
+                                 rendered = await                               
+                             prompt.render(arguments,                           
+                             context)                                           
+                                            ^^^^^^^^^^                          
+                             ^^^^^^^^^^^^^^^^^^^^^^^^^                          
+                             ^^^^                                               
+                               File                                             
+                             "/home/user/tower-mcp/bin                          
+                             dings/ports/upstream/pypi                          
+                             /jupyter-mcp-server/.venv                          
+                             /lib/python3.13/site-pack                          
+                             ages/mcp/server/mcpserver                          
+                             /prompts/base.py", line                            
+                             222, in render                                     
+                                 raise                                          
+                             ValueError(f"Error                                 
+                             rendering prompt                                   
+                             {self.name}") from exc                             
+                             ValueError: Error                                  
+                             rendering prompt                                   
+                             jupyter_cite                                       
+                                                                                
+                             The above exception was                            
+                             the direct cause of the                            
+                             following exception:                               
+                                                                                
+                             Traceback (most recent                             
+                             call last):                                        
+                               File                                             
+                             "/home/user/tower-mcp/bin                          
+                             dings/ports/upstream/pypi                          
+                             /jupyter-mcp-server/.venv                          
+                             /lib/python3.13/site-pack                          
+                             ages/mcp/shared/jsonrpc_d                          
+                             ispatcher.py", line 762,                           
+                             in _handle_request                                 
+                                 result = await                                 
+                             on_request(dctx,                                   
+                             req.method, req.params)                            
+                                          ^^^^^^^^^^^^                          
+                             ^^^^^^^^^^^^^^^^^^^^^^^^^                          
+                             ^^^^^^^^^                                          
+                               File                                             
+                             "/home/user/tower-mcp/bin                          
+                             dings/ports/upstream/pypi                          
+                             /jupyter-mcp-server/.venv                          
+                             /lib/python3.13/site-pack                          
+                             ages/mcp/server/runner.py                          
+                             ", line 748, in                                    
+                             on_request                                         
+                                 return await                                   
+                             runner.on_request(dctx,                            
+                             method, params)                                    
+                                        ^^^^^^^^^^^^^^                          
+                             ^^^^^^^^^^^^^^^^^^^^^^^^^                          
+                             ^^^^^^                                             
+                               File                                             
+                             "/home/user/tower-mcp/bin                          
+                             dings/ports/upstream/pypi                          
+                             /jupyter-mcp-server/.venv                          
+                             /lib/python3.13/site-pack                          
+                             ages/mcp/server/runner.py                          
+                             ", line 223, in                                    
+                             _on_request                                        
+                                 result =                                       
+                             _dump_result(await                                 
+                             call(ctx))                                         
+                                                                                
+                              ^^^^^^^^^^^^^^^                                   
+                               File                                             
+                             "/home/user/tower-mcp/bin                          
+                             dings/ports/upstream/pypi                          
+                             /jupyter-mcp-server/.venv                          
+                             /lib/python3.13/site-pack                          
+                             ages/mcp/server/_otel.py"                          
+                             , line 44, in __call__                             
+                                 result = await                                 
+                             call_next(ctx)                                     
+                                          ^^^^^^^^^^^^                          
+                             ^^^^^^^^                                           
+                               File                                             
+                             "/home/user/tower-mcp/bin                          
+                             dings/ports/upstream/pypi                          
+                             /jupyter-mcp-server/.venv                          
+                             /lib/python3.13/site-pack                          
+                             ages/mcp/server/request_s                          
+                             tate.py", line 361, in                             
+                             __call__                                           
+                                 result = await                                 
+                             call_next(ctx)                                     
+                                          ^^^^^^^^^^^^                          
+                             ^^^^^^^^                                           
+                               File                                             
+                             "/home/user/tower-mcp/bin                          
+                             dings/ports/upstream/pypi                          
+                             /jupyter-mcp-server/.venv                          
+                             /lib/python3.13/site-pack                          
+                             ages/mcp/server/runner.py                          
+                             ", line 210, in _inner                             
+                                 result = await                                 
+                             self._wrap(entry.handler)                          
+                             (ctx, typed_params)                                
+                                          ^^^^^^^^^^^^                          
+                             ^^^^^^^^^^^^^^^^^^^^^^^^^                          
+                             ^^^^^^^^^^^^^                                      
+                               File                                             
+                             "/home/user/tower-mcp/bin                          
+                             dings/ports/upstream/pypi                          
+                             /jupyter-mcp-server/.venv                          
+                             /lib/python3.13/site-pack                          
+                             ages/mcp/server/_extensio                          
+                             ns.py", line 99, in                                
+                             __call__                                           
+                                 return await                                   
+                             handler(ctx, params)                               
+                                        ^^^^^^^^^^^^^^                          
+                             ^^^^^^^^^^^^                                       
+                               File                                             
+                             "/home/user/tower-mcp/bin                          
+                             dings/ports/upstream/pypi                          
+                             /jupyter-mcp-server/.venv                          
+                             /lib/python3.13/site-pack                          
+                             ages/mcp/server/_extensio                          
+                             ns.py", line 120, in                               
+                             __call__                                           
+                                 return await                                   
+                             handler(ctx, params)                               
+                                        ^^^^^^^^^^^^^^                          
+                             ^^^^^^^^^^^^                                       
+                               File                                             
+                             "/home/user/tower-mcp/bin                          
+                             dings/ports/upstream/pypi                          
+                             /jupyter-mcp-server/.venv                          
+                             /lib/python3.13/site-pack                          
+                             ages/mcp/server/mcpserver                          
+                             /server.py", line 576, in                          
+                             _handle_get_prompt                                 
+                                 return await                                   
+                             self.get_prompt(params.na                          
+                             me, params.arguments,                              
+                             context)                                           
+                                        ^^^^^^^^^^^^^^                          
+                             ^^^^^^^^^^^^^^^^^^^^^^^^^                          
+                             ^^^^^^^^^^^^^^^^^^^^^^                             
+                               File                                             
+                             "/home/user/tower-mcp/bin                          
+                             dings/ports/upstream/pypi                          
+                             /jupyter-mcp-server/.venv                          
+                             /lib/python3.13/site-pack                          
+                             ages/jupyter_mcp_server/s                          
+                             erver.py", line 433, in                            
+                             get_prompt                                         
+                                 return await                                   
+                             super().get_prompt(name,                           
+                             arguments, context)                                
+                                        ^^^^^^^^^^^^^^                          
+                             ^^^^^^^^^^^^^^^^^^^^^^^^^                          
+                             ^^^^^^^^^^^                                        
+                               File                                             
+                             "/home/user/tower-mcp/bin                          
+                             dings/ports/upstream/pypi                          
+                             /jupyter-mcp-server/.venv                          
+                             /lib/python3.13/site-pack                          
+                             ages/mcp/server/mcpserver                          
+                             /server.py", line 1460,                            
+                             in get_prompt                                      
+                                 raise                                          
+                             ValueError(str(e)) from e                          
+                             ValueError: Error                                  
+                             rendering prompt                                   
+                             jupyter_cite                                       
+Exception ignored in: <function JupyterKernelClient.__del__ at 0x7f177496b380>
+Traceback (most recent call last):
+  File "/home/user/tower-mcp/bindings/ports/upstream/pypi/jupyter-mcp-server/.venv/lib/python3.13/site-packages/jupyter_kernel_client/client.py", line 176, in __del__
+  File "/usr/local/lib/python3.13/logging/__init__.py", line 1554, in error
+  File "/usr/local/lib/python3.13/logging/__init__.py", line 1670, in _log
+  File "/usr/local/lib/python3.13/logging/__init__.py", line 1686, in handle
+  File "/usr/local/lib/python3.13/logging/__init__.py", line 1746, in callHandlers
+  File "/usr/local/lib/python3.13/logging/__init__.py", line 1027, in handle
+  File "/home/user/tower-mcp/bindings/ports/upstream/pypi/jupyter-mcp-server/.venv/lib/python3.13/site-packages/rich/logging.py", line 176, in emit
+  File "/home/user/tower-mcp/bindings/ports/upstream/pypi/jupyter-mcp-server/.venv/lib/python3.13/site-packages/rich/logging.py", line 237, in render
+  File "/home/user/tower-mcp/bindings/ports/upstream/pypi/jupyter-mcp-server/.venv/lib/python3.13/site-packages/rich/_log_render.py", line 43, in __call__
+ImportError: sys.meta_path is None, Python is likely shutting down
+Exception ignored in: <function JupyterKernelClient.__del__ at 0x7f177496b380>
+Traceback (most recent call last):
+  File "/home/user/tower-mcp/bindings/ports/upstream/pypi/jupyter-mcp-server/.venv/lib/python3.13/site-packages/jupyter_kernel_client/client.py", line 176, in __del__
+  File "/usr/local/lib/python3.13/logging/__init__.py", line 1554, in error
+  File "/usr/local/lib/python3.13/logging/__init__.py", line 1670, in _log
+  File "/usr/local/lib/python3.13/logging/__init__.py", line 1686, in handle
+  File "/usr/local/lib/python3.13/logging/__init__.py", line 1746, in callHandlers
+  File "/usr/local/lib/python3.13/logging/__init__.py", line 1027, in handle
+  File "/home/user/tower-mcp/bindings/ports/upstream/pypi/jupyter-mcp-server/.venv/lib/python3.13/site-packages/rich/logging.py", line 176, in emit
+  File "/home/user/tower-mcp/bindings/ports/upstream/pypi/jupyter-mcp-server/.venv/lib/python3.13/site-packages/rich/logging.py", line 237, in render
+  File "/home/user/tower-mcp/bindings/ports/upstream/pypi/jupyter-mcp-server/.venv/lib/python3.13/site-packages/rich/_log_render.py", line 43, in __call__
+ImportError: sys.meta_path is None, Python is likely shutting down
+Exception ignored in: <function JupyterKernelClient.__del__ at 0x7f177496b380>
+Traceback (most recent call last):
+  File "/home/user/tower-mcp/bindings/ports/upstream/pypi/jupyter-mcp-server/.venv/lib/python3.13/site-packages/jupyter_kernel_client/client.py", line 176, in __del__
+  File "/usr/local/lib/python3.13/logging/__init__.py", line 1554, in error
+  File "/usr/local/lib/python3.13/logging/__init__.py", line 1670, in _log
+  File "/usr/local/lib/python3.13/logging/__init__.py", line 1686, in handle
+  File "/usr/local/lib/python3.13/logging/__init__.py", line 1746, in callHandlers
+  File "/usr/local/lib/python3.13/logging/__init__.py", line 1027, in handle
+  File "/home/user/tower-mcp/bindings/ports/upstream/pypi/jupyter-mcp-server/.venv/lib/python3.13/site-packages/rich/logging.py", line 176, in emit
+  File "/home/user/tower-mcp/bindings/ports/upstream/pypi/jupyter-mcp-server/.venv/lib/python3.13/site-packages/rich/logging.py", line 237, in render
+  File "/home/user/tower-mcp/bindings/ports/upstream/pypi/jupyter-mcp-server/.venv/lib/python3.13/site-packages/rich/_log_render.py", line 43, in __call__
+ImportError: sys.meta_path is None, Python is likely shutting down

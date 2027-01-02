@@ -1,0 +1,3 @@
+{"result":{"protocolVersion":"2025-06-18","capabilities":{"logging":{},"tools":{"listChanged":true}},"serverInfo":{"name":"chrome_devtools","title":"Chrome DevTools MCP server","version":"1.17.0"}},"jsonrpc":"2.0","id":1}
+{"result":{"content":[{"type":"text","text":"## Pages\n1: about:blank\n2: Fixture (file:///home/user/tower-mcp/bindings/ports/upstream/_fixtures/files/page.html) [selected]"}]},"jsonrpc":"2.0","id":10}
+{"result":{"content":[{"type":"text","text":"## Pages\n1: about:blank\n2: Fixture (file:///home/user/tower-mcp/bindings/ports/upstream/_fixtures/files/page.html) [selected]"}]},"jsonrpc":"2.0","id":11}

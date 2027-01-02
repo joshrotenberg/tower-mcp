@@ -1,0 +1,5 @@
+{"jsonrpc":"2.0","id":1,"result":{"capabilities":{"prompts":{"listChanged":false},"resources":{"listChanged":false,"subscribe":false},"tools":{"listChanged":false}},"protocolVersion":"2025-06-18","serverInfo":{"name":"markitdown","version":""}}}
+{"jsonrpc":"2.0","id":2,"result":{"tools":[{"description":"Convert a resource described by an http:, https:, file: or data: URI to markdown","inputSchema":{"properties":{"uri":{"type":"string"}},"required":["uri"],"type":"object"},"name":"convert_to_markdown","outputSchema":{"properties":{"result":{"type":"string"}},"required":["result"],"type":"object"}}]}}
+{"jsonrpc":"2.0","id":3,"result":{"resources":[]}}
+{"jsonrpc":"2.0","id":4,"result":{"resourceTemplates":[]}}
+{"jsonrpc":"2.0","id":5,"result":{"prompts":[]}}

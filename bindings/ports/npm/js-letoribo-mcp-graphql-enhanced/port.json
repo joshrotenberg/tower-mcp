@@ -1,0 +1,6 @@
+{
+  "command": "node",
+  "args": ["${ENTRY_DIR}/launch.cjs", "${ENTRY_DIR}/../../upstream/_work/js-letoribo-mcp-graphql-enhanced-port/dist/index.js"],
+  "env": {"ENDPOINT": "http://127.0.0.1:8821/graphql"},
+  "source": "../../upstream/_work/js-letoribo-mcp-graphql-enhanced-port/dist"
+}

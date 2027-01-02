@@ -1,0 +1,30 @@
+{
+  "search": [
+    {"args": {"query": "tower mcp replay"}, "note": "the search host is unreachable in the recording (HTTPS_PROXY points at a closed port): the no-results answer and its log notifications"},
+    {"args": {"query": "tower mcp replay", "max_results": 3, "region": "de-de", "backend": "httpx"}},
+    {"args": {"query": "tower mcp replay", "backend": "curl"}, "note": "curl backend"},
+    {"args": {"query": "x", "backend": "telnet"}, "note": "unknown backend"},
+    {"args": {"query": "x", "max_results": "many"}, "note": "validation error"}
+  ],
+  "fetch_content": [
+    {"args": {"url": "http://127.0.0.1:8711/index.html"}, "note": "text mode"},
+    {"args": {"url": "http://127.0.0.1:8711/index.html", "parse_mode": "markdown"}},
+    {"args": {"url": "http://127.0.0.1:8711/index.html", "parse_mode": "main"}},
+    {"args": {"url": "http://127.0.0.1:8711/docs/guide.html", "max_length": 400}, "note": "first page of a long document"},
+    {"args": {"url": "http://127.0.0.1:8711/docs/guide.html", "start_index": 400, "max_length": 400}, "note": "second page, from the cache"},
+    {"args": {"url": "http://127.0.0.1:8711/docs/guide.html", "start_index": 10000000}, "note": "past the end"},
+    {"args": {"url": "http://127.0.0.1:8711/notes.txt"}},
+    {"args": {"url": "http://127.0.0.1:8711/data.json", "backend": "httpx"}},
+    {"args": {"url": "http://127.0.0.1:8711/missing.html"}, "note": "404"},
+    {"args": {"url": "ftp://127.0.0.1/file"}, "note": "not http"},
+    {"args": {"url": "ref://nope"}, "note": "unknown reference"},
+    {"args": {"url": "http://127.0.0.1:8711/index.html", "parse_mode": "pdf"}, "note": "unknown parse mode"},
+    {"args": {"url": "http://127.0.0.1:8711/index.html", "start_index": -5}},
+    {"args": {"url": "http://127.0.0.1:8711/index.html", "max_length": "lots"}, "note": "validation error"}
+  ],
+  "expand_link": [
+    {"args": {"token": "ref://abc123"}, "note": "tokens only come from live search results, so only the unknown-token answer can be recorded"},
+    {"args": {"token": "abc123"}},
+    {"args": {"token": ""}}
+  ]
+}

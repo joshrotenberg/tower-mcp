@@ -1,0 +1,18 @@
+{
+ "command": "/home/user/tower-mcp/bindings/ports/upstream/pypi/chroma-mcp/.venv/bin/python",
+ "args": [
+  "-c",
+  "from chroma_mcp import main; main()",
+  "--client-type",
+  "ephemeral"
+ ],
+ "env": {
+  "HOME": "/home/user/tower-mcp/bindings/ports/upstream/_work/py-chroma-mcp/home",
+  "XDG_CONFIG_HOME": "/home/user/tower-mcp/bindings/ports/upstream/_work/py-chroma-mcp/home/.config",
+  "XDG_DATA_HOME": "/home/user/tower-mcp/bindings/ports/upstream/_work/py-chroma-mcp/home/.local/share",
+  "XDG_CACHE_HOME": "/home/user/tower-mcp/bindings/ports/upstream/_work/py-chroma-mcp/home/.cache",
+  "PYTHONPATH": "${ENTRY_DIR}",
+  "OMP_NUM_THREADS": "1"
+ },
+ "source": "chroma_mcp"
+}

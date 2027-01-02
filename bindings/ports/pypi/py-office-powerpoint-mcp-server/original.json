@@ -1,0 +1,11 @@
+{
+ "command": "/home/user/tower-mcp/bindings/ports/upstream/pypi/office-powerpoint-mcp-server/.venv/bin/ppt_mcp_server",
+ "args": [],
+ "env": {
+  "HOME": "/home/user/tower-mcp/bindings/ports/upstream/_work/py-office-powerpoint-mcp-server/home",
+  "XDG_CONFIG_HOME": "/home/user/tower-mcp/bindings/ports/upstream/_work/py-office-powerpoint-mcp-server/home/.config",
+  "XDG_DATA_HOME": "/home/user/tower-mcp/bindings/ports/upstream/_work/py-office-powerpoint-mcp-server/home/.local/share",
+  "XDG_CACHE_HOME": "/home/user/tower-mcp/bindings/ports/upstream/_work/py-office-powerpoint-mcp-server/home/.cache"
+ },
+ "source": "../../upstream/_work/py-office-powerpoint-mcp-server-orig"
+}

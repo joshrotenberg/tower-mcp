@@ -1,0 +1,32 @@
+# Language bindings for tower-mcp. A workspace of its own, outside the library
+# workspace: nothing here is a dependency of the `tower-mcp` crate, and the
+# library stays free of any Python or Node runtime (see issue #1583).
+[workspace]
+resolver = "3"
+members = ["core", "python", "node", "bench/tm-load", "bench/native-echo"]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.90"
+license = "MIT OR Apache-2.0"
+repository = "https://github.com/joshrotenberg/tower-mcp"
+
+[workspace.dependencies]
+# The engine is pre-1.0, so the bindings pin one exact version.
+tower-mcp = { version = "=0.31.1", path = "../crates/tower-mcp", features = [
+    "http", "oauth", "jwks", "dynamic-tools", "schema-validation", "protocol-2026-07-28", "skills",
+] }
+tower-mcp-host = { path = "core" }
+serde = { version = "1", features = ["derive"] }
+serde_json = { version = "1.0.157", features = ["preserve_order"] }
+tokio = { version = "1.53.3", features = ["rt-multi-thread", "net", "sync", "time", "macros", "signal", "io-std", "io-util"] }
+axum = { version = "0.8" }
+futures = "0.3"
+tracing = "0.1"
+
+[profile.release]
+opt-level = 3
+lto = "thin"
+codegen-units = 1
+strip = "symbols"

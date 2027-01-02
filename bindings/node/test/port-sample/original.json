@@ -1,0 +1,5 @@
+{
+  "command": "node",
+  "args": ["${ENTRY_DIR}/../../../ports/replay/samples/node/server.mjs"],
+  "source": "../../../ports/replay/samples/node/server.mjs"
+}

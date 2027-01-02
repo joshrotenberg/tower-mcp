@@ -1,0 +1,7 @@
+{"command": "${ENTRY_DIR}/../../upstream/pypi/jupyter-mcp-server/.venv/bin/python",
+ "args": ["${ENTRY_DIR}/launch.py", "8721", "${FIXTURE}",
+          "${ENTRY_DIR}/../../upstream/pypi/jupyter-mcp-server/.venv/bin/jupyter-mcp-server",
+          "start", "--transport", "stdio", "--jupyter-url", "http://127.0.0.1:8721", "--jupyter-token", "fixture"],
+ "env": {"HOME": "${TMPDIR}/home", "XDG_CONFIG_HOME": "${TMPDIR}/home/.config"},
+ "timeoutSec": 120,
+ "source": "../../upstream/pypi/jupyter-mcp-server/.venv/lib/python3.13/site-packages/jupyter_mcp_server"}

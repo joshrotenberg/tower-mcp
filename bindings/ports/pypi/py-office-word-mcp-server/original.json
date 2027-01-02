@@ -1,0 +1,8 @@
+{
+ "command": "${ENTRY_DIR}/../../upstream/pypi/office-word-mcp-server/.venv/bin/word_mcp_server",
+ "args": [],
+ "env": {
+  "HOME": "${ENTRY_DIR}/../../upstream/_work/py-office-word-mcp-server/home"
+ },
+ "source": "../../upstream/pypi/office-word-mcp-server/.venv/lib/python3.13/site-packages/word_document_server"
+}

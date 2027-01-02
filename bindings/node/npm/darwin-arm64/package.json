@@ -1,0 +1,24 @@
+{
+  "name": "@tower-mcp/server-darwin-arm64",
+  "version": "0.1.0",
+  "description": "The darwin-arm64 binary for @tower-mcp/server",
+  "license": "(MIT OR Apache-2.0)",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/joshrotenberg/tower-mcp.git",
+    "directory": "bindings/node"
+  },
+  "main": "tower-mcp.darwin-arm64.node",
+  "files": [
+    "tower-mcp.darwin-arm64.node"
+  ],
+  "os": [
+    "darwin"
+  ],
+  "cpu": [
+    "arm64"
+  ],
+  "engines": {
+    "node": ">= 18"
+  }
+}

@@ -1,0 +1,15 @@
+{
+ "comment": "Started with an empty environment (env -i): the get-env tool returns the server's whole environment, and sessions are committed. deterministic.mjs (the same file on both sides) fixes Math.random and the wall clock; see PORT.md.",
+ "command": "env",
+ "args": [
+  "-i",
+  "PATH=/opt/node22/bin:/usr/bin:/bin",
+  "HOME=${TMPDIR}",
+  "node",
+  "--import",
+  "${ENTRY_DIR}/deterministic.mjs",
+  "/home/user/tower-mcp/bindings/ports/upstream/npm/modelcontextprotocol__server-everything/node_modules/@modelcontextprotocol/server-everything/dist/index.js",
+  "stdio"
+ ],
+ "source": "/home/user/tower-mcp/bindings/ports/upstream/npm/modelcontextprotocol__server-everything/node_modules/@modelcontextprotocol/server-everything/dist"
+}

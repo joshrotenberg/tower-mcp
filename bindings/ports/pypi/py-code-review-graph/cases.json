@@ -1,0 +1,84 @@
+{
+  "build_or_update_graph_tool": {"auto": false, "cases": [
+    {"args": {"full_rebuild": true}, "note": "full build of the fixture repository"},
+    {"args": {}, "note": "incremental update, nothing changed"},
+    {"args": {"base": "HEAD~1", "postprocess": "minimal"}, "note": "incremental against the previous commit"},
+    {"args": {"postprocess": "bogus"}, "note": "unknown postprocess level"},
+    {"args": {"repo_root": "${FIXTURE}/missing"}, "note": "repo_root that does not exist (ToolError)"}]},
+  "run_postprocess_tool": {"auto": false, "cases": [
+    {"args": {}, "note": "all steps"},
+    {"args": {"flows": false, "communities": false, "fts": true}, "note": "FTS only"}]},
+  "get_minimal_context_tool": {"auto": false, "cases": [
+    {"args": {"task": "review the cart change"}},
+    {"args": {"task": "debug checkout", "changed_files": ["shop/pricing.py"], "base": "HEAD"}}]},
+  "get_impact_radius_tool": {"auto": false, "cases": [
+    {"args": {}},
+    {"args": {"changed_files": ["shop/pricing.py"], "max_depth": 3, "detail_level": "minimal"}},
+    {"args": {"changed_files": ["shop/nope.py"]}, "note": "file not in the graph"}]},
+  "query_graph_tool": {"auto": false, "cases": [
+    {"args": {"pattern": "callers_of", "target": "add"}},
+    {"args": {"pattern": "callees_of", "target": "checkout", "detail_level": "minimal"}},
+    {"args": {"pattern": "importers_of", "target": "shop/pricing.py"}},
+    {"args": {"pattern": "tests_for", "target": "apply_tax"}},
+    {"args": {"pattern": "children_of", "target": "shop/cart.py", "max_results": 3}},
+    {"args": {"pattern": "file_summary", "target": "shop/cart.py"}},
+    {"args": {"pattern": "no_such_pattern", "target": "add"}, "note": "unknown pattern"},
+    {"args": {"pattern": "callers_of", "target": "does_not_exist"}, "note": "unknown symbol"}]},
+  "get_review_context_tool": {"auto": false, "cases": [
+    {"args": {}},
+    {"args": {"changed_files": ["shop/cart.py"], "include_source": false, "detail_level": "minimal"}}]},
+  "semantic_search_nodes_tool": {"auto": false, "cases": [
+    {"args": {"query": "cart"}},
+    {"args": {"query": "tax", "kind": "Function", "limit": 2, "include_source": true, "expand_neighbors": true}},
+    {"args": {"query": "zzzzqqq"}, "note": "no match"}]},
+  "embed_graph_tool": {"auto": false, "cases": [
+    {"args": {}, "note": "sentence-transformers is not installed: the tool reports that"},
+    {"args": {"provider": "bogus"}}]},
+  "list_graph_stats_tool": {"auto": false, "cases": [{"args": {}}]},
+  "get_docs_section_tool": {"auto": false, "cases": [
+    {"args": {"section_name": "usage"}}, {"args": {"section_name": "nope"}}]},
+  "find_large_functions_tool": {"auto": false, "cases": [
+    {"args": {"min_lines": 3}},
+    {"args": {"min_lines": 2, "kind": "Function", "file_path_pattern": "cart", "limit": 2, "detail_level": "minimal"}}]},
+  "list_flows_tool": {"auto": false, "cases": [
+    {"args": {}}, {"args": {"sort_by": "depth", "limit": 1, "detail_level": "minimal"}}]},
+  "get_flow_tool": {"auto": false, "cases": [
+    {"args": {"flow_name": "main", "include_source": true}},
+    {"args": {"flow_id": 3}},
+    {"args": {"flow_name": "nope"}}]},
+  "get_affected_flows_tool": {"auto": false, "cases": [
+    {"args": {}}, {"args": {"changed_files": ["shop/pricing.py"], "detail_level": "minimal"}}]},
+  "list_communities_tool": {"auto": false, "cases": [
+    {"args": {}}, {"args": {"sort_by": "cohesion", "min_size": 2, "detail_level": "minimal"}}]},
+  "get_community_tool": {"auto": false, "cases": [
+    {"args": {"community_name": "shop-item", "include_members": true}},
+    {"args": {"community_id": 3}},
+    {"args": {"community_name": "nope"}}]},
+  "get_architecture_overview_tool": {"auto": false, "cases": [
+    {"args": {}}, {"args": {"detail_level": "standard"}}]},
+  "detect_changes_tool": {"auto": false, "cases": [
+    {"args": {}},
+    {"args": {"base": "HEAD~1", "include_source": true, "detail_level": "minimal"}},
+    {"args": {"base": "no-such-ref"}, "note": "git ref that does not exist"}]},
+  "refactor_tool": {"auto": false, "cases": [
+    {"args": {"mode": "rename", "old_name": "add", "new_name": "plus"}},
+    {"args": {"mode": "dead_code"}},
+    {"args": {"mode": "suggest"}},
+    {"args": {"mode": "rename"}, "note": "missing names"}]},
+  "apply_refactor_tool": {"auto": false, "cases": [
+    {"args": {"refactor_id": "nope", "dry_run": true}, "note": "ids are random per preview, so only the not-found path can be replayed"}]},
+  "generate_wiki_tool": {"auto": false, "cases": [{"args": {}}, {"args": {"force": true}}]},
+  "get_wiki_page_tool": {"auto": false, "cases": [
+    {"args": {"community_name": "shop-item"}}, {"args": {"community_name": "nope"}}]},
+  "get_hub_nodes_tool": {"auto": false, "cases": [{"args": {}}, {"args": {"top_n": 2, "detail_level": "minimal"}}]},
+  "get_bridge_nodes_tool": {"auto": false, "cases": [{"args": {}}, {"args": {"top_n": 2, "detail_level": "minimal"}}]},
+  "get_knowledge_gaps_tool": {"auto": false, "cases": [{"args": {}}, {"args": {"max_per_category": 1, "detail_level": "minimal"}}]},
+  "get_surprising_connections_tool": {"auto": false, "cases": [{"args": {}}, {"args": {"top_n": 2, "detail_level": "minimal"}}]},
+  "get_suggested_questions_tool": {"auto": false, "cases": [{"args": {}}]},
+  "traverse_graph_tool": {"auto": false, "cases": [
+    {"args": {"query": "checkout"}},
+    {"args": {"query": "Cart", "mode": "dfs", "depth": 2, "token_budget": 500}}]},
+  "list_repos_tool": {"auto": false, "cases": [{"args": {}}]},
+  "cross_repo_search_tool": {"auto": false, "cases": [{"args": {"query": "cart"}}, {"args": {"query": "cart", "kind": "Function", "limit": 1, "repos": ["x"]}}]},
+  "$prompts": {"review_changes": [{"args": {"base": "main~1"}}], "debug_issue": [{"args": {"description": "checkout returns the wrong amount"}}]}
+}

@@ -1,0 +1,5 @@
+{
+ "command": "node",
+ "args": ["/home/user/tower-mcp/bindings/ports/upstream/npm/modelcontextprotocol__server-filesystem/node_modules/@modelcontextprotocol/server-filesystem/dist/index.js", "${FIXTURE}"],
+ "source": "/home/user/tower-mcp/bindings/ports/upstream/npm/modelcontextprotocol__server-filesystem/node_modules/@modelcontextprotocol/server-filesystem/dist"
+}

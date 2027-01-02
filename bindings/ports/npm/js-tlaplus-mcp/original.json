@@ -1,0 +1,12 @@
+{
+  "command": "node",
+  "args": [
+    "${ENTRY_DIR}/../../upstream/npm/tlaplus-mcp/node_modules/tlaplus-mcp/build/index.js"
+  ],
+  "source": "../../upstream/npm/tlaplus-mcp/node_modules/tlaplus-mcp/build",
+  "timeoutSec": 120,
+  "env": {
+    "JAVA_TOOL_OPTIONS": "",
+    "_JAVA_OPTIONS": ""
+  }
+}

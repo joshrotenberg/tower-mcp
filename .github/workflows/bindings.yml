@@ -1,0 +1,179 @@
+name: Bindings
+
+# Builds the Python wheels (and, in a later job, the npm packages) under
+# bindings/ for Linux, macOS and Windows, installs each into a clean
+# environment and smoke-tests it. Nothing here publishes: the wheels are only
+# uploaded as workflow artifacts.
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "bindings/**"
+      - "crates/**"
+      - ".github/workflows/bindings.yml"
+  pull_request:
+    branches: [main]
+    paths:
+      - "bindings/**"
+      - "crates/**"
+      - ".github/workflows/bindings.yml"
+
+permissions:
+  contents: read
+
+env:
+  CARGO_TERM_COLOR: always
+
+jobs:
+  python-wheels:
+    name: Python wheel (${{ matrix.name }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { name: linux-x86_64, os: ubuntu-latest, target: x86_64, manylinux: auto }
+          - { name: linux-aarch64, os: ubuntu-24.04-arm, target: aarch64, manylinux: auto }
+          - { name: macos-arm64, os: macos-latest, target: aarch64, manylinux: "" }
+          - { name: macos-x86_64, os: macos-15-intel, target: x86_64, manylinux: "" }
+          - { name: windows-x64, os: windows-latest, target: x64, manylinux: "" }
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.13"
+      - name: Build wheel
+        uses: PyO3/maturin-action@v1
+        with:
+          working-directory: bindings/python
+          target: ${{ matrix.target }}
+          manylinux: ${{ matrix.manylinux }}
+          args: --release --out dist
+          sccache: "true"
+      - name: Install the wheel into a clean environment
+        shell: bash
+        run: |
+          python -m venv smoke-env
+          if [ -x smoke-env/bin/python ]; then PY=smoke-env/bin/python; else PY=smoke-env/Scripts/python.exe; fi
+          "$PY" -m pip install --no-index --find-links bindings/python/dist tower-mcp
+          echo "PY=$PY" >> "$GITHUB_ENV"
+      - name: Smoke test (stdio and HTTP, sync and async handlers)
+        shell: bash
+        run: |
+          # Run from outside the source tree so the installed wheel is what gets imported.
+          cp bindings/python/ci_smoke.py "$RUNNER_TEMP/ci_smoke.py"
+          "$PY" "$RUNNER_TEMP/ci_smoke.py"
+      - uses: actions/upload-artifact@v7
+        with:
+          name: python-wheel-${{ matrix.name }}
+          path: bindings/python/dist/*.whl
+          if-no-files-found: error
+
+  python-sdist:
+    name: Python sdist
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - name: Build sdist
+        uses: PyO3/maturin-action@v1
+        with:
+          working-directory: bindings/python
+          command: sdist
+          args: --out dist
+      - uses: actions/upload-artifact@v7
+        with:
+          name: python-sdist
+          path: bindings/python/dist/*.tar.gz
+          if-no-files-found: error
+
+  node-addon:
+    name: npm package (${{ matrix.name }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { name: linux-x64-gnu, os: ubuntu-latest }
+          - { name: linux-arm64-gnu, os: ubuntu-24.04-arm }
+          - { name: darwin-arm64, os: macos-latest }
+          - { name: darwin-x64, os: macos-15-intel }
+          - { name: win32-x64-msvc, os: windows-latest }
+    defaults:
+      run:
+        working-directory: bindings/node
+    steps:
+      - uses: actions/checkout@v7
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: bindings
+      - uses: actions/setup-node@v7
+        with:
+          node-version: "22"
+      - run: npm ci
+      - name: Build the addon
+        run: npm run build
+      - name: Tests (HTTP, stdio, API)
+        run: npm test
+      - name: Pack, install into an empty directory, serve
+        run: npm run pack:check
+      - name: Pack the two tarballs for upload
+        shell: bash
+        run: |
+          mkdir -p dist
+          npm pack --pack-destination dist
+          (cd "npm/${{ matrix.name }}" && npm pack --pack-destination ../../dist)
+      - uses: actions/upload-artifact@v7
+        with:
+          name: npm-${{ matrix.name }}
+          path: bindings/node/dist/*.tgz
+          if-no-files-found: error
+
+  conformance:
+    name: Official conformance through the bindings
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: bindings
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - uses: actions/setup-node@v7
+        with:
+          node-version: "22"
+      - uses: astral-sh/setup-uv@v7
+      - name: Build the Python package into a venv
+        working-directory: bindings/python
+        run: |
+          python -m venv .venv
+          .venv/bin/pip install maturin
+          . .venv/bin/activate
+          maturin develop --release
+      - name: Python unit tests
+        working-directory: bindings/python
+        run: .venv/bin/python -m unittest discover -s tests
+      - name: Python unit tests with pydantic, on the oldest supported Python
+        working-directory: bindings/python
+        run: |
+          uv venv -p 3.10 .venv310
+          uv pip install --python .venv310/bin/python pydantic
+          PYTHONPATH=python .venv310/bin/python -m unittest discover -s tests
+      - name: Conformance, Python (2025-11-25, 2025-06-18, 2026-07-28)
+        run: bindings/python/conformance/run.sh
+      - name: Build the Node addon
+        working-directory: bindings/node
+        run: |
+          npm ci
+          npm run build
+      - name: Conformance, Node (2025-11-25, 2025-06-18, 2026-07-28)
+        run: bindings/node/conformance/run.sh
+      - name: Host crate tests, format and lint
+        working-directory: bindings
+        run: |
+          cargo fmt --all -- --check
+          cargo clippy --workspace --all-targets -- -D warnings
+          cargo test -p tower-mcp-host

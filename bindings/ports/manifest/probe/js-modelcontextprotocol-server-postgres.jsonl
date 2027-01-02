@@ -1,0 +1,5 @@
+{"result":{"protocolVersion":"2024-11-05","capabilities":{"resources":{},"tools":{}},"serverInfo":{"name":"example-servers/postgres","version":"0.1.0"}},"jsonrpc":"2.0","id":1}
+{"result":{"tools":[{"name":"query","description":"Run a read-only SQL query","inputSchema":{"type":"object","properties":{"sql":{"type":"string"}}}}]},"jsonrpc":"2.0","id":2}
+{"result":{"resources":[{"uri":"postgres://postgres@127.0.0.1:8301/t/schema","mimeType":"application/json","name":"\"t\" database schema"}]},"jsonrpc":"2.0","id":3}
+{"jsonrpc":"2.0","id":4,"error":{"code":-32601,"message":"Method not found"}}
+{"jsonrpc":"2.0","id":5,"error":{"code":-32601,"message":"Method not found"}}

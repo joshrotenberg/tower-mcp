@@ -1,0 +1,36 @@
+Error executing query (EXPLAIN (FORMAT JSON) select * from shop.nope): relation "shop.nope" does not exist
+LINE 1: EXPLAIN (FORMAT JSON) select * from shop.nope
+                                            ^
+Error executing query (EXPLAIN (FORMAT JSON) replay): syntax error at or near "replay"
+LINE 1: EXPLAIN (FORMAT JSON) replay
+                              ^
+Error executing query (EXPLAIN (FORMAT JSON) replay): syntax error at or near "replay"
+LINE 1: EXPLAIN (FORMAT JSON) replay
+                              ^
+Extension pg_stat_statements is not installed
+Extension pg_stat_statements is not installed
+Extension pg_stat_statements is not installed
+Error executing query (select * from shop.nope): relation "shop.nope" does not exist
+LINE 1: select * from shop.nope
+                      ^
+Error executing query: relation "shop.nope" does not exist
+LINE 1: select * from shop.nope
+                      ^
+Error executing query (selec 1): syntax error at or near "selec"
+LINE 1: selec 1
+        ^
+Error executing query: syntax error at or near "selec"
+LINE 1: selec 1
+        ^
+Error executing query (all): syntax error at or near "all"
+LINE 1: all
+        ^
+Error executing query: syntax error at or near "all"
+LINE 1: all
+        ^
+Error executing query (all): syntax error at or near "all"
+LINE 1: all
+        ^
+Error executing query: syntax error at or near "all"
+LINE 1: all
+        ^

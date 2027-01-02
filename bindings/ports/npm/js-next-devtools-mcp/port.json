@@ -1,0 +1,12 @@
+{
+ "command": "node",
+ "args": [
+  "${ENTRY_DIR}/../../upstream/_work/js-next-devtools-mcp-port/dist/index.js"
+ ],
+ "env": {
+  "HOME": "${TMPDIR}/home",
+  "NEXT_TELEMETRY_DISABLED": "1"
+ },
+ "cwd": "../../upstream/npm/next-devtools-mcp/fixture-nextproj",
+ "source": "../../upstream/_work/js-next-devtools-mcp-port/dist"
+}

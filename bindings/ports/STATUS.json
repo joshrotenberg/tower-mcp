@@ -1,0 +1,1332 @@
+{
+ "generatedAt": "2026-12-30T16:24:54+00:00",
+ "verified": true,
+ "totals": {
+  "ports": 40,
+  "pass": 40,
+  "pass-with-waivers": 0,
+  "fail": 0,
+  "missing": 0,
+  "complete": 40,
+  "byEcosystem": {
+   "npm": {
+    "ports": 20,
+    "pass": 20,
+    "pass-with-waivers": 0,
+    "fail": 0,
+    "missing": 0,
+    "answers": {
+     "ports": 20,
+     "requests": 1275,
+     "matched": 1275,
+     "byteForByte": 1007,
+     "normalised": 268,
+     "normalisers": {
+      "fixture-path": 207,
+      "server-info": 7,
+      "unstable-in-original": 69,
+      "validation-error-text": 30
+     }
+    }
+   },
+   "pypi": {
+    "ports": 20,
+    "pass": 20,
+    "pass-with-waivers": 0,
+    "fail": 0,
+    "missing": 0,
+    "answers": {
+     "ports": 20,
+     "requests": 2385,
+     "matched": 2385,
+     "byteForByte": 1973,
+     "normalised": 412,
+     "normalisers": {
+      "empty-prompt-arguments": 3,
+      "fixture-path": 218,
+      "framework-fingerprint": 137,
+      "schema-cosmetic": 12,
+      "server-info": 20,
+      "unstable-in-original": 58,
+      "validation-error-text": 3
+     }
+    }
+   }
+  },
+  "answers": {
+   "ports": 40,
+   "requests": 3660,
+   "matched": 3660,
+   "byteForByte": 2980,
+   "normalised": 680,
+   "normalisers": {
+    "empty-prompt-arguments": 3,
+    "fixture-path": 425,
+    "framework-fingerprint": 137,
+    "schema-cosmetic": 12,
+    "server-info": 27,
+    "unstable-in-original": 127,
+    "validation-error-text": 33
+   }
+  }
+ },
+ "binding": {
+  "node": {
+   "ecosystem": "npm",
+   "current": {
+    "nativeSha256": "96fc03d1e1e1c6886b35e01e80dfc1064b08248a423aaa8116976c99dce12c91",
+    "packageSha256": "1d1232c4b82c5f40f863d7c66943cd58ff0daaf5d9e5cc84d4d664f85f3213e1",
+    "from": "/home/user/tower-mcp/bindings/node/tower-mcp.linux-x64-gnu.node"
+   },
+   "ranOn": [
+    {
+     "nativeSha256": "96fc03d1e1e1c6886b35e01e80dfc1064b08248a423aaa8116976c99dce12c91",
+     "packageSha256": "1d1232c4b82c5f40f863d7c66943cd58ff0daaf5d9e5cc84d4d664f85f3213e1",
+     "ports": [
+      "js-bytebase-dbhub",
+      "js-chrome-devtools-mcp",
+      "js-drawio-mcp",
+      "js-eslint-mcp",
+      "js-letoribo-mcp-graphql-enhanced",
+      "js-modelcontextprotocol-server-everything",
+      "js-modelcontextprotocol-server-filesystem",
+      "js-modelcontextprotocol-server-memory",
+      "js-modelcontextprotocol-server-pdf",
+      "js-modelcontextprotocol-server-postgres",
+      "js-modelcontextprotocol-server-sequential-thinking",
+      "js-next-devtools-mcp",
+      "js-pandacss-mcp",
+      "js-playwright-mcp",
+      "js-qwen-code-node-repl-mcp",
+      "js-react-grab-mcp",
+      "js-shopify-dev-mcp",
+      "js-tlaplus-mcp",
+      "js-ui5-mcp-server",
+      "js-wonderwhy-er-desktop-commander"
+     ]
+    }
+   ],
+   "problems": [],
+   "ok": true
+  },
+  "python": {
+   "ecosystem": "pypi",
+   "current": {
+    "nativeSha256": "e1c7a0de0f54c037cc2a887acd02ecaa7e32f31476cf7a1ac40b2ab24d546e7c",
+    "packageSha256": "f25f3128ed385ed715c7ea89903a16a629e2bbe619b2aef599ff486f1318c6f9",
+    "wheelSha256": "c2dc01742d75445214579a566cdc7ebcefaf523ea4e1725dd1f1cc36b831af2d",
+    "from": "/home/user/tower-mcp/bindings/target/wheels/tower_mcp-0.1.0-cp310-abi3-manylinux_2_38_x86_64.whl"
+   },
+   "ranOn": [
+    {
+     "nativeSha256": "e1c7a0de0f54c037cc2a887acd02ecaa7e32f31476cf7a1ac40b2ab24d546e7c",
+     "packageSha256": "f25f3128ed385ed715c7ea89903a16a629e2bbe619b2aef599ff486f1318c6f9",
+     "ports": [
+      "py-awslabs-aws-documentation-mcp-server",
+      "py-awslabs-aws-iac-mcp-server",
+      "py-basic-memory",
+      "py-chroma-mcp",
+      "py-code-review-graph",
+      "py-dbt-mcp",
+      "py-duckduckgo-mcp-server",
+      "py-excel-mcp-server",
+      "py-jupyter-mcp-server",
+      "py-markitdown-mcp",
+      "py-mcp-brasil",
+      "py-mcp-clickhouse",
+      "py-mcp-server-calculator",
+      "py-mcp-server-fetch",
+      "py-mcp-server-git",
+      "py-mcp-server-time",
+      "py-office-powerpoint-mcp-server",
+      "py-office-word-mcp-server",
+      "py-postgres-mcp",
+      "py-serena-agent"
+     ]
+    }
+   ],
+   "problems": [],
+   "ok": true
+  }
+ },
+ "ports": [
+  {
+   "ecosystem": "npm",
+   "id": "js-bytebase-dbhub",
+   "verdict": "pass",
+   "requests": 34,
+   "passed": 34,
+   "failed": 0,
+   "skipped": 0,
+   "exact": 34,
+   "normalised": 0,
+   "tools": 2,
+   "normalisers": {},
+   "waivers": [],
+   "rules": {},
+   "linesChanged": {
+    "added": 5,
+    "removed": 5
+   },
+   "problems": [],
+   "verified": true,
+   "binding": {
+    "nativeSha256": "96fc03d1e1e1c6886b35e01e80dfc1064b08248a423aaa8116976c99dce12c91",
+    "packageSha256": "1d1232c4b82c5f40f863d7c66943cd58ff0daaf5d9e5cc84d4d664f85f3213e1",
+    "path": "/home/user/tower-mcp/bindings/node/tower-mcp.linux-x64-gnu.node"
+   }
+  },
+  {
+   "ecosystem": "npm",
+   "id": "js-chrome-devtools-mcp",
+   "verdict": "pass",
+   "requests": 166,
+   "passed": 166,
+   "failed": 0,
+   "skipped": 0,
+   "exact": 129,
+   "normalised": 37,
+   "tools": 38,
+   "normalisers": {
+    "fixture-path": 36,
+    "unstable-in-original": 3,
+    "validation-error-text": 1
+   },
+   "waivers": [],
+   "rules": {},
+   "linesChanged": {
+    "added": 2,
+    "removed": 2
+   },
+   "problems": [],
+   "verified": true,
+   "binding": {
+    "nativeSha256": "96fc03d1e1e1c6886b35e01e80dfc1064b08248a423aaa8116976c99dce12c91",
+    "packageSha256": "1d1232c4b82c5f40f863d7c66943cd58ff0daaf5d9e5cc84d4d664f85f3213e1",
+    "path": "/home/user/tower-mcp/bindings/ports/upstream/_work/js-chrome-devtools-mcp-port/node_modules/@tower-mcp/server/tower-mcp.linux-x64-gnu.node"
+   }
+  },
+  {
+   "ecosystem": "npm",
+   "id": "js-drawio-mcp",
+   "verdict": "pass",
+   "requests": 68,
+   "passed": 68,
+   "failed": 0,
+   "skipped": 0,
+   "exact": 55,
+   "normalised": 13,
+   "tools": 9,
+   "normalisers": {
+    "fixture-path": 11,
+    "server-info": 1,
+    "unstable-in-original": 1
+   },
+   "waivers": [],
+   "rules": {},
+   "linesChanged": {
+    "added": 3,
+    "removed": 3
+   },
+   "problems": [],
+   "verified": true,
+   "binding": {
+    "nativeSha256": "96fc03d1e1e1c6886b35e01e80dfc1064b08248a423aaa8116976c99dce12c91",
+    "packageSha256": "1d1232c4b82c5f40f863d7c66943cd58ff0daaf5d9e5cc84d4d664f85f3213e1",
+    "path": "/home/user/tower-mcp/bindings/node/tower-mcp.linux-x64-gnu.node"
+   }
+  },
+  {
+   "ecosystem": "npm",
+   "id": "js-eslint-mcp",
+   "verdict": "pass",
+   "requests": 17,
+   "passed": 17,
+   "failed": 0,
+   "skipped": 0,
+   "exact": 13,
+   "normalised": 4,
+   "tools": 1,
+   "normalisers": {
+    "fixture-path": 4
+   },
+   "waivers": [],
+   "rules": {},
+   "linesChanged": {
+    "added": 2,
+    "removed": 2
+   },
+   "problems": [],
+   "verified": true,
+   "binding": {
+    "nativeSha256": "96fc03d1e1e1c6886b35e01e80dfc1064b08248a423aaa8116976c99dce12c91",
+    "packageSha256": "1d1232c4b82c5f40f863d7c66943cd58ff0daaf5d9e5cc84d4d664f85f3213e1",
+    "path": "/home/user/tower-mcp/bindings/node/tower-mcp.linux-x64-gnu.node"
+   }
+  },
+  {
+   "ecosystem": "npm",
+   "id": "js-letoribo-mcp-graphql-enhanced",
+   "verdict": "pass",
+   "requests": 43,
+   "passed": 43,
+   "failed": 0,
+   "skipped": 0,
+   "exact": 41,
+   "normalised": 2,
+   "tools": 3,
+   "normalisers": {
+    "server-info": 1,
+    "unstable-in-original": 1
+   },
+   "waivers": [],
+   "rules": {},
+   "linesChanged": {
+    "added": 2,
+    "removed": 2
+   },
+   "problems": [],
+   "verified": true,
+   "binding": {
+    "nativeSha256": "96fc03d1e1e1c6886b35e01e80dfc1064b08248a423aaa8116976c99dce12c91",
+    "packageSha256": "1d1232c4b82c5f40f863d7c66943cd58ff0daaf5d9e5cc84d4d664f85f3213e1",
+    "path": "/home/user/tower-mcp/bindings/node/tower-mcp.linux-x64-gnu.node"
+   }
+  },
+  {
+   "ecosystem": "npm",
+   "id": "js-modelcontextprotocol-server-everything",
+   "verdict": "pass",
+   "requests": 150,
+   "passed": 150,
+   "failed": 0,
+   "skipped": 0,
+   "exact": 138,
+   "normalised": 12,
+   "tools": 20,
+   "normalisers": {
+    "fixture-path": 4,
+    "validation-error-text": 8
+   },
+   "waivers": [],
+   "rules": {},
+   "linesChanged": {
+    "added": 25,
+    "removed": 25
+   },
+   "problems": [],
+   "verified": true,
+   "binding": {
+    "nativeSha256": "96fc03d1e1e1c6886b35e01e80dfc1064b08248a423aaa8116976c99dce12c91",
+    "packageSha256": "1d1232c4b82c5f40f863d7c66943cd58ff0daaf5d9e5cc84d4d664f85f3213e1",
+    "path": "/home/user/tower-mcp/bindings/node/tower-mcp.linux-x64-gnu.node"
+   }
+  },
+  {
+   "ecosystem": "npm",
+   "id": "js-modelcontextprotocol-server-filesystem",
+   "verdict": "pass",
+   "requests": 109,
+   "passed": 109,
+   "failed": 0,
+   "skipped": 0,
+   "exact": 57,
+   "normalised": 52,
+   "tools": 18,
+   "normalisers": {
+    "fixture-path": 48,
+    "server-info": 1,
+    "unstable-in-original": 3,
+    "validation-error-text": 1
+   },
+   "waivers": [],
+   "rules": {},
+   "linesChanged": {
+    "added": 6,
+    "removed": 6
+   },
+   "problems": [],
+   "verified": true,
+   "binding": {
+    "nativeSha256": "96fc03d1e1e1c6886b35e01e80dfc1064b08248a423aaa8116976c99dce12c91",
+    "packageSha256": "1d1232c4b82c5f40f863d7c66943cd58ff0daaf5d9e5cc84d4d664f85f3213e1",
+    "path": "/home/user/tower-mcp/bindings/node/tower-mcp.linux-x64-gnu.node"
+   }
+  },
+  {
+   "ecosystem": "npm",
+   "id": "js-modelcontextprotocol-server-memory",
+   "verdict": "pass",
+   "requests": 60,
+   "passed": 60,
+   "failed": 0,
+   "skipped": 0,
+   "exact": 60,
+   "normalised": 0,
+   "tools": 9,
+   "normalisers": {},
+   "waivers": [],
+   "rules": {},
+   "linesChanged": {
+    "added": 4,
+    "removed": 4
+   },
+   "problems": [],
+   "verified": true,
+   "binding": {
+    "nativeSha256": "96fc03d1e1e1c6886b35e01e80dfc1064b08248a423aaa8116976c99dce12c91",
+    "packageSha256": "1d1232c4b82c5f40f863d7c66943cd58ff0daaf5d9e5cc84d4d664f85f3213e1",
+    "path": "/home/user/tower-mcp/bindings/node/tower-mcp.linux-x64-gnu.node"
+   }
+  },
+  {
+   "ecosystem": "npm",
+   "id": "js-modelcontextprotocol-server-pdf",
+   "verdict": "pass",
+   "requests": 57,
+   "passed": 57,
+   "failed": 0,
+   "skipped": 0,
+   "exact": 43,
+   "normalised": 14,
+   "tools": 9,
+   "normalisers": {
+    "fixture-path": 10,
+    "server-info": 1,
+    "unstable-in-original": 4,
+    "validation-error-text": 1
+   },
+   "waivers": [],
+   "rules": {},
+   "linesChanged": {
+    "added": 5,
+    "removed": 5
+   },
+   "problems": [],
+   "verified": true,
+   "binding": {
+    "nativeSha256": "96fc03d1e1e1c6886b35e01e80dfc1064b08248a423aaa8116976c99dce12c91",
+    "packageSha256": "1d1232c4b82c5f40f863d7c66943cd58ff0daaf5d9e5cc84d4d664f85f3213e1",
+    "path": "/home/user/tower-mcp/bindings/node/tower-mcp.linux-x64-gnu.node"
+   }
+  },
+  {
+   "ecosystem": "npm",
+   "id": "js-modelcontextprotocol-server-postgres",
+   "verdict": "pass",
+   "requests": 23,
+   "passed": 23,
+   "failed": 0,
+   "skipped": 0,
+   "exact": 22,
+   "normalised": 1,
+   "tools": 1,
+   "normalisers": {
+    "server-info": 1
+   },
+   "waivers": [],
+   "rules": {},
+   "linesChanged": {
+    "added": 4,
+    "removed": 3
+   },
+   "problems": [],
+   "verified": true,
+   "binding": {
+    "nativeSha256": "96fc03d1e1e1c6886b35e01e80dfc1064b08248a423aaa8116976c99dce12c91",
+    "packageSha256": "1d1232c4b82c5f40f863d7c66943cd58ff0daaf5d9e5cc84d4d664f85f3213e1",
+    "path": "/home/user/tower-mcp/bindings/node/tower-mcp.linux-x64-gnu.node"
+   }
+  },
+  {
+   "ecosystem": "npm",
+   "id": "js-modelcontextprotocol-server-sequential-thinking",
+   "verdict": "pass",
+   "requests": 21,
+   "passed": 21,
+   "failed": 0,
+   "skipped": 0,
+   "exact": 21,
+   "normalised": 0,
+   "tools": 1,
+   "normalisers": {},
+   "waivers": [],
+   "rules": {},
+   "linesChanged": {
+    "added": 4,
+    "removed": 4
+   },
+   "problems": [],
+   "verified": true,
+   "binding": {
+    "nativeSha256": "96fc03d1e1e1c6886b35e01e80dfc1064b08248a423aaa8116976c99dce12c91",
+    "packageSha256": "1d1232c4b82c5f40f863d7c66943cd58ff0daaf5d9e5cc84d4d664f85f3213e1",
+    "path": "/home/user/tower-mcp/bindings/node/tower-mcp.linux-x64-gnu.node"
+   }
+  },
+  {
+   "ecosystem": "npm",
+   "id": "js-next-devtools-mcp",
+   "verdict": "pass",
+   "requests": 35,
+   "passed": 35,
+   "failed": 0,
+   "skipped": 0,
+   "exact": 32,
+   "normalised": 3,
+   "tools": 4,
+   "normalisers": {
+    "fixture-path": 2,
+    "server-info": 1
+   },
+   "waivers": [],
+   "rules": {},
+   "linesChanged": {
+    "added": 4,
+    "removed": 4
+   },
+   "problems": [],
+   "verified": true,
+   "binding": {
+    "nativeSha256": "96fc03d1e1e1c6886b35e01e80dfc1064b08248a423aaa8116976c99dce12c91",
+    "packageSha256": "1d1232c4b82c5f40f863d7c66943cd58ff0daaf5d9e5cc84d4d664f85f3213e1",
+    "path": "/home/user/tower-mcp/bindings/node/tower-mcp.linux-x64-gnu.node"
+   }
+  },
+  {
+   "ecosystem": "npm",
+   "id": "js-pandacss-mcp",
+   "verdict": "pass",
+   "requests": 61,
+   "passed": 61,
+   "failed": 0,
+   "skipped": 0,
+   "exact": 47,
+   "normalised": 14,
+   "tools": 12,
+   "normalisers": {
+    "fixture-path": 7,
+    "validation-error-text": 7
+   },
+   "waivers": [],
+   "rules": {},
+   "linesChanged": {
+    "added": 2,
+    "removed": 2
+   },
+   "problems": [],
+   "verified": true,
+   "binding": {
+    "nativeSha256": "96fc03d1e1e1c6886b35e01e80dfc1064b08248a423aaa8116976c99dce12c91",
+    "packageSha256": "1d1232c4b82c5f40f863d7c66943cd58ff0daaf5d9e5cc84d4d664f85f3213e1",
+    "path": "/home/user/tower-mcp/bindings/node/tower-mcp.linux-x64-gnu.node"
+   }
+  },
+  {
+   "ecosystem": "npm",
+   "id": "js-playwright-mcp",
+   "verdict": "pass",
+   "requests": 137,
+   "passed": 137,
+   "failed": 0,
+   "skipped": 0,
+   "exact": 92,
+   "normalised": 45,
+   "tools": 25,
+   "normalisers": {
+    "fixture-path": 42,
+    "unstable-in-original": 28,
+    "validation-error-text": 2
+   },
+   "waivers": [],
+   "rules": {},
+   "linesChanged": {
+    "added": 7,
+    "removed": 6
+   },
+   "problems": [],
+   "verified": true,
+   "binding": {
+    "nativeSha256": "96fc03d1e1e1c6886b35e01e80dfc1064b08248a423aaa8116976c99dce12c91",
+    "packageSha256": "1d1232c4b82c5f40f863d7c66943cd58ff0daaf5d9e5cc84d4d664f85f3213e1",
+    "path": "/home/user/tower-mcp/bindings/ports/upstream/_work/js-playwright-mcp-port/node_modules/@tower-mcp/server/tower-mcp.linux-x64-gnu.node"
+   }
+  },
+  {
+   "ecosystem": "npm",
+   "id": "js-qwen-code-node-repl-mcp",
+   "verdict": "pass",
+   "requests": 29,
+   "passed": 29,
+   "failed": 0,
+   "skipped": 0,
+   "exact": 27,
+   "normalised": 2,
+   "tools": 2,
+   "normalisers": {
+    "fixture-path": 1,
+    "unstable-in-original": 1,
+    "validation-error-text": 1
+   },
+   "waivers": [],
+   "rules": {},
+   "linesChanged": {
+    "added": 2,
+    "removed": 2
+   },
+   "problems": [],
+   "verified": true,
+   "binding": {
+    "nativeSha256": "96fc03d1e1e1c6886b35e01e80dfc1064b08248a423aaa8116976c99dce12c91",
+    "packageSha256": "1d1232c4b82c5f40f863d7c66943cd58ff0daaf5d9e5cc84d4d664f85f3213e1",
+    "path": "/home/user/tower-mcp/bindings/ports/upstream/_work/js-qwen-code-node-repl-mcp-port/node_modules/@tower-mcp/server/tower-mcp.linux-x64-gnu.node"
+   }
+  },
+  {
+   "ecosystem": "npm",
+   "id": "js-react-grab-mcp",
+   "verdict": "pass",
+   "requests": 15,
+   "passed": 15,
+   "failed": 0,
+   "skipped": 0,
+   "exact": 14,
+   "normalised": 1,
+   "tools": 1,
+   "normalisers": {
+    "validation-error-text": 1
+   },
+   "waivers": [],
+   "rules": {},
+   "linesChanged": {
+    "added": 5,
+    "removed": 4
+   },
+   "problems": [],
+   "verified": true,
+   "binding": {
+    "nativeSha256": "96fc03d1e1e1c6886b35e01e80dfc1064b08248a423aaa8116976c99dce12c91",
+    "packageSha256": "1d1232c4b82c5f40f863d7c66943cd58ff0daaf5d9e5cc84d4d664f85f3213e1",
+    "path": "/home/user/tower-mcp/bindings/ports/upstream/_work/js-react-grab-mcp-port/node_modules/@tower-mcp/server/tower-mcp.linux-x64-gnu.node"
+   }
+  },
+  {
+   "ecosystem": "npm",
+   "id": "js-shopify-dev-mcp",
+   "verdict": "pass",
+   "requests": 43,
+   "passed": 43,
+   "failed": 0,
+   "skipped": 0,
+   "exact": 39,
+   "normalised": 4,
+   "tools": 5,
+   "normalisers": {
+    "fixture-path": 2,
+    "unstable-in-original": 3
+   },
+   "waivers": [],
+   "rules": {},
+   "linesChanged": {
+    "added": 3,
+    "removed": 2
+   },
+   "problems": [],
+   "verified": true,
+   "binding": {
+    "nativeSha256": "96fc03d1e1e1c6886b35e01e80dfc1064b08248a423aaa8116976c99dce12c91",
+    "packageSha256": "1d1232c4b82c5f40f863d7c66943cd58ff0daaf5d9e5cc84d4d664f85f3213e1",
+    "path": "/home/user/tower-mcp/bindings/ports/upstream/_work/js-shopify-dev-mcp-port/node_modules/@tower-mcp/server/tower-mcp.linux-x64-gnu.node"
+   }
+  },
+  {
+   "ecosystem": "npm",
+   "id": "js-tlaplus-mcp",
+   "verdict": "pass",
+   "requests": 32,
+   "passed": 32,
+   "failed": 0,
+   "skipped": 0,
+   "exact": 24,
+   "normalised": 8,
+   "tools": 3,
+   "normalisers": {
+    "fixture-path": 7,
+    "server-info": 1,
+    "unstable-in-original": 7
+   },
+   "waivers": [],
+   "rules": {},
+   "linesChanged": {
+    "added": 3,
+    "removed": 3
+   },
+   "problems": [],
+   "verified": true,
+   "binding": {
+    "nativeSha256": "96fc03d1e1e1c6886b35e01e80dfc1064b08248a423aaa8116976c99dce12c91",
+    "packageSha256": "1d1232c4b82c5f40f863d7c66943cd58ff0daaf5d9e5cc84d4d664f85f3213e1",
+    "path": "/home/user/tower-mcp/bindings/node/tower-mcp.linux-x64-gnu.node"
+   }
+  },
+  {
+   "ecosystem": "npm",
+   "id": "js-ui5-mcp-server",
+   "verdict": "pass",
+   "requests": 53,
+   "passed": 53,
+   "failed": 0,
+   "skipped": 0,
+   "exact": 39,
+   "normalised": 14,
+   "tools": 10,
+   "normalisers": {
+    "fixture-path": 11,
+    "validation-error-text": 3
+   },
+   "waivers": [],
+   "rules": {},
+   "linesChanged": {
+    "added": 6,
+    "removed": 6
+   },
+   "problems": [],
+   "verified": true,
+   "binding": {
+    "nativeSha256": "96fc03d1e1e1c6886b35e01e80dfc1064b08248a423aaa8116976c99dce12c91",
+    "packageSha256": "1d1232c4b82c5f40f863d7c66943cd58ff0daaf5d9e5cc84d4d664f85f3213e1",
+    "path": "/home/user/tower-mcp/bindings/node/tower-mcp.linux-x64-gnu.node"
+   }
+  },
+  {
+   "ecosystem": "npm",
+   "id": "js-wonderwhy-er-desktop-commander",
+   "verdict": "pass",
+   "requests": 122,
+   "passed": 122,
+   "failed": 0,
+   "skipped": 0,
+   "exact": 80,
+   "normalised": 42,
+   "tools": 25,
+   "normalisers": {
+    "fixture-path": 22,
+    "unstable-in-original": 18,
+    "validation-error-text": 5
+   },
+   "waivers": [],
+   "rules": {},
+   "linesChanged": {
+    "added": 3,
+    "removed": 3
+   },
+   "problems": [],
+   "verified": true,
+   "binding": {
+    "nativeSha256": "96fc03d1e1e1c6886b35e01e80dfc1064b08248a423aaa8116976c99dce12c91",
+    "packageSha256": "1d1232c4b82c5f40f863d7c66943cd58ff0daaf5d9e5cc84d4d664f85f3213e1",
+    "path": "/home/user/tower-mcp/bindings/node/tower-mcp.linux-x64-gnu.node"
+   }
+  },
+  {
+   "ecosystem": "pypi",
+   "id": "py-awslabs-aws-documentation-mcp-server",
+   "verdict": "pass",
+   "requests": 43,
+   "passed": 43,
+   "failed": 0,
+   "skipped": 0,
+   "exact": 41,
+   "normalised": 2,
+   "tools": 5,
+   "normalisers": {
+    "schema-cosmetic": 1,
+    "server-info": 1
+   },
+   "waivers": [],
+   "rules": {},
+   "linesChanged": {
+    "added": 4,
+    "removed": 4
+   },
+   "problems": [],
+   "verified": true,
+   "binding": {
+    "nativeSha256": "e1c7a0de0f54c037cc2a887acd02ecaa7e32f31476cf7a1ac40b2ab24d546e7c",
+    "packageSha256": "f25f3128ed385ed715c7ea89903a16a629e2bbe619b2aef599ff486f1318c6f9",
+    "path": "/home/user/tower-mcp/bindings/ports/upstream/pypi/awslabs.aws-documentation-mcp-server/.venv/lib/python3.13/site-packages/tower_mcp/_native.abi3.so"
+   }
+  },
+  {
+   "ecosystem": "pypi",
+   "id": "py-awslabs-aws-iac-mcp-server",
+   "verdict": "pass",
+   "requests": 60,
+   "passed": 60,
+   "failed": 0,
+   "skipped": 0,
+   "exact": 34,
+   "normalised": 26,
+   "tools": 9,
+   "normalisers": {
+    "framework-fingerprint": 26,
+    "server-info": 1,
+    "unstable-in-original": 2
+   },
+   "waivers": [],
+   "rules": {},
+   "linesChanged": {
+    "added": 8,
+    "removed": 8
+   },
+   "problems": [],
+   "verified": true,
+   "binding": {
+    "nativeSha256": "e1c7a0de0f54c037cc2a887acd02ecaa7e32f31476cf7a1ac40b2ab24d546e7c",
+    "packageSha256": "f25f3128ed385ed715c7ea89903a16a629e2bbe619b2aef599ff486f1318c6f9",
+    "path": "/home/user/tower-mcp/bindings/ports/upstream/pypi/awslabs.aws-iac-mcp-server/.venv/lib/python3.13/site-packages/tower_mcp/_native.abi3.so"
+   }
+  },
+  {
+   "ecosystem": "pypi",
+   "id": "py-basic-memory",
+   "verdict": "pass",
+   "requests": 226,
+   "passed": 226,
+   "failed": 0,
+   "skipped": 0,
+   "exact": 157,
+   "normalised": 69,
+   "tools": 16,
+   "normalisers": {
+    "fixture-path": 6,
+    "framework-fingerprint": 61,
+    "server-info": 1,
+    "unstable-in-original": 24,
+    "validation-error-text": 1
+   },
+   "waivers": [],
+   "rules": {},
+   "linesChanged": {
+    "added": 81,
+    "removed": 75
+   },
+   "problems": [],
+   "verified": true,
+   "binding": {
+    "nativeSha256": "e1c7a0de0f54c037cc2a887acd02ecaa7e32f31476cf7a1ac40b2ab24d546e7c",
+    "packageSha256": "f25f3128ed385ed715c7ea89903a16a629e2bbe619b2aef599ff486f1318c6f9",
+    "path": "/home/user/tower-mcp/bindings/ports/upstream/pypi/basic-memory/.venv/lib/python3.13/site-packages/tower_mcp/_native.abi3.so"
+   }
+  },
+  {
+   "ecosystem": "pypi",
+   "id": "py-chroma-mcp",
+   "verdict": "pass",
+   "requests": 80,
+   "passed": 80,
+   "failed": 0,
+   "skipped": 0,
+   "exact": 76,
+   "normalised": 4,
+   "tools": 13,
+   "normalisers": {
+    "schema-cosmetic": 1,
+    "server-info": 1,
+    "unstable-in-original": 2
+   },
+   "waivers": [],
+   "rules": {},
+   "linesChanged": {
+    "added": 1,
+    "removed": 1
+   },
+   "problems": [],
+   "verified": true,
+   "binding": {
+    "nativeSha256": "e1c7a0de0f54c037cc2a887acd02ecaa7e32f31476cf7a1ac40b2ab24d546e7c",
+    "packageSha256": "f25f3128ed385ed715c7ea89903a16a629e2bbe619b2aef599ff486f1318c6f9",
+    "path": "/home/user/tower-mcp/bindings/ports/upstream/pypi/chroma-mcp/.venv/lib/python3.13/site-packages/tower_mcp/_native.abi3.so"
+   }
+  },
+  {
+   "ecosystem": "pypi",
+   "id": "py-code-review-graph",
+   "verdict": "pass",
+   "requests": 153,
+   "passed": 153,
+   "failed": 0,
+   "skipped": 0,
+   "exact": 111,
+   "normalised": 42,
+   "tools": 30,
+   "normalisers": {
+    "empty-prompt-arguments": 1,
+    "fixture-path": 35,
+    "framework-fingerprint": 3,
+    "server-info": 1,
+    "unstable-in-original": 5
+   },
+   "waivers": [],
+   "rules": {},
+   "linesChanged": {
+    "added": 9,
+    "removed": 6
+   },
+   "problems": [],
+   "verified": true,
+   "binding": {
+    "nativeSha256": "e1c7a0de0f54c037cc2a887acd02ecaa7e32f31476cf7a1ac40b2ab24d546e7c",
+    "packageSha256": "f25f3128ed385ed715c7ea89903a16a629e2bbe619b2aef599ff486f1318c6f9",
+    "path": "/home/user/tower-mcp/bindings/ports/upstream/pypi/code-review-graph/.venv/lib/python3.13/site-packages/tower_mcp/_native.abi3.so"
+   }
+  },
+  {
+   "ecosystem": "pypi",
+   "id": "py-dbt-mcp",
+   "verdict": "pass",
+   "requests": 77,
+   "passed": 77,
+   "failed": 0,
+   "skipped": 0,
+   "exact": 65,
+   "normalised": 12,
+   "tools": 13,
+   "normalisers": {
+    "schema-cosmetic": 1,
+    "server-info": 1,
+    "unstable-in-original": 10
+   },
+   "waivers": [],
+   "rules": {},
+   "linesChanged": {
+    "added": 22,
+    "removed": 22
+   },
+   "problems": [],
+   "verified": true,
+   "binding": {
+    "nativeSha256": "e1c7a0de0f54c037cc2a887acd02ecaa7e32f31476cf7a1ac40b2ab24d546e7c",
+    "packageSha256": "f25f3128ed385ed715c7ea89903a16a629e2bbe619b2aef599ff486f1318c6f9",
+    "path": "/home/user/tower-mcp/bindings/ports/upstream/pypi/dbt-mcp/.venv/lib/python3.13/site-packages/tower_mcp/_native.abi3.so"
+   }
+  },
+  {
+   "ecosystem": "pypi",
+   "id": "py-duckduckgo-mcp-server",
+   "verdict": "pass",
+   "requests": 43,
+   "passed": 43,
+   "failed": 0,
+   "skipped": 0,
+   "exact": 41,
+   "normalised": 2,
+   "tools": 3,
+   "normalisers": {
+    "schema-cosmetic": 1,
+    "server-info": 1
+   },
+   "waivers": [],
+   "rules": {},
+   "linesChanged": {
+    "added": 17,
+    "removed": 68
+   },
+   "problems": [],
+   "verified": true,
+   "binding": {
+    "nativeSha256": "e1c7a0de0f54c037cc2a887acd02ecaa7e32f31476cf7a1ac40b2ab24d546e7c",
+    "packageSha256": "f25f3128ed385ed715c7ea89903a16a629e2bbe619b2aef599ff486f1318c6f9",
+    "path": "/home/user/tower-mcp/bindings/ports/upstream/pypi/duckduckgo-mcp-server/.venv/lib/python3.13/site-packages/tower_mcp/_native.abi3.so"
+   }
+  },
+  {
+   "ecosystem": "pypi",
+   "id": "py-excel-mcp-server",
+   "verdict": "pass",
+   "requests": 315,
+   "passed": 315,
+   "failed": 0,
+   "skipped": 0,
+   "exact": 227,
+   "normalised": 88,
+   "tools": 46,
+   "normalisers": {
+    "fixture-path": 87,
+    "server-info": 1,
+    "unstable-in-original": 1
+   },
+   "waivers": [],
+   "rules": {},
+   "linesChanged": {
+    "added": 8,
+    "removed": 7
+   },
+   "problems": [],
+   "verified": true,
+   "binding": {
+    "nativeSha256": "e1c7a0de0f54c037cc2a887acd02ecaa7e32f31476cf7a1ac40b2ab24d546e7c",
+    "packageSha256": "f25f3128ed385ed715c7ea89903a16a629e2bbe619b2aef599ff486f1318c6f9",
+    "path": "/home/user/tower-mcp/bindings/ports/upstream/pypi/excel-mcp-server/.venv/lib/python3.13/site-packages/tower_mcp/_native.abi3.so"
+   }
+  },
+  {
+   "ecosystem": "pypi",
+   "id": "py-jupyter-mcp-server",
+   "verdict": "pass",
+   "requests": 111,
+   "passed": 111,
+   "failed": 0,
+   "skipped": 0,
+   "exact": 98,
+   "normalised": 13,
+   "tools": 19,
+   "normalisers": {
+    "schema-cosmetic": 1,
+    "server-info": 1,
+    "unstable-in-original": 11
+   },
+   "waivers": [],
+   "rules": {},
+   "linesChanged": {
+    "added": 27,
+    "removed": 27
+   },
+   "problems": [],
+   "verified": true,
+   "binding": {
+    "nativeSha256": "e1c7a0de0f54c037cc2a887acd02ecaa7e32f31476cf7a1ac40b2ab24d546e7c",
+    "packageSha256": "f25f3128ed385ed715c7ea89903a16a629e2bbe619b2aef599ff486f1318c6f9",
+    "path": "/home/user/tower-mcp/bindings/ports/upstream/pypi/jupyter-mcp-server/.venv/lib/python3.13/site-packages/tower_mcp/_native.abi3.so"
+   }
+  },
+  {
+   "ecosystem": "pypi",
+   "id": "py-markitdown-mcp",
+   "verdict": "pass",
+   "requests": 25,
+   "passed": 25,
+   "failed": 0,
+   "skipped": 0,
+   "exact": 24,
+   "normalised": 1,
+   "tools": 1,
+   "normalisers": {
+    "server-info": 1
+   },
+   "waivers": [],
+   "rules": {},
+   "linesChanged": {
+    "added": 5,
+    "removed": 29
+   },
+   "problems": [],
+   "verified": true,
+   "binding": {
+    "nativeSha256": "e1c7a0de0f54c037cc2a887acd02ecaa7e32f31476cf7a1ac40b2ab24d546e7c",
+    "packageSha256": "f25f3128ed385ed715c7ea89903a16a629e2bbe619b2aef599ff486f1318c6f9",
+    "path": "/home/user/tower-mcp/bindings/ports/upstream/pypi/markitdown-mcp/.venv/lib/python3.13/site-packages/tower_mcp/_native.abi3.so"
+   }
+  },
+  {
+   "ecosystem": "pypi",
+   "id": "py-mcp-brasil",
+   "verdict": "pass",
+   "requests": 299,
+   "passed": 299,
+   "failed": 0,
+   "skipped": 0,
+   "exact": 270,
+   "normalised": 29,
+   "tools": 7,
+   "normalisers": {
+    "empty-prompt-arguments": 1,
+    "framework-fingerprint": 29,
+    "server-info": 1
+   },
+   "waivers": [],
+   "rules": {},
+   "linesChanged": {
+    "added": 159,
+    "removed": 152
+   },
+   "problems": [],
+   "verified": true,
+   "binding": {
+    "nativeSha256": "e1c7a0de0f54c037cc2a887acd02ecaa7e32f31476cf7a1ac40b2ab24d546e7c",
+    "packageSha256": "f25f3128ed385ed715c7ea89903a16a629e2bbe619b2aef599ff486f1318c6f9",
+    "path": "/home/user/tower-mcp/bindings/ports/upstream/pypi/mcp-brasil/.venv/lib/python3.13/site-packages/tower_mcp/_native.abi3.so"
+   }
+  },
+  {
+   "ecosystem": "pypi",
+   "id": "py-mcp-clickhouse",
+   "verdict": "pass",
+   "requests": 44,
+   "passed": 44,
+   "failed": 0,
+   "skipped": 0,
+   "exact": 28,
+   "normalised": 16,
+   "tools": 4,
+   "normalisers": {
+    "empty-prompt-arguments": 1,
+    "framework-fingerprint": 16,
+    "server-info": 1
+   },
+   "waivers": [],
+   "rules": {},
+   "linesChanged": {
+    "added": 12,
+    "removed": 13
+   },
+   "problems": [],
+   "verified": true,
+   "binding": {
+    "nativeSha256": "e1c7a0de0f54c037cc2a887acd02ecaa7e32f31476cf7a1ac40b2ab24d546e7c",
+    "packageSha256": "f25f3128ed385ed715c7ea89903a16a629e2bbe619b2aef599ff486f1318c6f9",
+    "path": "/home/user/tower-mcp/bindings/ports/upstream/pypi/mcp-clickhouse/.venv/lib/python3.13/site-packages/tower_mcp/_native.abi3.so"
+   }
+  },
+  {
+   "ecosystem": "pypi",
+   "id": "py-mcp-server-calculator",
+   "verdict": "pass",
+   "requests": 20,
+   "passed": 20,
+   "failed": 0,
+   "skipped": 0,
+   "exact": 18,
+   "normalised": 2,
+   "tools": 1,
+   "normalisers": {
+    "schema-cosmetic": 1,
+    "server-info": 1
+   },
+   "waivers": [],
+   "rules": {},
+   "linesChanged": {
+    "added": 1,
+    "removed": 1
+   },
+   "problems": [],
+   "verified": true,
+   "binding": {
+    "nativeSha256": "e1c7a0de0f54c037cc2a887acd02ecaa7e32f31476cf7a1ac40b2ab24d546e7c",
+    "packageSha256": "f25f3128ed385ed715c7ea89903a16a629e2bbe619b2aef599ff486f1318c6f9",
+    "path": "/home/user/tower-mcp/bindings/ports/upstream/pypi/mcp-server-calculator/.venv/lib/python3.13/site-packages/tower_mcp/_native.abi3.so"
+   }
+  },
+  {
+   "ecosystem": "pypi",
+   "id": "py-mcp-server-fetch",
+   "verdict": "pass",
+   "requests": 32,
+   "passed": 32,
+   "failed": 0,
+   "skipped": 0,
+   "exact": 29,
+   "normalised": 3,
+   "tools": 1,
+   "normalisers": {
+    "schema-cosmetic": 1,
+    "server-info": 1,
+    "validation-error-text": 1
+   },
+   "waivers": [],
+   "rules": {},
+   "linesChanged": {
+    "added": 10,
+    "removed": 26
+   },
+   "problems": [],
+   "verified": true,
+   "binding": {
+    "nativeSha256": "e1c7a0de0f54c037cc2a887acd02ecaa7e32f31476cf7a1ac40b2ab24d546e7c",
+    "packageSha256": "f25f3128ed385ed715c7ea89903a16a629e2bbe619b2aef599ff486f1318c6f9",
+    "path": "/home/user/tower-mcp/bindings/ports/upstream/pypi/mcp-server-fetch/.venv/lib/python3.13/site-packages/tower_mcp/_native.abi3.so"
+   }
+  },
+  {
+   "ecosystem": "pypi",
+   "id": "py-mcp-server-git",
+   "verdict": "pass",
+   "requests": 134,
+   "passed": 134,
+   "failed": 0,
+   "skipped": 0,
+   "exact": 104,
+   "normalised": 30,
+   "tools": 15,
+   "normalisers": {
+    "fixture-path": 29,
+    "schema-cosmetic": 1,
+    "server-info": 1
+   },
+   "waivers": [],
+   "rules": {},
+   "linesChanged": {
+    "added": 9,
+    "removed": 25
+   },
+   "problems": [],
+   "verified": true,
+   "binding": {
+    "nativeSha256": "e1c7a0de0f54c037cc2a887acd02ecaa7e32f31476cf7a1ac40b2ab24d546e7c",
+    "packageSha256": "f25f3128ed385ed715c7ea89903a16a629e2bbe619b2aef599ff486f1318c6f9",
+    "path": "/home/user/tower-mcp/bindings/ports/upstream/pypi/mcp-server-git/.venv/lib/python3.13/site-packages/tower_mcp/_native.abi3.so"
+   }
+  },
+  {
+   "ecosystem": "pypi",
+   "id": "py-mcp-server-time",
+   "verdict": "pass",
+   "requests": 39,
+   "passed": 39,
+   "failed": 0,
+   "skipped": 0,
+   "exact": 37,
+   "normalised": 2,
+   "tools": 3,
+   "normalisers": {
+    "schema-cosmetic": 1,
+    "server-info": 1
+   },
+   "waivers": [],
+   "rules": {},
+   "linesChanged": {
+    "added": 9,
+    "removed": 25
+   },
+   "problems": [],
+   "verified": true,
+   "binding": {
+    "nativeSha256": "e1c7a0de0f54c037cc2a887acd02ecaa7e32f31476cf7a1ac40b2ab24d546e7c",
+    "packageSha256": "f25f3128ed385ed715c7ea89903a16a629e2bbe619b2aef599ff486f1318c6f9",
+    "path": "/home/user/tower-mcp/bindings/ports/upstream/pypi/mcp-server-time/.venv/lib/python3.13/site-packages/tower_mcp/_native.abi3.so"
+   }
+  },
+  {
+   "ecosystem": "pypi",
+   "id": "py-office-powerpoint-mcp-server",
+   "verdict": "pass",
+   "requests": 221,
+   "passed": 221,
+   "failed": 0,
+   "skipped": 0,
+   "exact": 199,
+   "normalised": 22,
+   "tools": 37,
+   "normalisers": {
+    "fixture-path": 19,
+    "schema-cosmetic": 1,
+    "server-info": 1,
+    "validation-error-text": 1
+   },
+   "waivers": [],
+   "rules": {},
+   "linesChanged": {
+    "added": 16,
+    "removed": 16
+   },
+   "problems": [],
+   "verified": true,
+   "binding": {
+    "nativeSha256": "e1c7a0de0f54c037cc2a887acd02ecaa7e32f31476cf7a1ac40b2ab24d546e7c",
+    "packageSha256": "f25f3128ed385ed715c7ea89903a16a629e2bbe619b2aef599ff486f1318c6f9",
+    "path": "/home/user/tower-mcp/bindings/ports/upstream/pypi/office-powerpoint-mcp-server/.venv/lib/python3.13/site-packages/tower_mcp/_native.abi3.so"
+   }
+  },
+  {
+   "ecosystem": "pypi",
+   "id": "py-office-word-mcp-server",
+   "verdict": "pass",
+   "requests": 336,
+   "passed": 336,
+   "failed": 0,
+   "skipped": 0,
+   "exact": 297,
+   "normalised": 39,
+   "tools": 54,
+   "normalisers": {
+    "fixture-path": 36,
+    "framework-fingerprint": 2,
+    "server-info": 1,
+    "unstable-in-original": 1
+   },
+   "waivers": [],
+   "rules": {},
+   "linesChanged": {
+    "added": 2,
+    "removed": 2
+   },
+   "problems": [],
+   "verified": true,
+   "binding": {
+    "nativeSha256": "e1c7a0de0f54c037cc2a887acd02ecaa7e32f31476cf7a1ac40b2ab24d546e7c",
+    "packageSha256": "f25f3128ed385ed715c7ea89903a16a629e2bbe619b2aef599ff486f1318c6f9",
+    "path": "/home/user/tower-mcp/bindings/ports/upstream/pypi/office-word-mcp-server/.venv/lib/python3.13/site-packages/tower_mcp/_native.abi3.so"
+   }
+  },
+  {
+   "ecosystem": "pypi",
+   "id": "py-postgres-mcp",
+   "verdict": "pass",
+   "requests": 82,
+   "passed": 82,
+   "failed": 0,
+   "skipped": 0,
+   "exact": 80,
+   "normalised": 2,
+   "tools": 9,
+   "normalisers": {
+    "schema-cosmetic": 1,
+    "server-info": 1
+   },
+   "waivers": [],
+   "rules": {},
+   "linesChanged": {
+    "added": 6,
+    "removed": 6
+   },
+   "problems": [],
+   "verified": true,
+   "binding": {
+    "nativeSha256": "e1c7a0de0f54c037cc2a887acd02ecaa7e32f31476cf7a1ac40b2ab24d546e7c",
+    "packageSha256": "f25f3128ed385ed715c7ea89903a16a629e2bbe619b2aef599ff486f1318c6f9",
+    "path": "/home/user/tower-mcp/bindings/ports/upstream/pypi/postgres-mcp/.venv/lib/python3.13/site-packages/tower_mcp/_native.abi3.so"
+   }
+  },
+  {
+   "ecosystem": "pypi",
+   "id": "py-serena-agent",
+   "verdict": "pass",
+   "requests": 45,
+   "passed": 45,
+   "failed": 0,
+   "skipped": 0,
+   "exact": 37,
+   "normalised": 8,
+   "tools": 3,
+   "normalisers": {
+    "fixture-path": 6,
+    "schema-cosmetic": 1,
+    "server-info": 1,
+    "unstable-in-original": 2
+   },
+   "waivers": [],
+   "rules": {},
+   "linesChanged": {
+    "added": 10,
+    "removed": 10
+   },
+   "problems": [],
+   "verified": true,
+   "binding": {
+    "nativeSha256": "e1c7a0de0f54c037cc2a887acd02ecaa7e32f31476cf7a1ac40b2ab24d546e7c",
+    "packageSha256": "f25f3128ed385ed715c7ea89903a16a629e2bbe619b2aef599ff486f1318c6f9",
+    "path": "/home/user/tower-mcp/bindings/ports/upstream/pypi/serena-agent/.venv/lib/python3.13/site-packages/tower_mcp/_native.abi3.so"
+   }
+  }
+ ]
+}

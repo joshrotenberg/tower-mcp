@@ -1,0 +1,7 @@
+{
+  "command": "node",
+  "args": ["${ENTRY_DIR}/../../upstream/npm/ui5__mcp-server/node_modules/@ui5/mcp-server/bin/ui5mcp.js"],
+  "env": {"UI5_DATA_DIR": "${TMPDIR}/ui5-data", "UV_THREADPOOL_SIZE": "1"},
+  "source": "../../upstream/npm/ui5__mcp-server/node_modules/@ui5/mcp-server/lib",
+  "timeoutSec": 120
+}

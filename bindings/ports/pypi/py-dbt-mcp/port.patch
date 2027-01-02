@@ -1,0 +1,190 @@
+diff -ruN orig/dbt_mcp/apps/register.py port/dbt_mcp/apps/register.py
+--- orig/dbt_mcp/apps/register.py
++++ port/dbt_mcp/apps/register.py
+@@ -1,5 +1,5 @@
+ import httpx
+-from mcp.server.fastmcp import FastMCP
++from tower_mcp.mcp.server.fastmcp import FastMCP
+ 
+ from dbt_mcp.config.config import AppsConfig
+ 
+diff -ruN orig/dbt_mcp/dbt_admin/tools.py port/dbt_mcp/dbt_admin/tools.py
+--- orig/dbt_mcp/dbt_admin/tools.py
++++ port/dbt_mcp/dbt_admin/tools.py
+@@ -2,7 +2,7 @@
+ from dataclasses import dataclass
+ from typing import Annotated, Any
+ 
+-from mcp.server.fastmcp import FastMCP
++from tower_mcp.mcp.server.fastmcp import FastMCP
+ from pydantic import Field
+ 
+ from dbt_mcp.config.config_providers import (
+diff -ruN orig/dbt_mcp/dbt_cli/tools.py port/dbt_mcp/dbt_cli/tools.py
+--- orig/dbt_mcp/dbt_cli/tools.py
++++ port/dbt_mcp/dbt_cli/tools.py
+@@ -6,7 +6,7 @@
+ from typing import Any
+ import logging
+ 
+-from mcp.server.fastmcp import FastMCP
++from tower_mcp.mcp.server.fastmcp import FastMCP
+ from pydantic import Field, ValidationError
+ 
+ from dbt_mcp.config.config import DbtCliConfig
+diff -ruN orig/dbt_mcp/dbt_codegen/tools.py port/dbt_mcp/dbt_codegen/tools.py
+--- orig/dbt_mcp/dbt_codegen/tools.py
++++ port/dbt_mcp/dbt_codegen/tools.py
+@@ -3,7 +3,7 @@
+ import subprocess
+ from typing import Any
+ 
+-from mcp.server.fastmcp import FastMCP
++from tower_mcp.mcp.server.fastmcp import FastMCP
+ from pydantic import Field
+ 
+ from dbt_mcp.config.config import DbtCodegenConfig
+diff -ruN orig/dbt_mcp/discovery/tools.py port/dbt_mcp/discovery/tools.py
+--- orig/dbt_mcp/discovery/tools.py
++++ port/dbt_mcp/discovery/tools.py
+@@ -4,7 +4,7 @@
+ from dataclasses import dataclass
+ from typing import Annotated, Any
+ 
+-from mcp.server.fastmcp import FastMCP
++from tower_mcp.mcp.server.fastmcp import FastMCP
+ from pydantic import BaseModel, Field
+ 
+ from dbt_mcp.config.config_providers import (
+diff -ruN orig/dbt_mcp/lsp/tools.py port/dbt_mcp/lsp/tools.py
+--- orig/dbt_mcp/lsp/tools.py
++++ port/dbt_mcp/lsp/tools.py
+@@ -4,7 +4,7 @@
+ from collections.abc import Callable
+ from typing import Any
+ 
+-from mcp.server.fastmcp import FastMCP
++from tower_mcp.mcp.server.fastmcp import FastMCP
+ from pydantic import Field
+ 
+ from dbt_mcp.lsp.providers.lsp_client_provider import LSPClientProvider
+diff -ruN orig/dbt_mcp/mcp/server.py port/dbt_mcp/mcp/server.py
+--- orig/dbt_mcp/mcp/server.py
++++ port/dbt_mcp/mcp/server.py
+@@ -7,10 +7,10 @@
+ from typing import Any
+ 
+ from dbtlabs_vortex.producer import shutdown
+-from mcp.server.fastmcp import FastMCP
+-from mcp.server.fastmcp.tools.base import Tool as RegisteredTool
+-from mcp.server.lowlevel.server import LifespanResultT
+-from mcp.types import ContentBlock, Tool
++from tower_mcp.mcp.server.fastmcp import FastMCP
++from tower_mcp.mcp.server.fastmcp.tools.base import Tool as RegisteredTool
++from tower_mcp.mcp.server.lowlevel.server import LifespanResultT
++from tower_mcp.mcp.types import ContentBlock, Tool
+ 
+ from dbt_mcp.config.config import Config
+ from dbt_mcp.dbt_admin.tools import register_admin_api_tools
+diff -ruN orig/dbt_mcp/mcp_server_metadata/tools.py port/dbt_mcp/mcp_server_metadata/tools.py
+--- orig/dbt_mcp/mcp_server_metadata/tools.py
++++ port/dbt_mcp/mcp_server_metadata/tools.py
+@@ -5,7 +5,7 @@
+ from importlib.metadata import version
+ from pathlib import Path
+ 
+-from mcp.server.fastmcp import FastMCP
++from tower_mcp.mcp.server.fastmcp import FastMCP
+ 
+ from dbt_mcp.tools.access import AccessPolicy
+ from dbt_mcp.tools.definitions import dbt_mcp_tool
+diff -ruN orig/dbt_mcp/product_docs/tools.py port/dbt_mcp/product_docs/tools.py
+--- orig/dbt_mcp/product_docs/tools.py
++++ port/dbt_mcp/product_docs/tools.py
+@@ -15,7 +15,7 @@
+ from typing import Annotated
+ 
+ import httpx
+-from mcp.server.fastmcp import FastMCP
++from tower_mcp.mcp.server.fastmcp import FastMCP
+ from pydantic import Field
+ 
+ from dbt_mcp.product_docs.client import (
+diff -ruN orig/dbt_mcp/proxy/tools.py port/dbt_mcp/proxy/tools.py
+--- orig/dbt_mcp/proxy/tools.py
++++ port/dbt_mcp/proxy/tools.py
+@@ -7,14 +7,14 @@
+ from anyio.streams.memory import MemoryObjectReceiveStream, MemoryObjectSendStream
+ from mcp import ClientSession
+ from mcp.client.streamable_http import GetSessionIdCallback, streamable_http_client
+-from mcp.server.fastmcp import FastMCP
+-from mcp.server.fastmcp.tools.base import Tool as InternalTool
+-from mcp.server.fastmcp.utilities.func_metadata import (
++from tower_mcp.mcp.server.fastmcp import FastMCP
++from tower_mcp.mcp.server.fastmcp.tools.base import Tool as InternalTool
++from tower_mcp.mcp.server.fastmcp.utilities.func_metadata import (
+     ArgModelBase,
+     FuncMetadata,
+ )
+ from mcp.shared.message import SessionMessage
+-from mcp.types import (
++from tower_mcp.mcp.types import (
+     ContentBlock,
+     TextContent,
+     Tool,
+diff -ruN orig/dbt_mcp/semantic_layer/tools.py port/dbt_mcp/semantic_layer/tools.py
+--- orig/dbt_mcp/semantic_layer/tools.py
++++ port/dbt_mcp/semantic_layer/tools.py
+@@ -7,7 +7,7 @@
+ from typing import Annotated, Any
+ 
+ from dbtsl.api.shared.query_params import GroupByParam
+-from mcp.server.fastmcp import FastMCP
++from tower_mcp.mcp.server.fastmcp import FastMCP
+ from pydantic import Field
+ 
+ from dbt_mcp.config.config_providers import (
+diff -ruN orig/dbt_mcp/tools/annotations.py port/dbt_mcp/tools/annotations.py
+--- orig/dbt_mcp/tools/annotations.py
++++ port/dbt_mcp/tools/annotations.py
+@@ -1,4 +1,4 @@
+-from mcp.types import ToolAnnotations
++from tower_mcp.mcp.types import ToolAnnotations
+ 
+ 
+ def create_tool_annotations(
+diff -ruN orig/dbt_mcp/tools/definitions.py port/dbt_mcp/tools/definitions.py
+--- orig/dbt_mcp/tools/definitions.py
++++ port/dbt_mcp/tools/definitions.py
+@@ -5,8 +5,8 @@
+ from inspect import unwrap
+ from typing import Any
+ 
+-from mcp.server.fastmcp.tools.base import Tool
+-from mcp.types import ToolAnnotations
++from tower_mcp.mcp.server.fastmcp.tools.base import Tool
++from tower_mcp.mcp.types import ToolAnnotations
+ 
+ from dbt_mcp.tools.injection import ParameterMapper, adapt_with_mappers
+ from dbt_mcp.tools.validation import configure_argument_validation
+diff -ruN orig/dbt_mcp/tools/register.py port/dbt_mcp/tools/register.py
+--- orig/dbt_mcp/tools/register.py
++++ port/dbt_mcp/tools/register.py
+@@ -2,7 +2,7 @@
+ from collections.abc import Sequence
+ from enum import Enum
+ 
+-from mcp.server.fastmcp import FastMCP
++from tower_mcp.mcp.server.fastmcp import FastMCP
+ 
+ from dbt_mcp.tools.definitions import GenericToolDefinition
+ from dbt_mcp.tools.validation import configure_argument_validation
+diff -ruN orig/dbt_mcp/tools/validation.py port/dbt_mcp/tools/validation.py
+--- orig/dbt_mcp/tools/validation.py
++++ port/dbt_mcp/tools/validation.py
+@@ -1,4 +1,4 @@
+-from mcp.server.fastmcp.tools.base import Tool
++from tower_mcp.mcp.server.fastmcp.tools.base import Tool
+ 
+ 
+ def configure_argument_validation(tool: Tool) -> None:

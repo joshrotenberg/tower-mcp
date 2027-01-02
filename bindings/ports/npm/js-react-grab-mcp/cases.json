@@ -1,0 +1,6 @@
+{
+ "get_element_context": [
+  {"args": {}, "note": "returns the context that was POSTed to the side channel, and clears it"},
+  {"args": {}, "note": "nothing left: 'No context has been submitted yet.'"}
+ ]
+}

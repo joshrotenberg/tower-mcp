@@ -1,0 +1,483 @@
+{
+ "git_status": [
+  {
+   "args": {
+    "repo_path": "${FIXTURE}/repo"
+   },
+   "note": "staged, unstaged and untracked files"
+  }
+ ],
+ "git_diff_unstaged": [
+  {
+   "args": {
+    "repo_path": "${FIXTURE}/repo"
+   }
+  },
+  {
+   "args": {
+    "repo_path": "${FIXTURE}/repo",
+    "context_lines": 0
+   }
+  },
+  {
+   "args": {
+    "repo_path": "${FIXTURE}/repo",
+    "context_lines": -1
+   },
+   "note": "below the schema minimum"
+  }
+ ],
+ "git_diff_staged": [
+  {
+   "args": {
+    "repo_path": "${FIXTURE}/repo"
+   }
+  },
+  {
+   "args": {
+    "repo_path": "${FIXTURE}/repo",
+    "context_lines": 1
+   }
+  }
+ ],
+ "git_diff": [
+  {
+   "args": {
+    "repo_path": "${FIXTURE}/repo",
+    "target": "feature"
+   }
+  },
+  {
+   "args": {
+    "repo_path": "${FIXTURE}/repo",
+    "target": "v1",
+    "context_lines": 0
+   }
+  },
+  {
+   "args": {
+    "repo_path": "${FIXTURE}/repo",
+    "target": "HEAD~1"
+   }
+  },
+  {
+   "args": {
+    "repo_path": "${FIXTURE}/repo",
+    "target": "main..feature"
+   }
+  },
+  {
+   "args": {
+    "repo_path": "${FIXTURE}/repo",
+    "target": "no-such-ref"
+   },
+   "note": "ToolError"
+  },
+  {
+   "args": {
+    "repo_path": "${FIXTURE}/repo",
+    "target": "--output=/tmp/x"
+   },
+   "note": "flag injection refused"
+  }
+ ],
+ "git_diff_summary": [
+  {
+   "args": {
+    "repo_path": "${FIXTURE}/repo",
+    "scope": "unstaged"
+   }
+  },
+  {
+   "args": {
+    "repo_path": "${FIXTURE}/repo",
+    "scope": "staged"
+   }
+  },
+  {
+   "args": {
+    "repo_path": "${FIXTURE}/repo",
+    "scope": "revision",
+    "target": "feature"
+   }
+  },
+  {
+   "args": {
+    "repo_path": "${FIXTURE}/repo",
+    "scope": "revision"
+   },
+   "note": "target missing -> ToolError"
+  },
+  {
+   "args": {
+    "repo_path": "${FIXTURE}/repo",
+    "scope": "staged",
+    "target": "main"
+   },
+   "note": "target refused -> ToolError"
+  },
+  {
+   "args": {
+    "repo_path": "${FIXTURE}/repo",
+    "scope": "everything"
+   },
+   "note": "not in the enum"
+  }
+ ],
+ "git_commit": [
+  {
+   "args": {
+    "repo_path": "${FIXTURE}/repo",
+    "message": "add staged.txt"
+   },
+   "note": "dates pinned by setup_repo.sh, so the hash is fixed"
+  },
+  {
+   "args": {
+    "repo_path": "${FIXTURE}/repo",
+    "message": "nothing staged"
+   },
+   "note": "nothing to commit"
+  }
+ ],
+ "git_add": [
+  {
+   "args": {
+    "repo_path": "${FIXTURE}/repo",
+    "files": [
+     "untracked.txt"
+    ]
+   }
+  },
+  {
+   "args": {
+    "repo_path": "${FIXTURE}/repo",
+    "files": [
+     "missing.txt"
+    ]
+   },
+   "note": "ToolError"
+  },
+  {
+   "args": {
+    "repo_path": "${FIXTURE}/repo",
+    "files": []
+   },
+   "note": "minItems"
+  },
+  {
+   "args": {
+    "repo_path": "${FIXTURE}/repo",
+    "files": [
+     "../outside.txt"
+    ]
+   },
+   "note": "outside the repository"
+  }
+ ],
+ "git_reset": [
+  {
+   "args": {
+    "repo_path": "${FIXTURE}/repo"
+   },
+   "note": "unstages untracked.txt"
+  }
+ ],
+ "git_log": [
+  {
+   "args": {
+    "repo_path": "${FIXTURE}/repo"
+   }
+  },
+  {
+   "args": {
+    "repo_path": "${FIXTURE}/repo",
+    "max_count": 2
+   }
+  },
+  {
+   "args": {
+    "repo_path": "${FIXTURE}/repo",
+    "start_timestamp": "2026-01-02T00:00:00",
+    "end_timestamp": "2026-01-05"
+   }
+  },
+  {
+   "args": {
+    "repo_path": "${FIXTURE}/repo",
+    "max_count": 0
+   },
+   "note": "below the minimum"
+  },
+  {
+   "args": {
+    "repo_path": "${FIXTURE}/repo",
+    "start_timestamp": "--output=/tmp/x"
+   },
+   "note": "refused"
+  }
+ ],
+ "git_create_branch": [
+  {
+   "args": {
+    "repo_path": "${FIXTURE}/repo",
+    "branch_name": "topic"
+   }
+  },
+  {
+   "args": {
+    "repo_path": "${FIXTURE}/repo",
+    "branch_name": "from-feature",
+    "base_branch": "feature"
+   }
+  },
+  {
+   "args": {
+    "repo_path": "${FIXTURE}/repo",
+    "branch_name": "topic"
+   },
+   "note": "exists -> ToolError"
+  },
+  {
+   "args": {
+    "repo_path": "${FIXTURE}/repo",
+    "branch_name": "x",
+    "base_branch": "no-such"
+   },
+   "note": "ToolError"
+  }
+ ],
+ "git_checkout": [
+  {
+   "args": {
+    "repo_path": "${FIXTURE}/repo",
+    "branch_name": "feature"
+   }
+  },
+  {
+   "args": {
+    "repo_path": "${FIXTURE}/repo",
+    "branch_name": "no-such-branch"
+   },
+   "note": "ToolError"
+  },
+  {
+   "args": {
+    "repo_path": "${FIXTURE}/repo",
+    "branch_name": "from-feature"
+   }
+  },
+  {
+   "args": {
+    "repo_path": "${FIXTURE}/repo",
+    "branch_name": "v1"
+   },
+   "note": "a tag: detached HEAD"
+  },
+  {
+   "args": {
+    "repo_path": "${FIXTURE}/repo",
+    "branch_name": "feature"
+   }
+  }
+ ],
+ "git_merge": [
+  {
+   "args": {
+    "repo_path": "${FIXTURE}/repo",
+    "source_branch": "from-feature"
+   },
+   "note": "already contains it"
+  },
+  {
+   "args": {
+    "repo_path": "${FIXTURE}/repo",
+    "source_branch": "main"
+   },
+   "note": "default is fast-forward only: diverged -> ToolError"
+  },
+  {
+   "args": {
+    "repo_path": "${FIXTURE}/repo",
+    "source_branch": "main",
+    "fast_forward_only": false
+   },
+   "note": "merge commit on feature"
+  },
+  {
+   "args": {
+    "repo_path": "${FIXTURE}/repo",
+    "source_branch": "main"
+   },
+   "note": "already up to date"
+  },
+  {
+   "args": {
+    "repo_path": "${FIXTURE}/repo",
+    "source_branch": "no-such-branch"
+   },
+   "note": "ToolError"
+  }
+ ],
+ "git_show": [
+  {
+   "args": {
+    "repo_path": "${FIXTURE}/repo",
+    "revision": "v1"
+   }
+  },
+  {
+   "args": {
+    "repo_path": "${FIXTURE}/repo",
+    "revision": "HEAD"
+   },
+   "note": "the merge commit"
+  },
+  {
+   "args": {
+    "repo_path": "${FIXTURE}/repo",
+    "revision": "main~2"
+   }
+  },
+  {
+   "args": {
+    "repo_path": "${FIXTURE}/repo",
+    "revision": "no-such-rev"
+   },
+   "note": "ToolError"
+  }
+ ],
+ "git_branch": [
+  {
+   "args": {
+    "repo_path": "${FIXTURE}/repo",
+    "branch_type": "local"
+   }
+  },
+  {
+   "args": {
+    "repo_path": "${FIXTURE}/repo",
+    "branch_type": "remote"
+   }
+  },
+  {
+   "args": {
+    "repo_path": "${FIXTURE}/repo",
+    "branch_type": "all"
+   }
+  },
+  {
+   "args": {
+    "repo_path": "${FIXTURE}/repo",
+    "branch_type": "local",
+    "contains": "v1"
+   }
+  },
+  {
+   "args": {
+    "repo_path": "${FIXTURE}/repo",
+    "branch_type": "local",
+    "not_contains": "feature"
+   }
+  },
+  {
+   "args": {
+    "repo_path": "${FIXTURE}/repo",
+    "branch_type": "sideways"
+   },
+   "note": "ToolError"
+  }
+ ],
+ "git_remote": [
+  {
+   "args": {
+    "repo_path": "${FIXTURE}/repo"
+   }
+  },
+  {
+   "args": {
+    "repo_path": "${FIXTURE}"
+   },
+   "note": "outside the allowed repository"
+  }
+ ],
+ "$prompts": {
+  "git_commit_message": [
+   {
+    "args": {
+     "repo_path": "${FIXTURE}/repo"
+    },
+    "note": "nothing staged at this point"
+   }
+  ],
+  "git_summarize_changes": [
+   {
+    "args": {
+     "repo_path": "${FIXTURE}/repo"
+    },
+    "note": "working tree"
+   },
+   {
+    "args": {
+     "repo_path": "${FIXTURE}/repo",
+     "target": "main~1"
+    }
+   },
+   {
+    "args": {
+     "repo_path": "${FIXTURE}/repo",
+     "target": "no-such-ref"
+    },
+    "note": "-32602"
+   }
+  ]
+ },
+ "$sequence": [
+  {
+   "tool": "git_status",
+   "args": {
+    "repo_path": "${FIXTURE}/repo"
+   },
+   "note": "initial state: staged staged.txt, modified calc.py, untracked file"
+  },
+  {
+   "tool": "git_diff_unstaged",
+   "args": {
+    "repo_path": "${FIXTURE}/repo"
+   },
+   "note": "the calc.py change"
+  },
+  {
+   "tool": "git_diff_unstaged",
+   "args": {
+    "repo_path": "${FIXTURE}/repo",
+    "context_lines": 0
+   }
+  },
+  {
+   "tool": "git_diff_summary",
+   "args": {
+    "repo_path": "${FIXTURE}/repo",
+    "scope": "unstaged"
+   }
+  },
+  {
+   "tool": "git_diff",
+   "args": {
+    "repo_path": "${FIXTURE}/repo",
+    "target": "v1"
+   },
+   "note": "working tree against the tag"
+  },
+  {
+   "tool": "git_add",
+   "args": {
+    "repo_path": "${FIXTURE}/repo",
+    "files": [
+     "calc.py"
+    ]
+   },
+   "note": "stage it, so the commit below leaves a clean tree for git_merge"
+  }
+ ]
+}

@@ -1,0 +1,16 @@
+{
+ "prepare": ["node", "${ENTRY_DIR}/../../manifest/tools/sync_node_binding.mjs",
+  "${ENTRY_DIR}/../../upstream/_work/js-chrome-devtools-mcp-port/node_modules/@tower-mcp/server"],
+ "command": "node",
+ "args": ["${ENTRY_DIR}/../../upstream/_work/js-chrome-devtools-mcp-port/node_modules/chrome-devtools-mcp/out/Default/gen/src/bin/chrome-devtools-mcp.js",
+  "--headless", "--isolated", "--no-usage-statistics", "--chrome-arg=--no-sandbox"],
+ "env": {
+  "HOME": "${TMPDIR}/home",
+  "XDG_CONFIG_HOME": "${TMPDIR}/home/.config",
+  "XDG_DATA_HOME": "${TMPDIR}/home/.local/share",
+  "XDG_CACHE_HOME": "${TMPDIR}/home/.cache",
+  "CHROME_DEVTOOLS_MCP_NO_UPDATE_CHECKS": "1"
+ },
+ "source": "../../upstream/_work/js-chrome-devtools-mcp-port/node_modules/chrome-devtools-mcp/out/Default/gen/src",
+ "timeoutSec": 90
+}

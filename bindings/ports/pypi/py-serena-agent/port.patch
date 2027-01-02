@@ -1,0 +1,40 @@
+diff -ruN -x __pycache__ a/serena/mcp.py b/serena/mcp.py
+--- a/serena/mcp.py	2026-12-29 22:58:46.934982918 +0000
++++ b/serena/mcp.py	2026-12-30 00:26:34.759436836 +0000
+@@ -14,13 +14,13 @@
+ 
+ import docstring_parser
+ import uvicorn
+-from mcp.server.mcpserver import server
+-from mcp.server.mcpserver.context import LifespanContextT, RequestT
+-from mcp.server.mcpserver.exceptions import ToolError
+-from mcp.server.mcpserver.server import Context
+-from mcp.server.mcpserver.server import MCPServer as FastMCP
+-from mcp.server.mcpserver.tools.base import Tool as FastMCPTool
+-from mcp.types import ToolAnnotations
++from tower_mcp.mcpserver import server
++from tower_mcp.mcpserver.context import LifespanContextT, RequestT
++from tower_mcp.mcpserver.exceptions import ToolError
++from tower_mcp.mcpserver.server import Context
++from tower_mcp.mcpserver.server import MCPServer as FastMCP
++from tower_mcp.mcpserver.tools.base import Tool as FastMCPTool
++from tower_mcp.types import ToolAnnotations
+ from sensai.util import logging
+ 
+ from serena import __version__ as serena_version_str
+diff -ruN -x __pycache__ a/serena/tools/tools_base.py b/serena/tools/tools_base.py
+--- a/serena/tools/tools_base.py	2026-12-29 22:58:47.166330745 +0000
++++ b/serena/tools/tools_base.py	2026-12-30 00:26:34.763112766 +0000
+@@ -7,9 +7,9 @@
+ from dataclasses import dataclass
+ from typing import TYPE_CHECKING, Any, Protocol, TypeVar, cast
+ 
+-from mcp import Implementation
+-from mcp.server.mcpserver import Context
+-from mcp.server.mcpserver.utilities.func_metadata import FuncMetadata, func_metadata
++from tower_mcp.types import Implementation
++from tower_mcp.mcpserver import Context
++from tower_mcp.mcpserver.utilities.func_metadata import FuncMetadata, func_metadata
+ from sensai.util import logging
+ from sensai.util.helper import mark_used
+ from sensai.util.string import dict_string

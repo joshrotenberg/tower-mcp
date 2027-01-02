@@ -1,0 +1,16 @@
+{
+ "command": "python3",
+ "args": [
+  "${ENTRY_DIR}/pg_run.py",
+  "/home/user/tower-mcp/bindings/ports/upstream/pypi/postgres-mcp/.venv/bin/postgres-mcp",
+  "--access-mode=unrestricted",
+  "${PG_URL}"
+ ],
+ "env": {
+  "HOME": "/home/user/tower-mcp/bindings/ports/upstream/_work/py-postgres-mcp/home",
+  "XDG_CONFIG_HOME": "/home/user/tower-mcp/bindings/ports/upstream/_work/py-postgres-mcp/home/.config",
+  "XDG_DATA_HOME": "/home/user/tower-mcp/bindings/ports/upstream/_work/py-postgres-mcp/home/.local/share",
+  "XDG_CACHE_HOME": "/home/user/tower-mcp/bindings/ports/upstream/_work/py-postgres-mcp/home/.cache"
+ },
+ "source": "../../upstream/_work/py-postgres-mcp-orig"
+}

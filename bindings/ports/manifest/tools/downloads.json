@@ -1,0 +1,1645 @@
+{
+ "fetched": "2026-12-29",
+ "pypi": {
+  "mcp-for-blender": {
+   "downloads_month": 5065962,
+   "source": "https://pypistats.org/api/packages/mcp-for-blender/recent (data.last_month, mirrors excluded)",
+   "downloads_other": {
+    "clickhouse_pypi_30d_2026-11-29_to_2026-12-28_incl_mirrors": 5094210
+   }
+  },
+  "mcp-proxy-for-aws": {
+   "downloads_month": 2178050,
+   "source": "https://pypistats.org/api/packages/mcp-proxy-for-aws/recent (data.last_month, mirrors excluded)",
+   "downloads_other": {
+    "clickhouse_pypi_30d_2026-11-29_to_2026-12-28_incl_mirrors": 2403735
+   }
+  },
+  "mcp-atlassian": {
+   "downloads_month": 1624754,
+   "source": "https://pypistats.org/api/packages/mcp-atlassian/recent (data.last_month, mirrors excluded)",
+   "downloads_other": {
+    "clickhouse_pypi_30d_2026-11-29_to_2026-12-28_incl_mirrors": 1654572
+   }
+  },
+  "fastapi-mcp": {
+   "downloads_month": 1370594,
+   "source": "https://pypistats.org/api/packages/fastapi-mcp/recent (data.last_month, mirrors excluded)",
+   "downloads_other": {
+    "clickhouse_pypi_30d_2026-11-29_to_2026-12-28_incl_mirrors": 1366928
+   }
+  },
+  "windows-mcp": {
+   "downloads_month": 134172,
+   "source": "https://pypistats.org/api/packages/windows-mcp/recent (data.last_month, mirrors excluded)",
+   "downloads_other": {
+    "clickhouse_pypi_30d_2026-11-29_to_2026-12-28_incl_mirrors": 1087454
+   }
+  },
+  "databricks-mcp": {
+   "downloads_month": 852312,
+   "source": "https://pypistats.org/api/packages/databricks-mcp/recent (data.last_month, mirrors excluded)",
+   "downloads_other": {
+    "clickhouse_pypi_30d_2026-11-29_to_2026-12-28_incl_mirrors": 859960
+   }
+  },
+  "mcp-server-fetch": {
+   "downloads_month": 804430,
+   "source": "https://pypistats.org/api/packages/mcp-server-fetch/recent (data.last_month, mirrors excluded)",
+   "downloads_other": {
+    "clickhouse_pypi_30d_2026-11-29_to_2026-12-28_incl_mirrors": 845093
+   }
+  },
+  "mcp-grafana": {
+   "downloads_month": 584511,
+   "source": "https://pypistats.org/api/packages/mcp-grafana/recent (data.last_month, mirrors excluded)",
+   "downloads_other": {
+    "clickhouse_pypi_30d_2026-11-29_to_2026-12-28_incl_mirrors": 621343
+   }
+  },
+  "postgres-mcp": {
+   "downloads_month": 572124,
+   "source": "https://pypistats.org/api/packages/postgres-mcp/recent (data.last_month, mirrors excluded)",
+   "downloads_other": {
+    "clickhouse_pypi_30d_2026-11-29_to_2026-12-28_incl_mirrors": 586317
+   }
+  },
+  "mcp-server-time": {
+   "downloads_month": 558893,
+   "source": "https://pypistats.org/api/packages/mcp-server-time/recent (data.last_month, mirrors excluded)",
+   "downloads_other": {
+    "clickhouse_pypi_30d_2026-11-29_to_2026-12-28_incl_mirrors": 568564
+   }
+  },
+  "mcpylib": {
+   "downloads_month": 563115,
+   "source": "https://pypistats.org/api/packages/mcpylib/recent (data.last_month, mirrors excluded)",
+   "downloads_other": {
+    "clickhouse_pypi_30d_2026-11-29_to_2026-12-28_incl_mirrors": 559542
+   }
+  },
+  "mcpo": {
+   "downloads_month": 545353,
+   "source": "https://pypistats.org/api/packages/mcpo/recent (data.last_month, mirrors excluded)",
+   "downloads_other": {
+    "clickhouse_pypi_30d_2026-11-29_to_2026-12-28_incl_mirrors": 546358
+   }
+  },
+  "mcp-testing": {
+   "downloads_month": 498170,
+   "source": "https://pypistats.org/api/packages/mcp-testing/recent (data.last_month, mirrors excluded)",
+   "downloads_other": {
+    "clickhouse_pypi_30d_2026-11-29_to_2026-12-28_incl_mirrors": 495719
+   }
+  },
+  "mcp-server-git": {
+   "downloads_month": 460734,
+   "source": "https://pypistats.org/api/packages/mcp-server-git/recent (data.last_month, mirrors excluded)",
+   "downloads_other": {
+    "clickhouse_pypi_30d_2026-11-29_to_2026-12-28_incl_mirrors": 472956
+   }
+  },
+  "mcp-proxy": {
+   "downloads_month": 463622,
+   "source": "https://pypistats.org/api/packages/mcp-proxy/recent (data.last_month, mirrors excluded)",
+   "downloads_other": {
+    "clickhouse_pypi_30d_2026-11-29_to_2026-12-28_incl_mirrors": 470138
+   }
+  },
+  "reflect-mcp": {
+   "downloads_month": 83622,
+   "source": "https://pypistats.org/api/packages/reflect-mcp/recent (data.last_month, mirrors excluded)",
+   "downloads_other": {
+    "clickhouse_pypi_30d_2026-11-29_to_2026-12-28_incl_mirrors": 452229
+   }
+  },
+  "code-review-graph": {
+   "downloads_month": 362543,
+   "source": "https://pypistats.org/api/packages/code-review-graph/recent (data.last_month, mirrors excluded)",
+   "downloads_other": {
+    "clickhouse_pypi_30d_2026-11-29_to_2026-12-28_incl_mirrors": 385463
+   }
+  },
+  "django-mcp-server": {
+   "downloads_month": 361518,
+   "source": "https://pypistats.org/api/packages/django-mcp-server/recent (data.last_month, mirrors excluded)",
+   "downloads_other": {
+    "clickhouse_pypi_30d_2026-11-29_to_2026-12-28_incl_mirrors": 363091
+   }
+  },
+  "awslabs.aws-api-mcp-server": {
+   "downloads_month": 339739,
+   "source": "https://pypistats.org/api/packages/awslabs-aws-api-mcp-server/recent (data.last_month, mirrors excluded)",
+   "downloads_other": {
+    "clickhouse_pypi_30d_2026-11-29_to_2026-12-28_incl_mirrors": 362937
+   }
+  },
+  "lean-lsp-mcp": {
+   "downloads_month": 340753,
+   "source": "https://pypistats.org/api/packages/lean-lsp-mcp/recent (data.last_month, mirrors excluded)",
+   "downloads_other": {
+    "clickhouse_pypi_30d_2026-11-29_to_2026-12-28_incl_mirrors": 350883
+   }
+  },
+  "mcp-clickhouse": {
+   "downloads_month": 327858,
+   "source": "https://pypistats.org/api/packages/mcp-clickhouse/recent (data.last_month, mirrors excluded)",
+   "downloads_other": {
+    "clickhouse_pypi_30d_2026-11-29_to_2026-12-28_incl_mirrors": 334651
+   }
+  },
+  "blender-mcp": {
+   "downloads_month": 305364,
+   "source": "https://pypistats.org/api/packages/blender-mcp/recent (data.last_month, mirrors excluded)",
+   "downloads_other": {
+    "clickhouse_pypi_30d_2026-11-29_to_2026-12-28_incl_mirrors": 318611
+   }
+  },
+  "workspace-mcp": {
+   "downloads_month": 286528,
+   "source": "https://pypistats.org/api/packages/workspace-mcp/recent (data.last_month, mirrors excluded)",
+   "downloads_other": {
+    "clickhouse_pypi_30d_2026-11-29_to_2026-12-28_incl_mirrors": 315063
+   }
+  },
+  "chroma-mcp": {
+   "downloads_month": 188204,
+   "source": "https://pypistats.org/api/packages/chroma-mcp/recent (data.last_month, mirrors excluded)",
+   "downloads_other": {
+    "clickhouse_pypi_30d_2026-11-29_to_2026-12-28_incl_mirrors": 303500
+   }
+  },
+  "excel-mcp-server": {
+   "downloads_month": 273759,
+   "source": "https://pypistats.org/api/packages/excel-mcp-server/recent (data.last_month, mirrors excluded)",
+   "downloads_other": {
+    "clickhouse_pypi_30d_2026-11-29_to_2026-12-28_incl_mirrors": 293920
+   }
+  },
+  "mcp-server-appwrite": {
+   "downloads_month": 253980,
+   "source": "https://pypistats.org/api/packages/mcp-server-appwrite/recent (data.last_month, mirrors excluded)",
+   "downloads_other": {
+    "clickhouse_pypi_30d_2026-11-29_to_2026-12-28_incl_mirrors": 278745
+   }
+  },
+  "mcpforunityserver": {
+   "downloads_month": 245071,
+   "source": "https://pypistats.org/api/packages/mcpforunityserver/recent (data.last_month, mirrors excluded)",
+   "downloads_other": {
+    "clickhouse_pypi_30d_2026-11-29_to_2026-12-28_incl_mirrors": 262293
+   }
+  },
+  "awslabs.aws-documentation-mcp-server": {
+   "downloads_month": 250685,
+   "source": "https://pypistats.org/api/packages/awslabs-aws-documentation-mcp-server/recent (data.last_month, mirrors excluded)",
+   "downloads_other": {
+    "clickhouse_pypi_30d_2026-11-29_to_2026-12-28_incl_mirrors": 260489
+   }
+  },
+  "awslabs.cloudwatch-mcp-server": {
+   "downloads_month": 216386,
+   "source": "https://pypistats.org/api/packages/awslabs-cloudwatch-mcp-server/recent (data.last_month, mirrors excluded)",
+   "downloads_other": {
+    "clickhouse_pypi_30d_2026-11-29_to_2026-12-28_incl_mirrors": 245491
+   }
+  },
+  "deep-agentic-core-mcp": {
+   "downloads_month": 231278,
+   "source": "https://pypistats.org/api/packages/deep-agentic-core-mcp/recent (data.last_month, mirrors excluded)",
+   "downloads_other": {
+    "clickhouse_pypi_30d_2026-11-29_to_2026-12-28_incl_mirrors": 238155
+   }
+  },
+  "awslabs.aws-pricing-mcp-server": {
+   "downloads_month": 192463,
+   "source": "https://pypistats.org/api/packages/awslabs-aws-pricing-mcp-server/recent (data.last_month, mirrors excluded)",
+   "downloads_other": {
+    "clickhouse_pypi_30d_2026-11-29_to_2026-12-28_incl_mirrors": 226386
+   }
+  },
+  "markitdown-mcp": {
+   "downloads_month": 188280,
+   "source": "https://pypistats.org/api/packages/markitdown-mcp/recent (data.last_month, mirrors excluded)",
+   "downloads_other": {
+    "clickhouse_pypi_30d_2026-11-29_to_2026-12-28_incl_mirrors": 202500
+   }
+  },
+  "logfire-mcp": {
+   "downloads_month": 185800,
+   "source": "https://pypistats.org/api/packages/logfire-mcp/recent (data.last_month, mirrors excluded)",
+   "downloads_other": {
+    "clickhouse_pypi_30d_2026-11-29_to_2026-12-28_incl_mirrors": 186477
+   }
+  },
+  "analytics-mcp": {
+   "downloads_month": 150767,
+   "source": "https://pypistats.org/api/packages/analytics-mcp/recent (data.last_month, mirrors excluded)",
+   "downloads_other": {
+    "clickhouse_pypi_30d_2026-11-29_to_2026-12-28_incl_mirrors": 180682
+   }
+  },
+  "jcodemunch-mcp": {
+   "downloads_month": 69032,
+   "source": "https://pypistats.org/api/packages/jcodemunch-mcp/recent (data.last_month, mirrors excluded)",
+   "downloads_other": {
+    "clickhouse_pypi_30d_2026-11-29_to_2026-12-28_incl_mirrors": 169221
+   }
+  },
+  "godot-ai": {
+   "downloads_month": 148111,
+   "source": "https://pypistats.org/api/packages/godot-ai/recent (data.last_month, mirrors excluded)",
+   "downloads_other": {
+    "clickhouse_pypi_30d_2026-11-29_to_2026-12-28_incl_mirrors": 165227
+   }
+  },
+  "pagerduty-mcp": {
+   "downloads_month": 160540,
+   "source": "https://pypistats.org/api/packages/pagerduty-mcp/recent (data.last_month, mirrors excluded)",
+   "downloads_other": {
+    "clickhouse_pypi_30d_2026-11-29_to_2026-12-28_incl_mirrors": 163463
+   }
+  },
+  "awslabs.aws-iac-mcp-server": {
+   "downloads_month": 127353,
+   "source": "https://pypistats.org/api/packages/awslabs-aws-iac-mcp-server/recent (data.last_month, mirrors excluded)",
+   "downloads_other": {
+    "clickhouse_pypi_30d_2026-11-29_to_2026-12-28_incl_mirrors": 159817
+   }
+  },
+  "serena-agent": {
+   "downloads_month": 130810,
+   "source": "https://pypistats.org/api/packages/serena-agent/recent (data.last_month, mirrors excluded)",
+   "downloads_other": {
+    "clickhouse_pypi_30d_2026-11-29_to_2026-12-28_incl_mirrors": 147194
+   }
+  },
+  "elevenlabs-mcp": {
+   "downloads_month": 134043,
+   "source": "https://pypistats.org/api/packages/elevenlabs-mcp/recent (data.last_month, mirrors excluded)",
+   "downloads_other": {
+    "clickhouse_pypi_30d_2026-11-29_to_2026-12-28_incl_mirrors": 141534
+   }
+  },
+  "freecad-mcp": {
+   "downloads_month": 129089,
+   "source": "https://pypistats.org/api/packages/freecad-mcp/recent (data.last_month, mirrors excluded)",
+   "downloads_other": {
+    "clickhouse_pypi_30d_2026-11-29_to_2026-12-28_incl_mirrors": 135283
+   }
+  },
+  "nextcloud-mcp-server": {
+   "downloads_month": 54606,
+   "source": "https://pypistats.org/api/packages/nextcloud-mcp-server/recent (data.last_month, mirrors excluded)",
+   "downloads_other": {
+    "clickhouse_pypi_30d_2026-11-29_to_2026-12-28_incl_mirrors": 132724
+   }
+  },
+  "unifi-network-mcp": {
+   "downloads_month": 92070,
+   "source": "https://pypistats.org/api/packages/unifi-network-mcp/recent (data.last_month, mirrors excluded)",
+   "downloads_other": {
+    "clickhouse_pypi_30d_2026-11-29_to_2026-12-28_incl_mirrors": 122658
+   }
+  },
+  "duckduckgo-mcp-server": {
+   "downloads_month": 115124,
+   "source": "https://pypistats.org/api/packages/duckduckgo-mcp-server/recent (data.last_month, mirrors excluded)",
+   "downloads_other": {
+    "clickhouse_pypi_30d_2026-11-29_to_2026-12-28_incl_mirrors": 118255
+   }
+  },
+  "cli-mcp-server": {
+   "downloads_month": 116989,
+   "source": "https://pypistats.org/api/packages/cli-mcp-server/recent (data.last_month, mirrors excluded)",
+   "downloads_other": {
+    "clickhouse_pypi_30d_2026-11-29_to_2026-12-28_incl_mirrors": 117417
+   }
+  },
+  "notebooklm-mcp-cli": {
+   "downloads_month": 92142,
+   "source": "https://pypistats.org/api/packages/notebooklm-mcp-cli/recent (data.last_month, mirrors excluded)",
+   "downloads_other": {
+    "clickhouse_pypi_30d_2026-11-29_to_2026-12-28_incl_mirrors": 117061
+   }
+  },
+  "opensearch-mcp-server-py": {
+   "downloads_month": 104526,
+   "source": "https://pypistats.org/api/packages/opensearch-mcp-server-py/recent (data.last_month, mirrors excluded)",
+   "downloads_other": {
+    "clickhouse_pypi_30d_2026-11-29_to_2026-12-28_incl_mirrors": 115100
+   }
+  },
+  "serper-mcp-server": {
+   "downloads_month": 111990,
+   "source": "https://pypistats.org/api/packages/serper-mcp-server/recent (data.last_month, mirrors excluded)",
+   "downloads_other": {
+    "clickhouse_pypi_30d_2026-11-29_to_2026-12-28_incl_mirrors": 112316
+   }
+  },
+  "mysql-mcp-server": {
+   "downloads_month": 108406,
+   "source": "https://pypistats.org/api/packages/mysql-mcp-server/recent (data.last_month, mirrors excluded)",
+   "downloads_other": {
+    "clickhouse_pypi_30d_2026-11-29_to_2026-12-28_incl_mirrors": 111344
+   }
+  },
+  "dbt-mcp": {
+   "downloads_month": 95691,
+   "source": "https://pypistats.org/api/packages/dbt-mcp/recent (data.last_month, mirrors excluded)",
+   "downloads_other": {
+    "clickhouse_pypi_30d_2026-11-29_to_2026-12-28_incl_mirrors": 108161
+   }
+  },
+  "solidworks-mcp-python": {
+   "downloads_month": 100496,
+   "source": "https://pypistats.org/api/packages/solidworks-mcp-python/recent (data.last_month, mirrors excluded)",
+   "downloads_other": {
+    "clickhouse_pypi_30d_2026-11-29_to_2026-12-28_incl_mirrors": 101992
+   }
+  },
+  "arxiv-mcp-server": {
+   "downloads_month": 93341,
+   "source": "https://pypistats.org/api/packages/arxiv-mcp-server/recent (data.last_month, mirrors excluded)",
+   "downloads_other": {
+    "clickhouse_pypi_30d_2026-11-29_to_2026-12-28_incl_mirrors": 101501
+   }
+  },
+  "mfa-servicenow-mcp": {
+   "downloads_month": 24566,
+   "source": "https://pypistats.org/api/packages/mfa-servicenow-mcp/recent (data.last_month, mirrors excluded)",
+   "downloads_other": {
+    "clickhouse_pypi_30d_2026-11-29_to_2026-12-28_incl_mirrors": 98446
+   }
+  },
+  "mcp-gee-sweet": {
+   "downloads_month": 20845,
+   "source": "https://pypistats.org/api/packages/mcp-gee-sweet/recent (data.last_month, mirrors excluded)",
+   "downloads_other": {
+    "clickhouse_pypi_30d_2026-11-29_to_2026-12-28_incl_mirrors": 93210
+   }
+  },
+  "mcp-google-sheets": {
+   "downloads_month": 85422,
+   "source": "https://pypistats.org/api/packages/mcp-google-sheets/recent (data.last_month, mirrors excluded)",
+   "downloads_other": {
+    "clickhouse_pypi_30d_2026-11-29_to_2026-12-28_incl_mirrors": 90075
+   }
+  },
+  "falcon-mcp": {
+   "downloads_month": 56008,
+   "source": "https://pypistats.org/api/packages/falcon-mcp/recent (data.last_month, mirrors excluded)",
+   "downloads_other": {
+    "clickhouse_pypi_30d_2026-11-29_to_2026-12-28_incl_mirrors": 89687
+   }
+  },
+  "office-word-mcp-server": {
+   "downloads_month": 83989,
+   "source": "https://pypistats.org/api/packages/office-word-mcp-server/recent (data.last_month, mirrors excluded)",
+   "downloads_other": {
+    "clickhouse_pypi_30d_2026-11-29_to_2026-12-28_incl_mirrors": 86763
+   }
+  },
+  "astro-airflow-mcp": {
+   "downloads_month": 75781,
+   "source": "https://pypistats.org/api/packages/astro-airflow-mcp/recent (data.last_month, mirrors excluded)",
+   "downloads_other": {
+    "clickhouse_pypi_30d_2026-11-29_to_2026-12-28_incl_mirrors": 82240
+   }
+  },
+  "kicad-mcp-pro": {
+   "downloads_month": 49023,
+   "source": "https://pypistats.org/api/packages/kicad-mcp-pro/recent (data.last_month, mirrors excluded)",
+   "downloads_other": {
+    "clickhouse_pypi_30d_2026-11-29_to_2026-12-28_incl_mirrors": 79893
+   }
+  },
+  "office-powerpoint-mcp-server": {
+   "downloads_month": 73335,
+   "source": "https://pypistats.org/api/packages/office-powerpoint-mcp-server/recent (data.last_month, mirrors excluded)",
+   "downloads_other": {
+    "clickhouse_pypi_30d_2026-11-29_to_2026-12-28_incl_mirrors": 75465
+   }
+  },
+  "basic-memory": {
+   "downloads_month": 61152,
+   "source": "https://pypistats.org/api/packages/basic-memory/recent (data.last_month, mirrors excluded)",
+   "downloads_other": {
+    "clickhouse_pypi_30d_2026-11-29_to_2026-12-28_incl_mirrors": 75281
+   }
+  },
+  "gflow-cli": {
+   "downloads_month": 51122,
+   "source": "https://pypistats.org/api/packages/gflow-cli/recent (data.last_month, mirrors excluded)",
+   "downloads_other": {
+    "clickhouse_pypi_30d_2026-11-29_to_2026-12-28_incl_mirrors": 68928
+   }
+  },
+  "oxylabs-mcp": {
+   "downloads_month": 63632,
+   "source": "https://pypistats.org/api/packages/oxylabs-mcp/recent (data.last_month, mirrors excluded)",
+   "downloads_other": {
+    "clickhouse_pypi_30d_2026-11-29_to_2026-12-28_incl_mirrors": 67154
+   }
+  },
+  "meilisearch-mcp": {
+   "downloads_month": 61866,
+   "source": "https://pypistats.org/api/packages/meilisearch-mcp/recent (data.last_month, mirrors excluded)",
+   "downloads_other": {
+    "clickhouse_pypi_30d_2026-11-29_to_2026-12-28_incl_mirrors": 62633
+   }
+  },
+  "autoclip-mcp": {
+   "downloads_month": 47498,
+   "source": "https://pypistats.org/api/packages/autoclip-mcp/recent (data.last_month, mirrors excluded)",
+   "downloads_other": {
+    "clickhouse_pypi_30d_2026-11-29_to_2026-12-28_incl_mirrors": 61351
+   }
+  },
+  "mcp-server": {
+   "downloads_month": 57956,
+   "source": "https://pypistats.org/api/packages/mcp-server/recent (data.last_month, mirrors excluded)",
+   "downloads_other": {
+    "clickhouse_pypi_30d_2026-11-29_to_2026-12-28_incl_mirrors": 60128
+   }
+  },
+  "mcp-brasil": {
+   "downloads_month": 54567,
+   "source": "https://pypistats.org/api/packages/mcp-brasil/recent (data.last_month, mirrors excluded)",
+   "downloads_other": {
+    "clickhouse_pypi_30d_2026-11-29_to_2026-12-28_incl_mirrors": 59548
+   }
+  },
+  "rhinomcp": {
+   "downloads_month": 55343,
+   "source": "https://pypistats.org/api/packages/rhinomcp/recent (data.last_month, mirrors excluded)",
+   "downloads_other": {
+    "clickhouse_pypi_30d_2026-11-29_to_2026-12-28_incl_mirrors": 59531
+   }
+  },
+  "clio-relay": {
+   "downloads_month": 10306,
+   "source": "https://pypistats.org/api/packages/clio-relay/recent (data.last_month, mirrors excluded)",
+   "downloads_other": {
+    "clickhouse_pypi_30d_2026-11-29_to_2026-12-28_incl_mirrors": 56998
+   }
+  },
+  "plane-mcp-server": {
+   "downloads_month": 50686,
+   "source": "https://pypistats.org/api/packages/plane-mcp-server/recent (data.last_month, mirrors excluded)",
+   "downloads_other": {
+    "clickhouse_pypi_30d_2026-11-29_to_2026-12-28_incl_mirrors": 56617
+   }
+  },
+  "jupyter-mcp-server": {
+   "downloads_month": 43146,
+   "source": "https://pypistats.org/api/packages/jupyter-mcp-server/recent (data.last_month, mirrors excluded)",
+   "downloads_other": {
+    "clickhouse_pypi_30d_2026-11-29_to_2026-12-28_incl_mirrors": 55872
+   }
+  },
+  "mcp-server-calculator": {
+   "downloads_month": 49852,
+   "source": "https://pypistats.org/api/packages/mcp-server-calculator/recent (data.last_month, mirrors excluded)",
+   "downloads_other": {
+    "clickhouse_pypi_30d_2026-11-29_to_2026-12-28_incl_mirrors": 51447
+   }
+  },
+  "mcp-email-server": {
+   "downloads_month": 37809,
+   "source": "https://pypistats.org/api/packages/mcp-email-server/recent (data.last_month, mirrors excluded)",
+   "downloads_other": {
+    "clickhouse_pypi_30d_2026-11-29_to_2026-12-28_incl_mirrors": 51226
+   }
+  },
+  "reactor-mcp-server": {
+   "downloads_month": 43964,
+   "source": "https://pypistats.org/api/packages/reactor-mcp-server/recent (data.last_month, mirrors excluded)",
+   "downloads_other": {
+    "clickhouse_pypi_30d_2026-11-29_to_2026-12-28_incl_mirrors": 50143
+   }
+  },
+  "mcp-server-sqlite": {
+   "downloads_month": 39990,
+   "source": "https://pypistats.org/api/packages/mcp-server-sqlite/recent (data.last_month, mirrors excluded)",
+   "downloads_other": {
+    "clickhouse_pypi_30d_2026-11-29_to_2026-12-28_incl_mirrors": 44948
+   }
+  },
+  "zotero-mcp-server": {
+   "downloads_month": 37522,
+   "source": "https://pypistats.org/api/packages/zotero-mcp-server/recent (data.last_month, mirrors excluded)",
+   "downloads_other": {
+    "clickhouse_pypi_30d_2026-11-29_to_2026-12-28_incl_mirrors": 44779
+   }
+  },
+  "gms-mcp": {
+   "downloads_month": 8796,
+   "source": "https://pypistats.org/api/packages/gms-mcp/recent (data.last_month, mirrors excluded)",
+   "downloads_other": {
+    "clickhouse_pypi_30d_2026-11-29_to_2026-12-28_incl_mirrors": 44103
+   }
+  },
+  "mcp-server-motherduck": {
+   "downloads_month": 39988,
+   "source": "https://pypistats.org/api/packages/mcp-server-motherduck/recent (data.last_month, mirrors excluded)",
+   "downloads_other": {
+    "clickhouse_pypi_30d_2026-11-29_to_2026-12-28_incl_mirrors": 43346
+   }
+  },
+  "korean-tax-calc-mcp": {
+   "downloads_month": 12067,
+   "source": "https://pypistats.org/api/packages/korean-tax-calc-mcp/recent (data.last_month, mirrors excluded)",
+   "downloads_other": {
+    "clickhouse_pypi_30d_2026-11-29_to_2026-12-28_incl_mirrors": 42341
+   }
+  },
+  "stata-mcp": {
+   "downloads_month": 34930,
+   "source": "https://pypistats.org/api/packages/stata-mcp/recent (data.last_month, mirrors excluded)",
+   "downloads_other": {
+    "clickhouse_pypi_30d_2026-11-29_to_2026-12-28_incl_mirrors": 41883
+   }
+  },
+  "db-connect-mcp": {
+   "downloads_month": 40219,
+   "source": "https://pypistats.org/api/packages/db-connect-mcp/recent (data.last_month, mirrors excluded)",
+   "downloads_other": {
+    "clickhouse_pypi_30d_2026-11-29_to_2026-12-28_incl_mirrors": 41683
+   }
+  },
+  "camas": {
+   "downloads_month": 17393,
+   "source": "https://pypistats.org/api/packages/camas/recent (data.last_month, mirrors excluded)",
+   "downloads_other": {
+    "clickhouse_pypi_30d_2026-11-29_to_2026-12-28_incl_mirrors": 41121
+   }
+  },
+  "mcp-neo4j-cypher": {
+   "downloads_month": 38292,
+   "source": "https://pypistats.org/api/packages/mcp-neo4j-cypher/recent (data.last_month, mirrors excluded)",
+   "downloads_other": {
+    "clickhouse_pypi_30d_2026-11-29_to_2026-12-28_incl_mirrors": 40459
+   }
+  },
+  "mcp-memory-service": {
+   "downloads_month": 11588,
+   "source": "https://pypistats.org/api/packages/mcp-memory-service/recent (data.last_month, mirrors excluded)",
+   "downloads_other": {
+    "clickhouse_pypi_30d_2026-11-29_to_2026-12-28_incl_mirrors": 35924
+   }
+  },
+  "pipecat-ai-context-hub": {
+   "downloads_month": 29577,
+   "source": "https://pypistats.org/api/packages/pipecat-ai-context-hub/recent (data.last_month, mirrors excluded)",
+   "downloads_other": {
+    "clickhouse_pypi_30d_2026-11-29_to_2026-12-28_incl_mirrors": 32078
+   }
+  },
+  "biomcp-python": {
+   "downloads_month": 28453,
+   "source": "https://pypistats.org/api/packages/biomcp-python/recent (data.last_month, mirrors excluded)",
+   "downloads_other": {
+    "clickhouse_pypi_30d_2026-11-29_to_2026-12-28_incl_mirrors": 31062
+   }
+  },
+  "pdf-tools-mcp": {
+   "downloads_month": 30796,
+   "source": "https://pypistats.org/api/packages/pdf-tools-mcp/recent (data.last_month, mirrors excluded)",
+   "downloads_other": {
+    "clickhouse_pypi_30d_2026-11-29_to_2026-12-28_incl_mirrors": 31009
+   }
+  },
+  "mcp-server-qdrant": {
+   "downloads_month": 27874,
+   "source": "https://pypistats.org/api/packages/mcp-server-qdrant/recent (data.last_month, mirrors excluded)",
+   "downloads_other": {
+    "clickhouse_pypi_30d_2026-11-29_to_2026-12-28_incl_mirrors": 29882
+   }
+  },
+  "awslabs.openapi-mcp-server": {
+   "downloads_month": 23914,
+   "source": "https://pypistats.org/api/packages/awslabs-openapi-mcp-server/recent (data.last_month, mirrors excluded)",
+   "downloads_other": {
+    "clickhouse_pypi_30d_2026-11-29_to_2026-12-28_incl_mirrors": 26115
+   }
+  },
+  "mcp-server-duckdb": {
+   "downloads_month": 23474,
+   "source": "https://pypistats.org/api/packages/mcp-server-duckdb/recent (data.last_month, mirrors excluded)",
+   "downloads_other": {
+    "clickhouse_pypi_30d_2026-11-29_to_2026-12-28_incl_mirrors": 24284
+   }
+  },
+  "osm-mcp-server": {
+   "downloads_month": 20215,
+   "source": "https://pypistats.org/api/packages/osm-mcp-server/recent (data.last_month, mirrors excluded)",
+   "downloads_other": {
+    "clickhouse_pypi_30d_2026-11-29_to_2026-12-28_incl_mirrors": 23949
+   }
+  },
+  "build123d-mcp": {
+   "downloads_month": 16036,
+   "source": "https://pypistats.org/api/packages/build123d-mcp/recent (data.last_month, mirrors excluded)",
+   "downloads_other": {
+    "clickhouse_pypi_30d_2026-11-29_to_2026-12-28_incl_mirrors": 23793
+   }
+  },
+  "docling-mcp": {
+   "downloads_month": 19608,
+   "source": "https://pypistats.org/api/packages/docling-mcp/recent (data.last_month, mirrors excluded)",
+   "downloads_other": {
+    "clickhouse_pypi_30d_2026-11-29_to_2026-12-28_incl_mirrors": 22451
+   }
+  },
+  "openbb-mcp-server": {
+   "downloads_month": 18479,
+   "source": "https://pypistats.org/api/packages/openbb-mcp-server/recent (data.last_month, mirrors excluded)",
+   "downloads_other": {
+    "clickhouse_pypi_30d_2026-11-29_to_2026-12-28_incl_mirrors": 22239
+   }
+  },
+  "fedlex-mcp": {
+   "downloads_month": 18526,
+   "source": "https://pypistats.org/api/packages/fedlex-mcp/recent (data.last_month, mirrors excluded)",
+   "downloads_other": {
+    "clickhouse_pypi_30d_2026-11-29_to_2026-12-28_incl_mirrors": 19198
+   }
+  },
+  "strands-agents-mcp-server": {
+   "downloads_month": 16392,
+   "source": "https://pypistats.org/api/packages/strands-agents-mcp-server/recent (data.last_month, mirrors excluded)",
+   "downloads_other": {
+    "clickhouse_pypi_30d_2026-11-29_to_2026-12-28_incl_mirrors": 18058
+   }
+  },
+  "paper-search-mcp": {
+   "downloads_month": 15976,
+   "source": "https://pypistats.org/api/packages/paper-search-mcp/recent (data.last_month, mirrors excluded)",
+   "downloads_other": {
+    "clickhouse_pypi_30d_2026-11-29_to_2026-12-28_incl_mirrors": 18058
+   }
+  },
+  "awslabs.document-loader-mcp-server": {
+   "downloads_month": 15299,
+   "source": "https://pypistats.org/api/packages/awslabs-document-loader-mcp-server/recent (data.last_month, mirrors excluded)",
+   "downloads_other": {
+    "clickhouse_pypi_30d_2026-11-29_to_2026-12-28_incl_mirrors": 18358
+   }
+  },
+  "wikipedia-mcp": {
+   "downloads_month": 15504,
+   "source": "https://pypistats.org/api/packages/wikipedia-mcp/recent (data.last_month, mirrors excluded)",
+   "downloads_other": {
+    "clickhouse_pypi_30d_2026-11-29_to_2026-12-28_incl_mirrors": 17328
+   }
+  },
+  "pdf-mcp": {
+   "downloads_month": 10883,
+   "source": "https://pypistats.org/api/packages/pdf-mcp/recent (data.last_month, mirrors excluded)",
+   "downloads_other": {
+    "clickhouse_pypi_30d_2026-11-29_to_2026-12-28_incl_mirrors": 16979
+   }
+  },
+  "mcpdoc": {
+   "downloads_month": 15723,
+   "source": "https://pypistats.org/api/packages/mcpdoc/recent (data.last_month, mirrors excluded)",
+   "downloads_other": {
+    "clickhouse_pypi_30d_2026-11-29_to_2026-12-28_incl_mirrors": 16757
+   }
+  },
+  "gesetze-mcp": {
+   "downloads_month": 15132,
+   "source": "https://pypistats.org/api/packages/gesetze-mcp/recent (data.last_month, mirrors excluded)",
+   "downloads_other": {
+    "clickhouse_pypi_30d_2026-11-29_to_2026-12-28_incl_mirrors": 15663
+   }
+  },
+  "mcp-alchemy": {
+   "downloads_month": 11825,
+   "source": "https://pypistats.org/api/packages/mcp-alchemy/recent (data.last_month, mirrors excluded)",
+   "downloads_other": {
+    "clickhouse_pypi_30d_2026-11-29_to_2026-12-28_incl_mirrors": 14387
+   }
+  },
+  "markdown-vault-mcp": {
+   "downloads_month": 5336,
+   "source": "https://pypistats.org/api/packages/markdown-vault-mcp/recent (data.last_month, mirrors excluded)",
+   "downloads_other": {
+    "clickhouse_pypi_30d_2026-11-29_to_2026-12-28_incl_mirrors": 12568
+   }
+  },
+  "ecfr-mcp": {
+   "downloads_month": 2827,
+   "source": "https://pypistats.org/api/packages/ecfr-mcp/recent (data.last_month, mirrors excluded)",
+   "downloads_other": {
+    "clickhouse_pypi_30d_2026-11-29_to_2026-12-28_incl_mirrors": 12297
+   }
+  },
+  "tilt-mcp": {
+   "downloads_month": 8822,
+   "source": "https://pypistats.org/api/packages/tilt-mcp/recent (data.last_month, mirrors excluded)",
+   "downloads_other": {
+    "clickhouse_pypi_30d_2026-11-29_to_2026-12-28_incl_mirrors": 9188
+   }
+  }
+ },
+ "npm": {
+  "@agentmemory/agentmemory": {
+   "downloads_month": 133916,
+   "source": "https://api.npmjs.org/downloads/point/last-month/@agentmemory/agentmemory (2026-11-29..2026-12-28)",
+   "downloads_other": {
+    "registry_search_monthly": 133211
+   }
+  },
+  "@aikidosec/mcp": {
+   "downloads_month": 395499,
+   "source": "https://api.npmjs.org/downloads/point/last-month/@aikidosec/mcp (2026-11-29..2026-12-28)",
+   "downloads_other": {
+    "registry_search_monthly": 395499
+   }
+  },
+  "@antv/mcp-server-chart": {
+   "downloads_month": 153870,
+   "source": "https://api.npmjs.org/downloads/point/last-month/@antv/mcp-server-chart (2026-11-29..2026-12-28)",
+   "downloads_other": {
+    "registry_search_monthly": 147311
+   }
+  },
+  "@anyproto/anytype-mcp": {
+   "downloads_month": 143985,
+   "source": "https://api.npmjs.org/downloads/point/last-month/@anyproto/anytype-mcp (2026-11-29..2026-12-28)",
+   "downloads_other": {
+    "registry_search_monthly": 143985
+   }
+  },
+  "@apify/actors-mcp-server": {
+   "downloads_month": 123667,
+   "source": "https://api.npmjs.org/downloads/point/last-month/@apify/actors-mcp-server (2026-11-29..2026-12-28)",
+   "downloads_other": {
+    "registry_search_monthly": 124618
+   }
+  },
+  "@azure-devops/mcp": {
+   "downloads_month": 654314,
+   "source": "https://api.npmjs.org/downloads/point/last-month/@azure-devops/mcp (2026-11-29..2026-12-28)",
+   "downloads_other": {
+    "registry_search_monthly": 654314
+   }
+  },
+  "@azure/mcp": {
+   "downloads_month": 864918,
+   "source": "https://api.npmjs.org/downloads/point/last-month/@azure/mcp (2026-11-29..2026-12-28)",
+   "downloads_other": {
+    "registry_search_monthly": 871255
+   }
+  },
+  "@benborla29/mcp-server-mysql": {
+   "downloads_month": 120102,
+   "source": "https://api.npmjs.org/downloads/point/last-month/@benborla29/mcp-server-mysql (2026-11-29..2026-12-28)",
+   "downloads_other": {
+    "registry_search_monthly": 118292
+   }
+  },
+  "@bitbonsai/mcpvault": {
+   "downloads_month": 99512,
+   "source": "https://api.npmjs.org/downloads/point/last-month/@bitbonsai/mcpvault (2026-11-29..2026-12-28)",
+   "downloads_other": {
+    "registry_search_monthly": 99512
+   }
+  },
+  "@brave/brave-search-mcp-server": {
+   "downloads_month": 131772,
+   "source": "https://api.npmjs.org/downloads/point/last-month/@brave/brave-search-mcp-server (2026-11-29..2026-12-28)",
+   "downloads_other": {
+    "registry_search_monthly": 130059
+   }
+  },
+  "@browserstack/mcp-server": {
+   "downloads_month": 141453,
+   "source": "https://api.npmjs.org/downloads/point/last-month/@browserstack/mcp-server (2026-11-29..2026-12-28)",
+   "downloads_other": {
+    "registry_search_monthly": 141453
+   }
+  },
+  "@bytebase/dbhub": {
+   "downloads_month": 3284533,
+   "source": "https://api.npmjs.org/downloads/point/last-month/@bytebase/dbhub (2026-11-29..2026-12-28)",
+   "downloads_other": {
+    "registry_search_monthly": 3098191
+   }
+  },
+  "@cap-js/mcp-server": {
+   "downloads_month": 173382,
+   "source": "https://api.npmjs.org/downloads/point/last-month/@cap-js/mcp-server (2026-11-29..2026-12-28)",
+   "downloads_other": {
+    "registry_search_monthly": 173382
+   }
+  },
+  "@currents/mcp": {
+   "downloads_month": 151242,
+   "source": "https://api.npmjs.org/downloads/point/last-month/@currents/mcp (2026-11-29..2026-12-28)",
+   "downloads_other": {
+    "registry_search_monthly": 151341
+   }
+  },
+  "@dangahagan/weather-mcp": {
+   "downloads_month": 96927,
+   "source": "https://api.npmjs.org/downloads/point/last-month/@dangahagan/weather-mcp (2026-11-29..2026-12-28)",
+   "downloads_other": {
+    "registry_search_monthly": 96927
+   }
+  },
+  "@deepseek-ai/dsh-cua-mcp": {
+   "downloads_month": 783301,
+   "source": "https://api.npmjs.org/downloads/point/last-month/@deepseek-ai/dsh-cua-mcp (2026-11-29..2026-12-28)",
+   "downloads_other": {
+    "registry_search_monthly": 783301
+   }
+  },
+  "@domscribe/relay": {
+   "downloads_month": 460721,
+   "source": "https://api.npmjs.org/downloads/point/last-month/@domscribe/relay (2026-11-29..2026-12-28)",
+   "downloads_other": {
+    "registry_search_monthly": 444292
+   }
+  },
+  "@drawio/mcp": {
+   "downloads_month": 208710,
+   "source": "https://api.npmjs.org/downloads/point/last-month/@drawio/mcp (2026-11-29..2026-12-28)",
+   "downloads_other": {
+    "registry_search_monthly": 191481
+   }
+  },
+  "@effect/ui-devtools": {
+   "downloads_month": 253542,
+   "source": "https://api.npmjs.org/downloads/point/last-month/@effect/ui-devtools (2026-11-29..2026-12-28)",
+   "downloads_other": {
+    "registry_search_monthly": 253542
+   }
+  },
+  "@ericthered926/duckduckgo-mcp-server": {
+   "downloads_month": 111742,
+   "source": "https://api.npmjs.org/downloads/point/last-month/@ericthered926/duckduckgo-mcp-server (2026-11-29..2026-12-28)",
+   "downloads_other": {
+    "registry_search_monthly": 134991
+   }
+  },
+  "@eslint/mcp": {
+   "downloads_month": 273585,
+   "source": "https://api.npmjs.org/downloads/point/last-month/@eslint/mcp (2026-11-29..2026-12-28)",
+   "downloads_other": {
+    "registry_search_monthly": 269294
+   }
+  },
+  "@hasna/mementos": {
+   "downloads_month": 153099,
+   "source": "https://api.npmjs.org/downloads/point/last-month/@hasna/mementos (2026-11-29..2026-12-28)",
+   "downloads_other": {
+    "registry_search_monthly": 153099
+   }
+  },
+  "@hasna/projects": {
+   "downloads_month": 153463,
+   "source": "https://api.npmjs.org/downloads/point/last-month/@hasna/projects (2026-11-29..2026-12-28)",
+   "downloads_other": {
+    "registry_search_monthly": 154131
+   }
+  },
+  "@hasna/todos": {
+   "downloads_month": 235170,
+   "source": "https://api.npmjs.org/downloads/point/last-month/@hasna/todos (2026-11-29..2026-12-28)",
+   "downloads_other": {
+    "registry_search_monthly": 235125
+   }
+  },
+  "@hostinger/mcp": {
+   "downloads_month": 1635223,
+   "source": "https://api.npmjs.org/downloads/point/last-month/@hostinger/mcp (2026-11-29..2026-12-28)",
+   "downloads_other": {
+    "registry_search_monthly": 1631165
+   }
+  },
+  "@hubspot/mcp-server": {
+   "downloads_month": 273456,
+   "source": "https://api.npmjs.org/downloads/point/last-month/@hubspot/mcp-server (2026-11-29..2026-12-28)",
+   "downloads_other": {
+    "registry_search_monthly": 267765
+   }
+  },
+  "@hypic/retouchpro-mcp": {
+   "downloads_month": 940365,
+   "source": "https://api.npmjs.org/downloads/point/last-month/@hypic/retouchpro-mcp (2026-11-29..2026-12-28)",
+   "downloads_other": {
+    "registry_search_monthly": 586521
+   }
+  },
+  "@hypothesi/tauri-mcp-server": {
+   "downloads_month": 620478,
+   "source": "https://api.npmjs.org/downloads/point/last-month/@hypothesi/tauri-mcp-server (2026-11-29..2026-12-28)",
+   "downloads_other": {
+    "registry_search_monthly": 603846
+   }
+  },
+  "@imgly/codesign-mcp": {
+   "downloads_month": 377706,
+   "source": "https://api.npmjs.org/downloads/point/last-month/@imgly/codesign-mcp (2026-11-29..2026-12-28)",
+   "downloads_other": {
+    "registry_search_monthly": 377706
+   }
+  },
+  "@knip/mcp": {
+   "downloads_month": 81027,
+   "source": "https://api.npmjs.org/downloads/point/last-month/@knip/mcp (2026-11-29..2026-12-28)",
+   "downloads_other": {
+    "registry_search_monthly": 81027
+   }
+  },
+  "@kubb/mcp": {
+   "downloads_month": 529059,
+   "source": "https://api.npmjs.org/downloads/point/last-month/@kubb/mcp (2026-11-29..2026-12-28)",
+   "downloads_other": {
+    "registry_search_monthly": 527556
+   }
+  },
+  "@launchdarkly/mcp-server": {
+   "downloads_month": 694635,
+   "source": "https://api.npmjs.org/downloads/point/last-month/@launchdarkly/mcp-server (2026-11-29..2026-12-28)",
+   "downloads_other": {
+    "registry_search_monthly": 694635
+   }
+  },
+  "@letoribo/mcp-graphql-enhanced": {
+   "downloads_month": 241918,
+   "source": "https://api.npmjs.org/downloads/point/last-month/@letoribo/mcp-graphql-enhanced (2026-11-29..2026-12-28)",
+   "downloads_other": {
+    "registry_search_monthly": 245709
+   }
+  },
+  "@maildev/mcp": {
+   "downloads_month": 122784,
+   "source": "https://api.npmjs.org/downloads/point/last-month/@maildev/mcp (2026-11-29..2026-12-28)",
+   "downloads_other": {
+    "registry_search_monthly": 122784
+   }
+  },
+  "@mantine/mcp-server": {
+   "downloads_month": 67134,
+   "source": "https://api.npmjs.org/downloads/point/last-month/@mantine/mcp-server (2026-11-29..2026-12-28)",
+   "downloads_other": {
+    "registry_search_monthly": 67134
+   }
+  },
+  "@mastra/mcp-docs-server": {
+   "downloads_month": 518245,
+   "source": "https://api.npmjs.org/downloads/point/last-month/@mastra/mcp-docs-server (2026-11-29..2026-12-28)",
+   "downloads_other": {
+    "registry_search_monthly": 500968
+   }
+  },
+  "@metamask/device-mcp": {
+   "downloads_month": 223316,
+   "source": "https://api.npmjs.org/downloads/point/last-month/@metamask/device-mcp (2026-11-29..2026-12-28)",
+   "downloads_other": {
+    "registry_search_monthly": 223316
+   }
+  },
+  "@modelcontextprotocol/server-brave-search": {
+   "downloads_month": 92494,
+   "source": "https://api.npmjs.org/downloads/point/last-month/@modelcontextprotocol/server-brave-search (2026-11-29..2026-12-28)",
+   "downloads_other": {
+    "registry_search_monthly": 74839
+   }
+  },
+  "@modelcontextprotocol/server-everything": {
+   "downloads_month": 1370027,
+   "source": "https://api.npmjs.org/downloads/point/last-month/@modelcontextprotocol/server-everything (2026-11-29..2026-12-28)",
+   "downloads_other": {
+    "registry_search_monthly": 1347521
+   }
+  },
+  "@modelcontextprotocol/server-filesystem": {
+   "downloads_month": 5595600,
+   "source": "https://api.npmjs.org/downloads/point/last-month/@modelcontextprotocol/server-filesystem (2026-11-29..2026-12-28)",
+   "downloads_other": {
+    "registry_search_monthly": 5595600
+   }
+  },
+  "@modelcontextprotocol/server-github": {
+   "downloads_month": 444391,
+   "source": "https://api.npmjs.org/downloads/point/last-month/@modelcontextprotocol/server-github (2026-11-29..2026-12-28)",
+   "downloads_other": {
+    "registry_search_monthly": 502093
+   }
+  },
+  "@modelcontextprotocol/server-google-maps": {
+   "downloads_month": 238285,
+   "source": "https://api.npmjs.org/downloads/point/last-month/@modelcontextprotocol/server-google-maps (2026-11-29..2026-12-28)",
+   "downloads_other": {
+    "registry_search_monthly": 103989
+   }
+  },
+  "@modelcontextprotocol/server-memory": {
+   "downloads_month": 933319,
+   "source": "https://api.npmjs.org/downloads/point/last-month/@modelcontextprotocol/server-memory (2026-11-29..2026-12-28)",
+   "downloads_other": {
+    "registry_search_monthly": 939216
+   }
+  },
+  "@modelcontextprotocol/server-pdf": {
+   "downloads_month": 8166835,
+   "source": "https://api.npmjs.org/downloads/point/last-month/@modelcontextprotocol/server-pdf (2026-11-29..2026-12-28)",
+   "downloads_other": {
+    "registry_search_monthly": 8443799
+   }
+  },
+  "@modelcontextprotocol/server-postgres": {
+   "downloads_month": 568841,
+   "source": "https://api.npmjs.org/downloads/point/last-month/@modelcontextprotocol/server-postgres (2026-11-29..2026-12-28)",
+   "downloads_other": {
+    "registry_search_monthly": 399378
+   }
+  },
+  "@modelcontextprotocol/server-puppeteer": {
+   "downloads_month": 106910,
+   "source": "https://api.npmjs.org/downloads/point/last-month/@modelcontextprotocol/server-puppeteer (2026-11-29..2026-12-28)",
+   "downloads_other": {
+    "registry_search_monthly": 78514
+   }
+  },
+  "@modelcontextprotocol/server-sequential-thinking": {
+   "downloads_month": 863338,
+   "source": "https://api.npmjs.org/downloads/point/last-month/@modelcontextprotocol/server-sequential-thinking (2026-11-29..2026-12-28)",
+   "downloads_other": {
+    "registry_search_monthly": 863338
+   }
+  },
+  "@modelcontextprotocol/server-slack": {
+   "downloads_month": 806273,
+   "source": "https://api.npmjs.org/downloads/point/last-month/@modelcontextprotocol/server-slack (2026-11-29..2026-12-28)",
+   "downloads_other": {
+    "registry_search_monthly": 446537
+   }
+  },
+  "@mui/mcp": {
+   "downloads_month": 91002,
+   "source": "https://api.npmjs.org/downloads/point/last-month/@mui/mcp (2026-11-29..2026-12-28)",
+   "downloads_other": {
+    "registry_search_monthly": 91002
+   }
+  },
+  "@netlify/mcp": {
+   "downloads_month": 520377,
+   "source": "https://api.npmjs.org/downloads/point/last-month/@netlify/mcp (2026-11-29..2026-12-28)",
+   "downloads_other": {
+    "registry_search_monthly": 498906
+   }
+  },
+  "@next-ai-drawio/mcp-server": {
+   "downloads_month": 139326,
+   "source": "https://api.npmjs.org/downloads/point/last-month/@next-ai-drawio/mcp-server (2026-11-29..2026-12-28)",
+   "downloads_other": {
+    "registry_search_monthly": 131996
+   }
+  },
+  "@notionhq/notion-mcp-server": {
+   "downloads_month": 1801742,
+   "source": "https://api.npmjs.org/downloads/point/last-month/@notionhq/notion-mcp-server (2026-11-29..2026-12-28)",
+   "downloads_other": {
+    "registry_search_monthly": 1801742
+   }
+  },
+  "@pandacss/mcp": {
+   "downloads_month": 1078829,
+   "source": "https://api.npmjs.org/downloads/point/last-month/@pandacss/mcp (2026-11-29..2026-12-28)",
+   "downloads_other": {
+    "registry_search_monthly": 1046321
+   }
+  },
+  "@paperclipai/mcp-server": {
+   "downloads_month": 216749,
+   "source": "https://api.npmjs.org/downloads/point/last-month/@paperclipai/mcp-server (2026-11-29..2026-12-28)",
+   "downloads_other": {
+    "registry_search_monthly": 201027
+   }
+  },
+  "@perplexity-ai/mcp-server": {
+   "downloads_month": 837587,
+   "source": "https://api.npmjs.org/downloads/point/last-month/@perplexity-ai/mcp-server (2026-11-29..2026-12-28)",
+   "downloads_other": {
+    "registry_search_monthly": 837587
+   }
+  },
+  "@playwright/mcp": {
+   "downloads_month": 49754909,
+   "source": "https://api.npmjs.org/downloads/point/last-month/@playwright/mcp (2026-11-29..2026-12-28)",
+   "downloads_other": {
+    "registry_search_monthly": 48860792
+   }
+  },
+  "@posthog/mcp": {
+   "downloads_month": 4548719,
+   "source": "https://api.npmjs.org/downloads/point/last-month/@posthog/mcp (2026-11-29..2026-12-28)",
+   "downloads_other": {
+    "registry_search_monthly": 4461723
+   }
+  },
+  "@primer/mcp": {
+   "downloads_month": 66656,
+   "source": "https://api.npmjs.org/downloads/point/last-month/@primer/mcp (2026-11-29..2026-12-28)",
+   "downloads_other": {
+    "registry_search_monthly": 66656
+   }
+  },
+  "@processon/mcp-server-processon-node": {
+   "downloads_month": 6308821,
+   "source": "https://api.npmjs.org/downloads/point/last-month/@processon/mcp-server-processon-node (2026-11-29..2026-12-28)",
+   "downloads_other": {
+    "registry_search_monthly": 6308821
+   }
+  },
+  "@qwen-code/node-repl-mcp": {
+   "downloads_month": 669926,
+   "source": "https://api.npmjs.org/downloads/point/last-month/@qwen-code/node-repl-mcp (2026-11-29..2026-12-28)",
+   "downloads_other": {
+    "registry_search_monthly": 669926
+   }
+  },
+  "@react-grab/mcp": {
+   "downloads_month": 352874,
+   "source": "https://api.npmjs.org/downloads/point/last-month/@react-grab/mcp (2026-11-29..2026-12-28)",
+   "downloads_other": {
+    "registry_search_monthly": 174573
+   }
+  },
+  "@salesforce/mcp": {
+   "downloads_month": 75732,
+   "source": "https://api.npmjs.org/downloads/point/last-month/@salesforce/mcp (2026-11-29..2026-12-28)",
+   "downloads_other": {
+    "registry_search_monthly": 94798
+   }
+  },
+  "@sentry/mcp-server": {
+   "downloads_month": 1043845,
+   "source": "https://api.npmjs.org/downloads/point/last-month/@sentry/mcp-server (2026-11-29..2026-12-28)",
+   "downloads_other": {
+    "registry_search_monthly": 1043845
+   }
+  },
+  "@serdnaley/metabase-mcp": {
+   "downloads_month": 193158,
+   "source": "https://api.npmjs.org/downloads/point/last-month/@serdnaley/metabase-mcp (2026-11-29..2026-12-28)",
+   "downloads_other": {
+    "registry_search_monthly": 193158
+   }
+  },
+  "@shopify/dev-mcp": {
+   "downloads_month": 438755,
+   "source": "https://api.npmjs.org/downloads/point/last-month/@shopify/dev-mcp (2026-11-29..2026-12-28)",
+   "downloads_other": {
+    "registry_search_monthly": 433789
+   }
+  },
+  "@snowluma/mcp": {
+   "downloads_month": 22395,
+   "source": "https://api.npmjs.org/downloads/point/last-month/@snowluma/mcp (2026-11-29..2026-12-28)",
+   "downloads_other": {
+    "registry_search_monthly": 198029
+   }
+  },
+  "@softeria/ms-365-mcp-server": {
+   "downloads_month": 453313,
+   "source": "https://api.npmjs.org/downloads/point/last-month/@softeria/ms-365-mcp-server (2026-11-29..2026-12-28)",
+   "downloads_other": {
+    "registry_search_monthly": 453313
+   }
+  },
+  "@storybook/addon-mcp": {
+   "downloads_month": 17552473,
+   "source": "https://api.npmjs.org/downloads/point/last-month/@storybook/addon-mcp (2026-11-29..2026-12-28)",
+   "downloads_other": {
+    "registry_search_monthly": 17552473
+   }
+  },
+  "@storybook/mcp": {
+   "downloads_month": 12226075,
+   "source": "https://api.npmjs.org/downloads/point/last-month/@storybook/mcp (2026-11-29..2026-12-28)",
+   "downloads_other": {
+    "registry_search_monthly": 12012589
+   }
+  },
+  "@supabase/mcp-server-supabase": {
+   "downloads_month": 689491,
+   "source": "https://api.npmjs.org/downloads/point/last-month/@supabase/mcp-server-supabase (2026-11-29..2026-12-28)",
+   "downloads_other": {
+    "registry_search_monthly": 686997
+   }
+  },
+  "@sveltejs/mcp": {
+   "downloads_month": 326732,
+   "source": "https://api.npmjs.org/downloads/point/last-month/@sveltejs/mcp (2026-11-29..2026-12-28)",
+   "downloads_other": {
+    "registry_search_monthly": 322205
+   }
+  },
+  "@swmansion/argent": {
+   "downloads_month": 2702931,
+   "source": "https://api.npmjs.org/downloads/point/last-month/@swmansion/argent (2026-11-29..2026-12-28)",
+   "downloads_other": {
+    "registry_search_monthly": 2530313
+   }
+  },
+  "@tacticlaunch/mcp-linear": {
+   "downloads_month": 231437,
+   "source": "https://api.npmjs.org/downloads/point/last-month/@tacticlaunch/mcp-linear (2026-11-29..2026-12-28)",
+   "downloads_other": {
+    "registry_search_monthly": 231437
+   }
+  },
+  "@transcend-io/mcp": {
+   "downloads_month": 221509,
+   "source": "https://api.npmjs.org/downloads/point/last-month/@transcend-io/mcp (2026-11-29..2026-12-28)",
+   "downloads_other": {
+    "registry_search_monthly": 221619
+   }
+  },
+  "@ui5/mcp-server": {
+   "downloads_month": 285005,
+   "source": "https://api.npmjs.org/downloads/point/last-month/@ui5/mcp-server (2026-11-29..2026-12-28)",
+   "downloads_other": {
+    "registry_search_monthly": 285005
+   }
+  },
+  "@upstash/context7-mcp": {
+   "downloads_month": 6026674,
+   "source": "https://api.npmjs.org/downloads/point/last-month/@upstash/context7-mcp (2026-11-29..2026-12-28)",
+   "downloads_other": {
+    "registry_search_monthly": 6026674
+   }
+  },
+  "@vantasdk/vanta-mcp-server": {
+   "downloads_month": 147739,
+   "source": "https://api.npmjs.org/downloads/point/last-month/@vantasdk/vanta-mcp-server (2026-11-29..2026-12-28)",
+   "downloads_other": {
+    "registry_search_monthly": 147739
+   }
+  },
+  "@wonderwhy-er/desktop-commander": {
+   "downloads_month": 5151655,
+   "source": "https://api.npmjs.org/downloads/point/last-month/@wonderwhy-er/desktop-commander (2026-11-29..2026-12-28)",
+   "downloads_other": {
+    "registry_search_monthly": 5151655
+   }
+  },
+  "@xeroapi/xero-mcp-server": {
+   "downloads_month": 195015,
+   "source": "https://api.npmjs.org/downloads/point/last-month/@xeroapi/xero-mcp-server (2026-11-29..2026-12-28)",
+   "downloads_other": {
+    "registry_search_monthly": 195015
+   }
+  },
+  "@yawlabs/ctxlint": {
+   "downloads_month": 198267,
+   "source": "https://api.npmjs.org/downloads/point/last-month/@yawlabs/ctxlint (2026-11-29..2026-12-28)",
+   "downloads_other": {
+    "registry_search_monthly": 196016
+   }
+  },
+  "@zencoderai/slack-mcp-server": {
+   "downloads_month": 196549,
+   "source": "https://api.npmjs.org/downloads/point/last-month/@zencoderai/slack-mcp-server (2026-11-29..2026-12-28)",
+   "downloads_other": {
+    "registry_search_monthly": 184698
+   }
+  },
+  "@zereight/mcp-gitlab": {
+   "downloads_month": 816635,
+   "source": "https://api.npmjs.org/downloads/point/last-month/@zereight/mcp-gitlab (2026-11-29..2026-12-28)",
+   "downloads_other": {
+    "registry_search_monthly": 816635
+   }
+  },
+  "agent-device": {
+   "downloads_month": 7479540,
+   "source": "https://api.npmjs.org/downloads/point/last-month/agent-device (2026-11-29..2026-12-28)",
+   "downloads_other": {
+    "registry_search_monthly": 7296186
+   }
+  },
+  "agentation-mcp": {
+   "downloads_month": 619554,
+   "source": "https://api.npmjs.org/downloads/point/last-month/agentation-mcp (2026-11-29..2026-12-28)",
+   "downloads_other": {
+    "registry_search_monthly": 619554
+   }
+  },
+  "appium-mcp": {
+   "downloads_month": 111764,
+   "source": "https://api.npmjs.org/downloads/point/last-month/appium-mcp (2026-11-29..2026-12-28)",
+   "downloads_other": {
+    "registry_search_monthly": 111764
+   }
+  },
+  "axe-mcp-server": {
+   "downloads_month": 142090,
+   "source": "https://api.npmjs.org/downloads/point/last-month/axe-mcp-server (2026-11-29..2026-12-28)",
+   "downloads_other": {
+    "registry_search_monthly": 142090
+   }
+  },
+  "backlog-mcp-server": {
+   "downloads_month": 138997,
+   "source": "https://api.npmjs.org/downloads/point/last-month/backlog-mcp-server (2026-11-29..2026-12-28)",
+   "downloads_other": {
+    "registry_search_monthly": 137491
+   }
+  },
+  "chatcut-desktop-mcp": {
+   "downloads_month": 1722058,
+   "source": "https://api.npmjs.org/downloads/point/last-month/chatcut-desktop-mcp (2026-11-29..2026-12-28)",
+   "downloads_other": {
+    "registry_search_monthly": 1722058
+   }
+  },
+  "chelaile-mcp-server": {
+   "downloads_month": 137194,
+   "source": "https://api.npmjs.org/downloads/point/last-month/chelaile-mcp-server (2026-11-29..2026-12-28)",
+   "downloads_other": {
+    "registry_search_monthly": 137194
+   }
+  },
+  "chrome-devtools-mcp": {
+   "downloads_month": 14175314,
+   "source": "https://api.npmjs.org/downloads/point/last-month/chrome-devtools-mcp (2026-11-29..2026-12-28)",
+   "downloads_other": {
+    "registry_search_monthly": 14175314
+   }
+  },
+  "chrome-local-mcp": {
+   "downloads_month": 737,
+   "source": "https://api.npmjs.org/downloads/point/last-month/chrome-local-mcp (2026-11-29..2026-12-28)",
+   "downloads_other": {
+    "registry_search_monthly": 551906
+   }
+  },
+  "codebase-memory-mcp": {
+   "downloads_month": 80712,
+   "source": "https://api.npmjs.org/downloads/point/last-month/codebase-memory-mcp (2026-11-29..2026-12-28)",
+   "downloads_other": {
+    "registry_search_monthly": 78493
+   }
+  },
+  "comfyui-mcp": {
+   "downloads_month": 232088,
+   "source": "https://api.npmjs.org/downloads/point/last-month/comfyui-mcp (2026-11-29..2026-12-28)",
+   "downloads_other": {
+    "registry_search_monthly": 232088
+   }
+  },
+  "dsh-windows-mcp": {
+   "downloads_month": 789718,
+   "source": "https://api.npmjs.org/downloads/point/last-month/dsh-windows-mcp (2026-11-29..2026-12-28)",
+   "downloads_other": {
+    "registry_search_monthly": 787482
+   }
+  },
+  "email-mcp-pro": {
+   "downloads_month": 221704,
+   "source": "https://api.npmjs.org/downloads/point/last-month/email-mcp-pro (2026-11-29..2026-12-28)",
+   "downloads_other": {
+    "registry_search_monthly": 221704
+   }
+  },
+  "exa-mcp-server": {
+   "downloads_month": 121307,
+   "source": "https://api.npmjs.org/downloads/point/last-month/exa-mcp-server (2026-11-29..2026-12-28)",
+   "downloads_other": {
+    "registry_search_monthly": 121573
+   }
+  },
+  "expo-mcp": {
+   "downloads_month": 1232304,
+   "source": "https://api.npmjs.org/downloads/point/last-month/expo-mcp (2026-11-29..2026-12-28)",
+   "downloads_other": {
+    "registry_search_monthly": 1232304
+   }
+  },
+  "fastmcp": {
+   "downloads_month": 2844121,
+   "source": "https://api.npmjs.org/downloads/point/last-month/fastmcp (2026-11-29..2026-12-28)",
+   "downloads_other": {
+    "registry_search_monthly": 2844121
+   }
+  },
+  "figma-console-mcp": {
+   "downloads_month": 145151,
+   "source": "https://api.npmjs.org/downloads/point/last-month/figma-console-mcp (2026-11-29..2026-12-28)",
+   "downloads_other": {
+    "registry_search_monthly": 145151
+   }
+  },
+  "figma-developer-mcp": {
+   "downloads_month": 665401,
+   "source": "https://api.npmjs.org/downloads/point/last-month/figma-developer-mcp (2026-11-29..2026-12-28)",
+   "downloads_other": {
+    "registry_search_monthly": 665401
+   }
+  },
+  "firecrawl-mcp": {
+   "downloads_month": 540312,
+   "source": "https://api.npmjs.org/downloads/point/last-month/firecrawl-mcp (2026-11-29..2026-12-28)",
+   "downloads_other": {
+    "registry_search_monthly": 543470
+   }
+  },
+  "freee-mcp": {
+   "downloads_month": 137471,
+   "source": "https://api.npmjs.org/downloads/point/last-month/freee-mcp (2026-11-29..2026-12-28)",
+   "downloads_other": {
+    "registry_search_monthly": 134851
+   }
+  },
+  "gitnexus": {
+   "downloads_month": 230282,
+   "source": "https://api.npmjs.org/downloads/point/last-month/gitnexus (2026-11-29..2026-12-28)",
+   "downloads_other": {
+    "registry_search_monthly": 231231
+   }
+  },
+  "kubernetes-mcp-server": {
+   "downloads_month": 258064,
+   "source": "https://api.npmjs.org/downloads/point/last-month/kubernetes-mcp-server (2026-11-29..2026-12-28)",
+   "downloads_other": {
+    "registry_search_monthly": 252686
+   }
+  },
+  "lsp-mcp-server": {
+   "downloads_month": 84457,
+   "source": "https://api.npmjs.org/downloads/point/last-month/lsp-mcp-server (2026-11-29..2026-12-28)",
+   "downloads_other": {
+    "registry_search_monthly": 88129
+   }
+  },
+  "mcp-echo-server": {
+   "downloads_month": 111078,
+   "source": "https://api.npmjs.org/downloads/point/last-month/mcp-echo-server (2026-11-29..2026-12-28)",
+   "downloads_other": {
+    "registry_search_monthly": 111078
+   }
+  },
+  "mcp-fetch-server": {
+   "downloads_month": 62696,
+   "source": "https://api.npmjs.org/downloads/point/last-month/mcp-fetch-server (2026-11-29..2026-12-28)",
+   "downloads_other": {
+    "registry_search_monthly": 67135
+   }
+  },
+  "mcp-handler": {
+   "downloads_month": 8631440,
+   "source": "https://api.npmjs.org/downloads/point/last-month/mcp-handler (2026-11-29..2026-12-28)",
+   "downloads_other": {
+    "registry_search_monthly": 8631440
+   }
+  },
+  "mcp-hello-world": {
+   "downloads_month": 188350,
+   "source": "https://api.npmjs.org/downloads/point/last-month/mcp-hello-world (2026-11-29..2026-12-28)",
+   "downloads_other": {
+    "registry_search_monthly": 188350
+   }
+  },
+  "mcp-proxy": {
+   "downloads_month": 3795275,
+   "source": "https://api.npmjs.org/downloads/point/last-month/mcp-proxy (2026-11-29..2026-12-28)",
+   "downloads_other": {
+    "registry_search_monthly": 3795275
+   }
+  },
+  "mcp-remote": {
+   "downloads_month": 11183448,
+   "source": "https://api.npmjs.org/downloads/point/last-month/mcp-remote (2026-11-29..2026-12-28)",
+   "downloads_other": {
+    "registry_search_monthly": 11183448
+   }
+  },
+  "mcp-searxng": {
+   "downloads_month": 71398,
+   "source": "https://api.npmjs.org/downloads/point/last-month/mcp-searxng (2026-11-29..2026-12-28)",
+   "downloads_other": {
+    "registry_search_monthly": 71398
+   }
+  },
+  "mcp-server-axiom": {
+   "downloads_month": 386690,
+   "source": "https://api.npmjs.org/downloads/point/last-month/mcp-server-axiom (2026-11-29..2026-12-28)",
+   "downloads_other": {
+    "registry_search_monthly": 386690
+   }
+  },
+  "mcp-vision-server": {
+   "downloads_month": 312543,
+   "source": "https://api.npmjs.org/downloads/point/last-month/mcp-vision-server (2026-11-29..2026-12-28)",
+   "downloads_other": {
+    "registry_search_monthly": 312543
+   }
+  },
+  "mongodb-mcp-server": {
+   "downloads_month": 1727775,
+   "source": "https://api.npmjs.org/downloads/point/last-month/mongodb-mcp-server (2026-11-29..2026-12-28)",
+   "downloads_other": {
+    "registry_search_monthly": 1648138
+   }
+  },
+  "n8n-mcp": {
+   "downloads_month": 202475,
+   "source": "https://api.npmjs.org/downloads/point/last-month/n8n-mcp (2026-11-29..2026-12-28)",
+   "downloads_other": {
+    "registry_search_monthly": 201779
+   }
+  },
+  "netsapiens-mcp": {
+   "downloads_month": 246719,
+   "source": "https://api.npmjs.org/downloads/point/last-month/netsapiens-mcp (2026-11-29..2026-12-28)",
+   "downloads_other": {
+    "registry_search_monthly": 246719
+   }
+  },
+  "next-devtools-mcp": {
+   "downloads_month": 1016285,
+   "source": "https://api.npmjs.org/downloads/point/last-month/next-devtools-mcp (2026-11-29..2026-12-28)",
+   "downloads_other": {
+    "registry_search_monthly": 1007817
+   }
+  },
+  "nx-mcp": {
+   "downloads_month": 489577,
+   "source": "https://api.npmjs.org/downloads/point/last-month/nx-mcp (2026-11-29..2026-12-28)",
+   "downloads_other": {
+    "registry_search_monthly": 477745
+   }
+  },
+  "pptx-viewer-mcp": {
+   "downloads_month": 93882,
+   "source": "https://api.npmjs.org/downloads/point/last-month/pptx-viewer-mcp (2026-11-29..2026-12-28)",
+   "downloads_other": {
+    "registry_search_monthly": 97465
+   }
+  },
+  "rea-agents": {
+   "downloads_month": 1260535,
+   "source": "https://api.npmjs.org/downloads/point/last-month/rea-agents (2026-11-29..2026-12-28)",
+   "downloads_other": {
+    "registry_search_monthly": 1260535
+   }
+  },
+  "react-devtools-cdt-mcp": {
+   "downloads_month": 985196,
+   "source": "https://api.npmjs.org/downloads/point/last-month/react-devtools-cdt-mcp (2026-11-29..2026-12-28)",
+   "downloads_other": {
+    "registry_search_monthly": 985196
+   }
+  },
+  "resend-mcp": {
+   "downloads_month": 116344,
+   "source": "https://api.npmjs.org/downloads/point/last-month/resend-mcp (2026-11-29..2026-12-28)",
+   "downloads_other": {
+    "registry_search_monthly": 116832
+   }
+  },
+  "slack-mcp-server": {
+   "downloads_month": 283373,
+   "source": "https://api.npmjs.org/downloads/point/last-month/slack-mcp-server (2026-11-29..2026-12-28)",
+   "downloads_other": {
+    "registry_search_monthly": 283373
+   }
+  },
+  "supergateway": {
+   "downloads_month": 530608,
+   "source": "https://api.npmjs.org/downloads/point/last-month/supergateway (2026-11-29..2026-12-28)",
+   "downloads_other": {
+    "registry_search_monthly": 529610
+   }
+  },
+  "tavily-mcp": {
+   "downloads_month": 96661,
+   "source": "https://api.npmjs.org/downloads/point/last-month/tavily-mcp (2026-11-29..2026-12-28)",
+   "downloads_other": {
+    "registry_search_monthly": 95691
+   }
+  },
+  "tlaplus-mcp": {
+   "downloads_month": 280562,
+   "source": "https://api.npmjs.org/downloads/point/last-month/tlaplus-mcp (2026-11-29..2026-12-28)",
+   "downloads_other": {
+    "registry_search_monthly": 280562
+   }
+  },
+  "xcodebuildmcp": {
+   "downloads_month": 345539,
+   "source": "https://api.npmjs.org/downloads/point/last-month/xcodebuildmcp (2026-11-29..2026-12-28)",
+   "downloads_other": {
+    "registry_search_monthly": 343210
+   }
+  }
+ }
+}

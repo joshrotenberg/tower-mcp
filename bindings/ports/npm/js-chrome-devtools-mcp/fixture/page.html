@@ -1,0 +1,31 @@
+<!doctype html>
+<html>
+<head>
+<title>Fixture</title>
+<style>
+body { font-family: sans-serif; color: rgb(20, 30, 40); }
+h1 { font-size: 24px; margin: 8px 0; }
+.box { width: 80px; height: 40px; border: 1px solid #333; }
+</style>
+</head>
+<body>
+<h1 id="h">Fixture page</h1>
+<p id="status">ready</p>
+<form id="f" onsubmit="event.preventDefault(); document.getElementById('status').textContent = 'submitted ' + document.getElementById('name').value">
+<label>Name <input id="name" name="name" type="text"></label>
+<label>Color <select id="color" name="color"><option>red</option><option>green</option><option>blue</option></select></label>
+<label><input id="agree" type="checkbox"> Agree</label>
+<label>File <input id="file" type="file" onchange="document.getElementById('status').textContent = 'file ' + this.files[0].name"></label>
+<button id="go" type="submit">Go</button>
+</form>
+<button id="count" onclick="this.dataset.n = (+this.dataset.n || 0) + 1; document.getElementById('status').textContent = 'clicked ' + this.dataset.n; console.log('clicked', this.dataset.n)">Count</button>
+<button id="ask" onclick="document.getElementById('status').textContent = confirm('Proceed?') ? 'confirmed' : 'declined'">Ask</button>
+<div id="src" class="box" draggable="true" ondragstart="event.dataTransfer.setData('text/plain', 'box')">drag me</div>
+<div id="dst" class="box" ondragover="event.preventDefault()" ondrop="event.preventDefault(); this.textContent = 'dropped'">drop here</div>
+<script>
+console.log('fixture loaded');
+console.warn('a warning');
+console.error('an error');
+</script>
+</body>
+</html>
